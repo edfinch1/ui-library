@@ -1,0 +1,39 @@
+{
+  "id": "model-card",
+  "kind": "component",
+  "name": "Model card",
+  "description": "A model details card where switching models rolls every price, limit and score in place, a token slider estimates monthly cost live, and benchmark bars show each model's rank on hover. Compare crossfades to a side-by-side table against any rival with the better values marked, and the card never changes size.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "model card",
+    "model details",
+    "model picker",
+    "llm",
+    "ai model",
+    "compare models",
+    "benchmark",
+    "context window",
+    "pricing per token",
+    "cost estimator",
+    "token cost calculator",
+    "tokens",
+    "claude",
+    "gpt",
+    "gemini",
+    "grok",
+    "copy model id",
+    "marketplace"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/model-card",
+  "markdown": "https://uiarc.dev/components/model-card/markdown",
+  "registry": "https://uiarc.dev/r/pro/model-card.json",
+  "install": "npx shadcn@latest add @uiarc-pro/model-card"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "card-to-article",
+  "kind": "component",
+  "name": "Card to article",
+  "description": "Story cards that open into full articles with one seamless morph and shrink back into their exact slot when dragged down.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "layout",
+    "gesture",
+    "new"
+  ],
+  "keywords": [
+    "app store card",
+    "card expand",
+    "shared element transition",
+    "card to detail",
+    "magic motion",
+    "expanding card",
+    "blog grid",
+    "article modal"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/card-to-article",
+  "markdown": "https://uiarc.dev/components/card-to-article/markdown",
+  "registry": "https://uiarc.dev/r/pro/card-to-article.json",
+  "install": "npx shadcn@latest add @uiarc-pro/card-to-article"
+}

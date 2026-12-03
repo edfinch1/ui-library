@@ -1,0 +1,32 @@
+{
+  "id": "sidebar-rail",
+  "kind": "block",
+  "name": "Sidebar rail",
+  "description": "An app shell whose sidebar folds into an icon rail and slides in as a sheet on phones.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "tooltip",
+    "avatar",
+    "avatar group",
+    "badge",
+    "animated counter"
+  ],
+  "keywords": [
+    "react app shell",
+    "sidebar layout",
+    "collapsible sidebar",
+    "icon rail navigation",
+    "mobile nav sheet",
+    "dashboard layout",
+    "nested sidebar"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/sidebar-rail",
+  "markdown": "https://uiarc.dev/components/blocks/sidebar-rail/markdown",
+  "registry": "https://uiarc.dev/r/pro/sidebar-rail.json",
+  "install": "npx shadcn@latest add @uiarc-pro/sidebar-rail"
+}

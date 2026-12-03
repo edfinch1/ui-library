@@ -1,0 +1,25 @@
+{
+  "id": "segmented-control",
+  "kind": "component",
+  "name": "Segmented control",
+  "description": "Switch between a small set of related views.",
+  "category": "Inputs",
+  "tags": [
+    "control",
+    "choice"
+  ],
+  "keywords": [
+    "react segmented control",
+    "segmented button",
+    "toggle group",
+    "ios segmented control",
+    "view switcher",
+    "sliding pill toggle"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/segmented-control",
+  "markdown": "https://uiarc.dev/components/segmented-control/markdown",
+  "registry": "https://uiarc.dev/r/segmented-control.json"
+}

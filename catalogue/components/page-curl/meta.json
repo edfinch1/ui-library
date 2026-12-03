@@ -1,0 +1,30 @@
+{
+  "id": "page-curl",
+  "kind": "component",
+  "name": "Page curl",
+  "description": "A small magazine you read by dragging page corners, with a real fold, lit curl, and flick to turn.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "gesture",
+    "book",
+    "new"
+  ],
+  "keywords": [
+    "page curl",
+    "page flip",
+    "flipbook",
+    "turn page animation",
+    "book component",
+    "magazine viewer",
+    "react page flip",
+    "page turn"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/page-curl",
+  "markdown": "https://uiarc.dev/components/page-curl/markdown",
+  "registry": "https://uiarc.dev/r/pro/page-curl.json",
+  "install": "npx shadcn@latest add @uiarc-pro/page-curl"
+}

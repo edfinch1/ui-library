@@ -1,0 +1,39 @@
+{
+  "id": "dns-resolution",
+  "kind": "component",
+  "name": "DNS resolution",
+  "description": "A browser asks for a domain and the query hops from the resolver to a root server, the TLD server and the authoritative nameserver, each pointing to the next, until an IP address comes back and the page connects. The resolver keeps the answer with a TTL ring that drains, and a second lookup is answered straight from that cache in one short hop.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "dns",
+    "dns resolution",
+    "dns lookup",
+    "resolver",
+    "root server",
+    "tld",
+    "nameserver",
+    "authoritative",
+    "ttl",
+    "cache",
+    "domain",
+    "ip address",
+    "isometric",
+    "illustration",
+    "animated diagram",
+    "landing page",
+    "docs"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dns-resolution",
+  "markdown": "https://uiarc.dev/components/dns-resolution/markdown",
+  "registry": "https://uiarc.dev/r/pro/dns-resolution.json",
+  "install": "npx shadcn@latest add @uiarc-pro/dns-resolution"
+}

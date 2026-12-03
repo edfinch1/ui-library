@@ -1,0 +1,133 @@
+{
+  "id": "switch",
+  "kind": "component",
+  "name": "Switch",
+  "description": "A tactile toggle for settings that take effect immediately.",
+  "category": "Inputs",
+  "tags": [
+    "toggle",
+    "settings"
+  ],
+  "keywords": [
+    "react switch",
+    "toggle switch",
+    "ios toggle",
+    "radix switch",
+    "settings toggle",
+    "animated switch"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/switch",
+  "markdown": "https://uiarc.dev/components/switch/markdown",
+  "registry": "https://uiarc.dev/r/switch.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/switch.json",
+  "installNote": null,
+  "whenToUse": [
+    "Settings that take effect as soon as they are flipped, like notifications.",
+    "Settings lists where each row is one on and off preference."
+  ],
+  "whenNotToUse": [
+    "Use checkbox when the choice waits for a submit button.",
+    "Use segmented-control for a choice between named options.",
+    "Use theme-switch for a light and dark toggle."
+  ],
+  "responsive": [
+    "The switch is inline and keeps a control-height minimum, so the whole label is a touch target.",
+    "Hover styles apply only on fine pointers; touch gets the press stretch."
+  ],
+  "performance": [
+    "Motion is CSS transitions on the track and thumb, with no observers or per-frame work."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Switch",
+        "description": "A Radix switch whose thumb stretches while pressed and travels on a spring.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Visible label inside the switch; also used as aria-label when none is passed."
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "description": "Controlled state."
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial state when uncontrolled."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean) => void",
+            "description": "Called on every toggle."
+          },
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>",
+            "description": "Radix Switch root props, including ref, name, disabled, and aria-label. Pointer and key handlers are chained, not replaced."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Switch } from \"@/components/arc/switch/switch\";\n\nexport function NotificationsToggle() {\n  const [enabled, setEnabled] = useState(true);\n  return <Switch label=\"Email notifications\" checked={enabled} onCheckedChange={setEnabled} />;\n}",
+    "dependencies": [
+      "@radix-ui/react-switch",
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Space / Enter",
+        "description": "Toggles the switch. Holding Space stretches the thumb until release."
+      }
+    ],
+    "accessibility": [
+      "Radix renders a button with role=\"switch\" and aria-checked.",
+      "The label prop becomes aria-label unless one is passed; icon-only usage needs an aria-label."
+    ],
+    "motion": [
+      "Pressing stretches the thumb toward the other side like a held finger; releasing sends it across on a snappy spring.",
+      "Reduced motion removes the stretch and moves the thumb instantly; CSS transitions are also disabled."
+    ],
+    "aiNotes": [
+      "Use for settings that take effect immediately. Use checkbox for choices confirmed by a submit button.",
+      "Exported both as a named and a default export.",
+      "Pass name to submit with a form through Radix's hidden input."
+    ],
+    "related": [
+      "checkbox",
+      "segmented-control",
+      "theme-switch"
+    ],
+    "whenToUse": [
+      "Settings that take effect as soon as they are flipped, like notifications.",
+      "Settings lists where each row is one on and off preference."
+    ],
+    "whenNotToUse": [
+      "Use checkbox when the choice waits for a submit button.",
+      "Use segmented-control for a choice between named options.",
+      "Use theme-switch for a light and dark toggle."
+    ],
+    "responsive": [
+      "The switch is inline and keeps a control-height minimum, so the whole label is a touch target.",
+      "Hover styles apply only on fine pointers; touch gets the press stretch."
+    ],
+    "performance": [
+      "Motion is CSS transitions on the track and thumb, with no observers or per-frame work."
+    ],
+    "keywords": [
+      "react switch",
+      "toggle switch",
+      "ios toggle",
+      "radix switch",
+      "settings toggle",
+      "animated switch"
+    ]
+  }
+}

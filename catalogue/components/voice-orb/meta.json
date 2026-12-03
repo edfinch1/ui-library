@@ -1,0 +1,28 @@
+{
+  "id": "voice-orb",
+  "kind": "component",
+  "name": "Voice orb",
+  "description": "A voice mode orb that listens, thinks, and speaks, with a live transcript and call controls.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "new"
+  ],
+  "keywords": [
+    "react voice orb",
+    "voice assistant ui",
+    "ai voice mode",
+    "audio visualizer orb",
+    "microphone level",
+    "speaking animation",
+    "voice chat controls",
+    "live transcript"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/voice-orb",
+  "markdown": "https://uiarc.dev/components/voice-orb/markdown",
+  "registry": "https://uiarc.dev/r/pro/voice-orb.json",
+  "install": "npx shadcn@latest add @uiarc-pro/voice-orb"
+}

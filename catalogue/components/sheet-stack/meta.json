@@ -1,0 +1,28 @@
+{
+  "id": "sheet-stack",
+  "kind": "component",
+  "name": "Sheet stack",
+  "description": "Nested sheets that stack with depth, drag to dismiss, and become stacked dialogs on wide screens.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "new"
+  ],
+  "keywords": [
+    "react sheet stack",
+    "nested bottom sheets",
+    "stacked modals",
+    "drill down sheet",
+    "ios sheet stack",
+    "nested dialogs",
+    "draggable sheet",
+    "sheet navigation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sheet-stack",
+  "markdown": "https://uiarc.dev/components/sheet-stack/markdown",
+  "registry": "https://uiarc.dev/r/pro/sheet-stack.json",
+  "install": "npx shadcn@latest add @uiarc-pro/sheet-stack"
+}

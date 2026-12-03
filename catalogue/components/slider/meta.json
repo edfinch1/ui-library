@@ -1,0 +1,26 @@
+{
+  "id": "slider",
+  "kind": "component",
+  "name": "Slider",
+  "description": "Pick a value or a range on a track that follows your finger.",
+  "category": "Inputs",
+  "tags": [
+    "slider",
+    "range",
+    "input"
+  ],
+  "keywords": [
+    "react slider",
+    "range slider",
+    "dual thumb slider",
+    "price range slider",
+    "slider with marks",
+    "animated slider"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/slider",
+  "markdown": "https://uiarc.dev/components/slider/markdown",
+  "registry": "https://uiarc.dev/r/slider.json"
+}

@@ -1,0 +1,369 @@
+{
+  "id": "chat-thread",
+  "kind": "component",
+  "name": "Chat thread",
+  "description": "A chat thread with grouped messages, reactions, read receipts, typing, and a composer with attachments.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react chat",
+    "chat thread",
+    "messaging ui",
+    "support chat widget",
+    "chat bubbles",
+    "read receipts",
+    "typing indicator",
+    "message reactions",
+    "chat composer with attachments"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/chat-thread",
+  "markdown": "https://uiarc.dev/components/chat-thread/markdown",
+  "registry": "https://uiarc.dev/r/chat-thread.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/chat-thread.json",
+  "installNote": null,
+  "whenToUse": [
+    "Customer support or in-app messaging with read receipts and typing state.",
+    "Team or DM threads that need reactions and image or file attachments.",
+    "Comment threads on an object where replies arrive live."
+  ],
+  "whenNotToUse": [
+    "Use log-stream for streaming system or build output.",
+    "Use timeline for an activity history rather than a two-way conversation.",
+    "Use textarea or mention-input when you only need the input box inside your own layout."
+  ],
+  "responsive": [
+    "Bubbles are capped at min(78%, 34rem); below 420px the content padding tightens to 12px and bubbles may reach 84%.",
+    "On touch devices (hover none) the add reaction button stays visible at reduced opacity instead of waiting for hover.",
+    "The reaction picker opens above the bubble unless that would pass the top of the scroller, then opens below."
+  ],
+  "performance": [
+    "Every message renders; there is no virtualization, so page older history in chunks past a few hundred messages.",
+    "A ResizeObserver on the content keeps the list pinned and drives the glide; images take width and height to avoid layout shift.",
+    "Uncontrolled sends create object URLs for attached files and never revoke them; controlled threads should upload and pass real URLs."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ChatThread",
+        "description": "A chat or support thread with grouped messages, day separators, reactions, read receipts, a typing indicator, and a composer. It stays pinned to the newest message and shows a pill when new messages land out of view.",
+        "props": [
+          {
+            "name": "participants",
+            "type": "ChatParticipant[]",
+            "required": true,
+            "description": "Everyone in the thread: id, name, and optional avatar URL. Initials show without an avatar."
+          },
+          {
+            "name": "currentUserId",
+            "type": "string",
+            "required": true,
+            "description": "Id of the viewer. Their messages sit on the right in the accent color."
+          },
+          {
+            "name": "messages",
+            "type": "ChatMessage[]",
+            "description": "Controlled messages, oldest first. Leave it out to let the thread keep its own list."
+          },
+          {
+            "name": "defaultMessages",
+            "type": "ChatMessage[]",
+            "description": "Initial messages when uncontrolled."
+          },
+          {
+            "name": "typing",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Participant ids currently typing. The current user is ignored."
+          },
+          {
+            "name": "readBy",
+            "type": "Record<string, string>",
+            "description": "The last message each participant has read, by participant id. Their avatar sits under that message and glides as it moves."
+          },
+          {
+            "name": "onSend",
+            "type": "(draft: ChatDraft) => void | Promise<void>",
+            "description": "Called with the composer's text and files. Uncontrolled threads also append the message themselves with status sent."
+          },
+          {
+            "name": "onReact",
+            "type": "(messageId: string, emoji: string) => void",
+            "description": "Called when a reaction is picked or toggled. Uncontrolled threads update counts themselves."
+          },
+          {
+            "name": "onRetry",
+            "type": "(messageId: string) => void",
+            "description": "Shows a Retry button under the last own message when its status is failed."
+          },
+          {
+            "name": "reactions",
+            "type": "string[]",
+            "default": "[\"\ud83d\udc4d\", \"\u2764\ufe0f\", \"\ud83d\ude02\", \"\ud83c\udf89\", \"\ud83d\udc40\", \"\ud83d\ude4f\"]",
+            "description": "Emoji offered by the reaction picker."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Message\"",
+            "description": "Composer placeholder, also its accessible name."
+          },
+          {
+            "name": "composer",
+            "type": "boolean",
+            "default": "true",
+            "description": "Show the composer. Turn it off for a read-only transcript."
+          },
+          {
+            "name": "allowAttachments",
+            "type": "boolean",
+            "default": "true",
+            "description": "Allow files by button, paste, or drop in the composer."
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "description": "File types the attach button offers, as for <input accept>."
+          },
+          {
+            "name": "groupWindow",
+            "type": "number",
+            "default": "300000",
+            "description": "Messages from one person closer together than this, in ms, share a group. Defaults to five minutes."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Locale for times and day labels."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Conversation\"",
+            "description": "Accessible name of the message log."
+          },
+          {
+            "name": "labels",
+            "type": "ChatThreadLabels",
+            "description": "Words for localization: sending, sent, delivered, read, failed, retry, today, yesterday, jumpToLatest, unknownAuthor, addReaction, reactions, and the composer's send, attach and attachments. Words with a count or names are functions: readBy, typing, newMessages, reactWith, reactionCount and removeFile. Any key left out keeps its English default; today and yesterday default to the locale's own words."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      },
+      {
+        "name": "ChatThreadHandle",
+        "description": "Methods on the ref.",
+        "props": [
+          {
+            "name": "scrollToBottom",
+            "type": "(smooth?: boolean) => void",
+            "description": "Scrolls to the newest message and pins the thread there. Smooth by default, instant with reduced motion."
+          },
+          {
+            "name": "focusComposer",
+            "type": "() => void",
+            "description": "Focuses the composer textarea."
+          }
+        ]
+      },
+      {
+        "name": "ChatComposer",
+        "description": "The message box on its own: autosizing text up to six lines, attachments by button, paste, or drop, and a send button that lifts its arrow on send.",
+        "props": [
+          {
+            "name": "onSend",
+            "type": "(draft: ChatDraft) => void",
+            "required": true,
+            "description": "Called with trimmed text and the attached files. The composer clears itself after."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Message\"",
+            "description": "Placeholder and accessible name of the textarea."
+          },
+          {
+            "name": "allowAttachments",
+            "type": "boolean",
+            "default": "true",
+            "description": "Show the attach button and accept pasted or dropped files, up to ten at a time."
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "description": "File types the attach button offers."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables the textarea and attach button."
+          },
+          {
+            "name": "labels",
+            "type": "ChatComposerLabels",
+            "description": "Words for localization: send, attach, attachments, and removeFile(name). Any key left out keeps its English default."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the composer."
+          }
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "description": "Shape of one message.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id. Also the key used by readBy and onReact."
+          },
+          {
+            "name": "authorId",
+            "type": "string",
+            "required": true,
+            "description": "Participant id of the author."
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "description": "Message body, rendered as plain text with line breaks kept."
+          },
+          {
+            "name": "createdAt",
+            "type": "Date | string | number",
+            "required": true,
+            "description": "Send time. Drives grouping, day separators, and the time label."
+          },
+          {
+            "name": "attachments",
+            "type": "ChatAttachment[]",
+            "description": "Images (kind image with url) show in a gallery of up to four with a +N tile; everything else shows as a download row. Pass width and height to reserve space for a single image."
+          },
+          {
+            "name": "reactions",
+            "type": "ChatReaction[]",
+            "description": "Emoji, count, and mine for reactions the viewer added."
+          },
+          {
+            "name": "status",
+            "type": "\"sending\" | \"sent\" | \"delivered\" | \"read\" | \"failed\"",
+            "description": "Delivery state of the viewer's own messages. Shown under their latest message only."
+          }
+        ]
+      },
+      {
+        "name": "formatBytes",
+        "description": "Formats a byte count as B, KB, or MB, as used on file rows.",
+        "props": [
+          {
+            "name": "bytes",
+            "type": "number",
+            "default": "0",
+            "description": "Size in bytes."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ChatThread, type ChatMessage } from \"@/components/arc/chat-thread/chat-thread\";\n\nconst participants = [\n  { id: \"me\", name: \"Alex Rivera\" },\n  { id: \"sam\", name: \"Sam Lee\", avatar: \"/avatars/sam.jpg\" },\n];\n\nconst messages: ChatMessage[] = [\n  { id: \"m1\", authorId: \"sam\", text: \"Is the build green?\", createdAt: \"2026-09-23T09:12:00Z\" },\n  { id: \"m2\", authorId: \"me\", text: \"Yes, shipping now.\", createdAt: \"2026-09-23T09:13:00Z\", status: \"delivered\" },\n];\n\nexport function SupportChat() {\n  return (\n    <div style={{ height: 520 }}>\n      <ChatThread\n        participants={participants}\n        currentUserId=\"me\"\n        defaultMessages={messages}\n        readBy={{ sam: \"m2\" }}\n        typing={[\"sam\"]}\n        onSend={draft => console.log(draft.text, draft.files)}\n      />\n    </div>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter",
+        "description": "Sends the message from the composer. Ignored during IME composition."
+      },
+      {
+        "keys": "Shift+Enter",
+        "description": "Adds a line in the composer."
+      },
+      {
+        "keys": "Tab",
+        "description": "Reaches the add reaction button of each message; it shows on focus within the row."
+      },
+      {
+        "keys": "Arrow Left / Arrow Right",
+        "description": "Moves between emoji in an open reaction picker, wrapping at the ends."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the reaction picker and returns focus to its button."
+      }
+    ],
+    "accessibility": [
+      "Messages are an ordered list with role log, aria-live polite, and aria-relevant additions, so new messages are read out.",
+      "Typing is announced in a separate status region, such as Sam is typing; the visual dots are aria-hidden.",
+      "Reaction chips are toggle buttons with aria-pressed and labels like \ud83d\udc4d 3, including you.",
+      "Read receipts carry an aria-label listing who read the message; avatars are decorative.",
+      "The picker focuses its first emoji on open and uses a roving tabindex."
+    ],
+    "motion": [
+      "New messages rise in from their own side with a small scale on a smooth spring, and the list glides up by the added height instead of jumping.",
+      "Reader avatars share a layoutId, so a receipt travels to the newly read message.",
+      "Reaction chips pop in, counts roll up or down, and the reaction row and attachment tray spring open.",
+      "The send arrow lifts out and a new one rises in on each send; the jump to latest pill springs in from below.",
+      "Reduced motion turns these into short fades, stops the typing dots, and scrolls to the bottom instantly."
+    ],
+    "aiNotes": [
+      "Choose it for support widgets, DMs, and team chat. Use log-stream for machine output and timeline for dated events that are not a conversation.",
+      "Give the parent a fixed height; the root is a flex column at height 100% with its own scroller.",
+      "For a server-backed thread, pass messages and append an optimistic message with status sending in onSend, then update status or set failed and handle onRetry.",
+      "Keep readBy in sync from your realtime source; only the furthest read message marks the viewer's latest message as Read.",
+      "Use ChatComposer alone when messages render elsewhere, such as an AI chat."
+    ],
+    "related": [
+      "mention-input",
+      "reactions",
+      "file-dropzone",
+      "avatar",
+      "textarea"
+    ],
+    "whenToUse": [
+      "Customer support or in-app messaging with read receipts and typing state.",
+      "Team or DM threads that need reactions and image or file attachments.",
+      "Comment threads on an object where replies arrive live."
+    ],
+    "whenNotToUse": [
+      "Use log-stream for streaming system or build output.",
+      "Use timeline for an activity history rather than a two-way conversation.",
+      "Use textarea or mention-input when you only need the input box inside your own layout."
+    ],
+    "responsive": [
+      "Bubbles are capped at min(78%, 34rem); below 420px the content padding tightens to 12px and bubbles may reach 84%.",
+      "On touch devices (hover none) the add reaction button stays visible at reduced opacity instead of waiting for hover.",
+      "The reaction picker opens above the bubble unless that would pass the top of the scroller, then opens below."
+    ],
+    "performance": [
+      "Every message renders; there is no virtualization, so page older history in chunks past a few hundred messages.",
+      "A ResizeObserver on the content keeps the list pinned and drives the glide; images take width and height to avoid layout shift.",
+      "Uncontrolled sends create object URLs for attached files and never revoke them; controlled threads should upload and pass real URLs."
+    ],
+    "keywords": [
+      "react chat",
+      "chat thread",
+      "messaging ui",
+      "support chat widget",
+      "chat bubbles",
+      "read receipts",
+      "typing indicator",
+      "message reactions",
+      "chat composer with attachments"
+    ],
+    "examples": []
+  }
+}

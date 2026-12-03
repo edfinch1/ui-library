@@ -1,0 +1,25 @@
+{
+  "id": "progress",
+  "kind": "component",
+  "name": "Progress",
+  "description": "Show how much of a known task is complete.",
+  "category": "Feedback",
+  "tags": [
+    "status",
+    "loading"
+  ],
+  "keywords": [
+    "react progress bar",
+    "animated progress bar",
+    "upload progress",
+    "loading bar",
+    "percentage bar",
+    "progress indicator"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/progress",
+  "markdown": "https://uiarc.dev/components/progress/markdown",
+  "registry": "https://uiarc.dev/r/progress.json"
+}

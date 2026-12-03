@@ -1,0 +1,33 @@
+{
+  "id": "import-wizard",
+  "kind": "block",
+  "name": "Import wizard",
+  "description": "A CSV import that maps columns with confidence, highlights bad cells, rolls the issue counts down as you fix them, and imports in batches.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "file dropzone",
+    "select",
+    "segmented control",
+    "progress",
+    "animated counter",
+    "inline edit"
+  ],
+  "keywords": [
+    "csv import",
+    "data import",
+    "column mapping",
+    "spreadsheet upload",
+    "validation",
+    "import wizard",
+    "bulk import"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/import-wizard",
+  "markdown": "https://uiarc.dev/components/blocks/import-wizard/markdown",
+  "registry": "https://uiarc.dev/r/pro/import-wizard.json",
+  "install": "npx shadcn@latest add @uiarc-pro/import-wizard"
+}

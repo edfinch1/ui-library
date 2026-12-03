@@ -1,0 +1,33 @@
+{
+  "id": "provider-status",
+  "kind": "component",
+  "name": "Provider status",
+  "description": "A status card for the AI providers your product depends on. Each row shows the provider's real mark, its health as an icon and label, p50 latency and a 30-day uptime bar with a tooltip for each day. An incident row expands into its timeline of updates, and the card checks again on a visible countdown.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "provider status",
+    "AI status",
+    "LLM uptime",
+    "status page",
+    "incident",
+    "uptime bar",
+    "latency",
+    "health check",
+    "OpenAI status",
+    "Anthropic status",
+    "model provider",
+    "monitoring"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/provider-status",
+  "markdown": "https://uiarc.dev/components/provider-status/markdown",
+  "registry": "https://uiarc.dev/r/pro/provider-status.json",
+  "install": "npx shadcn@latest add @uiarc-pro/provider-status"
+}

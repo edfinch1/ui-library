@@ -1,0 +1,28 @@
+{
+  "id": "waffle-chart",
+  "kind": "component",
+  "name": "Waffle chart",
+  "description": "A ten by ten unit chart where every cell is one percent, and cells fly to their new group when the data changes.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "waffle chart",
+    "unit chart",
+    "square pie chart",
+    "percentage grid",
+    "part to whole chart",
+    "react waffle chart",
+    "animated waffle",
+    "isotype chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/waffle-chart",
+  "markdown": "https://uiarc.dev/components/waffle-chart/markdown",
+  "registry": "https://uiarc.dev/r/waffle-chart.json"
+}

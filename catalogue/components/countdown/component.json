@@ -1,0 +1,194 @@
+{
+  "id": "countdown",
+  "kind": "component",
+  "name": "Countdown",
+  "description": "A launch countdown with rolling digits that morphs into a live state at zero.",
+  "category": "Feedback",
+  "tags": [
+    "feedback",
+    "new"
+  ],
+  "keywords": [
+    "react countdown",
+    "countdown timer",
+    "launch countdown",
+    "event timer",
+    "digit roll animation",
+    "deadline timer",
+    "time zone countdown"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/countdown",
+  "markdown": "https://uiarc.dev/components/countdown/markdown",
+  "registry": "https://uiarc.dev/r/countdown.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/countdown.json",
+  "installNote": null,
+  "whenToUse": [
+    "A launch page or event hero counting to a keynote.",
+    "A compact deadline pill in a table row or banner.",
+    "Sale or registration windows that should flip to a Live now state on their own."
+  ],
+  "whenNotToUse": [
+    "Use stopwatch for time counting up from a start.",
+    "Use announcement-bar when the countdown sits inside a site-wide banner with a call to action."
+  ],
+  "responsive": [
+    "The large variant is a container: digits size to clamp(1.75rem, 12.5cqi, text-5xl), so four groups fit at 320px.",
+    "The compact variant is an inline pill with 32px minimum height that springs its width as units drop."
+  ],
+  "performance": [
+    "A single timeout wakes just after each whole second; it pauses while the tab is hidden or the countdown is off screen.",
+    "A separate long timeout still fires onComplete on time when the tab is hidden.",
+    "Each digit renders its whole wheel (10 or fewer glyphs), so keep a page to a few countdowns."
+  ],
+  "examples": [
+    {
+      "title": "Compact hours and minutes",
+      "code": "<Countdown variant=\"compact\" units={[\"hours\", \"minutes\"]} target={saleEndsAt} completeLabel=\"Ended\" />"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "Countdown",
+        "description": "A countdown to a fixed moment with rolling digit wheels, in a large display form or a compact pill.",
+        "props": [
+          {
+            "name": "target",
+            "type": "Date | number | string",
+            "required": true,
+            "description": "The moment to count to. Numbers are epoch ms; ISO strings with Z or an offset are exact; strings without an offset are wall time in timeZone, or UTC."
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "description": "IANA zone for a target string without an offset, such as \"America/Los_Angeles\". Daylight saving is resolved for the target date."
+          },
+          {
+            "name": "units",
+            "type": "CountdownUnit[]",
+            "default": "[\"days\", \"hours\", \"minutes\", \"seconds\"]",
+            "description": "Units to show, sorted largest first. The largest unit absorbs the rest, so hours can pass 24 when days are left out."
+          },
+          {
+            "name": "variant",
+            "type": "\"large\" | \"compact\"",
+            "default": "\"large\"",
+            "description": "Large digits with unit labels, or one compact line for banners and table cells."
+          },
+          {
+            "name": "completeLabel",
+            "type": "ReactNode",
+            "default": "\"Live now\"",
+            "description": "Shown once the target passes, with a pulsing live dot. The digits morph into it."
+          },
+          {
+            "name": "onComplete",
+            "type": "() => void",
+            "description": "Fires once when the countdown reaches zero while mounted, on time even in a hidden tab."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Time remaining\"",
+            "description": "Accessible name, such as \"Keynote starts in\"."
+          },
+          {
+            "name": "clock",
+            "type": "() => number",
+            "default": "Date.now",
+            "description": "Clock source in epoch ms. Pass a server-synced clock when device time cannot be trusted."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "description": "The root element."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          }
+        ]
+      },
+      {
+        "name": "toEpoch",
+        "description": "Resolves a countdown target to epoch ms without reading the device time zone. Returns NaN for an unparseable string.",
+        "props": [
+          {
+            "name": "target",
+            "type": "Date | number | string",
+            "required": true,
+            "description": "Same forms as the target prop."
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "description": "IANA zone for strings without an offset."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Countdown } from \"@/components/arc/countdown/countdown\";\n\nexport function LaunchCountdown() {\n  return (\n    <Countdown\n      target=\"2026-10-06T10:00:00\"\n      timeZone=\"America/Los_Angeles\"\n      label=\"Keynote starts in\"\n      onComplete={() => router.refresh()}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "The root is role=\"timer\" named by label; the visible digits are aria-hidden.",
+      "A hidden text reads the remaining time in words, dropping seconds until under a minute so it does not chatter.",
+      "When complete, a string completeLabel is read; other nodes read as Complete."
+    ],
+    "motion": [
+      "Each digit is a clipped wheel that turns the short way, so 00 to 59 is one step down and the window feathers the edges.",
+      "Digits roll in with a small stagger on first reveal, and the shell springs its width and height when a unit column appears or drops.",
+      "At zero the digits blur and scale out into the complete label, and the live dot pulses.",
+      "Reduced motion jumps the wheels, sizes the shell instantly, swaps with a fade, and stops the pulse."
+    ],
+    "aiNotes": [
+      "Use for a fixed moment people wait for: a launch, a live event, a sale ending. For elapsed time use stopwatch.",
+      "Give targets an offset or a timeZone so every visitor counts to the same instant; never rely on the visitor's zone.",
+      "Pass clock from a server time offset when device clocks may be wrong, such as ticketed drops.",
+      "Use variant=\"compact\" inside announcement bars, table cells, and badges."
+    ],
+    "related": [
+      "animated-counter",
+      "announcement-bar",
+      "badge"
+    ],
+    "whenToUse": [
+      "A launch page or event hero counting to a keynote.",
+      "A compact deadline pill in a table row or banner.",
+      "Sale or registration windows that should flip to a Live now state on their own."
+    ],
+    "whenNotToUse": [
+      "Use stopwatch for time counting up from a start.",
+      "Use announcement-bar when the countdown sits inside a site-wide banner with a call to action."
+    ],
+    "responsive": [
+      "The large variant is a container: digits size to clamp(1.75rem, 12.5cqi, text-5xl), so four groups fit at 320px.",
+      "The compact variant is an inline pill with 32px minimum height that springs its width as units drop."
+    ],
+    "performance": [
+      "A single timeout wakes just after each whole second; it pauses while the tab is hidden or the countdown is off screen.",
+      "A separate long timeout still fires onComplete on time when the tab is hidden.",
+      "Each digit renders its whole wheel (10 or fewer glyphs), so keep a page to a few countdowns."
+    ],
+    "keywords": [
+      "react countdown",
+      "countdown timer",
+      "launch countdown",
+      "event timer",
+      "digit roll animation",
+      "deadline timer",
+      "time zone countdown"
+    ],
+    "examples": [
+      {
+        "title": "Compact hours and minutes",
+        "code": "<Countdown variant=\"compact\" units={[\"hours\", \"minutes\"]} target={saleEndsAt} completeLabel=\"Ended\" />"
+      }
+    ]
+  }
+}

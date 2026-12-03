@@ -1,0 +1,32 @@
+{
+  "id": "hero-section",
+  "kind": "block",
+  "name": "Hero section",
+  "description": "Three full screen SaaS heroes: a live dashboard rising from the bottom edge over a drifting mesh, a workflow graph that routes sample events node by node, and editorial type over a mesh gradient.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "line chart",
+    "sparkline",
+    "segmented control",
+    "avatar",
+    "gradient mesh"
+  ],
+  "keywords": [
+    "react hero section",
+    "saas hero",
+    "landing page hero",
+    "hero with dashboard screenshot",
+    "mesh gradient hero",
+    "workflow hero",
+    "perspective screenshot hero"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/hero-section",
+  "markdown": "https://uiarc.dev/components/blocks/hero-section/markdown",
+  "registry": "https://uiarc.dev/r/hero-section.json"
+}

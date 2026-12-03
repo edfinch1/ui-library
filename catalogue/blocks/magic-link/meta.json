@@ -1,0 +1,31 @@
+{
+  "id": "magic-link",
+  "kind": "block",
+  "name": "Magic link",
+  "description": "A passwordless sign in card where an email with inline validation and typo fixes sends a magic link, and the card crossfades in place to a check your inbox step with a sealing envelope, Gmail and Outlook shortcuts and a resend countdown. Google and GitHub sign in sit above, with their real marks.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button"
+  ],
+  "keywords": [
+    "magic link",
+    "passwordless",
+    "email sign in",
+    "login",
+    "check your inbox",
+    "resend countdown",
+    "sign in with google",
+    "sign in with github",
+    "auth",
+    "open gmail"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/magic-link",
+  "markdown": "https://uiarc.dev/components/blocks/magic-link/markdown",
+  "registry": "https://uiarc.dev/r/pro/magic-link.json",
+  "install": "npx shadcn@latest add @uiarc-pro/magic-link"
+}

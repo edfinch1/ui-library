@@ -1,0 +1,26 @@
+{
+  "id": "stretch-refresh",
+  "kind": "component",
+  "name": "Stretch refresh",
+  "description": "Pull a feed down and a line stretches to tell you when to let go.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion"
+  ],
+  "keywords": [
+    "react pull to refresh",
+    "pull to refresh",
+    "refresh feed",
+    "rubber band refresh",
+    "mobile pull down refresh",
+    "feed refresh animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/stretch-refresh",
+  "markdown": "https://uiarc.dev/components/stretch-refresh/markdown",
+  "registry": "https://uiarc.dev/r/pro/stretch-refresh.json",
+  "install": "npx shadcn@latest add @uiarc-pro/stretch-refresh"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "usage-billing",
+  "kind": "block",
+  "name": "Usage billing",
+  "description": "A usage based billing dashboard with a projected spend line, meters against limits, alerts, and an upgrade that morphs into a confirm sheet.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "animated counter",
+    "text morph",
+    "button"
+  ],
+  "keywords": [
+    "usage billing",
+    "metered billing",
+    "spend dashboard",
+    "projected spend",
+    "usage limits",
+    "spend alerts",
+    "budget alerts",
+    "invoice history",
+    "upgrade plan",
+    "proration"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/usage-billing",
+  "markdown": "https://uiarc.dev/components/blocks/usage-billing/markdown",
+  "registry": "https://uiarc.dev/r/pro/usage-billing.json",
+  "install": "npx shadcn@latest add @uiarc-pro/usage-billing"
+}

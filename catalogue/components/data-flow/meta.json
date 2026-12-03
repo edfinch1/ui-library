@@ -1,0 +1,31 @@
+{
+  "id": "data-flow",
+  "kind": "component",
+  "name": "Data flow",
+  "description": "Data flow illustration. Sources (app, database, events) are on the left, a processing core with a live count sits in the middle, and destinations (warehouse, dashboard, alerts) are on the right. Records leave as hollow dots and travel curved paths. In the core they turn into solid accent squares, then fan out to each destination; alerts receives about every third record.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "data flow",
+    "pipeline illustration",
+    "etl",
+    "data pipeline",
+    "event routing",
+    "animated diagram",
+    "fan out",
+    "ingestion",
+    "transform"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/data-flow",
+  "markdown": "https://uiarc.dev/components/data-flow/markdown",
+  "registry": "https://uiarc.dev/r/pro/data-flow.json",
+  "install": "npx shadcn@latest add @uiarc-pro/data-flow"
+}

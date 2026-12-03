@@ -1,0 +1,32 @@
+{
+  "id": "data-grid",
+  "kind": "component",
+  "name": "Data grid",
+  "description": "A spreadsheet grid with range selection, inline editing, a fill handle, and animated sorting.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "table",
+    "spreadsheet",
+    "editing"
+  ],
+  "keywords": [
+    "react data grid",
+    "spreadsheet component",
+    "editable table",
+    "excel like grid",
+    "inline cell editing",
+    "copy paste from excel",
+    "fill handle",
+    "virtualized table",
+    "pinned columns",
+    "column filters"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/data-grid",
+  "markdown": "https://uiarc.dev/components/data-grid/markdown",
+  "registry": "https://uiarc.dev/r/pro/data-grid.json",
+  "install": "npx shadcn@latest add @uiarc-pro/data-grid"
+}

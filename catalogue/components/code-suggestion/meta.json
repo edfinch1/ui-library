@@ -1,0 +1,36 @@
+{
+  "id": "code-suggestion",
+  "kind": "component",
+  "name": "Code suggestion",
+  "description": "An AI code edit suggestion where the model's proposed changes stream into a small editor panel as inline diff hunks, and you accept or reject each one, or all at once with Cmd+Enter. Accepted hunks fold into the file with a smooth height change.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "code suggestion",
+    "ai code edit",
+    "inline diff",
+    "accept reject",
+    "cursor",
+    "copilot",
+    "code review",
+    "diff hunk",
+    "inline edit",
+    "ai coding",
+    "apply changes",
+    "claude",
+    "code diff",
+    "suggested changes",
+    "accept all"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/code-suggestion",
+  "markdown": "https://uiarc.dev/components/code-suggestion/markdown",
+  "registry": "https://uiarc.dev/r/pro/code-suggestion.json",
+  "install": "npx shadcn@latest add @uiarc-pro/code-suggestion"
+}

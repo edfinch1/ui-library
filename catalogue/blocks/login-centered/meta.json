@@ -1,0 +1,29 @@
+{
+  "id": "login-centered",
+  "kind": "block",
+  "name": "Centered login",
+  "description": "A passkey-first login card on a quiet ring backdrop that morphs through email and code.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "input",
+    "otp input"
+  ],
+  "keywords": [
+    "react login page",
+    "passkey login",
+    "sign in page",
+    "otp email login",
+    "webauthn sign in ui",
+    "sign up page",
+    "auth card"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/login-centered",
+  "markdown": "https://uiarc.dev/components/blocks/login-centered/markdown",
+  "registry": "https://uiarc.dev/r/login-centered.json"
+}

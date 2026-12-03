@@ -1,0 +1,36 @@
+{
+  "id": "ai-workflow",
+  "kind": "component",
+  "name": "AI workflow",
+  "description": "A Linear-style AI workflow card where a Gmail trigger, a Claude step, a branch and Slack and Linear actions sit on one hairline rail, and a test run glides down it, opening each step's output inline. Steps are added from a compact command menu with real app marks.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "workflow builder",
+    "automation",
+    "zapier",
+    "n8n",
+    "make",
+    "ai workflow",
+    "flow builder",
+    "trigger action",
+    "test run",
+    "integration",
+    "branch",
+    "claude",
+    "gmail",
+    "slack",
+    "linear"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ai-workflow",
+  "markdown": "https://uiarc.dev/components/ai-workflow/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-workflow.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-workflow"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "onboarding-illustration",
+  "kind": "block",
+  "name": "Onboarding illustration",
+  "description": "A compact onboarding card whose line illustration morphs from folder to files, team, and badge.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "react onboarding",
+    "onboarding modal",
+    "welcome dialog",
+    "first run experience",
+    "onboarding steps illustration",
+    "animated svg onboarding"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/onboarding-illustration",
+  "markdown": "https://uiarc.dev/components/blocks/onboarding-illustration/markdown",
+  "registry": "https://uiarc.dev/r/pro/onboarding-illustration.json",
+  "install": "npx shadcn@latest add @uiarc-pro/onboarding-illustration"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "avatar-upload",
+  "kind": "component",
+  "name": "Avatar upload",
+  "description": "Click or drop a photo onto the avatar to crop it in place with drag, pinch and zoom. It uploads through a progress ring and settles, with clear errors and retry.",
+  "category": "Inputs",
+  "tags": [
+    "input",
+    "upload",
+    "image",
+    "new"
+  ],
+  "keywords": [
+    "avatar upload",
+    "profile photo",
+    "profile picture",
+    "photo upload",
+    "image upload",
+    "crop",
+    "circular crop",
+    "zoom",
+    "pinch",
+    "drag and drop",
+    "progress ring",
+    "upload progress",
+    "initials",
+    "account settings",
+    "change photo"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/avatar-upload",
+  "markdown": "https://uiarc.dev/components/avatar-upload/markdown",
+  "registry": "https://uiarc.dev/r/pro/avatar-upload.json",
+  "install": "npx shadcn@latest add @uiarc-pro/avatar-upload"
+}

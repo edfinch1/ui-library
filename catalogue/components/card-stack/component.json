@@ -1,0 +1,182 @@
+{
+  "id": "card-stack",
+  "kind": "component",
+  "name": "Card stack",
+  "description": "Review a deck one card at a time, with a throw and an undo.",
+  "category": "Data",
+  "tags": [
+    "gesture",
+    "motion",
+    "triage"
+  ],
+  "keywords": [
+    "react card stack",
+    "swipe cards",
+    "tinder swipe",
+    "swipeable card deck",
+    "card triage",
+    "swipe left right"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/card-stack",
+  "markdown": "https://uiarc.dev/components/card-stack/markdown",
+  "registry": "https://uiarc.dev/r/card-stack.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/card-stack.json",
+  "installNote": null,
+  "whenToUse": [
+    "One-by-one triage such as shortlisting, review queues, or onboarding picks.",
+    "Decks where swiping left or right should be undoable."
+  ],
+  "whenNotToUse": [
+    "Use a list or sortable-data-table when people compare items side by side.",
+    "Use carousel to browse items without deciding.",
+    "Use swipe-actions for quick actions on rows in a list."
+  ],
+  "responsive": [
+    "The stage is min(100%, 20rem) wide; below 26rem the cards get shorter, and below 22.5rem Undo becomes icon-only.",
+    "Cards use touch-action pan-y, so vertical swipes still scroll the page."
+  ],
+  "performance": [
+    "Only the top four cards render in the stage, however long the deck.",
+    "Drag and throw run on motion values without per-frame React updates."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "CardStack",
+        "description": "A deck reviewed one card at a time by swiping left or right, with buttons, undo, and reset.",
+        "props": [
+          {
+            "name": "items",
+            "type": "T[]",
+            "required": true,
+            "description": "Cards in order."
+          },
+          {
+            "name": "getKey",
+            "type": "(item: T) => string",
+            "required": true,
+            "description": "Stable key per item."
+          },
+          {
+            "name": "getLabel",
+            "type": "(item: T) => string",
+            "required": true,
+            "description": "Short name for labels and announcements, such as \"Lisbon\"."
+          },
+          {
+            "name": "renderCard",
+            "type": "(item: T) => ReactNode",
+            "required": true,
+            "description": "Card content."
+          },
+          {
+            "name": "onDecide",
+            "type": "(item: T, decision: \"left\" | \"right\") => void",
+            "description": "Called when a card is swiped or decided by button or key."
+          },
+          {
+            "name": "onUndo",
+            "type": "(item: T, decision: \"left\" | \"right\") => void",
+            "description": "Called when the last decision is undone."
+          },
+          {
+            "name": "onReset",
+            "type": "() => void",
+            "description": "Called when all cards come back."
+          },
+          {
+            "name": "labels",
+            "type": "{ left: string; right: string }",
+            "default": "{ left: \"Pass\", right: \"Keep\" }",
+            "description": "Action names on the buttons and drag stamps."
+          },
+          {
+            "name": "outcomes",
+            "type": "{ left: string; right: string }",
+            "description": "Past tense of each action for announcements, such as \"skipped\"."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Cards\"",
+            "description": "Accessible name for the stack."
+          },
+          {
+            "name": "renderEmpty",
+            "type": "(reset: () => void) => ReactNode",
+            "description": "Shown once every card is decided. Defaults to a Start over button."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class for the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { CardStack } from \"@/components/arc/card-stack/card-stack\";\n\nconst cities = [{ id: \"lis\", name: \"Lisbon\" }, { id: \"osl\", name: \"Oslo\" }, { id: \"kyo\", name: \"Kyoto\" }];\n\nexport function Shortlist() {\n  return (\n    <CardStack\n      items={cities}\n      getKey={city => city.id}\n      getLabel={city => city.name}\n      renderCard={city => <h3>{city.name}</h3>}\n      labels={{ left: \"Skip\", right: \"Shortlist\" }}\n      onDecide={(city, decision) => save(city.id, decision)}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Decides the top card left or right when the stack is focused."
+      },
+      {
+        "keys": "Backspace / Cmd+Z / Ctrl+Z",
+        "description": "Undoes the last decision."
+      }
+    ],
+    "accessibility": [
+      "The stage is a focusable role=\"group\" with aria-roledescription=\"card stack\" and a hidden hint describing drag and keys.",
+      "Each card is labelled like \"Lisbon, 1 of 3\".",
+      "Decisions, undo, and reset are announced in a polite status region.",
+      "Buttons mirror every gesture, so swiping is never required."
+    ],
+    "motion": [
+      "The top card follows the drag with tilt and stamps; a flick or far drag throws it off with its velocity.",
+      "Cards beneath rise into place, and undo flies a card back from where it left.",
+      "Reduced motion fades cards out and in at home without travel."
+    ],
+    "aiNotes": [
+      "Use for one-by-one triage: shortlisting, review queues, onboarding picks. Use a list or sortable-data-table when people compare items side by side.",
+      "Persist decisions from onDecide and reverse them in onUndo."
+    ],
+    "related": [
+      "swipe-actions",
+      "carousel",
+      "wallet-stack"
+    ],
+    "whenToUse": [
+      "One-by-one triage such as shortlisting, review queues, or onboarding picks.",
+      "Decks where swiping left or right should be undoable."
+    ],
+    "whenNotToUse": [
+      "Use a list or sortable-data-table when people compare items side by side.",
+      "Use carousel to browse items without deciding.",
+      "Use swipe-actions for quick actions on rows in a list."
+    ],
+    "responsive": [
+      "The stage is min(100%, 20rem) wide; below 26rem the cards get shorter, and below 22.5rem Undo becomes icon-only.",
+      "Cards use touch-action pan-y, so vertical swipes still scroll the page."
+    ],
+    "performance": [
+      "Only the top four cards render in the stage, however long the deck.",
+      "Drag and throw run on motion values without per-frame React updates."
+    ],
+    "keywords": [
+      "react card stack",
+      "swipe cards",
+      "tinder swipe",
+      "swipeable card deck",
+      "card triage",
+      "swipe left right"
+    ]
+  }
+}

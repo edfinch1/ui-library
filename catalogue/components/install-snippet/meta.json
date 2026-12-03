@@ -1,0 +1,31 @@
+{
+  "id": "install-snippet",
+  "kind": "component",
+  "name": "Install snippet",
+  "description": "A \"get started in 30 seconds\" card where framework tabs, three numbered steps and highlighted snippets take a developer from install to first event. Generate key wipes a fresh API key into the placeholder in place.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "install snippet",
+    "quickstart",
+    "getting started",
+    "sdk install",
+    "npm install",
+    "api key",
+    "code tabs",
+    "framework tabs",
+    "developer onboarding",
+    "copy code"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/install-snippet",
+  "markdown": "https://uiarc.dev/components/install-snippet/markdown",
+  "registry": "https://uiarc.dev/r/pro/install-snippet.json",
+  "install": "npx shadcn@latest add @uiarc-pro/install-snippet"
+}

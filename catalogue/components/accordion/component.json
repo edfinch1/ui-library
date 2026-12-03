@@ -1,0 +1,143 @@
+{
+  "id": "accordion",
+  "kind": "component",
+  "name": "Accordion",
+  "description": "Progressively reveal supporting information in place.",
+  "category": "Disclosure",
+  "tags": [
+    "disclosure",
+    "layout"
+  ],
+  "keywords": [
+    "react accordion",
+    "faq accordion",
+    "collapsible sections",
+    "animated accordion",
+    "radix accordion",
+    "expand collapse list",
+    "faq component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/accordion",
+  "markdown": "https://uiarc.dev/components/accordion/markdown",
+  "registry": "https://uiarc.dev/r/accordion.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/accordion.json",
+  "installNote": null,
+  "whenToUse": [
+    "FAQ sections where only one answer should be open at a time.",
+    "Settings or help pages that group long content under short, scannable questions.",
+    "Page-level FAQs that need larger type, via size=\"lg\"."
+  ],
+  "whenNotToUse": [
+    "Use expandable-card for a single standalone disclosure such as a plan or order summary.",
+    "Use tabs when sections are peer views that people switch between.",
+    "Use onboarding-checklist when the rows are setup tasks to complete."
+  ],
+  "responsive": [
+    "Rows fill their container width; the lg size caps answers at 62ch for readable line length.",
+    "Below 520px the lg size drops to a 68px row and smaller answer text with tighter right padding.",
+    "Hover color changes apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "Closed panels stay mounted and hidden, so every answer is in the DOM; keep very heavy content lazy inside the panel.",
+    "Height springs through motion on the one row that changes, with no layout observers."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Accordion",
+        "description": "A single-open, collapsible list of question and answer rows built on Radix Accordion.",
+        "props": [
+          {
+            "name": "items",
+            "type": "{ title: string; content: ReactNode }[]",
+            "required": true,
+            "description": "Rows in order. The title is the trigger label; content fills the panel."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "number",
+            "default": "0",
+            "description": "Index of the row open on first render. Pass -1 to start with every row closed."
+          },
+          {
+            "name": "size",
+            "type": "\"md\" | \"lg\"",
+            "default": "\"md\"",
+            "description": "\"lg\" sets questions at the large text size for page-level FAQs."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Accordion } from \"@/components/arc/accordion/accordion\";\n\nexport function Faq() {\n  return (\n    <Accordion\n      size=\"lg\"\n      items={[\n        { title: \"Can I cancel anytime?\", content: \"Yes. Your plan stays active until the period ends.\" },\n        { title: \"Do you offer refunds?\", content: \"Within 14 days of purchase, no questions asked.\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-accordion",
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Toggles the focused row."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves focus between row triggers."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last trigger."
+      }
+    ],
+    "accessibility": [
+      "Radix wires aria-expanded, aria-controls, and region labelling between each trigger and panel.",
+      "Closed panels stay mounted but switch to visibility hidden once collapsed, so they leave the accessibility tree.",
+      "Triggers sit inside heading elements; the chevron is aria-hidden."
+    ],
+    "motion": [
+      "Panel height springs without overshoot while the answer slides down 6px out of a subtle blur; the chevron rotates on a snappy spring.",
+      "A toggle mid-flight retargets from the current height instead of restarting.",
+      "Reduced motion applies the same end states in one step."
+    ],
+    "aiNotes": [
+      "Use for FAQs and settings groups where only one section should be open. Use expandable-card for a single standalone disclosure and tabs when sections are peers.",
+      "Content is plain data; pass rich ReactNode answers directly. Only single mode is supported."
+    ],
+    "related": [
+      "expandable-card",
+      "tabs",
+      "onboarding-checklist"
+    ],
+    "whenToUse": [
+      "FAQ sections where only one answer should be open at a time.",
+      "Settings or help pages that group long content under short, scannable questions.",
+      "Page-level FAQs that need larger type, via size=\"lg\"."
+    ],
+    "whenNotToUse": [
+      "Use expandable-card for a single standalone disclosure such as a plan or order summary.",
+      "Use tabs when sections are peer views that people switch between.",
+      "Use onboarding-checklist when the rows are setup tasks to complete."
+    ],
+    "responsive": [
+      "Rows fill their container width; the lg size caps answers at 62ch for readable line length.",
+      "Below 520px the lg size drops to a 68px row and smaller answer text with tighter right padding.",
+      "Hover color changes apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "Closed panels stay mounted and hidden, so every answer is in the DOM; keep very heavy content lazy inside the panel.",
+      "Height springs through motion on the one row that changes, with no layout observers."
+    ],
+    "keywords": [
+      "react accordion",
+      "faq accordion",
+      "collapsible sections",
+      "animated accordion",
+      "radix accordion",
+      "expand collapse list",
+      "faq component"
+    ]
+  }
+}

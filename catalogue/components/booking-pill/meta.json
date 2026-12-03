@@ -1,0 +1,26 @@
+{
+  "id": "booking-pill",
+  "kind": "component",
+  "name": "Booking pill",
+  "description": "One pill that reshapes through party size, date, time, and a ticket.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion"
+  ],
+  "keywords": [
+    "react booking widget",
+    "table reservation",
+    "restaurant booking ui",
+    "date and time picker flow",
+    "reservation pill",
+    "booking flow"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/booking-pill",
+  "markdown": "https://uiarc.dev/components/booking-pill/markdown",
+  "registry": "https://uiarc.dev/r/pro/booking-pill.json",
+  "install": "npx shadcn@latest add @uiarc-pro/booking-pill"
+}

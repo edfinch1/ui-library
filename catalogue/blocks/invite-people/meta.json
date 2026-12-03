@@ -1,0 +1,29 @@
+{
+  "id": "invite-people",
+  "kind": "block",
+  "name": "Invite people",
+  "description": "Invite teammates with roles, bulk paste validation, a seat meter, and avatars that fly into a pending list.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react invite people",
+    "invite teammates form",
+    "email chip input",
+    "workspace invite",
+    "seat limit meter",
+    "invite by email",
+    "team invite with roles",
+    "paste email list"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/invite-people",
+  "markdown": "https://uiarc.dev/components/blocks/invite-people/markdown",
+  "registry": "https://uiarc.dev/r/pro/invite-people.json",
+  "install": "npx shadcn@latest add @uiarc-pro/invite-people"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "logo-marquee",
+  "kind": "block",
+  "name": "Logo marquee",
+  "description": "A quiet, continuously moving row of brand marks with a pause control.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion",
+    "button",
+    "brand marks"
+  ],
+  "keywords": [
+    "react logo marquee",
+    "logo cloud",
+    "infinite logo scroll",
+    "trusted by logos",
+    "customer logos strip",
+    "css marquee"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/logo-marquee",
+  "markdown": "https://uiarc.dev/components/blocks/logo-marquee/markdown",
+  "registry": "https://uiarc.dev/r/logo-marquee.json"
+}

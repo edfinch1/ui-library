@@ -1,0 +1,26 @@
+{
+  "id": "stepper",
+  "kind": "component",
+  "name": "Stepper",
+  "description": "Show where a person is in a multi-step flow and what is done.",
+  "category": "Feedback",
+  "tags": [
+    "motion",
+    "product"
+  ],
+  "keywords": [
+    "react stepper",
+    "step indicator",
+    "progress steps",
+    "wizard steps",
+    "checkout steps",
+    "vertical stepper",
+    "multi step progress"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/stepper",
+  "markdown": "https://uiarc.dev/components/stepper/markdown",
+  "registry": "https://uiarc.dev/r/stepper.json"
+}

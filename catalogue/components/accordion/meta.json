@@ -1,0 +1,26 @@
+{
+  "id": "accordion",
+  "kind": "component",
+  "name": "Accordion",
+  "description": "Progressively reveal supporting information in place.",
+  "category": "Disclosure",
+  "tags": [
+    "disclosure",
+    "layout"
+  ],
+  "keywords": [
+    "react accordion",
+    "faq accordion",
+    "collapsible sections",
+    "animated accordion",
+    "radix accordion",
+    "expand collapse list",
+    "faq component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/accordion",
+  "markdown": "https://uiarc.dev/components/accordion/markdown",
+  "registry": "https://uiarc.dev/r/accordion.json"
+}

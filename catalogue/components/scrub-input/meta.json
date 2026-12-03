@@ -1,0 +1,26 @@
+{
+  "id": "scrub-input",
+  "kind": "component",
+  "name": "Scrub input",
+  "description": "A Figma-style number field: drag the label to scrub, or type values, units, and arithmetic.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react scrub input",
+    "drag to change number",
+    "scrubbable number field",
+    "inspector input",
+    "figma number input",
+    "math expression input",
+    "unit input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/scrub-input",
+  "markdown": "https://uiarc.dev/components/scrub-input/markdown",
+  "registry": "https://uiarc.dev/r/scrub-input.json"
+}

@@ -1,0 +1,221 @@
+{
+  "id": "now-playing",
+  "kind": "component",
+  "name": "Now playing",
+  "description": "Grow a mini player into the full player in one continuous morph.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "media",
+    "music"
+  ],
+  "keywords": [
+    "react music player",
+    "now playing bar",
+    "mini player",
+    "audio player component",
+    "spotify style player",
+    "waveform scrubber"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/now-playing",
+  "markdown": "https://uiarc.dev/components/now-playing/markdown",
+  "registry": "https://uiarc.dev/r/pro/now-playing.json",
+  "install": "npx shadcn@latest add @uiarc-pro/now-playing",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/now-playing/now-playing.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState } from \"react\";\nimport type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from \"react\";\nimport { AnimatePresence, MotionConfig, animate, motion, useAnimationFrame, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from \"motion/react\";\nimport type { MotionProps, MotionValue } from \"motion/react\";\nimport { ChevronDown, Pause, Play, SkipBack, SkipForward } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./now-playing.module.css\";\n\nexport interface NowPlayingTrack {\n  id: string;\n  title: string;\n  artist: string;\n  /** Length in seconds. */\n  duration: number;\n  artwork: string;\n  artworkAlt?: string;\n}\n\n/** A compact player that grows from a mini bar into a full player in one continuous morph. The waveform scrubs 1:1 under the pointer and by arrow keys; artwork slides in the direction you skip. Playback is driven by a clock, so wire `onPlayingChange` and `onIndexChange` to real audio, `onSeek` to `audio.currentTime`, and pass the audio's `currentTime` back to keep the two in step. */\nexport interface NowPlayingProps {\n  tracks: NowPlayingTrack[];\n  index?: number;\n  defaultIndex?: number;\n  onIndexChange?: (index: number) => void;\n  playing?: boolean;\n  defaultPlaying?: boolean;\n  onPlayingChange?: (playing: boolean) => void;\n  /** Position in seconds, such as an audio element's currentTime. The clock still runs between updates; each new value corrects it. */\n  currentTime?: number;\n  /** Called with the new position in seconds when a scrub ends, on each keyboard seek, and when Previous restarts the track. */\n  onSeek?: (seconds: number) => void;\n  defaultExpanded?: boolean;\n  label?: string;\n  className?: string;\n}\n\nconst BARS = 54;\nconst clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));\nconst clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, \"0\")}`;\nfunction rubberband(overshoot: number, dimension: number, constant = .55) {\n  const distance = Math.abs(overshoot);\n  return Math.sign(overshoot) * (distance * dimension * constant) / (dimension + constant * distance);\n}\n/** Deterministic peaks per track, shaped like a song: a soft intro, a fuller middle, and a tail. */\nfunction peaksFor(id: string) {\n  let seed = 0;\n  for (const char of id) seed = (seed * 31 + char.charCodeAt(0)) >>> 0;\n  const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };\n  return Array.from({ length: BARS }, (_, i) => {\n    const t = i / (BARS - 1);\n    const envelope = .35 + .65 * Math.sin(Math.PI * clamp(t * 1.1, 0, 1)) ** .7;\n    return clamp(envelope * (.45 + random() * .55), .12, 1);\n  });\n}\n\n/** Three small level bars that dance while a track plays and rest while paused. */\nexport interface NowPlayingLevelsProps { playing: boolean; className?: string }\nexport function NowPlayingLevels({ playing, className }: NowPlayingLevelsProps) {\n  return <span className={[styles.levels, className].filter(Boolean).join(\" \")} data-playing={playing || undefined} aria-hidden=\"true\"><span /><span /><span /></span>;\n}\n\nfunction Waveform({ track, progress, onScrub, onSeek }: { track: NowPlayingTrack; progress: MotionValue<number>; onScrub: (active: boolean) => void; onSeek: (value: number) => void }) {\n  const peaks = peaksFor(track.id);\n  const clip = useTransform(progress, p => `inset(0 ${(1 - p) * 100}% 0 0)`);\n  const stretch = useMotionValue(0);\n  const lift = useMotionValue(1);\n  const drag = useRef<{ pointer: number; left: number; width: number } | null>(null);\n  const [now, setNow] = useState(() => Math.floor(progress.get() * track.duration));\n  useMotionValueEvent(progress, \"change\", p => setNow(Math.floor(p * track.duration)));\n\n  function seekTo(clientX: number) {\n    const state = drag.current!;\n    const raw = (clientX - state.left) / state.width;\n    progress.set(clamp(raw, 0, 1));\n    stretch.set(raw < 0 ? rubberband(raw * state.width, state.width, .3) : raw > 1 ? rubberband((raw - 1) * state.width, state.width, .3) : 0);\n  }\n  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {\n    if (drag.current || event.button !== 0) return;\n    const rect = event.currentTarget.getBoundingClientRect();\n    event.currentTarget.setPointerCapture(event.pointerId);\n    drag.current = { pointer: event.pointerId, left: rect.left, width: rect.width };\n    onScrub(true);\n    animate(lift, 1.18, motionTokens.spring.snappy);\n    seekTo(event.clientX);\n  }\n  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {\n    if (drag.current?.pointer === event.pointerId) seekTo(event.clientX);\n  }\n  function onPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {\n    if (drag.current?.pointer !== event.pointerId) return;\n    drag.current = null;\n    onScrub(false);\n    animate(lift, 1, motionTokens.spring.snappy);\n    animate(stretch, 0, { ...motionTokens.spring.smooth });\n    onSeek(progress.get());\n  }\n  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {\n    const step = 5 / track.duration;\n    const map: Record<string, number> = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: step * 6, PageDown: -step * 6, Home: -1, End: 1 };\n    if (!(event.key in map)) return;\n    event.preventDefault();\n    const next = clamp(progress.get() + map[event.key], 0, .999);\n    progress.set(next);\n    onSeek(next);\n  }\n\n  const bars = peaks.map((peak, i) => <span key={i} style={{ height: `${peak * 100}%` }} />);\n  return <div className={styles.scrubber}>\n    <motion.div className={styles.wave} role=\"slider\" tabIndex={0} aria-label=\"Position\" aria-valuemin={0} aria-valuemax={track.duration} aria-valuenow={now}\n      aria-valuetext={`${clock(now)} of ${clock(track.duration)}`} style={{ x: stretch, scaleY: lift }}\n      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onKeyDown={onKeyDown}>\n      <span className={styles.bars} aria-hidden=\"true\">{bars}</span>\n      <motion.span className={styles.bars} data-played aria-hidden=\"true\" style={{ clipPath: clip }}>{bars}</motion.span>\n    </motion.div>\n    <div className={styles.times} aria-hidden=\"true\">\n      <span>{clock(now)}</span>\n      <span>\u2212{clock(Math.max(0, track.duration - now))}</span>\n    </div>\n  </div>;\n}\n\nexport function NowPlaying({ tracks, index: indexProp, defaultIndex = 0, onIndexChange, playing: playingProp, defaultPlaying = false, onPlayingChange, currentTime, onSeek, defaultExpanded = false, label = \"Now playing\", className }: NowPlayingProps) {\n  const reduced = useReducedMotion() ?? false;\n  const regionId = useId();\n  const [ownIndex, setOwnIndex] = useState(defaultIndex);\n  const [ownPlaying, setOwnPlaying] = useState(defaultPlaying);\n  const [expanded, setExpanded] = useState(defaultExpanded);\n  const [direction, setDirection] = useState(1);\n  const index = clamp(indexProp ?? ownIndex, 0, tracks.length - 1);\n  const playing = playingProp ?? ownPlaying;\n  const track = tracks[index];\n  const progress = useMotionValue(0);\n  const pull = useMotionValue(0);\n  const pullGesture = useRef<{ pointer: number; y: number; lastY: number; lastT: number; velocity: number } | null>(null);\n  const expandRef = useRef<HTMLButtonElement>(null);\n  const collapseRef = useRef<HTMLButtonElement>(null);\n  const firstRender = useRef(true);\n  const innerRef = useRef<HTMLDivElement>(null);\n  // The shell follows its content's natural height on a spring. Until the first measurement it simply sizes to its content.\n  const height = useMotionValue<number | \"auto\">(\"auto\");\n  const heightTransition = useRef<{ reduced: boolean; expanded: boolean }>({ reduced, expanded });\n  useEffect(() => { heightTransition.current = { reduced, expanded }; });\n  useEffect(() => {\n    const inner = innerRef.current;\n    if (!inner) return;\n    const observer = new ResizeObserver(() => {\n      const next = inner.offsetHeight, current = height.get();\n      if (typeof current !== \"number\") { height.jump(next); return; }\n      if (Math.abs(current - next) < .5) return;\n      const { reduced: calm } = heightTransition.current;\n      animate(height, next, calm ? { duration: motionTokens.duration.fast } : motionTokens.spring.morph);\n    });\n    observer.observe(inner);\n    return () => observer.disconnect();\n  }, [height]);\n  const live = useRef({ playing, index, count: tracks.length, duration: track.duration });\n  const scrubbing = useRef(false);\n\n  useEffect(() => { live.current = { playing, index, count: tracks.length, duration: track.duration }; });\n  // A scrub ends with its waveform, even when the track changes or the player closes mid-drag.\n  useEffect(() => { scrubbing.current = false; }, [index, expanded]);\n  // An outside position, such as real audio, corrects the clock whenever it changes, except under the pointer.\n  useEffect(() => {\n    if (currentTime === undefined || scrubbing.current) return;\n    progress.set(clamp(currentTime / live.current.duration, 0, 1));\n  }, [currentTime, progress]);\n\n  function setPlaying(next: boolean) { setOwnPlaying(next); onPlayingChange?.(next); }\n  function go(delta: number) {\n    // Back restarts the track when it is a few seconds in, like a transport should.\n    if (delta < 0 && progress.get() * track.duration > 3) { animate(progress, 0, reduced ? { duration: 0 } : motionTokens.spring.smooth); onSeek?.(0); return; }\n    const next = (index + delta + tracks.length) % tracks.length;\n    setDirection(delta);\n    progress.set(0);\n    setOwnIndex(next);\n    onIndexChange?.(next);\n  }\n\n  // A simulated clock advances the position while playing and rolls into the next track at the end.\n  useAnimationFrame((_, delta) => {\n    const state = live.current;\n    if (!state.playing || pullGesture.current || scrubbing.current) return;\n    const next = progress.get() + delta / 1000 / state.duration;\n    if (next < 1) { progress.set(next); return; }\n    const following = (state.index + 1) % state.count;\n    progress.set(0);\n    setDirection(1);\n    setOwnIndex(following);\n    onIndexChange?.(following);\n  });\n\n  // Focus follows the morph: into the full player on open, back to the bar on close.\n  useEffect(() => {\n    if (firstRender.current) { firstRender.current = false; return; }\n    (expanded ? collapseRef : expandRef).current?.focus({ preventScroll: true });\n  }, [expanded]);\n\n  function onPullDown(event: ReactPointerEvent<HTMLDivElement>) {\n    if (pullGesture.current || event.button !== 0) return;\n    event.currentTarget.setPointerCapture(event.pointerId);\n    pull.stop();\n    pullGesture.current = { pointer: event.pointerId, y: event.clientY, lastY: event.clientY, lastT: event.timeStamp, velocity: 0 };\n  }\n  function onPullMove(event: ReactPointerEvent<HTMLDivElement>) {\n    const state = pullGesture.current;\n    if (!state || state.pointer !== event.pointerId) return;\n    const dy = event.clientY - state.y;\n    // Down follows the finger with light resistance; up barely moves.\n    pull.set(dy > 0 ? dy * .6 : rubberband(dy, 200, .2));\n    state.velocity = (event.clientY - state.lastY) / Math.max(1, event.timeStamp - state.lastT);\n    state.lastY = event.clientY;\n    state.lastT = event.timeStamp;\n  }\n  function onPullEnd(event: ReactPointerEvent<HTMLDivElement>) {\n    const state = pullGesture.current;\n    if (!state || state.pointer !== event.pointerId) return;\n    pullGesture.current = null;\n    // A long pull or a quick flick down closes; anything else springs back.\n    const closing = pull.get() > 70 || state.velocity > .5;\n    if (closing) setExpanded(false);\n    animate(pull, 0, motionTokens.spring.smooth);\n  }\n\n  // One spring drives every moving part of the morph, so the shell, the artwork, and the buttons arrive together.\n  // Neither direction overshoots, so the shell settles without a wobble.\n  const morph = reduced ? { duration: motionTokens.duration.fast } : motionTokens.spring.morph;\n  const artVariants = {\n    enter: (d: number) => reduced ? { opacity: 0 } : { opacity: 0, x: `${d * 24}%`, scale: .96, filter: `blur(${motionTokens.blur.soft}px)` },\n    center: { opacity: 1, x: \"0%\", scale: 1, filter: \"blur(0px)\" },\n    exit: (d: number) => reduced ? { opacity: 0 } : { opacity: 0, x: `${d * -24}%`, scale: .96, filter: `blur(${motionTokens.blur.soft}px)` },\n  };\n  const PlayIcon = playing ? Pause : Play;\n  const playLabel = `${playing ? \"Pause\" : \"Play\"} ${track.title}`;\n  const textSwap: MotionProps = { initial: { opacity: 0, y: 6, filter: `blur(${motionTokens.blur.subtle}px)` }, animate: { opacity: 1, y: 0, filter: \"blur(0px)\" }, exit: { opacity: 0, y: -6, transition: { duration: motionTokens.duration.instant } }, transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } };\n  // Parts that belong to one state leave quickly, before the shell has moved far, and the new state's parts arrive once it is well on its way.\n  const appear = (delay: number, rise = 8): MotionProps => ({\n    initial: { opacity: 0, y: reduced ? 0 : rise, filter: reduced ? \"blur(0px)\" : `blur(${motionTokens.blur.subtle}px)` },\n    animate: { opacity: 1, y: 0, filter: \"blur(0px)\", transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter], delay: reduced ? 0 : delay } },\n    exit: { opacity: 0, filter: reduced ? \"blur(0px)\" : `blur(${motionTokens.blur.subtle}px)`, transition: { duration: reduced ? motionTokens.duration.instant : .1, ease: [...motionTokens.ease.exit] } },\n  });\n\n  return <MotionConfig reducedMotion=\"user\">\n    <section className={[styles.root, className].filter(Boolean).join(\" \")} aria-label={label} aria-describedby={regionId}\n      onKeyDown={event => { if (event.key === \"Escape\" && expanded) { event.stopPropagation(); setExpanded(false); } }}>\n      <p id={regionId} className={styles.srOnly} aria-live=\"polite\">{track.title} by {track.artist}, {playing ? \"playing\" : \"paused\"}</p>\n      {/* The shell animates its real height and corner radius, never a scale, so nothing inside it is squashed on the way. */}\n      <motion.div className={styles.shell} data-expanded={expanded || undefined} initial={false} animate={{ borderRadius: expanded ? 30 : 22 }} style={{ y: pull, height }} transition={morph}>\n        <div ref={innerRef} className={styles.inner}>\n          {/* The artwork is one element in both states. Its image is square and cropped by the frame, so it only ever scales evenly. */}\n          <motion.div layout className={styles.art} initial={false} animate={{ borderRadius: expanded ? 20 : 12 }} transition={morph}\n            onPointerDown={expanded ? onPullDown : undefined} onPointerMove={expanded ? onPullMove : undefined} onPointerUp={expanded ? onPullEnd : undefined} onPointerCancel={expanded ? onPullEnd : undefined}>\n            <motion.div layout className={styles.artSquare} transition={morph}>\n              <AnimatePresence initial={false} custom={direction}>\n                <motion.img key={track.id} className={styles.artImage} src={track.artwork} alt={track.artworkAlt ?? \"\"} draggable={false} decoding=\"async\"\n                  custom={direction} variants={artVariants} initial=\"enter\" animate=\"center\" exit=\"exit\" transition={{ ...motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.standard } }} />\n              </AnimatePresence>\n            </motion.div>\n            <AnimatePresence initial={false}>\n              {expanded && <motion.button key=\"collapse\" ref={collapseRef} type=\"button\" className={styles.collapse} aria-label=\"Collapse player\" aria-expanded=\"true\" onClick={() => setExpanded(false)}\n                onPointerDown={event => event.stopPropagation()} {...appear(.16, 0)}>\n                <ChevronDown size={18} strokeWidth={1.75} aria-hidden=\"true\" />\n              </motion.button>}\n            </AnimatePresence>\n          </motion.div>\n\n          <AnimatePresence initial={false} mode=\"popLayout\">\n            {expanded ? [\n              <motion.div key=\"info\" className={styles.info} {...appear(.08, 12)}>\n                <AnimatePresence initial={false} mode=\"popLayout\">\n                  <motion.div key={track.id} className={styles.infoText} {...textSwap}>\n                    <h3 className={styles.titleLarge}>{track.title}</h3>\n                    <p className={styles.artistLarge}>{track.artist}</p>\n                  </motion.div>\n                </AnimatePresence>\n              </motion.div>,\n              <motion.div key=\"wave\" className={styles.waveArea} {...appear(.12, 14)}>\n                <Waveform key={track.id} track={track} progress={progress} onScrub={active => { scrubbing.current = active; }}\n                  onSeek={value => { progress.set(value); onSeek?.(value * track.duration); }} />\n              </motion.div>,\n              <motion.button key=\"prev\" type=\"button\" className={styles.prev} aria-label=\"Previous track\" onClick={() => go(-1)} {...appear(.14, 10)}>\n                <SkipBack size={20} strokeWidth={1.75} fill=\"currentColor\" aria-hidden=\"true\" />\n              </motion.button>,\n            ] : [\n              <motion.button key=\"main\" ref={expandRef} type=\"button\" className={styles.miniMain} aria-label={`Expand player, ${track.title} by ${track.artist}`} aria-expanded=\"false\" onClick={() => setExpanded(true)} {...appear(.1, 4)}>\n                <AnimatePresence initial={false} mode=\"popLayout\">\n                  <motion.span key={track.id} className={styles.miniText} {...textSwap}>\n                    <span className={styles.miniTitle}>{track.title}</span>\n                    <span className={styles.miniArtist}>{track.artist}</span>\n                  </motion.span>\n                </AnimatePresence>\n              </motion.button>,\n              <motion.span key=\"levels\" className={styles.levelsArea} {...appear(.14, 0)}><NowPlayingLevels playing={playing} /></motion.span>,\n              <motion.span key=\"progress\" className={styles.miniProgressTrack} aria-hidden=\"true\" {...appear(.16, 0)}>\n                <motion.span className={styles.miniProgress} style={{ scaleX: progress }} />\n              </motion.span>,\n            ]}\n          </AnimatePresence>\n\n          {/* Play and next travel between the bar and the transport as themselves, so there is never a second copy to fade. */}\n          <motion.button layout type=\"button\" className={styles.play} aria-label={playLabel} onClick={() => setPlaying(!playing)} transition={morph}>\n            <PlayIconSwap icon={PlayIcon} playing={playing} size={expanded ? 24 : 18} />\n          </motion.button>\n          <motion.button layout type=\"button\" className={styles.next} aria-label=\"Next track\" onClick={() => go(1)} transition={morph}>\n            <SkipForward size={expanded ? 20 : 18} strokeWidth={1.75} fill=\"currentColor\" aria-hidden=\"true\" />\n          </motion.button>\n        </div>\n      </motion.div>\n    </section>\n  </MotionConfig>;\n}\n\nfunction PlayIconSwap({ icon: Icon, playing, size }: { icon: typeof Play; playing: boolean; size: number }) {\n  return <span className={styles.playGlyph} style={{ width: size, height: size }}>\n    <AnimatePresence initial={false}>\n      <motion.span key={playing ? \"pause\" : \"play\"} className={styles.playPhase} data-icon={playing ? \"pause\" : \"play\"}\n        initial={{ opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, filter: \"blur(0px)\" }}\n        exit={{ opacity: 0, scale: .6, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant } }} transition={motionTokens.spring.snappy}>\n        <Icon size={size} strokeWidth={1.75} fill=\"currentColor\" aria-hidden=\"true\" />\n      </motion.span>\n    </AnimatePresence>\n  </span>;\n}\n\nexport default NowPlaying;\n"
+    },
+    {
+      "path": "registry/components/now-playing/now-playing.module.css",
+      "content": "/* The root reserves the full player's height, so growing from the bar never pushes anything around it. */\n.root { position: relative; display: grid; width: 100%; height: 26rem; place-items: center; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); -webkit-tap-highlight-color: transparent; }\n\n.shell { position: relative; width: min(100%, 21rem); box-sizing: border-box; overflow: hidden; border: 1px solid var(--border); background: var(--surface-raised); box-shadow: var(--shadow-floating); will-change: height; }\n\n/* One grid for both states. The artwork, play, and next buttons keep their identity and move between areas; everything else\n   belongs to one state and fades in or out in place. */\n.inner { position: relative; display: grid; align-items: center; padding: 10px; grid-template-columns: 44px minmax(0, 1fr) auto auto auto; grid-template-areas: \"art main levels play next\"; column-gap: 10px; }\n.shell[data-expanded] .inner { align-items: stretch; padding: 12px 12px 14px; row-gap: 12px; column-gap: 0; grid-template-columns: minmax(0, 1fr) 44px 28px 52px 28px 44px minmax(0, 1fr); grid-template-areas: \"art art art art art art art\" \"info info info info info info info\" \"wave wave wave wave wave wave wave\" \". prev . play . next .\"; }\n\n.art { position: relative; grid-area: art; width: 44px; height: 44px; overflow: hidden; background: var(--surface-muted); isolation: isolate; }\n.shell[data-expanded] .art { width: 100%; height: 12rem; cursor: grab; touch-action: none; }\n.shell[data-expanded] .art:active { cursor: grabbing; }\n/* A square as wide as the frame, centred and cropped by it, so the artwork scales evenly as the frame changes shape. */\n.artSquare { position: absolute; top: 50%; left: 0; width: 100%; aspect-ratio: 1; translate: 0 -50%; }\n.artImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }\n\n/* Mini bar */\n.miniMain { grid-area: main; display: block; min-width: 0; height: 44px; padding: 0 2px; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; letter-spacing: inherit; text-align: left; }\n.miniText { display: grid; height: 100%; align-content: center; }\n.miniTitle, .miniArtist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.miniTitle { font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); }\n.miniArtist { color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); }\n.levelsArea { grid-area: levels; display: inline-flex; margin-right: 4px; }\n.miniProgressTrack { position: absolute; right: 18px; bottom: 0; left: 18px; height: 2px; }\n.miniProgress { position: absolute; inset: 0; border-radius: 1px; background: var(--foreground); transform-origin: 0 50%; }\n\n/* Play and next: the same buttons in both states. Size and fill change with the state; the colours cross on a transition. */\n.play, .next, .prev { display: grid; place-items: center; align-self: center; justify-self: center; padding: 0; border: 0; border-radius: var(--radius-pill); cursor: pointer; transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard); }\n.play { grid-area: play; width: 40px; height: 40px; background: var(--surface-muted); color: var(--foreground); }\n.shell[data-expanded] .play { width: 52px; height: 52px; background: var(--foreground); color: var(--background); }\n.next, .prev { width: 40px; height: 40px; background: transparent; color: var(--foreground); }\n.next { grid-area: next; }\n.prev { grid-area: prev; }\n.shell[data-expanded] .next, .shell[data-expanded] .prev { width: 44px; height: 44px; }\n.play:active, .next:active, .prev:active { background: color-mix(in oklab, var(--foreground) 10%, transparent); }\n.shell[data-expanded] .play:active { background: color-mix(in oklab, var(--foreground) 86%, var(--background)); }\n@media (hover: hover) and (pointer: fine) { .next:hover, .prev:hover { background: var(--surface-muted); } }\n\n/* Full player */\n.collapse { position: absolute; z-index: 1; top: 10px; right: 10px; display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: oklch(15% 0 0 / .42); color: oklch(98% 0 0); cursor: pointer; -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%); transition: background-color var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }\n.collapse:active { scale: .94; }\n@media (hover: hover) and (pointer: fine) { .collapse:hover { background: oklch(15% 0 0 / .56); } }\n@media (prefers-reduced-transparency: reduce) { .collapse { background: oklch(15% 0 0 / .8); backdrop-filter: none; } }\n\n.waveArea { grid-area: wave; min-width: 0; padding: 0 4px; }\n.info { grid-area: info; display: grid; min-width: 0; min-height: 46px; padding: 0 4px; }\n.infoText { display: grid; grid-area: 1 / 1; }\n.titleLarge { margin: 0; overflow: hidden; font-size: var(--text-lg); font-weight: 500; letter-spacing: var(--tracking-body); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }\n.artistLarge { margin: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }\n\n.scrubber { display: grid; gap: 6px; }\n.wave { position: relative; height: 36px; cursor: ew-resize; touch-action: pan-y; user-select: none; }\n.bars { position: absolute; inset: 0; display: flex; align-items: center; gap: 2px; pointer-events: none; }\n.bars > span { flex: 1; min-height: 3px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 16%, transparent); }\n.bars[data-played] > span { background: var(--foreground); }\n.times { display: flex; justify-content: space-between; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }\n\n.playGlyph { display: inline-grid; place-items: center; }\n.playPhase { grid-area: 1 / 1; display: grid; place-items: center; }\n/* The play triangle's visual weight sits left of its box; nudge it to the optical centre of the round button. */\n.playPhase[data-icon=\"play\"] { translate: 6% 0; }\n\n/* Level bars rest low while paused and move out of step while playing. */\n.levels { display: inline-flex; height: 14px; align-items: flex-end; gap: 2px; }\n.levels > span { width: 3px; height: 100%; border-radius: 1px; background: currentColor; transform: scaleY(.3); transform-origin: 50% 100%; transition: transform var(--duration-standard) var(--ease-standard); }\n/* Paused, the bars rest at uneven heights and dim, so they read as a level meter rather than a menu of three dots. */\n.levels { opacity: .55; transition: opacity var(--duration-standard) var(--ease-standard); }\n.levels[data-playing] { opacity: 1; }\n.levels > span:nth-child(2) { transform: scaleY(.6); }\n.levels > span:nth-child(3) { transform: scaleY(.42); }\n.levels[data-playing] > span { animation: level .9s ease-in-out infinite alternate; } /* motion: level meter loop while playing */\n.levels[data-playing] > span:nth-child(2) { animation-duration: .64s; animation-delay: -.3s; }\n.levels[data-playing] > span:nth-child(3) { animation-duration: 1.1s; animation-delay: -.5s; }\n@keyframes level { from { transform: scaleY(.25); } to { transform: scaleY(1); } }\n\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n@media (max-width: 360px) { .inner { column-gap: 6px; } .shell:not([data-expanded]) .next { display: none; } .shell:not([data-expanded]) .inner { grid-template-columns: 44px minmax(0, 1fr) auto auto; grid-template-areas: \"art main levels play\"; } }\n@media (prefers-reduced-motion: reduce) {\n  .levels[data-playing] > span { animation: none; transform: scaleY(.7); }\n  .levels[data-playing] > span:nth-child(2) { transform: scaleY(1); }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Media that keeps playing while people browse, such as music, podcasts, or audio lessons.",
+    "A mini player bar that expands into a full player with artwork and a scrubber."
+  ],
+  "whenNotToUse": [
+    "Use bottom-sheet or dialog for a one-off overlay that is not a player.",
+    "Use voice-recorder for recording and playing back short voice notes.",
+    "Use slider for a plain seek bar without the player chrome."
+  ],
+  "responsive": [
+    "The shell is min(100%, 21rem) wide; below 360px viewport width the mini bar hides the next button to fit.",
+    "The expanded artwork uses touch-action none for the pull-down gesture, while the waveform keeps pan-y so the page still scrolls."
+  ],
+  "performance": [
+    "Playback is an internal useAnimationFrame clock that ticks every frame; it returns early while paused but the frame callback stays registered.",
+    "The waveform is 54 bars and one ResizeObserver; wire a real audio element through the callbacks rather than the internal clock for long sessions."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "NowPlaying",
+        "description": "A compact player that grows from a mini bar into a full player in one continuous morph, with a waveform scrubber and artwork that slides in the direction you skip.",
+        "props": [
+          {
+            "name": "tracks",
+            "type": "{ id: string; title: string; artist: string; duration: number; artwork: string; artworkAlt?: string }[]",
+            "required": true,
+            "description": "The queue. duration is in seconds."
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "description": "Controlled position in the queue."
+          },
+          {
+            "name": "defaultIndex",
+            "type": "number",
+            "default": "0",
+            "description": "Initial position when uncontrolled."
+          },
+          {
+            "name": "onIndexChange",
+            "type": "(index: number) => void",
+            "description": "Called when the track changes by skip or when a track ends. The queue wraps at both ends."
+          },
+          {
+            "name": "playing",
+            "type": "boolean",
+            "description": "Controlled playback state."
+          },
+          {
+            "name": "defaultPlaying",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial playback state when uncontrolled."
+          },
+          {
+            "name": "onPlayingChange",
+            "type": "(playing: boolean) => void",
+            "description": "Called on play and pause."
+          },
+          {
+            "name": "currentTime",
+            "type": "number",
+            "description": "Position in seconds from real audio, such as audio.currentTime on timeupdate. The built-in clock keeps the waveform moving between updates, and each new value corrects it. Ignored while the waveform is being dragged."
+          },
+          {
+            "name": "onSeek",
+            "type": "(seconds: number) => void",
+            "description": "Called with the new position in seconds when a waveform drag ends, on each keyboard seek, and when Previous restarts the track. Set audio.currentTime here."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Starts as the full player."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Now playing\"",
+            "description": "Accessible name of the player section."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      },
+      {
+        "name": "NowPlayingLevels",
+        "description": "Three small level bars that dance while a track plays and rest while paused.",
+        "props": [
+          {
+            "name": "playing",
+            "type": "boolean",
+            "required": true,
+            "description": "Bars move only while true."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the bars."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useRef, useState } from \"react\";\nimport { NowPlaying } from \"@/components/arc/now-playing/now-playing\";\n\nconst tracks = [\n  { id: \"1\", title: \"Night Drive\", artist: \"Arc Ensemble\", duration: 212, artwork: \"/covers/night-drive.jpg\", src: \"/audio/night-drive.mp3\" },\n  { id: \"2\", title: \"Low Tide\", artist: \"Harbor\", duration: 185, artwork: \"/covers/low-tide.jpg\", src: \"/audio/low-tide.mp3\" },\n];\n\nexport function Player() {\n  const audio = useRef<HTMLAudioElement>(null);\n  const [index, setIndex] = useState(0);\n  const [playing, setPlaying] = useState(false);\n  const [time, setTime] = useState(0);\n\n  return (\n    <>\n      <audio ref={audio} src={tracks[index].src} autoPlay={playing} onTimeUpdate={event => setTime(event.currentTarget.currentTime)} />\n      <NowPlaying\n        tracks={tracks}\n        index={index}\n        onIndexChange={setIndex}\n        playing={playing}\n        onPlayingChange={next => { setPlaying(next); if (next) audio.current?.play(); else audio.current?.pause(); }}\n        currentTime={time}\n        onSeek={seconds => { if (audio.current) audio.current.currentTime = seconds; }}\n      />\n    </>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Expands or collapses the player and activates play, pause, and skip."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight / ArrowUp / ArrowDown",
+        "description": "On the waveform, seeks 5 seconds back or forward."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "On the waveform, seeks 30 seconds."
+      },
+      {
+        "keys": "Home / End",
+        "description": "On the waveform, jumps to the start or end."
+      },
+      {
+        "keys": "Escape",
+        "description": "Collapses the full player."
+      }
+    ],
+    "accessibility": [
+      "The waveform is a slider with aria-valuetext such as \"1:05 of 3:32\".",
+      "Expand and collapse buttons report aria-expanded. Focus moves to the collapse button on open and back to the mini bar on close.",
+      "Previous restarts the current track when more than 3 seconds have played, and skips back otherwise. A restart calls onSeek(0).",
+      "The current track and play state are announced in a polite live region; artwork is decorative unless artworkAlt is set."
+    ],
+    "motion": [
+      "The mini bar morphs into the full player with shared layout while the shell height springs to fit. In the full player, pulling the artwork down more than 70px or flicking it closes the player; an upward pull rubber-bands.",
+      "Artwork slides and blurs in the direction you skip; the waveform stretches under a scrub and level bars dance while playing.",
+      "MotionConfig follows the user's reduced motion setting, replacing travel with short fades; the level bars hold still."
+    ],
+    "aiNotes": [
+      "Choose it for media that keeps playing while people browse. For a one-off overlay use bottom-sheet or dialog.",
+      "Playback runs on an internal clock, so it works without audio; wire onPlayingChange and onIndexChange to a real audio element when needed."
+    ],
+    "related": [
+      "bottom-sheet",
+      "cover-flow",
+      "slider",
+      "voice-recorder"
+    ],
+    "whenToUse": [
+      "Media that keeps playing while people browse, such as music, podcasts, or audio lessons.",
+      "A mini player bar that expands into a full player with artwork and a scrubber."
+    ],
+    "whenNotToUse": [
+      "Use bottom-sheet or dialog for a one-off overlay that is not a player.",
+      "Use voice-recorder for recording and playing back short voice notes.",
+      "Use slider for a plain seek bar without the player chrome."
+    ],
+    "responsive": [
+      "The shell is min(100%, 21rem) wide; below 360px viewport width the mini bar hides the next button to fit.",
+      "The expanded artwork uses touch-action none for the pull-down gesture, while the waveform keeps pan-y so the page still scrolls."
+    ],
+    "performance": [
+      "Playback is an internal useAnimationFrame clock that ticks every frame; it returns early while paused but the frame callback stays registered.",
+      "The waveform is 54 bars and one ResizeObserver; wire a real audio element through the callbacks rather than the internal clock for long sessions."
+    ],
+    "keywords": [
+      "react music player",
+      "now playing bar",
+      "mini player",
+      "audio player component",
+      "spotify style player",
+      "waveform scrubber"
+    ]
+  }
+}

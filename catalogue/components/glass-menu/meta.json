@@ -1,0 +1,31 @@
+{
+  "id": "glass-menu",
+  "kind": "component",
+  "name": "Glass menu",
+  "description": "A glass action menu whose trigger morphs into the panel, with a highlight pill that glides between rows, one in-place submenu, and full keyboard support.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "glass",
+    "menu",
+    "new"
+  ],
+  "keywords": [
+    "glass menu",
+    "dropdown",
+    "context menu",
+    "action menu",
+    "liquid glass",
+    "frosted",
+    "shared layout",
+    "morph",
+    "submenu"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/glass-menu",
+  "markdown": "https://uiarc.dev/components/glass-menu/markdown",
+  "registry": "https://uiarc.dev/r/pro/glass-menu.json",
+  "install": "npx shadcn@latest add @uiarc-pro/glass-menu"
+}

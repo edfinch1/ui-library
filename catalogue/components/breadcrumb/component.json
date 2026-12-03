@@ -1,0 +1,126 @@
+{
+  "id": "breadcrumb",
+  "kind": "component",
+  "name": "Breadcrumb",
+  "description": "Show where a page sits in a hierarchy.",
+  "category": "Disclosure",
+  "tags": [
+    "navigation",
+    "wayfinding"
+  ],
+  "keywords": [
+    "react breadcrumb",
+    "breadcrumb navigation",
+    "animated breadcrumb",
+    "page path",
+    "nextjs breadcrumb",
+    "hierarchy navigation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/breadcrumb",
+  "markdown": "https://uiarc.dev/components/breadcrumb/markdown",
+  "registry": "https://uiarc.dev/r/breadcrumb.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/breadcrumb.json",
+  "installNote": null,
+  "whenToUse": [
+    "Showing where a page sits in a hierarchy, such as Workspace, Settings, Billing.",
+    "Client-side paths like a file browser, where crumbs call onClick instead of navigating.",
+    "Paths that grow as people drill in, where new crumbs should slide in."
+  ],
+  "whenNotToUse": [
+    "Use tree-view when people need to browse the whole hierarchy.",
+    "Use tabs for switching between sibling views.",
+    "Use pagination for moving through pages of a list."
+  ],
+  "responsive": [
+    "The list wraps onto new lines on narrow screens; individual crumbs never wrap internally.",
+    "It does not truncate or collapse long paths, so keep labels short or shorten the path on mobile yourself."
+  ],
+  "performance": [
+    "Crumbs use layout position animation only when the path changes; static paths do not animate."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Breadcrumb",
+        "description": "A path of links where the last item is the current page. Crumbs added later slide in.",
+        "props": [
+          {
+            "name": "items",
+            "type": "{ label: string; href?: string; onClick?: (event: MouseEvent<HTMLElement>) => void }[]",
+            "required": true,
+            "description": "Path from root to current page. Items with href render a plain a, or the link component set with ArcProvider (such as next/link or a locale-aware Link); items with only onClick render buttons."
+          },
+          {
+            "name": "ariaLabel",
+            "type": "string",
+            "default": "\"Breadcrumb\"",
+            "description": "Label for the nav landmark."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Breadcrumb } from \"@/components/arc/breadcrumb/breadcrumb\";\n\nexport function SettingsPath() {\n  return (\n    <Breadcrumb\n      items={[\n        { label: \"Workspace\", href: \"/\" },\n        { label: \"Settings\", href: \"/settings\" },\n        { label: \"Billing\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves between crumb links and buttons."
+      },
+      {
+        "keys": "Enter",
+        "description": "Follows the focused crumb."
+      }
+    ],
+    "accessibility": [
+      "Renders a nav landmark with an ordered list.",
+      "The last item is a span with aria-current=\"page\" and is never a link.",
+      "Chevron separators are aria-hidden."
+    ],
+    "motion": [
+      "Crumbs present on first render stay still; new crumbs slide in 8px from the left out of a blur while siblings shift on a smooth spring.",
+      "Reduced motion adds and removes crumbs without movement."
+    ],
+    "aiNotes": [
+      "Use for hierarchical page location. For client-side paths such as a file browser, pass onClick without href.",
+      "Links are plain anchors by default. For client-side navigation, wrap the app once in ArcProvider from @/components/arc/lib/arc-provider with your router's Link: <ArcProvider link={Link}>.",
+      "Keep labels short; the component does not truncate or collapse long paths."
+    ],
+    "related": [
+      "tree-view",
+      "pagination",
+      "tabs"
+    ],
+    "whenToUse": [
+      "Showing where a page sits in a hierarchy, such as Workspace, Settings, Billing.",
+      "Client-side paths like a file browser, where crumbs call onClick instead of navigating.",
+      "Paths that grow as people drill in, where new crumbs should slide in."
+    ],
+    "whenNotToUse": [
+      "Use tree-view when people need to browse the whole hierarchy.",
+      "Use tabs for switching between sibling views.",
+      "Use pagination for moving through pages of a list."
+    ],
+    "responsive": [
+      "The list wraps onto new lines on narrow screens; individual crumbs never wrap internally.",
+      "It does not truncate or collapse long paths, so keep labels short or shorten the path on mobile yourself."
+    ],
+    "performance": [
+      "Crumbs use layout position animation only when the path changes; static paths do not animate."
+    ],
+    "keywords": [
+      "react breadcrumb",
+      "breadcrumb navigation",
+      "animated breadcrumb",
+      "page path",
+      "nextjs breadcrumb",
+      "hierarchy navigation"
+    ]
+  }
+}

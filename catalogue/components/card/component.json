@@ -1,0 +1,193 @@
+{
+  "id": "card",
+  "kind": "component",
+  "name": "Card",
+  "description": "A contained group of related content and actions.",
+  "category": "Data",
+  "tags": [
+    "surface",
+    "layout"
+  ],
+  "keywords": [
+    "react card",
+    "card component",
+    "card with image",
+    "expand card to modal",
+    "quick look card",
+    "shared layout card",
+    "project card"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/card",
+  "markdown": "https://uiarc.dev/components/card/markdown",
+  "registry": "https://uiarc.dev/r/card.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/card.json",
+  "installNote": null,
+  "whenToUse": [
+    "Browsable items in a grid, such as projects, listings, or posts.",
+    "Items that should open into a larger quick look dialog without leaving the page, via details.",
+    "Content with media, an owner byline, and a status line that updates in place."
+  ],
+  "whenNotToUse": [
+    "Use expandable-card for inline disclosure without a dialog.",
+    "Use stat-card or metric-card for numbers.",
+    "Use dialog when the content has no card to grow from."
+  ],
+  "responsive": [
+    "The card fills its grid cell with min-width 0; the quick look panel is min(30rem, 100vw minus a gutter) wide and capped at the viewport height.",
+    "Hover lift and media zoom run only for a mouse; touch and pen never lift."
+  ],
+  "performance": [
+    "The quick look shares layout ids with the card, so the morph animates several elements; the dialog mounts only while open.",
+    "The overlay uses a 7px backdrop blur, which can cost frames on low-end devices over busy pages."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Card",
+        "description": "A content card with optional media, byline, and action that can grow into a quick look dialog.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Card heading. Becomes the dialog trigger when details is set."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Supporting line under the title."
+          },
+          {
+            "name": "media",
+            "type": "ReactNode",
+            "description": "Image or visual at the top. Zooms slightly on hover."
+          },
+          {
+            "name": "action",
+            "type": "ReactNode",
+            "description": "Trailing footer control, such as a button."
+          },
+          {
+            "name": "avatar",
+            "type": "ReactNode",
+            "description": "Small leading visual in the footer, such as the owner's avatar."
+          },
+          {
+            "name": "meta",
+            "type": "ReactNode",
+            "description": "Who the card belongs to, shown in the byline."
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "Short status under the meta, such as \"Updated 2 hours ago\". Changes roll in word by word and are announced politely."
+          },
+          {
+            "name": "details",
+            "type": "ReactNode",
+            "description": "Quick look content. When set, the card opens into a larger Radix dialog."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled quick look state."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial quick look state when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the quick look opens or closes."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Extra body content between the description and footer."
+          },
+          {
+            "name": "...props",
+            "type": "HTMLAttributes<HTMLElement>",
+            "description": "Forwarded to the root article."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Card } from \"@/components/arc/card/card\";\nimport { Avatar } from \"@/components/arc/avatar/avatar\";\n\nexport function ProjectCard() {\n  return (\n    <Card\n      title=\"Harbour redesign\"\n      description=\"New booking flow and room pages.\"\n      media={<img src=\"/harbour.jpg\" alt=\"\" />}\n      avatar={<Avatar name=\"Maya Chen\" size=\"sm\" />}\n      meta=\"Maya Chen\"\n      status=\"Updated 2 hours ago\"\n      details={<p>Scope, milestones, and open questions.</p>}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "@radix-ui/react-dialog",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "On the title, opens the quick look when details is set."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the quick look and returns focus to the title."
+      },
+      {
+        "keys": "Tab",
+        "description": "Stays trapped inside the open quick look."
+      }
+    ],
+    "accessibility": [
+      "Renders an article with an h3 title; the quick look uses Radix Dialog with the title and description wired as its label and description.",
+      "Only the title becomes a button, so nested actions stay separately focusable.",
+      "Status changes are read through a role=\"status\" region.",
+      "Give media images alt text or an empty alt when decorative, and an aria-label to icon-only actions."
+    ],
+    "motion": [
+      "Hover lifts the card 2px and slowly zooms the media.",
+      "The quick look shares layout ids with the card, so surface, photo, title, and byline travel on one spring; details fade in after.",
+      "Reduced motion drops the lift, zoom, and morph, and the dialog simply fades."
+    ],
+    "aiNotes": [
+      "Use for browsable items in a grid: projects, listings, posts. Use expandable-card for inline disclosure without a dialog, and stat-card or metric-card for numbers.",
+      "Add details only when there is real extra content; without it the card is a static article.",
+      "Keep status short and change it in place to get the rolling update."
+    ],
+    "related": [
+      "expandable-card",
+      "dialog",
+      "avatar",
+      "photo-grid"
+    ],
+    "whenToUse": [
+      "Browsable items in a grid, such as projects, listings, or posts.",
+      "Items that should open into a larger quick look dialog without leaving the page, via details.",
+      "Content with media, an owner byline, and a status line that updates in place."
+    ],
+    "whenNotToUse": [
+      "Use expandable-card for inline disclosure without a dialog.",
+      "Use stat-card or metric-card for numbers.",
+      "Use dialog when the content has no card to grow from."
+    ],
+    "responsive": [
+      "The card fills its grid cell with min-width 0; the quick look panel is min(30rem, 100vw minus a gutter) wide and capped at the viewport height.",
+      "Hover lift and media zoom run only for a mouse; touch and pen never lift."
+    ],
+    "performance": [
+      "The quick look shares layout ids with the card, so the morph animates several elements; the dialog mounts only while open.",
+      "The overlay uses a 7px backdrop blur, which can cost frames on low-end devices over busy pages."
+    ],
+    "keywords": [
+      "react card",
+      "card component",
+      "card with image",
+      "expand card to modal",
+      "quick look card",
+      "shared layout card",
+      "project card"
+    ]
+  }
+}

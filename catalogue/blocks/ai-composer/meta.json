@@ -1,0 +1,41 @@
+{
+  "id": "ai-composer",
+  "kind": "block",
+  "name": "AI composer",
+  "description": "The prompt box at the bottom of an AI app: files upload in place, / opens commands, @ inserts mentions, a model and effort menu sits in the toolbar, and the send button turns into a stop control ringed by the reply's progress.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "tooltip",
+    "text shimmer",
+    "copy button",
+    "dropdown menu"
+  ],
+  "keywords": [
+    "ai composer",
+    "chat input",
+    "prompt box",
+    "chat composer",
+    "message input",
+    "send button",
+    "stop generating",
+    "attachments",
+    "file upload",
+    "slash commands",
+    "mentions",
+    "model picker",
+    "effort",
+    "dictation",
+    "streaming",
+    "claude",
+    "assistant"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-composer",
+  "markdown": "https://uiarc.dev/components/blocks/ai-composer/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-composer.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-composer"
+}

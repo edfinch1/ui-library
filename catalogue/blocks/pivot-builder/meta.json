@@ -1,0 +1,36 @@
+{
+  "id": "pivot-builder",
+  "kind": "block",
+  "name": "Pivot builder",
+  "description": "A pivot table builder where you drag dimensions and measures into Rows, Columns, Values and Filters wells, with a live preview while you hover, per value aggregation, subtotals, a grand total, heat shading, collapsible row groups, swap and CSV export.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "empty state"
+  ],
+  "keywords": [
+    "pivot table",
+    "pivot",
+    "crosstab",
+    "olap",
+    "aggregation",
+    "group by",
+    "subtotal",
+    "grand total",
+    "heatmap",
+    "drag and drop",
+    "report builder",
+    "analytics",
+    "csv export",
+    "spreadsheet"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/pivot-builder",
+  "markdown": "https://uiarc.dev/components/blocks/pivot-builder/markdown",
+  "registry": "https://uiarc.dev/r/pro/pivot-builder.json",
+  "install": "npx shadcn@latest add @uiarc-pro/pivot-builder"
+}

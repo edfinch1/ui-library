@@ -1,0 +1,175 @@
+{
+  "id": "stepper",
+  "kind": "component",
+  "name": "Stepper",
+  "description": "Show where a person is in a multi-step flow and what is done.",
+  "category": "Feedback",
+  "tags": [
+    "motion",
+    "product"
+  ],
+  "keywords": [
+    "react stepper",
+    "step indicator",
+    "progress steps",
+    "wizard steps",
+    "checkout steps",
+    "vertical stepper",
+    "multi step progress"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/stepper",
+  "markdown": "https://uiarc.dev/components/stepper/markdown",
+  "registry": "https://uiarc.dev/r/stepper.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/stepper.json",
+  "installNote": null,
+  "whenToUse": [
+    "Showing position in a strict multi-step flow like checkout or account setup.",
+    "Flows where people can jump back to completed steps, via onStepSelect.",
+    "Vertical timelines of steps with descriptions and error states."
+  ],
+  "whenNotToUse": [
+    "Use multi-step-form when you also want the step content, navigation, and success state.",
+    "Use onboarding-checklist for loosely ordered tasks.",
+    "Use progress when a single percentage is enough."
+  ],
+  "responsive": [
+    "Horizontal steppers switch to markers only with a caption below a 30rem container width.",
+    "Set orientation to vertical for sidebars or narrow columns where labels and descriptions should stay visible.",
+    "Labels and descriptions wrap with overflow-wrap, so long words do not overflow."
+  ],
+  "performance": [
+    "The stepper only indicates; it renders markers and text, with a ResizeObserver for the description slot height."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Stepper",
+        "description": "A horizontal or vertical steps indicator driven by the current index, with optional navigation back to completed steps.",
+        "props": [
+          {
+            "name": "steps",
+            "type": "{ id: string; label: string; description?: string; error?: string }[]",
+            "required": true,
+            "description": "Steps in order. error morphs the marker into an alert and replaces the description."
+          },
+          {
+            "name": "current",
+            "type": "number",
+            "required": true,
+            "description": "Index of the step in progress. steps.length marks the flow complete."
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "default": "\"horizontal\"",
+            "description": "Layout direction."
+          },
+          {
+            "name": "onStepSelect",
+            "type": "(index: number) => void",
+            "description": "Called with the index of a completed step when chosen. Without it the stepper is read only."
+          },
+          {
+            "name": "details",
+            "type": "\"all\" | \"current\"",
+            "default": "\"all\"",
+            "description": "\"current\" shows only the active step's description. Errors always show."
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "default": "false",
+            "description": "Markers only. Horizontal steppers switch to this below 30rem on their own."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Progress\"",
+            "description": "Accessible name for the stepper."
+          },
+          {
+            "name": "completeLabel",
+            "type": "string",
+            "default": "\"All steps complete\"",
+            "description": "Announced, and shown in the compact caption, once every step is complete."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Stepper } from \"@/components/arc/stepper/stepper\";\n\nexport function CheckoutSteps({ step, goTo }: { step: number; goTo: (index: number) => void }) {\n  return (\n    <Stepper\n      current={step}\n      onStepSelect={goTo}\n      steps={[\n        { id: \"cart\", label: \"Cart\" },\n        { id: \"shipping\", label: \"Shipping\", description: \"Address and delivery\" },\n        { id: \"payment\", label: \"Payment\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight / ArrowUp / ArrowDown",
+        "description": "With onStepSelect, moves focus between reachable steps (RTL aware)."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or the current step."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Selects a completed step."
+      }
+    ],
+    "accessibility": [
+      "Renders a labelled nav when interactive, otherwise role=\"group\"; the current step has aria-current=\"step\".",
+      "Each step appends screen-reader-only status text: Completed, Not started, or Error.",
+      "Step changes are announced in a polite live region as \"Step 2 of 4: Shipping\".",
+      "Upcoming steps are aria-disabled and removed from the tab order."
+    ],
+    "motion": [
+      "Connectors fill one after another when progress jumps several steps; the ring then grows around the new current marker.",
+      "Numbers morph into drawn checks or alerts; descriptions rise in while their slot springs to the new height.",
+      "Reduced motion applies all changes instantly."
+    ],
+    "aiNotes": [
+      "Use to show position in a strict multi-step flow such as checkout or setup. Use onboarding-checklist for loosely ordered tasks.",
+      "The stepper only indicates; render the step content yourself and drive current. Set current to steps.length when done."
+    ],
+    "related": [
+      "onboarding-checklist",
+      "progress",
+      "tabs",
+      "breadcrumb"
+    ],
+    "whenToUse": [
+      "Showing position in a strict multi-step flow like checkout or account setup.",
+      "Flows where people can jump back to completed steps, via onStepSelect.",
+      "Vertical timelines of steps with descriptions and error states."
+    ],
+    "whenNotToUse": [
+      "Use multi-step-form when you also want the step content, navigation, and success state.",
+      "Use onboarding-checklist for loosely ordered tasks.",
+      "Use progress when a single percentage is enough."
+    ],
+    "responsive": [
+      "Horizontal steppers switch to markers only with a caption below a 30rem container width.",
+      "Set orientation to vertical for sidebars or narrow columns where labels and descriptions should stay visible.",
+      "Labels and descriptions wrap with overflow-wrap, so long words do not overflow."
+    ],
+    "performance": [
+      "The stepper only indicates; it renders markers and text, with a ResizeObserver for the description slot height."
+    ],
+    "keywords": [
+      "react stepper",
+      "step indicator",
+      "progress steps",
+      "wizard steps",
+      "checkout steps",
+      "vertical stepper",
+      "multi step progress"
+    ]
+  }
+}

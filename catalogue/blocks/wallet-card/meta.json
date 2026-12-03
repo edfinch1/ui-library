@@ -1,0 +1,30 @@
+{
+  "id": "wallet-card",
+  "kind": "block",
+  "name": "Wallet card",
+  "description": "A compact account view with balance, recent activity, and focused money actions.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "input",
+    "number field"
+  ],
+  "keywords": [
+    "react wallet card",
+    "crypto wallet ui",
+    "balance card",
+    "fintech dashboard card",
+    "send money ui",
+    "account balance chart",
+    "banking app component"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/wallet-card",
+  "markdown": "https://uiarc.dev/components/blocks/wallet-card/markdown",
+  "registry": "https://uiarc.dev/r/pro/wallet-card.json",
+  "install": "npx shadcn@latest add @uiarc-pro/wallet-card"
+}

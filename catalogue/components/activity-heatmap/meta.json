@@ -1,0 +1,26 @@
+{
+  "id": "activity-heatmap",
+  "kind": "component",
+  "name": "Activity heatmap",
+  "description": "See a year of activity at a glance, one square per day.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "calendar"
+  ],
+  "keywords": [
+    "react activity heatmap",
+    "contribution graph",
+    "github calendar heatmap",
+    "calendar heatmap",
+    "streak chart",
+    "activity calendar"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/activity-heatmap",
+  "markdown": "https://uiarc.dev/components/activity-heatmap/markdown",
+  "registry": "https://uiarc.dev/r/activity-heatmap.json"
+}

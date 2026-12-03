@@ -1,0 +1,26 @@
+{
+  "id": "announcement-bar",
+  "kind": "component",
+  "name": "Announcement bar",
+  "description": "A top banner that rotates messages, counts down, and collapses smoothly when dismissed.",
+  "category": "Feedback",
+  "tags": [
+    "feedback",
+    "new"
+  ],
+  "keywords": [
+    "react announcement bar",
+    "top banner",
+    "promo banner",
+    "site notice bar",
+    "dismissible banner",
+    "rotating announcements",
+    "sale countdown banner"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/announcement-bar",
+  "markdown": "https://uiarc.dev/components/announcement-bar/markdown",
+  "registry": "https://uiarc.dev/r/announcement-bar.json"
+}

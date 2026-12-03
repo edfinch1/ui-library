@@ -1,0 +1,39 @@
+{
+  "id": "search-results",
+  "kind": "block",
+  "name": "Search results",
+  "description": "A faceted workspace search page with suggestions, facet counts that follow the query, filter chips, mixed doc, person and file results with highlighted matches, a gliding keyboard cursor and a preview pane.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "checkbox",
+    "slider",
+    "bottom sheet",
+    "filter toolbar",
+    "segmented control",
+    "empty state",
+    "button",
+    "avatar"
+  ],
+  "keywords": [
+    "search",
+    "search results",
+    "faceted search",
+    "filters",
+    "facets",
+    "highlight",
+    "keyboard navigation",
+    "skeleton",
+    "no results",
+    "workspace search",
+    "app shell"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/search-results",
+  "markdown": "https://uiarc.dev/components/blocks/search-results/markdown",
+  "registry": "https://uiarc.dev/r/pro/search-results.json",
+  "install": "npx shadcn@latest add @uiarc-pro/search-results"
+}

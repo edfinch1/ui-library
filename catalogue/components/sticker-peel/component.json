@@ -1,0 +1,231 @@
+{
+  "id": "sticker-peel",
+  "kind": "component",
+  "name": "Sticker peel",
+  "description": "Peel stickers off a surface with a real curl, move them around, and stick them back down.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "sticker peel",
+    "peel effect",
+    "sticker drag",
+    "page curl",
+    "laptop stickers",
+    "draggable stickers",
+    "react sticker",
+    "peel off animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sticker-peel",
+  "markdown": "https://uiarc.dev/components/sticker-peel/markdown",
+  "registry": "https://uiarc.dev/r/pro/sticker-peel.json",
+  "install": "npx shadcn@latest add @uiarc-pro/sticker-peel",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/sticker-peel/sticker-peel.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from \"react\";\nimport { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./sticker-peel.module.css\";\n\nexport interface StickerPlacement {\n  /** Center of the sticker across the board, from 0 to 1. */\n  x: number;\n  /** Center of the sticker down the board, from 0 to 1. */\n  y: number;\n  /** Rotation in degrees. */\n  rotate: number;\n}\n\nexport interface StickerPeelItem {\n  id: string;\n  /** Accessible name, such as \"Arc logo sticker\". */\n  label: string;\n  /** The printed face. It sits inside a die cut white border. */\n  content: ReactNode;\n  /** Starting center across the board, from 0 to 1. */\n  x: number;\n  /** Starting center down the board, from 0 to 1. */\n  y: number;\n  /** Starting rotation in degrees. */\n  rotate?: number;\n  /** Outline of the die cut. Defaults to \"rounded\". */\n  shape?: \"circle\" | \"rounded\" | \"pill\";\n}\n\n/**\n * A surface of stickers you can peel. Hovering lifts the nearest corner a few pixels; pressing and pulling folds the\n * sticker back over itself along a real fold, showing its paper backing. Pull far enough and it comes off, rises a touch,\n * and follows the hand; let go and it settles back onto the surface. Released early, it smooths itself flat.\n * Use it for profile pages, launch pages, and anywhere people collect or arrange badges.\n */\nexport interface StickerPeelProps {\n  stickers: StickerPeelItem[];\n  /** Controlled placements by sticker id. */\n  positions?: Record<string, StickerPlacement>;\n  /** Called once a sticker is stuck down somewhere new, with every placement. */\n  onPositionsChange?: (positions: Record<string, StickerPlacement>) => void;\n  /** Accessible name of the surface. Defaults to \"Stickers\". */\n  label?: string;\n  children?: ReactNode;\n  className?: string;\n  style?: CSSProperties;\n}\n\ntype Point = [number, number];\n/** Where the peel starts and the direction that points into the sticker from there. */\ntype Anchor = { point: Point; dir: Point; corner: number };\n\n/** motion: physical paper simulation driven by the pointer, so these springs keep their own values. Every spring is critically damped: the paper trails the finger a touch and settles without overshoot. */\nconst PAPER = { stiffness: 420, damping: 36, mass: .7 };\n/** A carried sticker glides into the hand the moment it comes free. */\nconst FOLLOW = { stiffness: 380, damping: 40, mass: .9 };\nconst TURN = { stiffness: 300, damping: 36 };\n/** Lifting off and settling back use the shared standard curve: up on the standard duration, down a touch quicker. */\nconst LIFT = { duration: motionTokens.duration.standard, ease: motionTokens.ease.standard };\nconst SETTLE = { duration: motionTokens.duration.exit, ease: motionTokens.ease.standard };\n/** The pull may lean this far from straight into the sticker, so a sideways drag never folds half of it over. */\nconst MAX_LEAN = 35 * Math.PI / 180;\n/** Fast pulls come off sooner, the way a quick tug releases a sticker. */\nconst FLICK_SPEED = 1100;\n\nconst subscribe = () => () => {};\nfunction useReducedFlag() {\n  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\n/** Keeps the part of a polygon where side(point) is zero or more. */\nfunction clip(polygon: Point[], side: (point: Point) => number): Point[] {\n  const out: Point[] = [];\n  for (let i = 0; i < polygon.length; i++) {\n    const a = polygon[i], b = polygon[(i + 1) % polygon.length];\n    const sa = side(a), sb = side(b);\n    if (sa >= 0) out.push(a);\n    if ((sa >= 0) !== (sb >= 0)) {\n      const t = sa / (sa - sb);\n      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);\n    }\n  }\n  return out;\n}\nconst polygonCss = (polygon: Point[]) => `polygon(${polygon.map(([x, y]) => `${x.toFixed(2)}px ${y.toFixed(2)}px`).join(\", \")})`;\n\n/** Signed distance to a rounded box centered at the origin. */\nfunction roundedBox(x: number, y: number, halfW: number, halfH: number, radius: number) {\n  const qx = Math.abs(x) - halfW + radius, qy = Math.abs(y) - halfH + radius;\n  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;\n}\n\nfunction cornerRadius(shape: NonNullable<StickerPeelItem[\"shape\"]>, w: number, h: number) {\n  return shape === \"rounded\" ? Math.min(18, w / 2, h / 2) : Math.min(w, h) / 2;\n}\n\n/** How far along `dir` from `from` the visible die cut begins. Corners of rounded shapes sit outside the outline. */\nfunction insetAlong(from: Point, dir: Point, w: number, h: number, radius: number) {\n  const inside = (t: number) => roundedBox(from[0] + dir[0] * t - w / 2, from[1] + dir[1] * t - h / 2, w / 2, h / 2, radius) <= 0;\n  if (inside(0)) return 0;\n  // March to the first point inside (a long thin shape can be entered and left again), then refine.\n  const limit = Math.min(w, h), step = 1;\n  let t = step;\n  while (t <= limit && !inside(t)) t += step;\n  if (t > limit) return 0;\n  let lo = t - step, hi = t;\n  for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; if (inside(mid)) hi = mid; else lo = mid; }\n  return hi;\n}\n\n/**\n * Circles peel from the point of the rim nearest the pointer. Rounded shapes and pills peel from a corner, always along\n * its diagonal, because that is how a real sticker lets go and it keeps the fold short and clean.\n */\nfunction anchorFor(shape: NonNullable<StickerPeelItem[\"shape\"]>, w: number, h: number, lx: number, ly: number): Anchor {\n  if (shape === \"circle\") {\n    let dx = lx - w / 2, dy = ly - h / 2;\n    const length = Math.hypot(dx, dy);\n    if (length < 1) { dx = .7071; dy = .7071; } else { dx /= length; dy /= length; }\n    const r = Math.min(w, h) / 2;\n    return { point: [w / 2 + dx * r, h / 2 + dy * r], dir: [-dx, -dy], corner: -1 };\n  }\n  const right = lx >= w / 2, bottom = ly >= h / 2;\n  const s = Math.SQRT1_2;\n  return { point: [right ? w : 0, bottom ? h : 0], dir: [right ? -s : s, bottom ? -s : s], corner: (right ? 1 : 0) + (bottom ? 2 : 0) };\n}\n\nfunction rubber(value: number, min: number, max: number) {\n  if (value < min) return min - (min - value) * 40 / (40 + (min - value));\n  if (value > max) return max + (value - max) * 40 / (40 + (value - max));\n  return value;\n}\n\n/** Positions a long gradient strip so its left edge lies on the fold and it runs away from it along `direction`. */\nfunction strip(node: HTMLElement, mx: number, my: number, dx: number, dy: number, reach: number, image: string) {\n  node.style.width = `${reach}px`;\n  node.style.height = `${reach * 2}px`;\n  node.style.transform = `translate(${mx}px, ${my}px) rotate(${Math.atan2(dy, dx)}rad) translateY(-50%)`;\n  node.style.backgroundImage = image;\n}\n\ninterface StickerProps {\n  item: StickerPeelItem;\n  placement: StickerPlacement;\n  board: RefObject<HTMLDivElement | null>;\n  z: number;\n  reduced: boolean;\n  describedBy: string;\n  onFront: (id: string) => void;\n  onPlace: (id: string, placement: StickerPlacement) => void;\n  announce: (message: string) => void;\n}\n\ninterface Drag {\n  id: number;\n  startX: number;\n  startY: number;\n  fromX: number;\n  fromY: number;\n  mode: \"peel\" | \"held\";\n  grabX: number;\n  grabY: number;\n  lastX: number;\n  lastY: number;\n  lastT: number;\n  pullSpeed: number;\n}\n\nfunction Sticker({ item, placement, board, z, reduced, describedBy, onFront, onPlace, announce }: StickerProps) {\n  const shape = item.shape ?? \"rounded\";\n  const rootRef = useRef<HTMLButtonElement>(null);\n  const frontRef = useRef<HTMLSpanElement>(null);\n  const flapRef = useRef<HTMLSpanElement>(null);\n  const backRef = useRef<HTMLSpanElement>(null);\n  const curlRef = useRef<HTMLSpanElement>(null);\n  const [held, setHeld] = useState(false);\n\n  // Placement is written through motion values together with the offsets, so a new placement and the offset that cancels\n  // it land in the same frame and nothing jumps.\n  const left = useMotionValue(`${placement.x * 100}%`), top = useMotionValue(`${placement.y * 100}%`);\n  const offsetX = useMotionValue(0), offsetY = useMotionValue(0);\n  const x = useSpring(offsetX, FOLLOW), y = useSpring(offsetY, FOLLOW);\n  const tilt = useMotionValue(placement.rotate);\n  const rotate = useSpring(tilt, TURN);\n  const lift = useMotionValue(0);\n  const scale = useTransform(lift, [0, 1], [1, 1.03]);\n\n  // The peel: how far the anchor point has been pulled, in the sticker's own space. Targets are set directly and the\n  // displayed peel follows on the paper spring.\n  const peelTX = useMotionValue(0), peelTY = useMotionValue(0);\n  const peelX = useSpring(peelTX, PAPER), peelY = useSpring(peelTY, PAPER);\n  const anchor = useRef<Anchor>({ point: [0, 0], dir: [Math.SQRT1_2, Math.SQRT1_2], corner: 0 });\n  const pendingAnchor = useRef<Anchor | null>(null);\n  const drag = useRef<Drag | null>(null);\n  const keyboardOrigin = useRef<{ x: number; y: number } | null>(null);\n  const committed = useRef<StickerPlacement | null>(null);\n\n  const size = () => ({ w: frontRef.current?.offsetWidth ?? 0, h: frontRef.current?.offsetHeight ?? 0 });\n  const boardSize = () => ({ W: board.current?.clientWidth ?? 0, H: board.current?.clientHeight ?? 0 });\n\n  const setPeel = (px: number, py: number, instant = false) => {\n    peelTX.set(px); peelTY.set(py);\n    if (instant || reduced) { peelX.jump(px); peelY.jump(py); }\n  };\n\n  /** A short lift that always clears the rounded corner, so the hint reads on every shape. */\n  const hintFor = (next: Anchor): Point => {\n    const { w, h } = size();\n    const gap = insetAlong(next.point, next.dir, w, h, cornerRadius(shape, w, h));\n    const length = gap * 2 + 9;\n    return [next.dir[0] * length, next.dir[1] * length];\n  };\n\n  const render = () => {\n    const front = frontRef.current, flap = flapRef.current, back = backRef.current, curl = curlRef.current;\n    if (!front || !flap || !back || !curl) return;\n    // Only ever draw a fold that points into the sticker within the allowed lean. A spring passing through an odd angle,\n    // or a peel left over from another corner, can then never produce a fold across the whole sticker.\n    const [ux, uy] = anchor.current.dir;\n    const rawX = peelX.get(), rawY = peelY.get();\n    const along = rawX * ux + rawY * uy;\n    const across = Math.max(-Math.abs(along) * Math.tan(MAX_LEAN), Math.min(Math.abs(along) * Math.tan(MAX_LEAN), rawX * -uy + rawY * ux));\n    const dx = along > 0 ? ux * along - uy * across : 0, dy = along > 0 ? uy * along + ux * across : 0;\n    const length = Math.hypot(rawX, rawY);\n    // Swap to a waiting corner only once the old one has settled flat, so the fold never jumps across the sticker.\n    if (pendingAnchor.current && length < .5) {\n      anchor.current = pendingAnchor.current;\n      pendingAnchor.current = null;\n      if (!drag.current) { const [hx, hy] = hintFor(anchor.current); setPeel(hx, hy); }\n    }\n    if (length < .5 || Math.hypot(dx, dy) < .5) {\n      front.style.clipPath = \"\";\n      flap.style.visibility = \"hidden\";\n      return;\n    }\n    const w = front.offsetWidth, h = front.offsetHeight;\n    const [ax, ay] = anchor.current.point;\n    const drawn = Math.hypot(dx, dy);\n    const nx = dx / drawn, ny = dy / drawn, mx = ax + dx / 2, my = ay + dy / 2;\n    const rect: Point[] = [[0, 0], [w, 0], [w, h], [0, h]];\n    const side = ([px, py]: Point) => (px - mx) * nx + (py - my) * ny;\n    const stuck = clip(rect, side), folded = clip(rect, point => -side(point));\n    front.style.clipPath = stuck.length > 2 ? polygonCss(stuck) : \"inset(50%)\";\n    if (folded.length < 3) { flap.style.visibility = \"hidden\"; return; }\n    flap.style.visibility = \"visible\";\n\n    // The flap is mirrored over the fold and foreshortened a touch, so it reads as paper standing off the surface.\n    const raise = Math.min(1, drawn / 80);\n    const k = 1 - raise * .06;\n    const dot = mx * nx + my * ny;\n    const a = 1 - (1 + k) * nx * nx, b = -(1 + k) * nx * ny, d = 1 - (1 + k) * ny * ny;\n    back.style.transform = `matrix(${a}, ${b}, ${b}, ${d}, ${(1 + k) * dot * nx}, ${(1 + k) * dot * ny})`;\n    back.style.clipPath = polygonCss(folded);\n\n    // A soft shadow that always falls downward on screen, whatever the sticker's angle.\n    const turn = -rotate.get() * Math.PI / 180, drop = .8 + raise * 2;\n    const sx = -Math.sin(turn) * drop, sy = Math.cos(turn) * drop;\n    flap.style.filter = `drop-shadow(${sx.toFixed(2)}px ${sy.toFixed(2)}px ${(1.5 + raise * 3).toFixed(2)}px oklch(0% 0 0 / ${(.1 + raise * .06).toFixed(3)}))`;\n\n    // One quiet tone on the backing: a little shade at the bend, fading out.\n    const diagonal = Math.hypot(w, h) * 2;\n    strip(curl, mx, my, -nx, -ny, diagonal, `linear-gradient(90deg, oklch(0% 0 0 / .07) 0px, oklch(0% 0 0 / 0) ${Math.max(6, Math.min(18, drawn * .25))}px)`);\n  };\n\n  const renderRef = useRef(render);\n  useEffect(() => { renderRef.current = render; });\n  useEffect(() => {\n    const draw = () => renderRef.current();\n    const a = peelX.on(\"change\", draw), b = peelY.on(\"change\", draw);\n    return () => { a(); b(); };\n  }, [peelX, peelY]);\n\n  // A new placement: re-base in the same frame. If it is not the one this sticker just committed, glide there.\n  const lastPlacement = useRef(placement);\n  useLayoutEffect(() => {\n    const before = lastPlacement.current;\n    lastPlacement.current = placement;\n    if (before.x === placement.x && before.y === placement.y && before.rotate === placement.rotate) return;\n    const { W, H } = boardSize();\n    const shiftX = (placement.x - before.x) * W, shiftY = (placement.y - before.y) * H;\n    left.set(`${placement.x * 100}%`); top.set(`${placement.y * 100}%`);\n    offsetX.jump(offsetX.get() - shiftX); offsetY.jump(offsetY.get() - shiftY);\n    x.jump(x.get() - shiftX); y.jump(y.get() - shiftY);\n    const mine = committed.current;\n    committed.current = null;\n    if (mine && Math.abs(mine.x - placement.x) < 1e-6 && Math.abs(mine.y - placement.y) < 1e-6) return;\n    if (drag.current || keyboardOrigin.current) return;\n    if (reduced) { offsetX.jump(0); offsetY.jump(0); x.jump(0); y.jump(0); tilt.jump(placement.rotate); rotate.jump(placement.rotate); return; }\n    offsetX.set(0); offsetY.set(0); tilt.set(placement.rotate);\n  });\n\n  const toLocal = (clientX: number, clientY: number): Point => {\n    const rect = rootRef.current!.getBoundingClientRect();\n    const { w, h } = size();\n    const angle = -rotate.get() * Math.PI / 180, scaleNow = scale.get() || 1;\n    const vx = (clientX - (rect.left + rect.width / 2)) / scaleNow, vy = (clientY - (rect.top + rect.height / 2)) / scaleNow;\n    return [w / 2 + vx * Math.cos(angle) - vy * Math.sin(angle), h / 2 + vx * Math.sin(angle) + vy * Math.cos(angle)];\n  };\n  const rotateDelta = (dx: number, dy: number): Point => {\n    const angle = -rotate.get() * Math.PI / 180;\n    return [dx * Math.cos(angle) - dy * Math.sin(angle), dx * Math.sin(angle) + dy * Math.cos(angle)];\n  };\n\n  /** Offsets that keep the whole sticker, at the given angle, inside the surface. */\n  const bounds = (angle = rotate.get()) => {\n    const { w, h } = size(), { W, H } = boardSize();\n    const rad = angle * Math.PI / 180, cos = Math.abs(Math.cos(rad)), sin = Math.abs(Math.sin(rad));\n    const halfW = (w * cos + h * sin) / 2 + 4, halfH = (w * sin + h * cos) / 2 + 4;\n    const baseX = placement.x * W, baseY = placement.y * H;\n    return { minX: Math.min(0, halfW - baseX), maxX: Math.max(0, W - halfW - baseX), minY: Math.min(0, halfH - baseY), maxY: Math.max(0, H - halfH - baseY) };\n  };\n\n  const commit = (atX: number, atY: number, angle: number) => {\n    const { W, H } = boardSize();\n    if (!W || !H) return;\n    const next = { x: placement.x + atX / W, y: placement.y + atY / H, rotate: Math.round(angle * 10) / 10 };\n    committed.current = next;\n    onPlace(item.id, next);\n  };\n\n  const pickUp = () => {\n    setPeel(0, 0);\n    if (reduced) lift.jump(1); else animate(lift, 1, LIFT);\n    setHeld(true);\n  };\n\n  const stickDown = () => {\n    setHeld(false);\n    // Land where the sticker is on screen now, not where the chasing spring was heading.\n    const angle = placement.rotate;\n    const { minX, maxX, minY, maxY } = bounds(angle);\n    const atX = Math.min(maxX, Math.max(minX, x.get())), atY = Math.min(maxY, Math.max(minY, y.get()));\n    const clamped = Math.abs(atX - x.get()) + Math.abs(atY - y.get()) > .5;\n    offsetX.jump(atX); offsetY.jump(atY);\n    // Inside the surface it lands exactly where it is; pushed past an edge it slides back in.\n    if (!clamped || reduced) { x.jump(atX); y.jump(atY); }\n    if (reduced) lift.jump(0); else animate(lift, 0, SETTLE);\n    commit(atX, atY, angle);\n  };\n\n  const hover = (event: ReactPointerEvent) => {\n    if (drag.current || event.pointerType !== \"mouse\" || reduced || held || keyboardOrigin.current) return;\n    const { w, h } = size();\n    const [lx, ly] = toLocal(event.clientX, event.clientY);\n    const next = anchorFor(shape, w, h, lx, ly);\n    const current = anchor.current;\n    const lifted = Math.hypot(peelX.get(), peelY.get()) > .5;\n    if (shape !== \"circle\" && lifted && next.corner !== current.corner) {\n      // Lay the old corner down first; render() lifts the new one once it is flat.\n      pendingAnchor.current = next;\n      setPeel(0, 0);\n      return;\n    }\n    // Circles slide the lift along the rim; move it only a little at a time so it glides instead of jumping.\n    if (shape === \"circle\" && lifted) {\n      const turnBy = Math.atan2(current.dir[0] * next.dir[1] - current.dir[1] * next.dir[0], current.dir[0] * next.dir[0] + current.dir[1] * next.dir[1]);\n      if (Math.abs(turnBy) > .6) { pendingAnchor.current = next; setPeel(0, 0); return; }\n    }\n    pendingAnchor.current = null;\n    anchor.current = next;\n    if (shape === \"circle\" && lifted) {\n      // Carry the current lift around the rim so the fold stays square to the edge as it slides.\n      const now = Math.hypot(peelX.get(), peelY.get());\n      peelX.jump(next.dir[0] * now); peelY.jump(next.dir[1] * now);\n    }\n    const [hx, hy] = hintFor(next);\n    setPeel(hx, hy);\n    render();\n  };\n  const onPointerMove = (event: ReactPointerEvent) => {\n    if (drag.current) onDragMove(event); else hover(event);\n  };\n  const onPointerLeave = (event: ReactPointerEvent) => {\n    if (drag.current || event.pointerType !== \"mouse\" || held) return;\n    pendingAnchor.current = null;\n    setPeel(0, 0);\n  };\n\n  const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {\n    if (event.button > 0 || drag.current) return;\n    event.preventDefault();\n    rootRef.current?.focus({ preventScroll: true });\n    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the pointer is already gone */ }\n    onFront(item.id);\n    const { w, h } = size();\n    const [lx, ly] = toLocal(event.clientX, event.clientY);\n    pendingAnchor.current = null;\n    const lifted = Math.hypot(peelX.get(), peelY.get()) > 1.5;\n    const next = anchorFor(shape, w, h, lx, ly);\n    if (!lifted || (shape !== \"circle\" && next.corner !== anchor.current.corner)) {\n      anchor.current = next;\n      setPeel(0, 0, true);\n    }\n    // Continue from the peel on screen, so grabbing a lifting corner never snaps.\n    peelTX.set(peelX.get()); peelTY.set(peelY.get());\n    const rect = rootRef.current!.getBoundingClientRect();\n    drag.current = {\n      id: event.pointerId, startX: event.clientX, startY: event.clientY, fromX: peelX.get(), fromY: peelY.get(), mode: \"peel\",\n      grabX: event.clientX - (rect.left + rect.width / 2), grabY: event.clientY - (rect.top + rect.height / 2),\n      lastX: event.clientX, lastY: event.clientY, lastT: event.timeStamp, pullSpeed: 0,\n    };\n    if (reduced) { drag.current.mode = \"held\"; pickUp(); }\n    else {\n      const [hx, hy] = hintFor(anchor.current);\n      const now = Math.hypot(peelX.get(), peelY.get());\n      // A press alone lifts the corner a touch, so the finger feels it catch.\n      if (now < Math.hypot(hx, hy)) { peelTX.set(hx); peelTY.set(hy); drag.current.fromX = hx; drag.current.fromY = hy; }\n    }\n  };\n\n  const onDragMove = (event: ReactPointerEvent) => {\n    const state = drag.current;\n    if (!state || event.pointerId !== state.id) return;\n    const dt = Math.max(1, event.timeStamp - state.lastT);\n    const [vx, vy] = rotateDelta(event.clientX - state.lastX, event.clientY - state.lastY);\n    const [ux, uy] = anchor.current.dir;\n    state.pullSpeed = state.pullSpeed * .6 + (vx * ux + vy * uy) / dt * 1000 * .4;\n    state.lastX = event.clientX; state.lastY = event.clientY; state.lastT = event.timeStamp;\n\n    if (state.mode === \"held\") { moveHeld(event.clientX, event.clientY); return; }\n\n    const { w, h } = size();\n    const [ldx, ldy] = rotateDelta(event.clientX - state.startX, event.clientY - state.startY);\n    const rawX = state.fromX + ldx, rawY = state.fromY + ldy;\n    const along = rawX * ux + rawY * uy, across = rawX * -uy + rawY * ux;\n    const [hx, hy] = hintFor(anchor.current);\n    const minimum = Math.hypot(hx, hy);\n    // Tugging outward past the lifted edge pulls the whole sticker off.\n    if (along < minimum && Math.hypot(ldx, ldy) > 36 && ldx * ux + ldy * uy < 0) { becomeHeld(event); return; }\n    const pull = Math.max(minimum, along);\n    const lean = Math.max(-pull * Math.tan(MAX_LEAN), Math.min(pull * Math.tan(MAX_LEAN), across));\n    peelTX.set(ux * pull - uy * lean);\n    peelTY.set(uy * pull + ux * lean);\n    // Comes off once the fold passes the middle, or sooner on a quick pull.\n    const [ax, ay] = anchor.current.point;\n    const reach = Math.max(...([[0, 0], [w, 0], [w, h], [0, h]] as Point[]).map(([cx, cy]) => (cx - ax) * ux + (cy - ay) * uy));\n    // Or once the hand has clearly carried it away in any direction.\n    if (pull > reach * .95 || (pull > reach * .45 && state.pullSpeed > FLICK_SPEED) || Math.hypot(ldx, ldy) > Math.max(90, reach * 1.15)) becomeHeld(event);\n  };\n\n  const becomeHeld = (event: ReactPointerEvent) => {\n    const state = drag.current!;\n    state.mode = \"held\";\n    // Hold it by the lifted edge: that point comes back under the finger as the sticker flattens.\n    const { w, h } = size();\n    const [ax, ay] = anchor.current.point;\n    const angle = rotate.get() * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);\n    const ox = ax - w / 2, oy = ay - h / 2;\n    const edgeX = (ox * cos - oy * sin) * .8, edgeY = (ox * sin + oy * cos) * .8;\n    state.grabX = edgeX; state.grabY = edgeY;\n    pickUp();\n    announce(`${item.label} peeled off.`);\n    moveHeld(event.clientX, event.clientY);\n  };\n\n  const moveHeld = (clientX: number, clientY: number) => {\n    const state = drag.current;\n    if (!state) return;\n    const rect = board.current!.getBoundingClientRect();\n    const { W, H } = boardSize();\n    const { minX, maxX, minY, maxY } = bounds();\n    offsetX.set(rubber(clientX - state.grabX - rect.left - placement.x * W, minX, maxX));\n    offsetY.set(rubber(clientY - state.grabY - rect.top - placement.y * H, minY, maxY));\n    // Reduced motion: the sticker sits under the hand instead of trailing it on a spring.\n    if (reduced) { x.jump(offsetX.get()); y.jump(offsetY.get()); }\n  };\n\n  const release = (event: ReactPointerEvent) => {\n    const state = drag.current;\n    if (!state || event.pointerId !== state.id) return;\n    drag.current = null;\n    if (state.mode === \"held\") {\n      stickDown();\n      announce(`${item.label} stuck down.`);\n      return;\n    }\n    // Let go early and the paper smooths itself flat with one small rebound.\n    setPeel(0, 0);\n  };\n\n  const onKeyDown = (event: ReactKeyboardEvent) => {\n    const isHeld = keyboardOrigin.current !== null;\n    if (event.key === \"Enter\" || event.key === \" \") {\n      event.preventDefault();\n      if (event.repeat || drag.current) return;\n      if (!isHeld) {\n        onFront(item.id);\n        keyboardOrigin.current = { x: offsetX.get(), y: offsetY.get() };\n        pickUp();\n        announce(`${item.label} picked up. Move with the arrow keys, press Enter to stick it down, or Escape to put it back.`);\n      } else {\n        keyboardOrigin.current = null;\n        stickDown();\n        announce(`${item.label} stuck down.`);\n      }\n      return;\n    }\n    if (!isHeld) return;\n    if (event.key === \"Escape\" || event.key === \"Tab\") {\n      if (event.key === \"Escape\") {\n        event.preventDefault();\n        offsetX.set(keyboardOrigin.current!.x); offsetY.set(keyboardOrigin.current!.y);\n        if (reduced) { x.jump(offsetX.get()); y.jump(offsetY.get()); }\n      }\n      const back = event.key === \"Escape\" ? keyboardOrigin.current! : null;\n      keyboardOrigin.current = null;\n      if (back) {\n        // Put back exactly where it was: land at the origin rather than wherever the glide is.\n        setHeld(false);\n        if (reduced) lift.jump(0); else animate(lift, 0, SETTLE);\n      } else stickDown();\n      announce(back ? `${item.label} put back.` : `${item.label} stuck down.`);\n      return;\n    }\n    const step = event.shiftKey ? 40 : 10;\n    const moves: Record<string, Point> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };\n    const move = moves[event.key];\n    if (!move) return;\n    event.preventDefault();\n    const { minX, maxX, minY, maxY } = bounds();\n    offsetX.set(Math.min(maxX, Math.max(minX, offsetX.get() + move[0])));\n    offsetY.set(Math.min(maxY, Math.max(minY, offsetY.get() + move[1])));\n    if (reduced) { x.jump(offsetX.get()); y.jump(offsetY.get()); }\n  };\n\n  return <motion.button ref={rootRef} type=\"button\" className={styles.sticker} data-shape={shape} data-held={held || undefined}\n    aria-label={item.label} aria-roledescription=\"sticker\" aria-pressed={held} aria-describedby={describedBy}\n    style={{ left, top, x, y, rotate, scale, zIndex: held ? 1000 : z }}\n    onPointerEnter={hover} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}\n    onPointerDown={onPointerDown} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}\n    onKeyDown={onKeyDown} onContextMenu={event => event.preventDefault()}\n    onBlur={() => { if (keyboardOrigin.current) { keyboardOrigin.current = null; stickDown(); } }}>\n    <motion.span className={styles.liftShadow} aria-hidden=\"true\" style={{ opacity: lift }} />\n    <span ref={frontRef} className={styles.front} aria-hidden=\"true\">\n      <span className={styles.face}>{item.content}</span>\n    </span>\n    <span ref={flapRef} className={styles.flap} aria-hidden=\"true\">\n      <span ref={backRef} className={styles.back}><span ref={curlRef} className={styles.curl} /></span>\n    </span>\n  </motion.button>;\n}\n\nexport function StickerPeel({ stickers, positions, onPositionsChange, label = \"Stickers\", children, className, style }: StickerPeelProps) {\n  const reduced = useReducedFlag();\n  const uid = useId();\n  const boardRef = useRef<HTMLDivElement>(null);\n  const [local, setLocal] = useState<Record<string, StickerPlacement>>({});\n  const [order, setOrder] = useState(() => stickers.map(item => item.id));\n  const [message, setMessage] = useState(\"\");\n\n  const placements = useMemo(() => stickers.map(item => positions?.[item.id] ?? local[item.id] ?? { x: item.x, y: item.y, rotate: item.rotate ?? 0 }), [stickers, positions, local]);\n\n  const onFront = useCallback((id: string) => setOrder(list => [...list.filter(entry => entry !== id), id]), []);\n  const onPlace = (id: string, placement: StickerPlacement) => {\n    const all = Object.fromEntries(stickers.map((item, index) => [item.id, item.id === id ? placement : placements[index]]));\n    if (positions === undefined) setLocal(all);\n    onPositionsChange?.(all);\n  };\n\n  return <div ref={boardRef} className={[styles.board, className].filter(Boolean).join(\" \")} style={style} role=\"group\" aria-label={label}>\n    {children}\n    {stickers.map((item, index) => <Sticker key={item.id} item={item} placement={placements[index]} board={boardRef}\n      z={Math.max(0, order.indexOf(item.id)) + 1} reduced={reduced} describedBy={`${uid}-help`}\n      onFront={onFront} onPlace={onPlace} announce={setMessage} />)}\n    <span id={`${uid}-help`} className={styles.srOnly}>Drag to peel and move. With the keyboard, press Enter to pick up, arrow keys to move, and Enter to stick down.</span>\n    <span className={styles.srOnly} role=\"status\">{message}</span>\n  </div>;\n}\n"
+    },
+    {
+      "path": "registry/components/sticker-peel/sticker-peel.module.css",
+      "content": "/* The surface. Give it a size; stickers are placed by their center as a fraction of it. */\n.board {\n  position: relative;\n  min-height: 280px;\n  overflow: hidden;\n  overflow: clip;\n  isolation: isolate;\n  user-select: none;\n  -webkit-user-select: none;\n  -webkit-tap-highlight-color: transparent;\n}\n\n.sticker {\n  position: absolute;\n  display: block;\n  padding: 0;\n  border: 0;\n  background: none;\n  font: inherit;\n  cursor: grab;\n  touch-action: none;\n  translate: -50% -50%;\n  -webkit-touch-callout: none;\n  -webkit-tap-highlight-color: transparent;\n}\n.sticker[data-held] { cursor: grabbing; }\n\n/* The printed sticker: a white die cut border around the face. Stickers are objects, so they stay white in both themes. */\n.front {\n  position: relative;\n  display: block;\n  overflow: hidden;\n  padding: 3px;\n  background: oklch(100% 0 0);\n  box-shadow: 0 1px 2px oklch(0% 0 0 / .07);\n}\n.face { position: relative; display: block; overflow: hidden; }\n\n/* The flap is the peeled part, mirrored over the fold so its paper backing faces up. */\n.flap { position: absolute; inset: 0; z-index: 1; visibility: hidden; pointer-events: none; }\n.back {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  background: oklch(97.5% .002 85);\n  transform-origin: 0 0;\n}\n.curl { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; }\n\n.liftShadow { position: absolute; inset: 0; box-shadow: 0 10px 24px -8px oklch(0% 0 0 / .18), 0 2px 6px oklch(0% 0 0 / .06); opacity: 0; pointer-events: none; }\n\n.sticker[data-shape=\"circle\"] :is(.front, .face, .back, .liftShadow) { border-radius: 50%; }\n.sticker[data-shape=\"pill\"] :is(.front, .face, .back, .liftShadow) { border-radius: 9999px; }\n.sticker[data-shape=\"rounded\"] :is(.front, .back, .liftShadow) { border-radius: 18px; }\n.sticker[data-shape=\"rounded\"] .face { border-radius: 15px; }\n\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n/* On dark surfaces pure white glares; a softer white reads as the same paper. */\n:global(:root[data-theme=\"dark\"]) .front { background: oklch(94% 0 0); }\n:global(:root[data-theme=\"dark\"]) .back { background: oklch(91% .002 85); }\n"
+    }
+  ],
+  "whenToUse": [
+    "A personal or team page where people arrange badges, achievements, or brand stickers.",
+    "A launch or marketing moment that invites people to play with the product's marks.",
+    "A reward screen where earned stickers are placed on a surface."
+  ],
+  "whenNotToUse": [
+    "Use reorderable-list or a sortable grid when the order of items carries meaning.",
+    "Use note-stack for content people need to read and rearrange.",
+    "Avoid it on dense work screens; it is a delight surface, not an input."
+  ],
+  "responsive": [
+    "Placements are fractions of the surface, so the arrangement scales with its container and survives resizes.",
+    "Touch drags use pointer capture with touch-action none on stickers only, so the page still scrolls from the surface.",
+    "Carried stickers rubber-band at the surface edges and are clamped inside on drop, accounting for their angle."
+  ],
+  "performance": [
+    "Peel geometry is written straight to clip-path and transform on three elements per sticker from motion value events, with no React render per frame.",
+    "Body movement and lift are motion values on transform only; nothing runs per frame while stickers are at rest."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "StickerPeel",
+        "description": "A surface of stickers. Hovering lifts the nearest corner a few pixels, pulling folds the sticker back along a real fold with its backing showing, pulling far enough peels it off to carry around, and letting go settles it back down.",
+        "props": [
+          {
+            "name": "stickers",
+            "type": "StickerPeelItem[]",
+            "required": true,
+            "description": "The stickers, each with an id, label, content, starting center (x and y from 0 to 1), optional rotate in degrees, and shape."
+          },
+          {
+            "name": "positions",
+            "type": "Record<string, StickerPlacement>",
+            "description": "Controlled placements by id. Each is { x, y, rotate } with x and y from 0 to 1."
+          },
+          {
+            "name": "onPositionsChange",
+            "type": "(positions: Record<string, StickerPlacement>) => void",
+            "description": "Called once a sticker settles somewhere new, with every placement. Works with or without positions."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Stickers\"",
+            "description": "Accessible name of the surface."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Content drawn on the surface under the stickers."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the surface. Give it a size and background here."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline style on the surface."
+          }
+        ]
+      },
+      {
+        "name": "StickerPeelItem",
+        "description": "One sticker.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id, used as the key in positions."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name, such as \"Arc logo sticker\"."
+          },
+          {
+            "name": "content",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The printed face inside the white die cut border. Give it a fixed size."
+          },
+          {
+            "name": "x",
+            "type": "number",
+            "required": true,
+            "description": "Starting center across the surface, from 0 to 1."
+          },
+          {
+            "name": "y",
+            "type": "number",
+            "required": true,
+            "description": "Starting center down the surface, from 0 to 1."
+          },
+          {
+            "name": "rotate",
+            "type": "number",
+            "default": "0",
+            "description": "Starting rotation in degrees."
+          },
+          {
+            "name": "shape",
+            "type": "\"circle\" | \"rounded\" | \"pill\"",
+            "default": "\"rounded\"",
+            "description": "Outline of the die cut. The peel starts from the real edge of this shape."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { StickerPeel } from \"@/components/arc/sticker-peel/sticker-peel\";\nimport type { StickerPlacement } from \"@/components/arc/sticker-peel/sticker-peel\";\n\nconst stickers = [\n  { id: \"ship\", label: \"Ship it sticker\", shape: \"pill\" as const, x: .3, y: .35, rotate: -6, content: <span className=\"ship\">Ship it</span> },\n  { id: \"hello\", label: \"Hello sticker\", shape: \"circle\" as const, x: .68, y: .6, rotate: 8, content: <span className=\"hello\">hello</span> },\n];\n\nexport function Lid() {\n  const [positions, setPositions] = useState<Record<string, StickerPlacement>>();\n  return <StickerPeel className=\"lid\" stickers={stickers} positions={positions} onPositionsChange={setPositions} label=\"Laptop lid\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves between stickers. Leaving a sticker you are carrying sticks it down."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Picks the focused sticker up, or sticks it down where it is."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Moves a sticker you are carrying by 10px, or 40px with Shift."
+      },
+      {
+        "keys": "Escape",
+        "description": "Puts a carried sticker back where it was picked up."
+      }
+    ],
+    "accessibility": [
+      "The surface is a labelled group; each sticker is a button with aria-roledescription=\"sticker\", its label, and aria-pressed while carried.",
+      "A visually hidden description explains the keyboard path, and a polite status region announces peeled off, picked up, stuck down, and put back.",
+      "Sticker artwork is aria-hidden; the label carries the meaning.",
+      "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. The lift and shadow of a carried sticker show which one is active."
+    ],
+    "motion": [
+      "The peel is a real fold: the pulled part is mirrored across the fold line with clip-path and foreshortened a touch, showing a plain paper backing with one soft shade at the bend and a light shadow that always falls downward.",
+      "Circles peel from the point of the rim nearest the pointer; rounded shapes and pills peel from a corner along its diagonal. The fold may lean at most 35 degrees, so it is always a short, clean corner.",
+      "Hovering with a mouse lifts the nearest corner a few pixels past the outline. Moving to another corner lays the first one flat before lifting the next.",
+      "All springs are critically damped: the paper trails the finger slightly and settles without overshoot, bounce, or swing.",
+      "It comes off once the fold passes the middle, sooner on a quick tug, or once the hand has clearly carried it away. It then rises 3% with a soft shadow and follows the hand at its own angle.",
+      "Dropping lands it exactly where it is on screen and the shadow fades in 200ms. Grabbing it again while it settles catches it in place.",
+      "Reduced motion skips the peel and hover lift; pressing picks the sticker up directly and it follows the pointer 1:1."
+    ],
+    "aiNotes": [
+      "Choose it for one playful, tactile moment: a profile page, a launch page, a team wall, or a collectible badge shelf.",
+      "Give each sticker content a fixed size; the die cut border and shape are added for you.",
+      "Store onPositionsChange output to persist the arrangement, and pass it back as positions.",
+      "Changing positions from outside, such as a reset, glides each sticker to its new spot.",
+      "Keep it under about a dozen stickers so the surface stays readable."
+    ],
+    "related": [
+      "holo-card"
+    ],
+    "whenToUse": [
+      "A personal or team page where people arrange badges, achievements, or brand stickers.",
+      "A launch or marketing moment that invites people to play with the product's marks.",
+      "A reward screen where earned stickers are placed on a surface."
+    ],
+    "whenNotToUse": [
+      "Use reorderable-list or a sortable grid when the order of items carries meaning.",
+      "Use note-stack for content people need to read and rearrange.",
+      "Avoid it on dense work screens; it is a delight surface, not an input."
+    ],
+    "responsive": [
+      "Placements are fractions of the surface, so the arrangement scales with its container and survives resizes.",
+      "Touch drags use pointer capture with touch-action none on stickers only, so the page still scrolls from the surface.",
+      "Carried stickers rubber-band at the surface edges and are clamped inside on drop, accounting for their angle."
+    ],
+    "performance": [
+      "Peel geometry is written straight to clip-path and transform on three elements per sticker from motion value events, with no React render per frame.",
+      "Body movement and lift are motion values on transform only; nothing runs per frame while stickers are at rest."
+    ],
+    "keywords": [
+      "sticker peel",
+      "peel effect",
+      "sticker drag",
+      "page curl",
+      "laptop stickers",
+      "draggable stickers",
+      "react sticker",
+      "peel off animation"
+    ]
+  }
+}

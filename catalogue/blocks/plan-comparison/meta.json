@@ -1,0 +1,28 @@
+{
+  "id": "plan-comparison",
+  "kind": "block",
+  "name": "Plan comparison",
+  "description": "Compare meaningful differences between plans and billing periods.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "button",
+    "motion"
+  ],
+  "keywords": [
+    "react pricing comparison",
+    "plan comparison table",
+    "pricing table",
+    "monthly yearly toggle",
+    "feature matrix",
+    "saas pricing page"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/plan-comparison",
+  "markdown": "https://uiarc.dev/components/blocks/plan-comparison/markdown",
+  "registry": "https://uiarc.dev/r/plan-comparison.json"
+}

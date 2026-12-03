@@ -1,0 +1,29 @@
+{
+  "id": "media-player",
+  "kind": "block",
+  "name": "Media player",
+  "description": "An audio player with a living playlist and complete playback controls.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "progress",
+    "motion"
+  ],
+  "keywords": [
+    "react audio player",
+    "music player component",
+    "podcast player",
+    "playlist player",
+    "custom audio controls",
+    "media player ui"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/media-player",
+  "markdown": "https://uiarc.dev/components/blocks/media-player/markdown",
+  "registry": "https://uiarc.dev/r/pro/media-player.json",
+  "install": "npx shadcn@latest add @uiarc-pro/media-player"
+}

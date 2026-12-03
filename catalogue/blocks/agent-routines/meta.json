@@ -1,0 +1,40 @@
+{
+  "id": "agent-routines",
+  "kind": "block",
+  "name": "Agent routines",
+  "description": "Scheduled agents in one card: each routine reads as a sentence with its schedule, next run countdown, connectors and destination, and opens smoothly to edit or run it now.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "input",
+    "popover",
+    "segmented control",
+    "select",
+    "switch",
+    "text shimmer",
+    "tooltip"
+  ],
+  "keywords": [
+    "scheduled agents",
+    "agent routines",
+    "cron",
+    "automations",
+    "recurring tasks",
+    "ai agent schedule",
+    "run history",
+    "slack digest",
+    "triage bot",
+    "agent runs",
+    "natural language schedule",
+    "workflow automation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-routines",
+  "markdown": "https://uiarc.dev/components/blocks/agent-routines/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-routines.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-routines"
+}

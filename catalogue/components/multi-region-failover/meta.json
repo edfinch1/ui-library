@@ -1,0 +1,40 @@
+{
+  "id": "multi-region-failover",
+  "kind": "component",
+  "name": "Multi-region failover",
+  "description": "Animated multi-region failover on a 2.5D stage: users stream requests through a global load balancer to two regions; the primary degrades, fails three health checks, traffic shifts smoothly to the healthy region, then it recovers, passes three checks and traffic ramps back to an even split.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "failover",
+    "multi-region",
+    "region",
+    "high availability",
+    "disaster recovery",
+    "load balancer",
+    "global load balancing",
+    "dns failover",
+    "health check",
+    "traffic shift",
+    "weights",
+    "rebalance",
+    "outage",
+    "isometric",
+    "illustration",
+    "animated diagram",
+    "landing page",
+    "docs"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/multi-region-failover",
+  "markdown": "https://uiarc.dev/components/multi-region-failover/markdown",
+  "registry": "https://uiarc.dev/r/pro/multi-region-failover.json",
+  "install": "npx shadcn@latest add @uiarc-pro/multi-region-failover"
+}

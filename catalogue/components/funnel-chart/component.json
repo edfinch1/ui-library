@@ -1,0 +1,230 @@
+{
+  "id": "funnel-chart",
+  "kind": "component",
+  "name": "Funnel chart",
+  "description": "A tapered conversion funnel with drop-off at every step, a device split that morphs the band, and dots that stream through it.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "funnel chart",
+    "conversion funnel",
+    "react funnel chart",
+    "drop-off chart",
+    "checkout funnel",
+    "animated funnel",
+    "segment comparison funnel",
+    "growth funnel"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/funnel-chart",
+  "markdown": "https://uiarc.dev/components/funnel-chart/markdown",
+  "registry": "https://uiarc.dev/r/pro/funnel-chart.json",
+  "install": "npx shadcn@latest add @uiarc-pro/funnel-chart",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/funnel-chart/funnel-chart.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type Ref } from \"react\";\nimport { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./funnel-chart.module.css\";\n\nexport interface FunnelSegment {\n  /** Stable identity, such as \"mobile\". A segment keeps its layer across views, so switching morphs it. */\n  key: string;\n  /** Name in the tooltip and the data table. */\n  label: string;\n}\n\nexport interface FunnelStage {\n  /** Stable identity, such as \"checkout\". */\n  key: string;\n  /** Stage name above the band, such as \"Started checkout\". */\n  label: string;\n  /** Count for a funnel without segments. */\n  value?: number;\n  /** Count per segment key when segments are passed. Missing counts are zero. */\n  values?: Record<string, number | undefined>;\n}\n\n/** Use a funnel chart for an ordered sequence of steps where each step keeps part of the one before. */\nexport interface FunnelChartProps {\n  stages: FunnelStage[];\n  /** Parts of every stage, such as devices or plans. Leave it out for one total per stage. */\n  segments?: FunnelSegment[];\n  /** What is counted, such as \"Checkout funnel\". Names the chart for assistive technology. */\n  label: string;\n  /** Noun after counts in the tooltip and table, such as \"sessions\". */\n  unit?: string;\n  /** \"total\" draws one band, \"split\" stacks every segment with a gap, and a segment key isolates that segment and rescales to it. */\n  view?: string;\n  /** Tiny dots that stream through the funnel; the share that leaves at each step falls out of the band. */\n  flow?: boolean;\n  /** \"auto\" turns the funnel vertical when the chart is narrower than 420 pixels. */\n  orientation?: \"auto\" | \"horizontal\" | \"vertical\";\n  /** Thickness of the band area in pixels when horizontal. */\n  height?: number;\n  formatValue?: (value: number) => string;\n  /** Controlled stage in focus. */\n  activeIndex?: number | null;\n  onActiveChange?: (index: number | null) => void;\n  emptyLabel?: string;\n  ref?: Ref<HTMLElement>;\n  className?: string;\n}\n\ntype Dot = { s: number; u: number; drop: number; speed: number; fall: number; fallSpeed: number; age: number };\ntype Geometry = { length: number; cross: number; vertical: boolean };\n\nconst { spring } = motionTokens;\nconst physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .0005) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: \"spring\" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };\nconst settle = physical(spring.morph);\nconst followSpring = physical(spring.morph, .01);\nconst follow = { stiffness: followSpring.stiffness, damping: followSpring.damping, restDelta: .01 };\nconst PAD = 8, GAP = 2, STEP = 3;\nconst clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));\nconst smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);\nconst compact = new Intl.NumberFormat(\"en-US\", { notation: \"compact\", maximumFractionDigits: 1 });\n/* A rolling count keeps the decimal its final value shows, so passing through a whole thousand never drops \".0\" for a frame and snaps the width. */\nconst compactFixed = [0, 1].map(digits => new Intl.NumberFormat(\"en-US\", { notation: \"compact\", minimumFractionDigits: digits, maximumFractionDigits: digits }));\nconst compactLike = (value: number, target: number) => compactFixed[compact.format(Math.round(target)).includes(\".\") ? 1 : 0]!.format(Math.round(value));\nconst full = new Intl.NumberFormat(\"en-US\");\nconst percent = (value: number) => `${value >= 10 || value === 0 ? Math.round(value) : value.toFixed(1)}%`;\n\nconst subscribeNothing = () => () => {};\nfunction useReducedMotionSafe() {\n  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\n/** Thickness at a point along the funnel: flat across each stage, an eased taper between neighbours. */\nfunction thicknessAt(values: number[], s: number, length: number) {\n  const n = values.length;\n  if (!n) return 0;\n  const col = length / n, at = s / col - .5;\n  if (at <= 0) return values[0];\n  if (at >= n - 1) return values[n - 1];\n  const k = Math.floor(at), t = at - k;\n  const flat = .26;\n  const eased = t <= flat ? 0 : t >= 1 - flat ? 1 : smooth((t - flat) / (1 - flat * 2));\n  return values[k] + (values[k + 1] - values[k]) * eased;\n}\n\n/** A count that rolls to its new value. */\nfunction Rolling({ value, format, reduced }: { value: number; format: (value: number, target: number) => string; reduced: boolean }) {\n  const shown = useMotionValue(value);\n  const text = useTransform(shown, current => format(current, value));\n  useEffect(() => {\n    if (reduced) { shown.jump(value); return; }\n    const controls = animate(shown, value, spring.smooth);\n    return () => controls.stop();\n  }, [reduced, shown, value]);\n  return <motion.span>{text}</motion.span>;\n}\n\nexport function FunnelChart({ stages, segments, label, unit = \"\", view = \"total\", flow = true, orientation = \"auto\", height = 200, formatValue, activeIndex, onActiveChange, emptyLabel = \"No data\", ref, className }: FunnelChartProps) {\n  const reduced = useReducedMotionSafe();\n  const clipId = `${useId().replace(/:/g, \"\")}-focus`;\n  const figure = useRef<HTMLElement>(null);\n  const area = useRef<HTMLDivElement>(null);\n  const canvas = useRef<HTMLCanvasElement>(null);\n  const tip = useRef<HTMLDivElement>(null);\n  const layerPaths = useRef(new Map<string, SVGPathElement>());\n  const glowPaths = useRef(new Map<string, SVGPathElement>());\n  useImperativeHandle(ref, () => figure.current as HTMLElement);\n  const inView = useInView(figure, { once: true, amount: .3 });\n  const visibleNow = useInView(figure, { amount: 0 });\n\n  const parts = useMemo<FunnelSegment[]>(() => segments?.length ? segments : [{ key: \"value\", label }], [segments, label]);\n  const n = stages.length, last = n - 1;\n  const countOf = useCallback((stage: FunnelStage, key: string) => Math.max(0, (segments?.length ? stage.values?.[key] : stage.value) ?? 0), [segments]);\n  const isolated = parts.some(part => part.key === view) ? view : null;\n  const split = view === \"split\" && parts.length > 1;\n  const shownParts = isolated ? parts.filter(part => part.key === isolated) : parts;\n  const totals = stages.map(stage => shownParts.reduce((sum, part) => sum + countOf(stage, part.key), 0));\n  const empty = n === 0 || totals[0] <= 0;\n\n  // Target thickness per segment per stage, as a share of the band area. An isolated segment rescales to fill it.\n  const signature = `${view}|${parts.map(part => part.key).join(\",\")}|${stages.map(stage => parts.map(part => countOf(stage, part.key)).join(\",\")).join(\";\")}`;\n  const targets = useMemo(() => {\n    const peak = Math.max(1e-9, ...stages.map(stage => shownParts.reduce((sum, part) => sum + countOf(stage, part.key), 0)));\n    return new Map(parts.map(part => [part.key, stages.map(stage => shownParts.includes(part) ? countOf(stage, part.key) / peak : 0)]));\n  }, [signature]); // eslint-disable-line react-hooks/exhaustive-deps\n\n  const [box, setBox] = useState({ width: 0 });\n  const vertical = orientation === \"vertical\" || (orientation === \"auto\" && box.width > 0 && box.width < 420);\n  const rowSize = 84;\n  const geometry = useRef<Geometry>({ length: 0, cross: 0, vertical: false });\n  const shapes = useRef(new Map<string, number[]>());\n  const splitAmount = useRef(split ? 1 : 0);\n  const grow = useMotionValue(0);\n\n  // One writer for every band: morphs, the first reveal, and resizes all repaint through here.\n  const paint = useCallback(() => {\n    const { length, cross, vertical: down } = geometry.current;\n    if (!length) return;\n    const available = cross - PAD * 2, mid = cross / 2, g = grow.get();\n    const layers = parts.map(part => shapes.current.get(part.key) ?? new Array<number>(n).fill(0));\n    const weight = layers.map(layer => Math.min(1, layer.reduce((sum, value) => sum + value, 0) * 40));\n    const count = Math.ceil(length / STEP) + 1;\n    const edges: { top: number[]; bottom: number[] }[] = parts.map(() => ({ top: new Array(count), bottom: new Array(count) }));\n    for (let j = 0; j < count; j++) {\n      const s = Math.min(length, j * STEP);\n      const widths = layers.map(layer => thicknessAt(layer, s, length) * available * g);\n      const gaps = widths.slice(1).map((_, i) => GAP * splitAmount.current * Math.min(weight[i], weight[i + 1]));\n      const whole = widths.reduce((sum, value) => sum + value, 0) + gaps.reduce((sum, value) => sum + value, 0);\n      let at = mid - whole / 2;\n      widths.forEach((width, i) => { edges[i].top[j] = at; at += width; edges[i].bottom[j] = at; at += gaps[i] ?? 0; });\n    }\n    const point = (s: number, c: number) => down ? `${c.toFixed(1)},${s.toFixed(1)}` : `${s.toFixed(1)},${c.toFixed(1)}`;\n    parts.forEach((part, i) => {\n      let d = \"\";\n      for (let j = 0; j < count; j++) d += `${j ? \"L\" : \"M\"}${point(Math.min(length, j * STEP), edges[i].top[j])}`;\n      for (let j = count - 1; j >= 0; j--) d += `L${point(Math.min(length, j * STEP), edges[i].bottom[j])}`;\n      d += \"Z\";\n      layerPaths.current.get(part.key)?.setAttribute(\"d\", d);\n      glowPaths.current.get(part.key)?.setAttribute(\"d\", d);\n    });\n  }, [grow, n, parts]);\n\n  useLayoutEffect(() => {\n    const node = area.current;\n    if (!node) return;\n    const read = () => setBox({ width: node.clientWidth });\n    read();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(read);\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, []);\n\n  const plotLength = vertical ? n * rowSize : box.width;\n  const plotCross = vertical ? Math.min(220, Math.max(120, box.width * .44)) : height;\n  useLayoutEffect(() => {\n    geometry.current = { length: plotLength, cross: plotCross, vertical };\n    paint();\n  }, [paint, plotCross, plotLength, vertical]);\n\n  // New data or a new view blends every layer from the shape on screen.\n  useEffect(() => {\n    const moves: { key: string; from: number[]; to: number[] }[] = [];\n    for (const [key, to] of targets) {\n      const from = shapes.current.get(key);\n      if (!from || from.length !== to.length || reduced) { shapes.current.set(key, to); continue; }\n      moves.push({ key, from, to });\n    }\n    const fromSplit = splitAmount.current, toSplit = split ? 1 : 0;\n    if (reduced) splitAmount.current = toSplit;\n    if (!moves.length && (reduced || fromSplit === toSplit)) { paint(); return; }\n    const controls = animate(0, 1, { ...settle, onUpdate: t => {\n      for (const move of moves) shapes.current.set(move.key, move.from.map((value, k) => value + (move.to[k] - value) * t));\n      splitAmount.current = fromSplit + (toSplit - fromSplit) * clamp(t, 0, 1);\n      paint();\n    } });\n    return () => controls.stop();\n  }, [paint, reduced, split, targets]);\n\n  // The first time the chart is seen, the band grows out of its centre line.\n  useEffect(() => {\n    if (empty) return;\n    if (reduced) { grow.jump(1); paint(); return; }\n    if (!inView || grow.get() >= 1) return;\n    // motion: chart draw-in on first view, slower than interface motion on purpose.\n    const controls = animate(grow, 1, { ...physical({ visualDuration: .8, bounce: 0 }), onUpdate: paint });\n    return () => controls.stop();\n  }, [empty, grow, inView, paint, reduced]);\n\n  // Focus: the stage under the pointer or keyboard. A highlight column glides between stages.\n  const [ownActive, setOwnActive] = useState<number | null>(null);\n  const active = activeIndex !== undefined ? activeIndex : ownActive;\n  const current = active !== null && active >= 0 && active < n ? active : null;\n  const setActive = (index: number | null) => { if (activeIndex === undefined) setOwnActive(index); if (index !== current) onActiveChange?.(index); };\n  const slide = useMotionValue(0);\n  const slideSpring = useSpring(slide, follow);\n  const column = n ? plotLength / n : 0;\n  const lastActive = useRef<number | null>(null);\n  // Arrow keys land the highlight column and tooltip instantly; only pointer moves glide.\n  const keyed = useRef(false);\n  useLayoutEffect(() => {\n    if (current === null) { lastActive.current = null; return; }\n    slide.set(current * column);\n    if (lastActive.current === null || reduced || keyed.current) slideSpring.jump(current * column);\n    lastActive.current = current;\n  });\n\n  const header = useRef<HTMLDivElement>(null);\n  const plotTop = () => vertical ? 0 : header.current?.offsetHeight ?? 0;\n  // The tooltip rides beside the band at the active stage and never leaves the chart.\n  const tipX = useMotionValue(0), tipY = useMotionValue(0);\n  const tipSpringX = useSpring(tipX, follow), tipSpringY = useSpring(tipY, follow);\n  const wasShown = useRef(false);\n  useLayoutEffect(() => {\n    const bubble = tip.current, host = area.current;\n    if (current === null || !bubble || !host || !column) { wasShown.current = false; return; }\n    const hostWidth = host.clientWidth, hostHeight = host.clientHeight;\n    const tw = bubble.offsetWidth, th = bubble.offsetHeight;\n    const center = (current + .5) * column;\n    const thick = thicknessAt(totals.map(total => total / Math.max(1e-9, ...totals)), center, plotLength) * (plotCross - PAD * 2);\n    let left: number, top: number;\n    if (vertical) {\n      // Beside the band and just past the step's own row, so its heading stays readable.\n      left = plotCross / 2 + thick / 2 + 12;\n      if (left + tw > hostWidth) left = hostWidth - tw;\n      top = current < last ? (current + 1) * column - 6 : current * column - th + 6;\n    } else {\n      left = center + column / 2 - 6;\n      if (left + tw > hostWidth) left = center - column / 2 - tw + 6;\n      top = plotTop() + plotCross / 2 - th / 2;\n    }\n    tipX.set(clamp(left, 0, Math.max(0, hostWidth - tw))); tipY.set(clamp(top, 0, Math.max(0, hostHeight - th)));\n    if (!wasShown.current || reduced || keyed.current) { tipSpringX.jump(tipX.get()); tipSpringY.jump(tipY.get()); }\n    wasShown.current = true;\n  });\n\n  // Dots stream through the band on a canvas; the share that leaves at each step falls out and fades.\n  const flowing = flow && !reduced && !empty && visibleNow && inView;\n  const live = useRef({ totals, parts, shapes });\n  useLayoutEffect(() => { live.current = { totals, parts, shapes }; });\n  useEffect(() => {\n    const node = canvas.current;\n    if (!flowing || !node) { const context = node?.getContext(\"2d\"); if (context && node) context.clearRect(0, 0, node.width, node.height); return; }\n    const context = node.getContext(\"2d\");\n    if (!context) return;\n    const dots: Dot[] = [];\n    let frame = 0, previous = performance.now(), spawn = 0, ink = \"\", tick = 0;\n    const run = (now: number) => {\n      frame = requestAnimationFrame(run);\n      const dt = Math.min(.05, (now - previous) / 1000);\n      previous = now;\n      const { length, cross, vertical: down } = geometry.current;\n      if (!length || document.hidden) return;\n      const ratio = window.devicePixelRatio || 1;\n      const w = Math.round((down ? cross : length) * ratio), h = Math.round((down ? length : cross) * ratio);\n      if (node.width !== w || node.height !== h) { node.width = w; node.height = h; }\n      if (tick++ % 30 === 0) ink = getComputedStyle(node).color;\n      const available = cross - PAD * 2, mid = cross / 2;\n      const { totals: counts, parts: layers, shapes: store } = live.current;\n      const whole = (s: number) => layers.reduce((sum, part) => sum + thicknessAt(store.current.get(part.key) ?? [], s, length), 0) * available * grow.get();\n      // Arrivals scale with the first stage; each dot decides up front at which step it leaves.\n      spawn += dt * 26 * clamp(whole(0) / Math.max(1, available), .15, 1);\n      while (spawn >= 1) {\n        spawn -= 1;\n        let drop = 0;\n        while (drop < counts.length - 1 && Math.random() < counts[drop + 1] / Math.max(1e-9, counts[drop])) drop++;\n        dots.push({ s: -4, u: .1 + Math.random() * .8, drop, speed: length / (5.2 + Math.random() * 1.6), fall: 0, fallSpeed: 0, age: 0 });\n      }\n      context.setTransform(ratio, 0, 0, ratio, 0, 0);\n      context.clearRect(0, 0, w, h);\n      context.fillStyle = ink;\n      const col = length / counts.length;\n      for (let i = dots.length - 1; i >= 0; i--) {\n        const dot = dots[i];\n        dot.age += dt;\n        const leaveAt = dot.drop < counts.length - 1 ? (dot.drop + 1) * col : Infinity;\n        if (dot.s >= leaveAt) { dot.fallSpeed += 260 * dt; dot.fall += dot.fallSpeed * dt; dot.speed *= 1 - 1.8 * dt; }\n        dot.s += dot.speed * dt;\n        const thick = whole(clamp(dot.s, 0, length));\n        const c = mid + (dot.u - .5) * thick + dot.fall;\n        const fade = dot.fall > 0 ? 1 - clamp(dot.fall / 46, 0, 1) : dot.s > length - 16 ? clamp((length - dot.s) / 16, 0, 1) : clamp(dot.age * 4, 0, 1);\n        if (fade <= 0 || dot.s > length + 4) { dots.splice(i, 1); continue; }\n        context.globalAlpha = fade * (dot.fall > 0 ? .45 : .7);\n        const x = down ? c : dot.s, y = down ? dot.s : c;\n        context.beginPath();\n        context.arc(x, y, 1.6, 0, Math.PI * 2);\n        context.fill();\n      }\n      context.globalAlpha = 1;\n    };\n    frame = requestAnimationFrame(run);\n    return () => cancelAnimationFrame(frame);\n  }, [flowing, grow]);\n\n  const stageAt = (clientX: number, clientY: number) => {\n    const rect = area.current?.getBoundingClientRect();\n    if (!rect || empty || !column) return null;\n    const along = vertical ? clientY - rect.top : clientX - rect.left;\n    return clamp(Math.floor(along / column), 0, last);\n  };\n  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { keyed.current = false; if (event.pointerType === \"mouse\" || event.buttons) setActive(stageAt(event.clientX, event.clientY)); };\n  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => { keyed.current = false; if (event.pointerType !== \"mouse\") event.currentTarget.setPointerCapture?.(event.pointerId); setActive(stageAt(event.clientX, event.clientY)); };\n  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {\n    if (empty) return;\n    if (event.key === \"Escape\" && current !== null) { event.preventDefault(); setActive(null); return; }\n    const from = current ?? -1;\n    const moves: Record<string, number> = { ArrowRight: from + 1, ArrowDown: from + 1, ArrowLeft: from < 0 ? 0 : from - 1, ArrowUp: from < 0 ? 0 : from - 1, Home: 0, End: last };\n    if (!(event.key in moves)) return;\n    event.preventDefault();\n    keyed.current = true;\n    setActive(clamp(moves[event.key], 0, last));\n  };\n\n  const format = (value: number, target = value) => formatValue ? formatValue(value) : compactLike(value, target);\n  const withUnit = (value: number) => `${formatValue ? formatValue(value) : full.format(Math.round(value))}${unit ? ` ${unit}` : \"\"}`;\n  const rateFrom = (k: number) => k === 0 ? 100 : totals[k - 1] > 0 ? totals[k] / totals[k - 1] * 100 : 0;\n  const overall = (k: number) => totals[0] > 0 ? totals[k] / totals[0] * 100 : 0;\n  const stage = current !== null ? stages[current] : null;\n  const announce = stage && current !== null ? `${stage.label}, ${withUnit(totals[current])}, ${percent(rateFrom(current))} of the previous step, ${percent(overall(current))} of the first` : \"\";\n  const viewName = isolated ? parts.find(part => part.key === isolated)?.label : split ? \"by segment\" : \"all\";\n  const summary = empty ? `${label}. ${emptyLabel}.` : `${label}, ${viewName}. ${stages.map((item, k) => `${item.label} ${withUnit(totals[k])}`).join(\", \")}. ${percent(overall(last))} reach the last step.`;\n  const colorIndex = (key: string) => parts.findIndex(part => part.key === key);\n  const along = vertical ? { y: reduced ? slide : slideSpring } : { x: reduced ? slide : slideSpring };\n  const svgWidth = vertical ? plotCross : plotLength, svgHeight = vertical ? plotLength : plotCross;\n  const highlight = vertical ? { x: 0, y: 0, width: plotCross, height: column } : { x: 0, y: 0, width: column, height: plotCross };\n\n  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(\" \")} aria-label={label} data-vertical={vertical || undefined}>\n    <div ref={area} className={styles.area} data-active={current !== null || undefined} data-view={isolated ? \"one\" : split ? \"split\" : \"total\"}\n      role=\"group\" tabIndex={empty ? -1 : 0} aria-roledescription=\"funnel chart\" aria-label={`${label}. Use arrow keys to move between steps.`}\n      onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={event => { if (event.pointerType !== \"mouse\") setActive(null); }} onPointerCancel={() => setActive(null)} onPointerLeave={event => { if (event.pointerType === \"mouse\") setActive(null); }}\n      onKeyDown={onKeyDown} onBlur={() => setActive(null)} onFocus={event => { if (event.currentTarget.matches(\":focus-visible\") && !empty && current === null) setActive(0); }}\n      style={vertical ? { height: plotLength } : undefined}>\n      <motion.div className={styles.column} style={{ ...along, ...(vertical ? { height: column } : { width: column }) }} aria-hidden=\"true\" />\n      {!vertical && <div ref={header} className={styles.header} style={{ gridTemplateColumns: `repeat(${Math.max(1, n)}, minmax(0, 1fr))` }} aria-hidden=\"true\">\n        {stages.map((item, k) => <div key={item.key} className={styles.stage} data-on={current === k || undefined}>\n          <span className={styles.stageLabel}>{item.label}</span>\n          <span className={styles.stageValue}><Rolling value={totals[k] ?? 0} format={format} reduced={reduced} /></span>\n          <span className={styles.stageRate}>{k === 0 ? \"Start\" : <Rolling value={overall(k)} format={value => `${percent(value)} of start`} reduced={reduced} />}</span>\n        </div>)}\n      </div>}\n      <div className={styles.plotRow}>\n        <div className={styles.plot} style={{ width: svgWidth, height: svgHeight }}>\n          <svg className={styles.svg} width={svgWidth} height={svgHeight} aria-hidden=\"true\" focusable=\"false\">\n            <defs><clipPath id={clipId}><motion.rect {...highlight} style={along} /></clipPath></defs>\n            {parts.map(part => <path key={part.key} ref={node => { if (node) layerPaths.current.set(part.key, node); else layerPaths.current.delete(part.key); }} className={styles.layer} data-index={colorIndex(part.key)} data-shown={!isolated || isolated === part.key || undefined} />)}\n            <g className={styles.glow} clipPath={`url(#${clipId})`}>\n              {parts.map(part => <path key={part.key} ref={node => { if (node) glowPaths.current.set(part.key, node); else glowPaths.current.delete(part.key); }} className={styles.glowLayer} data-index={colorIndex(part.key)} />)}\n            </g>\n          </svg>\n          <canvas ref={canvas} className={styles.canvas} style={{ width: svgWidth, height: svgHeight }} aria-hidden=\"true\" />\n        </div>\n        {vertical && <div className={styles.side} aria-hidden=\"true\">\n          {stages.map((item, k) => <div key={item.key} className={styles.row} data-on={current === k || undefined} style={{ top: k * rowSize, height: rowSize }}>\n            <span className={styles.stageLabel}>{item.label}</span>\n            <span className={styles.stageValue}><Rolling value={totals[k] ?? 0} format={format} reduced={reduced} /></span>\n          </div>)}\n        </div>}\n      </div>\n      <div className={styles.drops} aria-hidden=\"true\" style={vertical ? { left: plotCross + 20 } : undefined}>\n        {stages.slice(1).map((item, k) => {\n          const share = (k + 1) / n * 100;\n          return <span key={item.key} className={styles.drop} style={vertical ? { top: `${share}%` } : { left: `${share}%` }}>\n            <svg width=\"8\" height=\"8\" viewBox=\"0 0 8 8\" aria-hidden=\"true\"><path d=\"M4 1v6M1.5 4.5 4 7l2.5-2.5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.3\" strokeLinecap=\"round\" strokeLinejoin=\"round\" /></svg>\n            <Rolling value={100 - rateFrom(k + 1)} format={percent} reduced={reduced} />\n          </span>;\n        })}\n      </div>\n      <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden=\"true\">\n        <p className={styles.tipTitle}>{stage?.label ?? \"\"}</p>\n        {(split ? parts : [{ key: \"__total\", label: isolated ? parts.find(part => part.key === isolated)!.label : \"Total\" }]).map(part => <p key={part.key} className={styles.tipRow} data-index={split ? colorIndex(part.key) : undefined}>\n          {split && <span className={styles.tipKey} />}\n          <span className={styles.tipName}>{part.label}</span>\n          <span className={styles.tipValue}>{stage && current !== null ? full.format(part.key === \"__total\" ? totals[current] : countOf(stage, part.key)) : \"\"}</span>\n        </p>)}\n        <p className={styles.tipMeta}>{current !== null && current > 0 ? `${percent(rateFrom(current))} kept from ${stages[current - 1].label.toLowerCase()}` : current === 0 ? `Entry step${unit ? `, ${unit}` : \"\"}` : \"\"}</p>\n      </motion.div>\n      {empty && <p className={styles.message}>{emptyLabel}</p>}\n    </div>\n    <p className={styles.srOnly} aria-live=\"polite\" aria-atomic=\"true\">{announce}</p>\n    <p className={styles.srOnly}>{summary}</p>\n    {!empty && <div className={styles.srOnly}><table>\n      <caption>{label}</caption>\n      <thead><tr><th scope=\"col\">Step</th>{segments?.length ? parts.map(part => <th key={part.key} scope=\"col\">{part.label}</th>) : null}<th scope=\"col\">Shown total</th><th scope=\"col\">Kept from previous</th><th scope=\"col\">Of first step</th></tr></thead>\n      <tbody>{stages.map((item, k) => <tr key={item.key}><th scope=\"row\">{item.label}</th>{segments?.length ? parts.map(part => <td key={part.key}>{withUnit(countOf(item, part.key))}</td>) : null}<td>{withUnit(totals[k])}</td><td>{percent(rateFrom(k))}</td><td>{percent(overall(k))}</td></tr>)}</tbody>\n    </table></div>}\n  </figure>;\n}\n\nexport default FunnelChart;\n"
+    },
+    {
+      "path": "registry/components/funnel-chart/funnel-chart.module.css",
+      "content": ".figure { position: relative; display: grid; min-width: 0; margin: 0; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }\n\n/* Series colors (--series-1 to --series-4) come from registry/foundation.css. */\n\n.area { position: relative; display: grid; min-width: 0; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }\n.figure[data-vertical] .area { display: block; }\n\n/* Stage headings sit over their column; the value rolls when the view changes. */\n.header { display: grid; min-width: 0; padding-bottom: var(--space-3); }\n.stage { display: grid; min-width: 0; align-content: end; gap: 1px; padding-inline: 0 var(--space-2); transition: opacity var(--duration-fast) var(--ease-standard); }\n.area[data-active] .stage:not([data-on]), .area[data-active] .row:not([data-on]) { opacity: .5; }\n.stageLabel { overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }\n.stageValue { color: var(--foreground); font-size: var(--text-lg); font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.stageRate { color: var(--text-muted); font-size: var(--text-xs); line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }\n\n.plotRow { position: relative; display: flex; min-width: 0; }\n.plot { position: relative; flex: none; }\n.svg { display: block; overflow: visible; }\n.canvas { position: absolute; inset: 0; color: var(--foreground); pointer-events: none; }\n\n/* A soft column follows the step in focus. */\n.column { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 14px; background: var(--foreground); opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }\n.figure[data-vertical] .column { right: 0; bottom: auto; }\n.area[data-active] .column { opacity: .035; }\n\n/* One band in the total view, tinted with the first series. Split, each segment takes its series with a 2px surface gap. The step in focus pours in at full strength through a clip that glides with the column. */\n.layer { --tone: var(--series-1); fill: color-mix(in oklab, var(--tone) 24%, var(--surface)); transition: fill var(--duration-considered) var(--ease-standard); }\n.area:not([data-view=\"total\"]) [data-index=\"1\"] { --tone: var(--series-2); }\n.area:not([data-view=\"total\"]) [data-index=\"2\"] { --tone: var(--series-3); }\n.area:not([data-view=\"total\"]) [data-index=\"3\"] { --tone: var(--series-4); }\n.area:not([data-view=\"total\"]) [data-index]:not([data-index=\"0\"], [data-index=\"1\"], [data-index=\"2\"], [data-index=\"3\"]) { --tone: color-mix(in oklab, var(--foreground) 45%, var(--surface)); }\n.area[data-view=\"split\"] .layer { fill: color-mix(in oklab, var(--tone) 42%, var(--surface)); }\n.glow { opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }\n.area[data-active] .glow { opacity: 1; }\n.glowLayer { --tone: var(--series-1); fill: var(--tone); }\n\n/* Vertical: step names and values run down the right side. */\n.side { position: relative; min-width: 0; flex: 1; margin-left: 20px; }\n.row { position: absolute; right: 0; left: 0; display: grid; align-content: center; gap: 1px; transition: opacity var(--duration-fast) var(--ease-standard); }\n\n/* Drop-off between steps, on the boundary it happens at. */\n.drops { position: relative; height: 26px; min-width: 0; }\n.figure[data-vertical] .drops { position: absolute; top: 0; right: 0; bottom: 0; height: auto; }\n.drop { position: absolute; top: 8px; display: inline-flex; align-items: center; gap: 3px; color: var(--text-muted); font-size: var(--text-xs); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; translate: -50% 0; }\n.figure[data-vertical] .drop { left: 0; translate: 0 -50%; }\n\n.tooltip { position: absolute; top: 0; left: 0; z-index: 2; display: grid; min-width: 168px; max-width: min(240px, 100%); gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }\n.area[data-active] .tooltip { opacity: 1; scale: 1; }\n.tipTitle { margin: 0 0 2px; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); white-space: nowrap; }\n.tipRow { display: flex; min-width: 0; align-items: center; gap: 8px; margin: 0; font-size: var(--text-sm); line-height: 1.3; }\n.tipRow { --tone: var(--series-1); }\n.tipKey { width: 10px; height: 2.5px; flex: none; border-radius: 2px; background: var(--tone); }\n.tipName { min-width: 0; flex: 1; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }\n.tipValue { flex: none; margin-left: 8px; color: var(--foreground); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.tipMeta { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }\n.tipMeta:empty { display: none; }\n\n.message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); pointer-events: none; }\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n@media (prefers-reduced-motion: reduce) {\n  .stage, .row, .column, .layer, .glow, .tooltip { transition: none; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Conversion through a fixed sequence of steps.",
+    "Comparing how two segments convert through the same steps.",
+    "A hero chart on a growth or analytics page where the drop-off is the story."
+  ],
+  "whenNotToUse": [
+    "Use sankey-flow when people can branch, skip, or loop between steps.",
+    "Use bar-chart for unordered categories.",
+    "Use line-chart for conversion over time."
+  ],
+  "responsive": [
+    "Horizontal from 420px of container width, vertical below with step names down the right side.",
+    "The tooltip flips and clamps so it never leaves the chart.",
+    "Touch reads steps with a press and drag; the page still scrolls vertically."
+  ],
+  "performance": [
+    "Band paths are rewritten from a single paint function; React does not re-render during morphs.",
+    "Dots are drawn on one canvas and stop when the chart leaves the viewport.",
+    "Around 40 dots are alive at once."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "FunnelChart",
+        "description": "A conversion funnel drawn as one smooth tapered band: flat across each step and eased between them, with drop-off at every boundary. Segments can be isolated or split with a 2px gap, and every change morphs the band. Optional dots stream through it and the share that leaves at each step falls out.",
+        "props": [
+          {
+            "name": "stages",
+            "type": "FunnelStage[]",
+            "required": true,
+            "description": "Ordered steps: { key, label, value? , values? }. Use value without segments, values keyed by segment with them."
+          },
+          {
+            "name": "segments",
+            "type": "FunnelSegment[]",
+            "description": "Parts of every step, such as devices: { key, label }. Leave it out for one total per step."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What is counted. Names the chart, the summary, and the table."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Noun after counts in the tooltip and table, such as \"sessions\"."
+          },
+          {
+            "name": "view",
+            "type": "\"total\" | \"split\" | string",
+            "default": "\"total\"",
+            "description": "\"total\" draws one band, \"split\" stacks every segment with a gap, and a segment key isolates it and rescales the band to fill the height."
+          },
+          {
+            "name": "flow",
+            "type": "boolean",
+            "default": "true",
+            "description": "Dots that stream through the band. Each decides up front where it leaves, so the falling share matches the real drop-off."
+          },
+          {
+            "name": "orientation",
+            "type": "\"auto\" | \"horizontal\" | \"vertical\"",
+            "default": "\"auto\"",
+            "description": "Auto turns the funnel vertical below 420px of container width, with steps listed down the side."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "200",
+            "description": "Band area thickness in pixels when horizontal."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "description": "Formats counts. Defaults to compact numbers in headings and full numbers in the tooltip."
+          },
+          {
+            "name": "activeIndex",
+            "type": "number | null",
+            "description": "Controlled step in focus."
+          },
+          {
+            "name": "onActiveChange",
+            "type": "(index: number | null) => void",
+            "description": "Called as the step in focus changes."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"No data\"",
+            "description": "Message when the first step is zero."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "description": "Forwarded to the figure."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { FunnelChart } from \"@/components/arc/funnel-chart/funnel-chart\";\n\nconst segments = [{ key: \"mobile\", label: \"Mobile\" }, { key: \"desktop\", label: \"Desktop\" }];\nconst stages = [\n  { key: \"visit\", label: \"Visited store\", values: { mobile: 68420, desktop: 31580 } },\n  { key: \"cart\", label: \"Added to cart\", values: { mobile: 9140, desktop: 7280 } },\n  { key: \"purchase\", label: \"Purchased\", values: { mobile: 1540, desktop: 2050 } },\n];\n\nexport function Checkout() {\n  const [view, setView] = useState(\"total\");\n  return <FunnelChart stages={stages} segments={segments} view={view} label=\"Checkout funnel\" unit=\"sessions\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the funnel and reads the first step."
+      },
+      {
+        "keys": "ArrowRight / ArrowDown",
+        "description": "Next step."
+      },
+      {
+        "keys": "ArrowLeft / ArrowUp",
+        "description": "Previous step."
+      },
+      {
+        "keys": "Home / End",
+        "description": "First or last step."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the reading."
+      }
+    ],
+    "accessibility": [
+      "The chart is a focusable group with a roledescription and instructions; the band, dots, and headings are aria-hidden.",
+      "A polite live region reads the step, its count, the share kept from the previous step, and the share of the first.",
+      "A visually hidden summary and a table list every step per segment with both rates.",
+      "Drop-off uses an arrow glyph and a number, never colour alone."
+    ],
+    "motion": [
+      "Switching views morphs the band from the shape on screen with a spring; the split gap opens and closes with the same spring.",
+      "Counts and rates roll to their new values.",
+      "A soft column and an accent clip glide to the step in focus; the tooltip follows on its own spring and stays inside the chart.",
+      "The band grows out of its centre line the first time it is seen.",
+      "Dots run on a canvas at the display rate, pause off screen and in hidden tabs, and are never drawn with reduced motion, where the morphs also land immediately."
+    ],
+    "aiNotes": [
+      "Choose it for ordered steps where each keeps part of the previous one: signup, checkout, onboarding, sales pipeline.",
+      "Pass segments and drive view from a segmented control to compare devices, plans, or channels.",
+      "Keep stage labels short; they wrap to two lines above the band.",
+      "Turn flow off for dense dashboards where motion would distract."
+    ],
+    "related": [
+      "sankey-flow",
+      "bar-chart",
+      "waffle-chart",
+      "stepper"
+    ],
+    "whenToUse": [
+      "Conversion through a fixed sequence of steps.",
+      "Comparing how two segments convert through the same steps.",
+      "A hero chart on a growth or analytics page where the drop-off is the story."
+    ],
+    "whenNotToUse": [
+      "Use sankey-flow when people can branch, skip, or loop between steps.",
+      "Use bar-chart for unordered categories.",
+      "Use line-chart for conversion over time."
+    ],
+    "responsive": [
+      "Horizontal from 420px of container width, vertical below with step names down the right side.",
+      "The tooltip flips and clamps so it never leaves the chart.",
+      "Touch reads steps with a press and drag; the page still scrolls vertically."
+    ],
+    "performance": [
+      "Band paths are rewritten from a single paint function; React does not re-render during morphs.",
+      "Dots are drawn on one canvas and stop when the chart leaves the viewport.",
+      "Around 40 dots are alive at once."
+    ],
+    "keywords": [
+      "funnel chart",
+      "conversion funnel",
+      "react funnel chart",
+      "drop-off chart",
+      "checkout funnel",
+      "animated funnel",
+      "segment comparison funnel",
+      "growth funnel"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "radio-group",
+  "kind": "component",
+  "name": "Radio group",
+  "description": "Choose one option from a visible set.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "choice"
+  ],
+  "keywords": [
+    "react radio group",
+    "radio buttons",
+    "radio cards",
+    "plan picker",
+    "animated radio",
+    "radio with description"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/radio-group",
+  "markdown": "https://uiarc.dev/components/radio-group/markdown",
+  "registry": "https://uiarc.dev/r/radio-group.json"
+}

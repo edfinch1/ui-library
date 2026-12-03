@@ -1,0 +1,34 @@
+{
+  "id": "prize-wheel",
+  "kind": "component",
+  "name": "Prize wheel",
+  "description": "A referral or promo prize wheel you flick to spin, with real angular momentum, a flexible pointer that ticks against each peg, weighted segments set by the host, a slow suspenseful settle, and the won segment lifting into a reward card with a copyable code.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "gesture",
+    "physics",
+    "new"
+  ],
+  "keywords": [
+    "prize wheel",
+    "spin the wheel",
+    "wheel of fortune",
+    "referral",
+    "promo code",
+    "coupon",
+    "reward",
+    "giveaway",
+    "gamification",
+    "spinner",
+    "momentum",
+    "physics"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/prize-wheel",
+  "markdown": "https://uiarc.dev/components/prize-wheel/markdown",
+  "registry": "https://uiarc.dev/r/pro/prize-wheel.json",
+  "install": "npx shadcn@latest add @uiarc-pro/prize-wheel"
+}

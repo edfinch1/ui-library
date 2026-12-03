@@ -1,0 +1,223 @@
+{
+  "id": "bottom-sheet",
+  "kind": "component",
+  "name": "Bottom sheet",
+  "description": "A sheet that rests at a peek or full height and follows your finger.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "gesture",
+    "motion"
+  ],
+  "keywords": [
+    "react bottom sheet",
+    "mobile bottom sheet",
+    "draggable sheet",
+    "ios sheet",
+    "snap points sheet",
+    "detents",
+    "swipe up panel"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/bottom-sheet",
+  "markdown": "https://uiarc.dev/components/bottom-sheet/markdown",
+  "registry": "https://uiarc.dev/r/bottom-sheet.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/bottom-sheet.json",
+  "installNote": null,
+  "whenToUse": [
+    "Mobile-first secondary tasks such as details, filters, or share options.",
+    "Content that benefits from a peek height before expanding to nearly full screen.",
+    "Maps and media views where the sheet should be dragged between detents."
+  ],
+  "whenNotToUse": [
+    "Use dialog for interrupting decisions on any screen size.",
+    "Use drawer for side panels on wide desktop layouts.",
+    "Use popover for small anchored content that should not dim the page."
+  ],
+  "responsive": [
+    "The sheet is min(100%, 36rem) wide and detents are fractions of the dynamic viewport height, so it adapts to mobile browser chrome.",
+    "Below 40rem the header and body use tighter side padding.",
+    "Touch drags on the content move the sheet until it is fully open, then the content scrolls; mouse and pen drag from the header."
+  ],
+  "performance": [
+    "One motion value drives position and backdrop, so drags do not re-render React per frame.",
+    "A ResizeObserver re-fits detents on viewport changes; content is not virtualized, so paginate long lists inside it."
+  ],
+  "examples": [
+    {
+      "title": "Controlled sheet with detent tracking",
+      "code": "<BottomSheet\n  open={open}\n  onOpenChange={setOpen}\n  title=\"Filters\"\n  detents={[0.5]}\n  onDetentChange={index => track(\"detent\", index)}\n>\n  <FilterList />\n</BottomSheet>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "BottomSheet",
+        "description": "A modal sheet that rises from the bottom edge and rests at one or more detents, with drag, flick, and keyboard control.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Sheet title, rendered as Dialog.Title."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Scrollable sheet content."
+          },
+          {
+            "name": "trigger",
+            "type": "ReactNode",
+            "description": "Control that opens the sheet. Rendered with asChild; focus returns to it on close."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial open state when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the sheet opens or closes."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Supporting line, rendered as Dialog.Description."
+          },
+          {
+            "name": "detents",
+            "type": "number[]",
+            "default": "[0.45, 0.92]",
+            "description": "Resting heights as fractions of the viewport height."
+          },
+          {
+            "name": "initialDetent",
+            "type": "number",
+            "default": "0",
+            "description": "Index into the sorted detents the sheet opens at."
+          },
+          {
+            "name": "onDetentChange",
+            "type": "(index: number) => void",
+            "description": "Called when the sheet settles on a different detent."
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "default": "\"Close\"",
+            "description": "aria-label of the close button."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the sheet surface."
+          }
+        ]
+      },
+      {
+        "name": "BottomSheetClose",
+        "description": "Radix Dialog.Close for buttons inside the sheet.",
+        "props": [
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof DialogPrimitive.Close>",
+            "description": "Radix close props, including asChild."
+          }
+        ]
+      }
+    ],
+    "usage": "import { BottomSheet, BottomSheetClose } from \"@/components/arc/bottom-sheet/bottom-sheet\";\nimport { Button } from \"@/components/arc/button/button\";\n\nexport function TripSheet() {\n  return (\n    <BottomSheet\n      trigger={<Button>Trip details</Button>}\n      title=\"Lisbon, 3 nights\"\n      description=\"Oct 12 to Oct 15\"\n      detents={[0.4, 0.9]}\n    >\n      <p>Flights, hotel, and bookings.</p>\n      <BottomSheetClose asChild><Button variant=\"secondary\">Done</Button></BottomSheetClose>\n    </BottomSheet>\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-dialog",
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "On the grabber, moves one detent up or down."
+      },
+      {
+        "keys": "Home / End",
+        "description": "On the grabber, jumps to the tallest or smallest detent."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "On the grabber, toggles between smallest and tallest detent."
+      },
+      {
+        "keys": "ArrowDown / PageDown / Space",
+        "description": "On the sheet, expands to full height first, then scrolls the content."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the sheet."
+      }
+    ],
+    "accessibility": [
+      "Built on Radix Dialog: role=\"dialog\", focus trap, and focus return to the trigger. Initial focus lands on the sheet itself.",
+      "The grabber is a button with aria-expanded and an Expand or Collapse sheet label.",
+      "Detent changes are announced through a polite live region.",
+      "Tabbing into content below the fold expands the sheet so focused elements are visible."
+    ],
+    "motion": [
+      "One motion value drives the sheet: drags follow the finger 1:1, rubber-band past the tallest detent, and releases project velocity to pick a detent or dismiss.",
+      "The backdrop dim is a function of sheet position, so it tracks drags instead of running on a timer.",
+      "Reduced motion jumps between detents and fades the sheet in and out."
+    ],
+    "aiNotes": [
+      "Use for mobile-first secondary tasks where a peek helps: details, filters, share options. Use dialog for interrupting decisions and drawer for side panels on wide layouts.",
+      "Pass a trigger or control open yourself. Use a single-value detents array for a fixed-height sheet."
+    ],
+    "related": [
+      "drawer",
+      "dialog",
+      "popover"
+    ],
+    "whenToUse": [
+      "Mobile-first secondary tasks such as details, filters, or share options.",
+      "Content that benefits from a peek height before expanding to nearly full screen.",
+      "Maps and media views where the sheet should be dragged between detents."
+    ],
+    "whenNotToUse": [
+      "Use dialog for interrupting decisions on any screen size.",
+      "Use drawer for side panels on wide desktop layouts.",
+      "Use popover for small anchored content that should not dim the page."
+    ],
+    "responsive": [
+      "The sheet is min(100%, 36rem) wide and detents are fractions of the dynamic viewport height, so it adapts to mobile browser chrome.",
+      "Below 40rem the header and body use tighter side padding.",
+      "Touch drags on the content move the sheet until it is fully open, then the content scrolls; mouse and pen drag from the header."
+    ],
+    "performance": [
+      "One motion value drives position and backdrop, so drags do not re-render React per frame.",
+      "A ResizeObserver re-fits detents on viewport changes; content is not virtualized, so paginate long lists inside it."
+    ],
+    "keywords": [
+      "react bottom sheet",
+      "mobile bottom sheet",
+      "draggable sheet",
+      "ios sheet",
+      "snap points sheet",
+      "detents",
+      "swipe up panel"
+    ],
+    "examples": [
+      {
+        "title": "Controlled sheet with detent tracking",
+        "code": "<BottomSheet\n  open={open}\n  onOpenChange={setOpen}\n  title=\"Filters\"\n  detents={[0.5]}\n  onDetentChange={index => track(\"detent\", index)}\n>\n  <FilterList />\n</BottomSheet>"
+      }
+    ]
+  }
+}

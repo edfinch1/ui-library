@@ -1,0 +1,150 @@
+{
+  "id": "button",
+  "kind": "component",
+  "name": "Button",
+  "description": "A clear, responsive action with quiet secondary states.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "control"
+  ],
+  "keywords": [
+    "react button",
+    "animated button",
+    "loading button",
+    "button with spinner",
+    "button press animation",
+    "morphing button label",
+    "primary button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/button",
+  "markdown": "https://uiarc.dev/components/button/markdown",
+  "registry": "https://uiarc.dev/r/button.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/button.json",
+  "installNote": null,
+  "whenToUse": [
+    "Any single action on a page, form, or dialog, such as Save, Continue, or Cancel.",
+    "Actions whose label changes in place, like Save to Saved, where the width should spring instead of jump.",
+    "Short async work where a spinner on the button is enough feedback, via loading."
+  ],
+  "whenNotToUse": [
+    "Use action-button when the button itself should show pending and success states after an async commit.",
+    "Use split-button when one default action has two to five close variants.",
+    "Use hold-to-confirm for destructive actions that need more than a single click."
+  ],
+  "responsive": [
+    "Size is fixed by the size prop; the button never changes layout by breakpoint, so pick lg for primary touch targets.",
+    "Hover styles apply only on hover-capable fine pointers, so taps on touch screens do not stick in a hover state."
+  ],
+  "performance": [
+    "A ResizeObserver measures the label so the width can spring; one per button is cheap, but avoid hundreds in a long list.",
+    "Label changes animate opacity, transform, and a small blur only, with no layout thrash beyond the width spring."
+  ],
+  "examples": [
+    {
+      "title": "Label that morphs after saving",
+      "code": "<Button variant=\"secondary\" loading={saving} onClick={save}>\n  {saved ? \"Saved\" : \"Save draft\"}\n</Button>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "Button",
+        "description": "A native button with press feedback and a label that morphs its width when the content changes.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"primary\" | \"secondary\" | \"ghost\" | \"danger\"",
+            "default": "\"primary\"",
+            "description": "Visual weight. Use one primary action per surface."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "\"md\"",
+            "description": "Height and padding."
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "default": "false",
+            "description": "Shows a spinner, sets aria-busy, and swallows clicks while keeping focus."
+          },
+          {
+            "name": "...props",
+            "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+            "description": "Forwarded to the underlying button, including ref, disabled, type, and onClick."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Button } from \"@/components/arc/button/button\";\n\nexport function SaveBar() {\n  return (\n    <Button variant=\"primary\" loading={saving} onClick={save}>\n      Save changes\n    </Button>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Activates the button."
+      }
+    ],
+    "accessibility": [
+      "Renders a native button, so role and focus come for free.",
+      "Loading uses aria-busy and aria-disabled instead of disabled, so keyboard focus is not lost mid-action.",
+      "Icon-only buttons need an aria-label.",
+      "Disabled primary buttons fade as a whole. Disabled secondary and danger buttons keep their border and take a muted fill and label, and disabled ghost buttons take a muted label, so an unavailable action still reads as a button."
+    ],
+    "motion": [
+      "Presses scale to about 0.97 on a snappy spring; icon-sized buttons press slightly deeper.",
+      "A new label crossfades with a short blur while the width springs to fit.",
+      "Reduced motion drops the press scale and swaps labels with a plain fade."
+    ],
+    "aiNotes": [
+      "Default choice for any single action. Use action-button for dense icon toolbars and split-button when one action has close alternatives.",
+      "Pass a changing label (Save \u2192 Saved) as children to get the width morph for free.",
+      "Wrap in a Radix trigger with asChild; the press scale turns off automatically for popup anchors."
+    ],
+    "related": [
+      "action-button",
+      "split-button",
+      "copy-button",
+      "hold-to-confirm"
+    ],
+    "whenToUse": [
+      "Any single action on a page, form, or dialog, such as Save, Continue, or Cancel.",
+      "Actions whose label changes in place, like Save to Saved, where the width should spring instead of jump.",
+      "Short async work where a spinner on the button is enough feedback, via loading."
+    ],
+    "whenNotToUse": [
+      "Use action-button when the button itself should show pending and success states after an async commit.",
+      "Use split-button when one default action has two to five close variants.",
+      "Use hold-to-confirm for destructive actions that need more than a single click."
+    ],
+    "responsive": [
+      "Size is fixed by the size prop; the button never changes layout by breakpoint, so pick lg for primary touch targets.",
+      "Hover styles apply only on hover-capable fine pointers, so taps on touch screens do not stick in a hover state."
+    ],
+    "performance": [
+      "A ResizeObserver measures the label so the width can spring; one per button is cheap, but avoid hundreds in a long list.",
+      "Label changes animate opacity, transform, and a small blur only, with no layout thrash beyond the width spring."
+    ],
+    "keywords": [
+      "react button",
+      "animated button",
+      "loading button",
+      "button with spinner",
+      "button press animation",
+      "morphing button label",
+      "primary button"
+    ],
+    "examples": [
+      {
+        "title": "Label that morphs after saving",
+        "code": "<Button variant=\"secondary\" loading={saving} onClick={save}>\n  {saved ? \"Saved\" : \"Save draft\"}\n</Button>"
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+/* Window range. --wr-handle is HANDLE in window-range.tsx; change them together. */
+.root {
+  --wr-accent: var(--control-on);
+  --wr-glyph: var(--control-glyph);
+  --wr-line: var(--series-1);
+  --wr-handle: 12px;
+  --wr-height: 112px;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--space-2);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.readouts { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
+.start { justify-self: start; font-weight: 500; }
+.span { justify-self: center; color: var(--text-muted); }
+.end { justify-self: end; font-weight: 500; }
+
+/* Rolling characters: each changed character slides out and the new one in, clipped by a soft vertical fade. */
+.roll { display: inline-flex; min-width: 0; font-variant-numeric: tabular-nums; white-space: pre; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }
+.slot { position: relative; display: inline-block; }
+.char { display: inline-block; }
+
+/* The whole plot takes the press; vertical pans still scroll the page on touch. */
+.plot { position: relative; height: var(--wr-height); overflow: hidden; border-radius: 12px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* The chart is drawn twice over the domain: muted everywhere, and in full color inside a clip that is scaled to the window
+   while its content is scaled back, so moving the window never relayouts or repaints the chart. */
+.base, .clip { position: absolute; top: 0; bottom: 0; left: var(--wr-handle); width: calc(100% - var(--wr-handle) * 2); pointer-events: none; }
+.clip { overflow: hidden; transform-origin: 0 50%; will-change: transform; }
+.clipInner { position: absolute; inset: 0; transform-origin: 0 50%; will-change: transform; }
+.chart { position: absolute; top: 10px; left: 0; width: 100%; height: calc(100% - 12px); overflow: visible; }
+.area { fill: var(--wr-line); fill-opacity: .14; }
+.line { fill: none; stroke: var(--wr-line); stroke-width: 1.75px; stroke-linecap: round; stroke-linejoin: round; }
+.chart[data-muted] { opacity: .32; }
+.chart[data-muted] .area { fill-opacity: .1; }
+
+.band, .body { position: absolute; top: 0; left: 0; width: 100px; height: 100%; transform-origin: 0 50%; will-change: transform; }
+.band { box-sizing: border-box; border-block: 2.5px solid var(--wr-accent); pointer-events: none; }
+.tint { position: absolute; inset: 0; background: var(--wr-accent); opacity: 0; }
+.body { cursor: grab; }
+
+.edge { position: absolute; top: 0; left: 0; z-index: 2; display: grid; width: var(--wr-handle); height: 100%; place-items: center; background: var(--wr-accent); cursor: ew-resize; will-change: transform; }
+.edge[data-side="start"] { border-radius: 9px 0 0 9px; }
+.edge[data-side="end"] { border-radius: 0 9px 9px 0; }
+/* A generous invisible hit area for fingertips, reaching outward so a narrow window can still be grabbed inside. */
+.edge::after { content: ""; position: absolute; inset: 0 -2px 0 -14px; }
+.edge[data-side="end"]::after { inset: 0 -14px 0 -2px; }
+@media (hover: hover) and (pointer: fine) { .edge:hover .grip { opacity: 1; } }
+.grip { width: 2.5px; height: 16px; border-radius: var(--radius-pill); background: var(--wr-glyph); opacity: .85; }
+
+.dot { position: absolute; top: 0; left: 0; z-index: 3; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--wr-line); pointer-events: none; }
+.pulse { position: absolute; inset: 0; border-radius: inherit; background: var(--wr-line); animation: wrPulse 2.4s var(--ease-standard) infinite; } /* motion: continuous pulse loop. */
+@keyframes wrPulse { from { transform: scale(1); opacity: .4; } 70%, to { transform: scale(3.2); opacity: 0; } }
+
+.axis { position: relative; height: 16px; color: var(--text-muted); font-size: var(--text-xs); line-height: 16px; font-variant-numeric: tabular-nums; }
+.tick { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+
+.root[data-mode="pan"], .root[data-mode="pan"] .plot, .root[data-mode="pan"] .body { cursor: grabbing; }
+.root[data-mode="start"], .root[data-mode="end"], .root[data-mode="start"] .plot, .root[data-mode="end"] .plot { cursor: ew-resize; }
+.root[data-disabled] { opacity: .5; }
+.root[data-disabled] .plot, .root[data-disabled] .body, .root[data-disabled] .edge { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } }

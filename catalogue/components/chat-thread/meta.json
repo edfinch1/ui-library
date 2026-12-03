@@ -1,0 +1,28 @@
+{
+  "id": "chat-thread",
+  "kind": "component",
+  "name": "Chat thread",
+  "description": "A chat thread with grouped messages, reactions, read receipts, typing, and a composer with attachments.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react chat",
+    "chat thread",
+    "messaging ui",
+    "support chat widget",
+    "chat bubbles",
+    "read receipts",
+    "typing indicator",
+    "message reactions",
+    "chat composer with attachments"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/chat-thread",
+  "markdown": "https://uiarc.dev/components/chat-thread/markdown",
+  "registry": "https://uiarc.dev/r/chat-thread.json"
+}

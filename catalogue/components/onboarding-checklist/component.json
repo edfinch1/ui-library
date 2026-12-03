@@ -1,0 +1,167 @@
+{
+  "id": "onboarding-checklist",
+  "kind": "component",
+  "name": "Onboarding checklist",
+  "description": "Guide a new workspace through setup, one step at a time.",
+  "category": "Feedback",
+  "tags": [
+    "onboarding",
+    "checklist",
+    "getting started"
+  ],
+  "keywords": [
+    "react onboarding checklist",
+    "getting started checklist",
+    "setup checklist",
+    "user onboarding",
+    "progress checklist",
+    "task list onboarding"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/onboarding-checklist",
+  "markdown": "https://uiarc.dev/components/onboarding-checklist/markdown",
+  "registry": "https://uiarc.dev/r/onboarding-checklist.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/onboarding-checklist.json",
+  "installNote": null,
+  "whenToUse": [
+    "A one-time getting-started card with three to eight loosely ordered steps.",
+    "Setup steps that run async actions, like Connect GitHub, and check off when they resolve.",
+    "Checklists people can hide and come back to, with state persisted through callbacks."
+  ],
+  "whenNotToUse": [
+    "Use stepper when the order is strict and steps map to screens.",
+    "Use multi-step-form when every step collects form input.",
+    "Use accordion for plain collapsible content without completion."
+  ],
+  "responsive": [
+    "The card is a container query context; below 380px the Hide button collapses to an icon.",
+    "Step titles and checkboxes keep 40px targets, and the completed group toggle is 44px tall."
+  ],
+  "performance": [
+    "Steps are not virtualized; the component is built for short lists.",
+    "Each finished step waits 720ms on a timer before folding into the completed group."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "OnboardingChecklist",
+        "description": "A getting-started card with a progress ring, expandable steps with actions, and a folding completed group.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Card title while steps remain."
+          },
+          {
+            "name": "steps",
+            "type": "{ id: string; title: string; description?: string; actionLabel?: string; onAction?: () => void | Promise<void> }[]",
+            "required": true,
+            "description": "Steps in order. onAction resolving checks the step; throwing an Error keeps it open and shows the message."
+          },
+          {
+            "name": "doneTitle",
+            "type": "string",
+            "default": "\"You\u2019re all set\"",
+            "description": "Title once every step is done."
+          },
+          {
+            "name": "defaultCompleted",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Step ids that start completed."
+          },
+          {
+            "name": "onCompletedChange",
+            "type": "(completed: string[]) => void",
+            "description": "Called with completed ids in step order whenever they change."
+          },
+          {
+            "name": "defaultHidden",
+            "type": "boolean",
+            "default": "false",
+            "description": "Starts with the body collapsed."
+          },
+          {
+            "name": "onHiddenChange",
+            "type": "(hidden: boolean) => void",
+            "description": "Called when the Hide or Show toggle is used."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the card."
+          }
+        ]
+      }
+    ],
+    "usage": "import { OnboardingChecklist } from \"@/components/arc/onboarding-checklist/onboarding-checklist\";\n\nexport function GettingStarted() {\n  return (\n    <OnboardingChecklist\n      title=\"Set up your workspace\"\n      defaultCompleted={savedIds}\n      onCompletedChange={saveIds}\n      steps={[\n        { id: \"invite\", title: \"Invite your team\", actionLabel: \"Invite\", onAction: openInvite },\n        { id: \"connect\", title: \"Connect GitHub\", description: \"Sync issues and PRs.\", actionLabel: \"Connect\", onAction: connectGithub },\n        { id: \"profile\", title: \"Add a profile photo\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves between step titles."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last step title."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Expands a step, toggles its checkbox, or runs its action."
+      }
+    ],
+    "accessibility": [
+      "Each step has a role=\"checkbox\" button with aria-checked, and a title button with aria-expanded controlling a labelled region.",
+      "The ring is role=\"progressbar\" with aria-valuetext like \"3 of 5 steps done\"; progress and errors are announced via role=\"status\" and role=\"alert\".",
+      "When a focused step finishes, focus moves to the next step's action; leaving rows and the hidden body are inert."
+    ],
+    "motion": [
+      "Checks fill from the center and draw their tick; after 720ms the finished step folds into the completed group while the ring and count roll forward.",
+      "Rows and panels open and close on a non-overshooting spring; the title morphs to doneTitle and a tick draws in the ring at 100%.",
+      "Reduced motion removes height and scale animation and keeps short fades."
+    ],
+    "aiNotes": [
+      "Use for a short, one-time setup of three to eight loosely ordered steps. Use stepper when the order is strict and steps map to screens.",
+      "Make onAction async and throw an Error with a readable message on failure. Persist onCompletedChange and onHiddenChange to restore state via the default props."
+    ],
+    "related": [
+      "stepper",
+      "progress",
+      "accordion",
+      "checkbox"
+    ],
+    "whenToUse": [
+      "A one-time getting-started card with three to eight loosely ordered steps.",
+      "Setup steps that run async actions, like Connect GitHub, and check off when they resolve.",
+      "Checklists people can hide and come back to, with state persisted through callbacks."
+    ],
+    "whenNotToUse": [
+      "Use stepper when the order is strict and steps map to screens.",
+      "Use multi-step-form when every step collects form input.",
+      "Use accordion for plain collapsible content without completion."
+    ],
+    "responsive": [
+      "The card is a container query context; below 380px the Hide button collapses to an icon.",
+      "Step titles and checkboxes keep 40px targets, and the completed group toggle is 44px tall."
+    ],
+    "performance": [
+      "Steps are not virtualized; the component is built for short lists.",
+      "Each finished step waits 720ms on a timer before folding into the completed group."
+    ],
+    "keywords": [
+      "react onboarding checklist",
+      "getting started checklist",
+      "setup checklist",
+      "user onboarding",
+      "progress checklist",
+      "task list onboarding"
+    ]
+  }
+}

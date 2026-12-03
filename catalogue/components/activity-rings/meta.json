@@ -1,0 +1,27 @@
+{
+  "id": "activity-rings",
+  "kind": "component",
+  "name": "Activity rings",
+  "description": "Daily goals as tick rings that sweep, count up, and trace a second lap past 100%.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "activity",
+    "rings"
+  ],
+  "keywords": [
+    "react activity rings",
+    "apple watch rings",
+    "fitness rings",
+    "goal progress rings",
+    "concentric progress",
+    "habit tracker rings"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/activity-rings",
+  "markdown": "https://uiarc.dev/components/activity-rings/markdown",
+  "registry": "https://uiarc.dev/r/pro/activity-rings.json",
+  "install": "npx shadcn@latest add @uiarc-pro/activity-rings"
+}

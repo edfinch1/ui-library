@@ -1,0 +1,26 @@
+{
+  "id": "time-dial",
+  "kind": "component",
+  "name": "Time dial",
+  "description": "Spin a dial to pick an hour and see which team cities are at work.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion"
+  ],
+  "keywords": [
+    "react time zone picker",
+    "world clock dial",
+    "meeting time planner",
+    "timezone converter ui",
+    "rotary time picker",
+    "time zone dial"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/time-dial",
+  "markdown": "https://uiarc.dev/components/time-dial/markdown",
+  "registry": "https://uiarc.dev/r/pro/time-dial.json",
+  "install": "npx shadcn@latest add @uiarc-pro/time-dial"
+}

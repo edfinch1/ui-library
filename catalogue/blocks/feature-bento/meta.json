@@ -1,0 +1,28 @@
+{
+  "id": "feature-bento",
+  "kind": "block",
+  "name": "Feature bento",
+  "description": "A six cell feature bento where small, real product UI acts each feature out on hover.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "bento",
+    "bento grid",
+    "feature grid",
+    "features section",
+    "landing page",
+    "product features",
+    "marketing section"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/feature-bento",
+  "markdown": "https://uiarc.dev/components/blocks/feature-bento/markdown",
+  "registry": "https://uiarc.dev/r/pro/feature-bento.json",
+  "install": "npx shadcn@latest add @uiarc-pro/feature-bento"
+}

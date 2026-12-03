@@ -1,0 +1,33 @@
+{
+  "id": "meeting-summary",
+  "kind": "component",
+  "name": "Meeting summary",
+  "description": "An AI meeting notes card: the header shows the Google Meet or Zoom mark, the attendees and the duration. Summary, Decisions and Action items stream in after a short summarizing pass. Hover any line to see the transcript quote it came from, then check off action items or send them to Linear or Notion.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "meeting summary",
+    "meeting notes",
+    "AI notes",
+    "action items",
+    "call recap",
+    "transcript summary",
+    "Google Meet",
+    "Zoom",
+    "Linear",
+    "Notion",
+    "decisions",
+    "AI meeting assistant"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/meeting-summary",
+  "markdown": "https://uiarc.dev/components/meeting-summary/markdown",
+  "registry": "https://uiarc.dev/r/pro/meeting-summary.json",
+  "install": "npx shadcn@latest add @uiarc-pro/meeting-summary"
+}

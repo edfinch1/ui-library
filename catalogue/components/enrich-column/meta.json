@@ -1,0 +1,34 @@
+{
+  "id": "enrich-column",
+  "kind": "component",
+  "name": "Enrich column",
+  "description": "An AI enrichment column for a data table, where one prompt runs down every row and each cell shimmers while it works, then settles into a value with its source or a failure you can retry.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "enrich column",
+    "ai column",
+    "clay",
+    "data enrichment",
+    "lead enrichment",
+    "ai table",
+    "spreadsheet ai",
+    "company data",
+    "headcount",
+    "funding round",
+    "retry",
+    "shimmer",
+    "agent"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/enrich-column",
+  "markdown": "https://uiarc.dev/components/enrich-column/markdown",
+  "registry": "https://uiarc.dev/r/pro/enrich-column.json",
+  "install": "npx shadcn@latest add @uiarc-pro/enrich-column"
+}

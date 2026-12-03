@@ -1,0 +1,27 @@
+{
+  "id": "morph-select",
+  "kind": "component",
+  "name": "Morph select",
+  "description": "A select whose trigger grows into the list, with a gliding highlight and type-ahead.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react select",
+    "animated select",
+    "morphing dropdown",
+    "listbox",
+    "select with search",
+    "grouped select",
+    "custom select component",
+    "type-ahead select"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/morph-select",
+  "markdown": "https://uiarc.dev/components/morph-select/markdown",
+  "registry": "https://uiarc.dev/r/morph-select.json"
+}

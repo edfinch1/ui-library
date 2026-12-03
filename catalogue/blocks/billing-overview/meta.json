@@ -1,0 +1,34 @@
+{
+  "id": "billing-overview",
+  "kind": "block",
+  "name": "Billing overview",
+  "description": "A billing page where the plan card morphs into a picker and usage, invoices, and card follow.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "badge",
+    "input",
+    "segmented control",
+    "text morph",
+    "animated counter",
+    "avatar"
+  ],
+  "keywords": [
+    "react billing page",
+    "subscription management",
+    "billing settings",
+    "invoice list",
+    "usage meters",
+    "change plan ui",
+    "saas billing"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/billing-overview",
+  "markdown": "https://uiarc.dev/components/blocks/billing-overview/markdown",
+  "registry": "https://uiarc.dev/r/pro/billing-overview.json",
+  "install": "npx shadcn@latest add @uiarc-pro/billing-overview"
+}

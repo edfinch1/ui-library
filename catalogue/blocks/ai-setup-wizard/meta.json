@@ -1,0 +1,36 @@
+{
+  "id": "ai-setup-wizard",
+  "kind": "block",
+  "name": "AI setup wizard",
+  "description": "A three-step setup card for turning on an AI feature. You connect Notion, Google Drive, Confluence or Zendesk and watch each one sync. Then you pick the model, tone and guardrails, and ask a test question whose answer streams with numbered citations before you go live.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmentedcontrol",
+    "switch",
+    "textshimmer"
+  ],
+  "keywords": [
+    "AI setup wizard",
+    "onboarding wizard",
+    "stepper",
+    "connect data sources",
+    "knowledge base sync",
+    "model picker",
+    "guardrails",
+    "test AI answer",
+    "citations",
+    "go live",
+    "AI feature onboarding",
+    "RAG setup"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-setup-wizard",
+  "markdown": "https://uiarc.dev/components/blocks/ai-setup-wizard/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-setup-wizard.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-setup-wizard"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "copy-button",
+  "kind": "component",
+  "name": "Copy button",
+  "description": "Copy a value with immediate confirmation.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "utility"
+  ],
+  "keywords": [
+    "react copy button",
+    "copy to clipboard",
+    "copy button animation",
+    "clipboard button",
+    "copy code button",
+    "copied feedback"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/copy-button",
+  "markdown": "https://uiarc.dev/components/copy-button/markdown",
+  "registry": "https://uiarc.dev/r/copy-button.json"
+}

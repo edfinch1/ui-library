@@ -1,0 +1,346 @@
+{
+  "id": "rich-text-editor",
+  "kind": "component",
+  "name": "Rich text editor",
+  "description": "A lightweight editor with markdown shortcuts, a floating toolbar, a slash menu, and HTML and markdown output.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react rich text editor",
+    "markdown editor",
+    "wysiwyg editor",
+    "slash command menu",
+    "floating formatting toolbar",
+    "contenteditable editor",
+    "notion style editor",
+    "lightweight text editor"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/rich-text-editor",
+  "markdown": "https://uiarc.dev/components/rich-text-editor/markdown",
+  "registry": "https://uiarc.dev/r/rich-text-editor.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/rich-text-editor.json",
+  "installNote": null,
+  "whenToUse": [
+    "Comments, notes, and posts where people expect markdown shortcuts and a selection toolbar.",
+    "Forms that need Markdown or clean HTML out without pulling in a full editor framework.",
+    "Short to medium documents with headings, lists, quotes, and code blocks."
+  ],
+  "whenNotToUse": [
+    "Use textarea for plain text, or mention-input when the only rich part is tagging people.",
+    "Use inline-edit for a single line edited in place.",
+    "Use code-block to display code, not to write prose."
+  ],
+  "responsive": [
+    "The root is an inline-size container; under 330px wide the toolbar hides its heading and quote buttons and keeps the inline marks.",
+    "The toolbar and slash menu flip above or below based on the nearest scrolling or clipping ancestor, and the toolbar is clamped inside the editor width.",
+    "Enter, Backspace, and undo go through beforeinput, so mobile keyboards and IME composition behave the same as hardware keys."
+  ],
+  "performance": [
+    "Each selection change is batched to one requestAnimationFrame; each edit clones the DOM once to produce HTML, Markdown, and text for onChange.",
+    "Undo keeps up to 300 HTML snapshots, merging typing within one second; very long documents make each snapshot and the per-edit clone more costly.",
+    "No editor framework: only motion and lucide-react icons ship with it."
+  ],
+  "examples": [
+    {
+      "title": "Controlled HTML with custom undo buttons",
+      "code": "const editor = useRef<RichTextEditorHandle>(null);\nconst [html, setHtml] = useState(\"<p>Draft</p>\");\nconst [history, setHistory] = useState({ canUndo: false, canRedo: false });\n\n<>\n  <button type=\"button\" disabled={!history.canUndo} onClick={() => editor.current?.undo()}>Undo</button>\n  <button type=\"button\" disabled={!history.canRedo} onClick={() => editor.current?.redo()}>Redo</button>\n  <RichTextEditor ref={editor} value={html} onChange={value => setHtml(value.html)} onHistoryChange={setHistory} />\n</>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "RichTextEditor",
+        "description": "A light rich text editor on contentEditable with markdown shortcuts, a floating selection toolbar that morphs into a link field, a slash menu for blocks, its own undo history, and HTML plus Markdown output.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled HTML. The editor only rewrites its content when this differs from what it last emitted."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "description": "Initial HTML when uncontrolled. Sanitized on load."
+          },
+          {
+            "name": "defaultMarkdown",
+            "type": "string",
+            "description": "Initial content as Markdown, used when no HTML value is given."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: RichTextValue) => void",
+            "description": "Called after each edit with { html, markdown, text, empty }. HTML is clean: canonical tags and only href attributes."
+          },
+          {
+            "name": "onHistoryChange",
+            "type": "(state: { canUndo: boolean; canRedo: boolean }) => void",
+            "description": "Reports whether undo and redo are available, for your own toolbar."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Start writing\"",
+            "description": "Shown when the editor is empty."
+          },
+          {
+            "name": "blockHint",
+            "type": "string",
+            "default": "\"Type / for blocks\"",
+            "description": "The hint on an empty line while the caret is in it."
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "default": "false",
+            "description": "Turns off editing, the toolbar, and shortcuts."
+          },
+          {
+            "name": "autoFocus",
+            "type": "boolean",
+            "default": "false",
+            "description": "Focuses the editor on mount with the caret at the end."
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "default": "\"Editor\"",
+            "description": "Accessible name of the textbox."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline style on the root."
+          }
+        ]
+      },
+      {
+        "name": "RichTextEditorHandle",
+        "description": "Methods on the ref.",
+        "props": [
+          {
+            "name": "focus",
+            "type": "() => void",
+            "description": "Focuses the editor."
+          },
+          {
+            "name": "getHTML",
+            "type": "() => string",
+            "description": "Clean HTML of the current content."
+          },
+          {
+            "name": "getMarkdown",
+            "type": "() => string",
+            "description": "Current content as Markdown."
+          },
+          {
+            "name": "getText",
+            "type": "() => string",
+            "description": "Plain text, one block per line."
+          },
+          {
+            "name": "setHTML",
+            "type": "(html: string) => void",
+            "description": "Replaces the content with sanitized HTML as one undo step."
+          },
+          {
+            "name": "setMarkdown",
+            "type": "(markdown: string) => void",
+            "description": "Replaces the content from Markdown as one undo step."
+          },
+          {
+            "name": "clear",
+            "type": "() => void",
+            "description": "Empties the editor as one undo step."
+          },
+          {
+            "name": "undo",
+            "type": "() => void",
+            "description": "Steps back in the editor's own history."
+          },
+          {
+            "name": "redo",
+            "type": "() => void",
+            "description": "Steps forward in the editor's own history."
+          },
+          {
+            "name": "element",
+            "type": "HTMLDivElement | null",
+            "description": "The contentEditable element."
+          }
+        ]
+      },
+      {
+        "name": "markdownToHtml",
+        "description": "Converts Markdown to the editor's HTML: headings (levels four to six become h3), lists with nesting, quotes, fenced code, rules, and inline bold, italic, strike, code, and links.",
+        "props": [
+          {
+            "name": "markdown",
+            "type": "string",
+            "required": true,
+            "description": "Markdown source."
+          }
+        ]
+      },
+      {
+        "name": "htmlToMarkdown",
+        "description": "Converts editor HTML, or an element, to Markdown. Browser only.",
+        "props": [
+          {
+            "name": "input",
+            "type": "string | HTMLElement",
+            "required": true,
+            "description": "HTML string or element."
+          }
+        ]
+      },
+      {
+        "name": "sanitizeHtml",
+        "description": "Keeps only the tags the editor understands and drops every attribute except safe link hrefs (http, https, mailto, tel, relative, hash). Bold and italic spans from other editors become marks. Browser only.",
+        "props": [
+          {
+            "name": "html",
+            "type": "string",
+            "required": true,
+            "description": "Untrusted HTML."
+          }
+        ]
+      },
+      {
+        "name": "normalizeUrl",
+        "description": "Adds a scheme to bare input: example.com/docs becomes https://example.com/docs and an email becomes a mailto link.",
+        "props": [
+          {
+            "name": "input",
+            "type": "string",
+            "required": true,
+            "description": "What the person typed."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { RichTextEditor, type RichTextValue } from \"@/components/arc/rich-text-editor/rich-text-editor\";\n\nexport function PostEditor() {\n  const [doc, setDoc] = useState<RichTextValue | null>(null);\n  return (\n    <>\n      <RichTextEditor\n        aria-label=\"Post body\"\n        placeholder=\"Write your update\"\n        defaultMarkdown={\"# Release notes\\n\\n- Faster search\\n- New **dark** theme\"}\n        onChange={setDoc}\n      />\n      <button type=\"button\" disabled={!doc || doc.empty} onClick={() => save(doc!.markdown)}>\n        Publish\n      </button>\n    </>\n  );\n}\n\ndeclare function save(markdown: string): void;",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Cmd/Ctrl+B",
+        "description": "Toggles bold."
+      },
+      {
+        "keys": "Cmd/Ctrl+I",
+        "description": "Toggles italic."
+      },
+      {
+        "keys": "Cmd/Ctrl+Shift+X",
+        "description": "Toggles strikethrough."
+      },
+      {
+        "keys": "Cmd/Ctrl+E",
+        "description": "Toggles inline code within one block."
+      },
+      {
+        "keys": "Cmd/Ctrl+K",
+        "description": "Opens the link field for the selection or the link under the caret."
+      },
+      {
+        "keys": "Cmd/Ctrl+Z / Cmd/Ctrl+Shift+Z / Cmd/Ctrl+Y",
+        "description": "Undo and redo in the editor's own history. Underline (Cmd/Ctrl+U) is blocked."
+      },
+      {
+        "keys": "/",
+        "description": "After a space or at line start, opens the block menu. Type to filter; Arrow Up and Down move, Enter or Tab chooses, Escape closes."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "description": "Indents or outdents a list item; in a code block Tab inserts two spaces."
+      },
+      {
+        "keys": "Enter / Shift+Enter",
+        "description": "New block or a line break. Enter on an empty list item or quote leaves it; two Enters at the end of a code block exit it."
+      },
+      {
+        "keys": "Backspace",
+        "description": "At the start of a heading, quote, code block, or list item, turns it back into a paragraph or outdents it; after a divider, removes the divider."
+      },
+      {
+        "keys": "Alt+F10",
+        "description": "Moves focus into the floating toolbar while it is open. Arrow Left and Right move between buttons; Escape returns to the text."
+      }
+    ],
+    "accessibility": [
+      "The editing surface has role textbox with aria-multiline and aria-label, and aria-readonly when read-only.",
+      "The slash menu is a listbox wired to the textbox with aria-controls and aria-activedescendant.",
+      "The floating toolbar has role toolbar with toggle buttons using aria-pressed; titles show shortcuts.",
+      "A polite live region announces Formatted, Link added, Undone, and similar results.",
+      "Toolbar buttons prevent mousedown so the text selection survives clicks."
+    ],
+    "motion": [
+      "The toolbar glides with the selection and its surface springs between the formatting face and the link face, which slide and blur across each other.",
+      "The slash menu pops from the slash, its highlight glides between rows, and its height springs as results filter.",
+      "Reduced motion jumps the toolbar position and size, crossfades the faces, and fades menus without scale or offset."
+    ],
+    "aiNotes": [
+      "Choose it for comments, notes, posts, and descriptions that need headings, lists, quotes, code, and links. Use textarea for plain text and mention-input when the only structure is @ mentions.",
+      "Store onChange markdown or html; both are clean. The value prop is HTML and only rewrites the DOM when it differs from the last emitted HTML, so feeding onChange html back is safe.",
+      "Supported blocks are p, h1 to h3, ul, ol, blockquote, pre, and hr; inline marks are strong, em, s, code, and a. Images, tables, and underline are not supported.",
+      "Paste runs through sanitizeHtml, and markdown-looking plain text is converted, so content from docs and other editors stays tidy.",
+      "Build your own undo buttons with onHistoryChange and ref.undo and ref.redo."
+    ],
+    "related": [
+      "textarea",
+      "mention-input",
+      "code-block",
+      "inline-edit"
+    ],
+    "whenToUse": [
+      "Comments, notes, and posts where people expect markdown shortcuts and a selection toolbar.",
+      "Forms that need Markdown or clean HTML out without pulling in a full editor framework.",
+      "Short to medium documents with headings, lists, quotes, and code blocks."
+    ],
+    "whenNotToUse": [
+      "Use textarea for plain text, or mention-input when the only rich part is tagging people.",
+      "Use inline-edit for a single line edited in place.",
+      "Use code-block to display code, not to write prose."
+    ],
+    "responsive": [
+      "The root is an inline-size container; under 330px wide the toolbar hides its heading and quote buttons and keeps the inline marks.",
+      "The toolbar and slash menu flip above or below based on the nearest scrolling or clipping ancestor, and the toolbar is clamped inside the editor width.",
+      "Enter, Backspace, and undo go through beforeinput, so mobile keyboards and IME composition behave the same as hardware keys."
+    ],
+    "performance": [
+      "Each selection change is batched to one requestAnimationFrame; each edit clones the DOM once to produce HTML, Markdown, and text for onChange.",
+      "Undo keeps up to 300 HTML snapshots, merging typing within one second; very long documents make each snapshot and the per-edit clone more costly.",
+      "No editor framework: only motion and lucide-react icons ship with it."
+    ],
+    "keywords": [
+      "react rich text editor",
+      "markdown editor",
+      "wysiwyg editor",
+      "slash command menu",
+      "floating formatting toolbar",
+      "contenteditable editor",
+      "notion style editor",
+      "lightweight text editor"
+    ],
+    "examples": [
+      {
+        "title": "Controlled HTML with custom undo buttons",
+        "code": "const editor = useRef<RichTextEditorHandle>(null);\nconst [html, setHtml] = useState(\"<p>Draft</p>\");\nconst [history, setHistory] = useState({ canUndo: false, canRedo: false });\n\n<>\n  <button type=\"button\" disabled={!history.canUndo} onClick={() => editor.current?.undo()}>Undo</button>\n  <button type=\"button\" disabled={!history.canRedo} onClick={() => editor.current?.redo()}>Redo</button>\n  <RichTextEditor ref={editor} value={html} onChange={value => setHtml(value.html)} onHistoryChange={setHistory} />\n</>"
+      }
+    ]
+  }
+}

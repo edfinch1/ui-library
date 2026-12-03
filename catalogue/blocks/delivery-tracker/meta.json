@@ -1,0 +1,27 @@
+{
+  "id": "delivery-tracker",
+  "kind": "block",
+  "name": "Delivery tracker",
+  "description": "A live order tracker whose marker glides between stops while the arrival time rolls.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "button",
+    "text morph"
+  ],
+  "keywords": [
+    "react delivery tracker",
+    "order tracking page",
+    "shipment status",
+    "courier tracking ui",
+    "package tracker",
+    "eta tracker"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": false,
+  "docs": "https://uiarc.dev/components/blocks/delivery-tracker",
+  "markdown": "https://uiarc.dev/components/blocks/delivery-tracker/markdown"
+}

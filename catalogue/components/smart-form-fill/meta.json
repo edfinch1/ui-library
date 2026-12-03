@@ -1,0 +1,31 @@
+{
+  "id": "smart-form-fill",
+  "kind": "component",
+  "name": "Smart form fill",
+  "description": "A paste-to-fill form card where AI reads an email signature or messy notes and fills a contact field by field. Each value flashes in with a confidence dot, its source lights up in the pasted text, low-confidence guesses ask for review, and Undo puts the old values back.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "ai form fill",
+    "autofill",
+    "smart paste",
+    "extract contact",
+    "email signature parser",
+    "ai form",
+    "confidence",
+    "crm contact",
+    "structured extraction",
+    "paste to fill"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/smart-form-fill",
+  "markdown": "https://uiarc.dev/components/smart-form-fill/markdown",
+  "registry": "https://uiarc.dev/r/pro/smart-form-fill.json",
+  "install": "npx shadcn@latest add @uiarc-pro/smart-form-fill"
+}

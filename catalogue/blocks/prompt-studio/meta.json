@@ -1,0 +1,39 @@
+{
+  "id": "prompt-studio",
+  "kind": "block",
+  "name": "Prompt studio",
+  "description": "One card for editing, testing and shipping a prompt template: variables as chips with sample values, a test run against the chosen model, and versions you can compare and promote to production.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "button",
+    "copy button",
+    "kbd",
+    "popover"
+  ],
+  "keywords": [
+    "prompt studio",
+    "prompt editor",
+    "prompt template",
+    "prompt management",
+    "prompt versioning",
+    "llm playground",
+    "template variables",
+    "test cases",
+    "production prompt",
+    "promote to production",
+    "prompt diff",
+    "system prompt",
+    "model effort",
+    "streaming reply"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/prompt-studio",
+  "markdown": "https://uiarc.dev/components/blocks/prompt-studio/markdown",
+  "registry": "https://uiarc.dev/r/pro/prompt-studio.json",
+  "install": "npx shadcn@latest add @uiarc-pro/prompt-studio"
+}

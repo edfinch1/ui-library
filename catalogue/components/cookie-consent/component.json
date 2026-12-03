@@ -1,0 +1,245 @@
+{
+  "id": "cookie-consent",
+  "kind": "component",
+  "name": "Cookie consent",
+  "description": "A consent bar that morphs into preferences and folds into a reopen button.",
+  "category": "Feedback",
+  "tags": [
+    "feedback",
+    "new"
+  ],
+  "keywords": [
+    "react cookie consent",
+    "cookie banner",
+    "gdpr consent",
+    "cookie preferences",
+    "consent manager",
+    "privacy banner",
+    "tracking consent"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/cookie-consent",
+  "markdown": "https://uiarc.dev/components/cookie-consent/markdown",
+  "registry": "https://uiarc.dev/r/cookie-consent.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/cookie-consent.json",
+  "installNote": null,
+  "whenToUse": [
+    "Asking for cookie or tracking consent on a marketing site or app.",
+    "Sites that need per-category choices with a way to reopen them later."
+  ],
+  "whenNotToUse": [
+    "Use announcement-bar for a site-wide promotion or notice that needs no choice.",
+    "Use toast for a one-off message that dismisses itself.",
+    "Use dialog when the page must block until the visitor decides."
+  ],
+  "responsive": [
+    "The bar is at most 660px and the panel 420px wide, both clamped to the layer, which sits 16px from the viewport edges.",
+    "Below a 560px bar width the message stacks above the actions; panel actions go on one row at a 340px container width.",
+    "The layer ignores pointer input, so only the surface blocks clicks on the page behind it."
+  ],
+  "performance": [
+    "Nothing renders until hydration and the stored choice are read, so a decided visitor never sees the bar flash.",
+    "One ResizeObserver tracks the layer width and one tracks the current face; motion runs only when the shape changes."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "CookieConsent",
+        "description": "A consent bar that morphs into a preferences panel and then folds into a small reopen button, with optional localStorage memory.",
+        "props": [
+          {
+            "name": "categories",
+            "type": "CookieCategory[]",
+            "default": "defaultCookieCategories",
+            "description": "Groups: { id, label, description?, required?, defaultEnabled? }. Required ones are always on."
+          },
+          {
+            "name": "value",
+            "type": "CookieConsentValue | null",
+            "description": "Controlled saved choice (category id to allowed). null means the visitor has not decided."
+          },
+          {
+            "name": "defaultValue",
+            "type": "CookieConsentValue | null",
+            "default": "null",
+            "description": "Starting choice when uncontrolled."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: CookieConsentValue | null, detail: { action: CookieConsentAction; updatedAt: Date }) => void",
+            "description": "Called on accept-all, reject-all, save, or reset. Load optional scripts from here."
+          },
+          {
+            "name": "storageKey",
+            "type": "string",
+            "description": "Remembers the choice in localStorage under this key. Read it elsewhere with readCookieConsent."
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "default": "\"1\"",
+            "description": "Bump when categories or policy change; a stored choice for another version is ignored and the bar asks again."
+          },
+          {
+            "name": "preferencesOpen",
+            "type": "boolean",
+            "description": "Controlled open state of the preferences panel."
+          },
+          {
+            "name": "defaultPreferencesOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Opens the panel on first render when uncontrolled."
+          },
+          {
+            "name": "onPreferencesOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the panel opens or closes."
+          },
+          {
+            "name": "policy",
+            "type": "{ label: string; href?: string; onClick?: () => void }",
+            "description": "Link to the full policy, shown in the bar and panel. Renders a button when href is missing."
+          },
+          {
+            "name": "position",
+            "type": "\"bottom\" | \"bottom-left\" | \"bottom-right\"",
+            "default": "\"bottom\"",
+            "description": "Where the bar sits along the bottom edge."
+          },
+          {
+            "name": "strategy",
+            "type": "\"fixed\" | \"absolute\"",
+            "default": "\"fixed\"",
+            "description": "fixed pins to the viewport; absolute fills the nearest positioned ancestor, for previews."
+          },
+          {
+            "name": "showReopenButton",
+            "type": "boolean",
+            "default": "true",
+            "description": "Keeps a 44px cookie button after a choice so visitors can change their mind."
+          },
+          {
+            "name": "reopenSide",
+            "type": "\"left\" | \"right\"",
+            "description": "Corner for the reopen button. Defaults to the bar's side, or left when centered."
+          },
+          {
+            "name": "labels",
+            "type": "Partial<CookieConsentLabels>",
+            "description": "Overrides for message, customize, acceptAll, rejectAll, save, preferencesTitle, preferencesDescription, reopen, alwaysOn, and close."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the layer."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<CookieConsentHandle>",
+            "description": "Imperative handle: openPreferences(), closePreferences(), reset()."
+          }
+        ]
+      },
+      {
+        "name": "readCookieConsent",
+        "description": "Reads a saved choice as { value, version, updatedAt }, or null when there is none or it was saved for another version. Safe on the server.",
+        "props": [
+          {
+            "name": "storageKey",
+            "type": "string",
+            "required": true,
+            "description": "The same key passed to CookieConsent."
+          },
+          {
+            "name": "version",
+            "type": "string",
+            "default": "\"1\"",
+            "description": "The version the choice must match."
+          }
+        ]
+      },
+      {
+        "name": "defaultCookieCategories",
+        "description": "The default categories: Strictly necessary (required), Preferences, Analytics, and Marketing.",
+        "props": []
+      }
+    ],
+    "usage": "import { useRef } from \"react\";\nimport { CookieConsent, type CookieConsentHandle } from \"@/components/arc/cookie-consent/cookie-consent\";\n\nexport function Consent() {\n  const consent = useRef<CookieConsentHandle>(null);\n  return (\n    <>\n      <CookieConsent\n        ref={consent}\n        storageKey=\"acme-consent\"\n        policy={{ label: \"Cookie policy\", href: \"/cookies\" }}\n        onChange={value => { if (value?.analytics) loadAnalytics(); }}\n      />\n      <button type=\"button\" onClick={() => consent.current?.openPreferences()}>Cookie settings</button>\n    </>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves through the bar or panel buttons and switches."
+      },
+      {
+        "keys": "Space",
+        "description": "Toggles the focused category switch."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the preferences panel without saving and returns focus to the bar or reopen button."
+      }
+    ],
+    "accessibility": [
+      "The bar and panel are non-modal dialogs; the bar is described by its message and the panel is labelled by its heading.",
+      "Opening the panel focuses its heading; saving focuses the reopen button, which has aria-haspopup=\"dialog\" and the reopen label.",
+      "Each switch is labelled by its category and described by its hint; required categories show Always on text instead of a switch.",
+      "Save is described by a hidden count such as 2 of 3 optional categories allowed.",
+      "Reject all sits beside Accept all at the same weight, so refusing is as easy as accepting."
+    ],
+    "motion": [
+      "One surface springs its position, width, height, and radius between the bar, the panel, and the 44px reopen button; faces rise from a short blur.",
+      "Growing uses a slightly bouncy spring and shrinking a flat one, so the surface never overshoots when it folds away.",
+      "The surface enters rising 24px and scaling from 0.98.",
+      "Reduced motion jumps the surface to each shape and swaps faces with a plain fade."
+    ],
+    "aiNotes": [
+      "Mount once near the root layout. Gate optional scripts on onChange or on readCookieConsent(storageKey, version) at startup.",
+      "Bump version whenever categories or the policy change to ask everyone again.",
+      "Wire a footer Cookie settings link to ref.openPreferences(). Set showReopenButton={false} if that link is the only way back.",
+      "Use strategy=\"absolute\" inside a positioned preview frame, not for production."
+    ],
+    "related": [
+      "switch",
+      "button",
+      "announcement-bar",
+      "toast",
+      "dialog"
+    ],
+    "whenToUse": [
+      "Asking for cookie or tracking consent on a marketing site or app.",
+      "Sites that need per-category choices with a way to reopen them later."
+    ],
+    "whenNotToUse": [
+      "Use announcement-bar for a site-wide promotion or notice that needs no choice.",
+      "Use toast for a one-off message that dismisses itself.",
+      "Use dialog when the page must block until the visitor decides."
+    ],
+    "responsive": [
+      "The bar is at most 660px and the panel 420px wide, both clamped to the layer, which sits 16px from the viewport edges.",
+      "Below a 560px bar width the message stacks above the actions; panel actions go on one row at a 340px container width.",
+      "The layer ignores pointer input, so only the surface blocks clicks on the page behind it."
+    ],
+    "performance": [
+      "Nothing renders until hydration and the stored choice are read, so a decided visitor never sees the bar flash.",
+      "One ResizeObserver tracks the layer width and one tracks the current face; motion runs only when the shape changes."
+    ],
+    "keywords": [
+      "react cookie consent",
+      "cookie banner",
+      "gdpr consent",
+      "cookie preferences",
+      "consent manager",
+      "privacy banner",
+      "tracking consent"
+    ],
+    "examples": []
+  }
+}

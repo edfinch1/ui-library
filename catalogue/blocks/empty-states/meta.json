@@ -1,0 +1,26 @@
+{
+  "id": "empty-states",
+  "kind": "block",
+  "name": "Empty states",
+  "description": "Four empty states in one illustration whose shapes morph between scenes as you switch tabs.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "react empty state",
+    "empty state illustration",
+    "no results state",
+    "offline state",
+    "404 page illustration",
+    "inbox zero",
+    "morphing svg illustration"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/empty-states",
+  "markdown": "https://uiarc.dev/components/blocks/empty-states/markdown",
+  "registry": "https://uiarc.dev/r/empty-states.json"
+}

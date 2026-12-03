@@ -1,0 +1,150 @@
+{
+  "id": "selection-toolbar",
+  "kind": "block",
+  "name": "Selection toolbar",
+  "description": "A contextual batch action surface that appears when items are selected.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "button",
+    "selection state",
+    "action list"
+  ],
+  "keywords": [
+    "react selection toolbar",
+    "bulk actions bar",
+    "floating action bar",
+    "selected items toolbar",
+    "table bulk actions",
+    "multi select actions"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/selection-toolbar",
+  "markdown": "https://uiarc.dev/components/blocks/selection-toolbar/markdown",
+  "registry": "https://uiarc.dev/r/pro/selection-toolbar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/selection-toolbar",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/selection-toolbar/selection-toolbar.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useRef, useState } from \"react\";\nimport type { ReactNode, RefObject } from \"react\";\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from \"motion/react\";\nimport type { TargetAndTransition, Variants } from \"motion/react\";\nimport { X } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./selection-toolbar.module.css\";\n\nexport type SelectionAction = { label: string; icon?: ReactNode; onClick: () => void; destructive?: boolean };\n\nconst instant = { duration: motionTokens.duration.instant } as const;\n/** Digits roll in the direction of the change: a larger count rises from below, a smaller one drops from above. */\nconst digit: Variants = {\n  enter: (dir: number) => ({ opacity: 0, y: dir > 0 ? \"0.6em\" : \"-0.6em\", filter: `blur(${motionTokens.blur.subtle}px)` }),\n  rest: { opacity: 1, y: 0, filter: \"blur(0px)\" },\n  exit: (dir: number) => ({ opacity: 0, y: dir > 0 ? \"-0.6em\" : \"0.6em\", filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }),\n};\nconst fade: Variants = { enter: { opacity: 0 }, rest: { opacity: 1 }, exit: { opacity: 0, transition: instant } };\nconst pluralIn: TargetAndTransition = { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` };\nconst pluralOut: TargetAndTransition = { ...pluralIn, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } };\nconst textIn = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } as const;\n\n/** Springs the count's width to its content when the count changes, so the bar grows and shrinks instead of snapping its actions sideways.\n *  Other resizes (a late web font) jump straight to the new width. */\nfunction useMorphWidth(content: RefObject<HTMLElement | null>, key: number, reduced: boolean) {\n  const width = useMotionValue<number | \"auto\">(\"auto\");\n  const lastKey = useRef(key), armedUntil = useRef(0);\n  useLayoutEffect(() => {\n    if (lastKey.current === key) return;\n    lastKey.current = key;\n    armedUntil.current = performance.now() + 700;\n  }, [key]);\n  useEffect(() => {\n    const node = content.current;\n    if (!node || typeof ResizeObserver === \"undefined\") return;\n    let measured = false;\n    const observer = new ResizeObserver(([entry]) => {\n      const next = entry.contentRect.width;\n      if (!next || !measured || reduced || performance.now() > armedUntil.current) { measured = next > 0; width.jump(next || \"auto\"); return; }\n      animate(width, next, motionTokens.spring.morph);\n    });\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, [content, reduced, width]);\n  return width;\n}\n\n/** \"3 projects selected\": the number rolls, the plural s fades in place, and the words after it glide instead of jumping. */\nfunction SelectionCount({ count, noun, reduced }: { count: number; noun: string; reduced: boolean }) {\n  const [prev, setPrev] = useState({ count, dir: 1 });\n  if (prev.count !== count) setPrev({ count, dir: count > prev.count ? 1 : -1 });\n  const rowRef = useRef<HTMLSpanElement>(null);\n  const width = useMorphWidth(rowRef, count, reduced);\n  const glide = reduced ? false : \"position\";\n  return <motion.span className={styles.countSlot} style={{ width }} aria-hidden=\"true\">\n    <span ref={rowRef} className={styles.countRow}>\n      <span className={styles.countNumber}>\n        <AnimatePresence mode=\"popLayout\" initial={false} custom={prev.dir}>\n          <motion.span key={count} className={styles.digits} custom={prev.dir} variants={reduced ? fade : digit} initial=\"enter\" animate=\"rest\" exit=\"exit\" transition={reduced ? instant : { ...motionTokens.spring.snappy, opacity: textIn, filter: textIn }}>{count}</motion.span>\n        </AnimatePresence>\n      </span>\n      <motion.span className={styles.words} layout={glide} layoutDependency={count} transition={motionTokens.spring.morph}>\n        {` ${noun}`}\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          {count !== 1 && <motion.span key=\"plural\" className={styles.plural} initial={reduced ? { opacity: 0 } : pluralIn} animate={{ opacity: 1, filter: \"blur(0px)\" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : pluralOut} transition={reduced ? instant : textIn}>s</motion.span>}\n        </AnimatePresence>\n        <motion.span className={styles.selected} layout={glide} layoutDependency={count} transition={motionTokens.spring.morph}>{\" selected\"}</motion.span>\n      </motion.span>\n    </span>\n  </motion.span>;\n}\n\nexport function SelectionToolbar({ count, actions, onClear, noun = \"item\" }: { count: number; actions: SelectionAction[]; onClear: () => void; noun?: string }) {\n  const reduced = useReducedMotion() ?? false;\n  // The bar rises from where it rests and sinks back, faster, when the selection clears.\n  return <AnimatePresence initial={false}>\n    {count > 0 && <motion.div key=\"selection-toolbar\" className={styles.bar} role=\"toolbar\" aria-label=\"Selection actions\"\n      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: .97 }}\n      animate={{ opacity: 1, y: 0, scale: 1 }}\n      exit={reduced ? { opacity: 0, transition: instant } : { opacity: 0, y: 6, scale: .98, transition: { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard] } }}\n      transition={reduced ? instant : { ...motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>\n      <span className={styles.count}>\n        <SelectionCount count={count} noun={noun} reduced={reduced} />\n        <span className={styles.srOnly} aria-live=\"polite\">{`${count} ${noun}${count === 1 ? \"\" : \"s\"} selected`}</span>\n      </span>\n      {actions.length > 0 && <><span className={styles.divider} aria-hidden=\"true\" /><div className={styles.actions}>{actions.map(action => <button type=\"button\" key={action.label} className={action.destructive ? styles.destructive : \"\"} onClick={action.onClick}>{action.icon && <span className={styles.actionIcon} aria-hidden=\"true\">{action.icon}</span>}{action.label}</button>)}</div></>}\n      <button type=\"button\" className={styles.clear} aria-label=\"Clear selection\" onClick={onClear}><X size={15} aria-hidden=\"true\" /></button>\n    </motion.div>}\n  </AnimatePresence>;\n}\n"
+    },
+    {
+      "path": "registry/components/selection-toolbar/selection-toolbar.module.css",
+      "content": ".bar { display: inline-flex; max-width: 100%; min-height: 46px; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: var(--radius-panel); padding: 5px 6px 5px 14px; background: var(--surface-raised); box-shadow: var(--shadow-raised); color: var(--foreground); transform-origin: 50% 100%; }\n.count { position: relative; flex: 0 0 auto; color: var(--text-secondary); font-size: var(--text-xs); white-space: nowrap; }\n/* The count's width springs to its content; the number rolls and the words glide, so nothing beside it jumps. */\n.countSlot { display: inline-flex; min-width: 0; }\n.countRow { display: inline-flex; flex: none; align-items: baseline; white-space: pre; }\n.countNumber { position: relative; display: inline-flex; min-width: 1ch; color: var(--accent); font-weight: 500; font-variant-numeric: tabular-nums; }\n.digits, .words, .plural, .selected { display: inline-block; }\n.words { position: relative; }\n.divider { width: 1px; height: 20px; flex: 0 0 auto; background: var(--border); }\n.actions { display: flex; min-width: 0; align-items: center; gap: 2px; }\n/* Compact buttons press in and release on the spring; color answers at the same moment. */\n.actions button, .clear { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: calc(var(--radius-panel) - 6px); padding: 0 10px; background: transparent; color: var(--foreground); font: inherit; font-size: var(--text-xs); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }\n.actions button:active, .clear:active { background: var(--surface-muted); transform: scale(.97); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-instant); transition-timing-function: var(--ease-standard); }\n.clear:active { transform: scale(.96); }\n.actionIcon { display: inline-flex; align-items: center; color: currentColor; }\n@media (hover: hover) and (pointer: fine) {\n  .actions button:hover, .clear:hover { background: var(--surface-muted); }\n  .actions .destructive:hover { background: color-mix(in oklab, var(--danger) 9%, var(--surface)); }\n}\n.actions .destructive { color: var(--danger); }\n.actions .destructive:active { background: color-mix(in oklab, var(--danger) 12%, var(--surface)); }\n.clear { width: 34px; flex: 0 0 auto; padding: 0; color: var(--text-muted); }\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }\n/* Narrow: the count and clear share the top row, and the actions take the full row below. */\n@media (max-width: 520px) { .bar { flex-wrap: wrap; width: 100%; }.count { flex: 1 1 auto; min-width: 0; }.divider { display: none; }.actions { flex: 1 0 100%; flex-wrap: wrap; border-top: 1px solid var(--border-subtle); padding-top: 4px; }.actions button { flex: 1 1 auto; padding-inline: 6px; }.clear { order: 1; }.actions { order: 2; } }\n@media (prefers-reduced-motion: reduce) { .actions button, .clear { transition: none; } .actions button:active, .clear:active { transform: none; } }\n"
+    }
+  ],
+  "whenToUse": [
+    "Bulk actions for checkbox-selectable tables or grids.",
+    "Floating bars that appear only while items are selected."
+  ],
+  "whenNotToUse": [
+    "Use dropdown-menu for per-row actions."
+  ],
+  "responsive": [
+    "Below 520px the bar goes full width and actions wrap onto a second row under the count.",
+    "You position it yourself, for example fixed at the bottom center."
+  ],
+  "performance": [
+    "The bar unmounts at count 0; a ResizeObserver springs the count width so actions do not jump."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SelectionToolbar",
+        "description": "A floating bar that appears while items are selected, showing a rolling count, bulk actions, and a clear button.",
+        "props": [
+          {
+            "name": "count",
+            "type": "number",
+            "required": true,
+            "description": "Number of selected items. The bar mounts above 0 and leaves at 0."
+          },
+          {
+            "name": "actions",
+            "type": "SelectionAction[]",
+            "required": true,
+            "description": "Bulk actions rendered as buttons after the count."
+          },
+          {
+            "name": "onClear",
+            "type": "() => void",
+            "required": true,
+            "description": "Called by the clear button. Reset your selection here."
+          },
+          {
+            "name": "noun",
+            "type": "string",
+            "default": "\"item\"",
+            "description": "Singular noun; an s is added when count is not 1."
+          }
+        ]
+      },
+      {
+        "name": "SelectionAction",
+        "description": "Action type: { label: string; icon?: ReactNode; onClick: () => void; destructive?: boolean }. label is also the React key, so keep labels unique.",
+        "props": []
+      }
+    ],
+    "usage": "import { SelectionToolbar } from \"@/components/arc/selection-toolbar/selection-toolbar\";\n\nexport function ProjectsBar({ selected, clear }: { selected: string[]; clear: () => void }) {\n  return (\n    <SelectionToolbar\n      count={selected.length}\n      noun=\"project\"\n      onClear={clear}\n      actions={[\n        { label: \"Archive\", onClick: () => archive(selected) },\n        { label: \"Delete\", onClick: () => remove(selected), destructive: true },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves through the actions and the clear button."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Activates the focused button."
+      }
+    ],
+    "accessibility": [
+      "The bar is role=toolbar labelled Selection actions.",
+      "A visually hidden aria-live polite line announces the count, such as 3 projects selected; the animated count is aria-hidden.",
+      "The clear button has aria-label Clear selection.",
+      "The bar unmounts at count 0, so move focus back to the list yourself if it was inside the bar."
+    ],
+    "motion": [
+      "The bar rises and scales in on a spring and sinks back faster when the selection clears.",
+      "Digits roll in the direction of the change, the plural s fades in place, and the count's width springs so actions do not jump.",
+      "Reduced motion uses plain fades and no width spring."
+    ],
+    "aiNotes": [
+      "Use with checkbox-selectable tables and grids for bulk actions.",
+      "Position it yourself (for example fixed at the bottom center); it has no default export, so import it by name."
+    ],
+    "related": [
+      "sortable-data-table",
+      "checkbox"
+    ],
+    "whenToUse": [
+      "Bulk actions for checkbox-selectable tables or grids.",
+      "Floating bars that appear only while items are selected."
+    ],
+    "whenNotToUse": [
+      "Use dropdown-menu for per-row actions."
+    ],
+    "responsive": [
+      "Below 520px the bar goes full width and actions wrap onto a second row under the count.",
+      "You position it yourself, for example fixed at the bottom center."
+    ],
+    "performance": [
+      "The bar unmounts at count 0; a ResizeObserver springs the count width so actions do not jump."
+    ],
+    "keywords": [
+      "react selection toolbar",
+      "bulk actions bar",
+      "floating action bar",
+      "selected items toolbar",
+      "table bulk actions",
+      "multi select actions"
+    ]
+  }
+}

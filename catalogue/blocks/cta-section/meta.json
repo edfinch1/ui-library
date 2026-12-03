@@ -1,0 +1,29 @@
+{
+  "id": "cta-section",
+  "kind": "block",
+  "name": "CTA section",
+  "description": "A call to action as a centered closing section, a split beside a setup card that completes itself, or a dismissible banner.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmented control"
+  ],
+  "keywords": [
+    "cta",
+    "call to action",
+    "cta section",
+    "banner",
+    "closing section",
+    "signup prompt",
+    "conversion",
+    "landing page"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/cta-section",
+  "markdown": "https://uiarc.dev/components/blocks/cta-section/markdown",
+  "registry": "https://uiarc.dev/r/cta-section.json"
+}

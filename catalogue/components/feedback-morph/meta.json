@@ -1,0 +1,26 @@
+{
+  "id": "feedback-morph",
+  "kind": "component",
+  "name": "Feedback morph",
+  "description": "A feedback button that becomes a form, then a thank-you, in one shape.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion"
+  ],
+  "keywords": [
+    "react feedback widget",
+    "feedback button",
+    "send feedback form",
+    "mood feedback",
+    "morphing popover",
+    "nps widget"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/feedback-morph",
+  "markdown": "https://uiarc.dev/components/feedback-morph/markdown",
+  "registry": "https://uiarc.dev/r/pro/feedback-morph.json",
+  "install": "npx shadcn@latest add @uiarc-pro/feedback-morph"
+}

@@ -1,0 +1,161 @@
+{
+  "id": "tree-view",
+  "kind": "component",
+  "name": "Tree view",
+  "description": "Navigate nested folders and structured content.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "navigation"
+  ],
+  "keywords": [
+    "react tree view",
+    "file tree",
+    "file explorer component",
+    "nested tree",
+    "folder tree",
+    "treeview keyboard navigation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tree-view",
+  "markdown": "https://uiarc.dev/components/tree-view/markdown",
+  "registry": "https://uiarc.dev/r/tree-view.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/tree-view.json",
+  "installNote": null,
+  "whenToUse": [
+    "Files, folders, and nested categories people expand and select.",
+    "Side panels next to code-block or a detail view where selection drives content.",
+    "Hierarchies that need full keyboard navigation with arrow keys."
+  ],
+  "whenNotToUse": [
+    "Use accordion for a few collapsible sections of content.",
+    "Use breadcrumb to show the path to the current page."
+  ],
+  "responsive": [
+    "Rows are a fixed 36px and labels ellipsize, so deep paths clip rather than overflow on narrow panels.",
+    "Each level indents 18px, so very deep trees lose label space on mobile.",
+    "Hover highlights apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "Every visible row renders with position layout animation; nodes are not virtualized, so keep open folders reasonable.",
+    "Closed folders do not render their children."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TreeView",
+        "description": "A keyboard navigable file tree with animated expand and a gliding selection.",
+        "props": [
+          {
+            "name": "nodes",
+            "type": "{ id: string; label: string; children?: TreeNode[]; icon?: ReactNode }[]",
+            "required": true,
+            "description": "Root nodes. Nodes with children are folders."
+          },
+          {
+            "name": "defaultExpandedIds",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Folders open on first render when uncontrolled."
+          },
+          {
+            "name": "expandedIds",
+            "type": "string[]",
+            "description": "Controlled open folders."
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(expandedIds: string[]) => void",
+            "description": "Called with the new open set."
+          },
+          {
+            "name": "onSelect",
+            "type": "(node: TreeNode) => void",
+            "description": "Called when a row is clicked or activated."
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "default": "\"File tree\"",
+            "description": "Accessible name for the tree."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TreeView, type TreeNode } from \"@/components/arc/tree-view/tree-view\";\n\nconst files: TreeNode[] = [\n  { id: \"app\", label: \"app\", children: [\n    { id: \"page\", label: \"page.tsx\" },\n    { id: \"layout\", label: \"layout.tsx\" },\n  ] },\n  { id: \"readme\", label: \"README.md\" },\n];\n\nexport function Files() {\n  return <TreeView nodes={files} defaultExpandedIds={[\"app\"]} onSelect={node => open(node.id)} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves to the next or previous visible row."
+      },
+      {
+        "keys": "ArrowRight",
+        "description": "Opens a folder, or moves to its first child if open."
+      },
+      {
+        "keys": "ArrowLeft",
+        "description": "Closes an open folder, or moves to the parent."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves to the first or last visible row."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Selects the row and toggles a folder."
+      }
+    ],
+    "accessibility": [
+      "Uses role=\"tree\" and role=\"treeitem\" with aria-level, aria-posinset, aria-setsize, aria-expanded, and aria-selected.",
+      "Roving tabindex keeps one row in the tab order.",
+      "Icons, chevrons, and branch lines are aria-hidden."
+    ],
+    "motion": [
+      "Opening a folder grows the space and staggers its children in; closing collapses rows smoothly.",
+      "The selection highlight glides between rows and the chevron rotates on a snappy spring.",
+      "Reduced motion shows and hides rows instantly."
+    ],
+    "aiNotes": [
+      "Use for hierarchical data such as files or nested categories. Use accordion for a few collapsible sections of content.",
+      "IDs must be unique across the whole tree. Control expandedIds when the open set must persist or sync with routing."
+    ],
+    "related": [
+      "accordion",
+      "code-block",
+      "breadcrumb"
+    ],
+    "whenToUse": [
+      "Files, folders, and nested categories people expand and select.",
+      "Side panels next to code-block or a detail view where selection drives content.",
+      "Hierarchies that need full keyboard navigation with arrow keys."
+    ],
+    "whenNotToUse": [
+      "Use accordion for a few collapsible sections of content.",
+      "Use breadcrumb to show the path to the current page."
+    ],
+    "responsive": [
+      "Rows are a fixed 36px and labels ellipsize, so deep paths clip rather than overflow on narrow panels.",
+      "Each level indents 18px, so very deep trees lose label space on mobile.",
+      "Hover highlights apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "Every visible row renders with position layout animation; nodes are not virtualized, so keep open folders reasonable.",
+      "Closed folders do not render their children."
+    ],
+    "keywords": [
+      "react tree view",
+      "file tree",
+      "file explorer component",
+      "nested tree",
+      "folder tree",
+      "treeview keyboard navigation"
+    ]
+  }
+}

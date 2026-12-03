@@ -1,0 +1,40 @@
+{
+  "id": "padlock-toggle",
+  "kind": "component",
+  "name": "Padlock toggle",
+  "description": "A privacy switch drawn as a polished steel padlock. Push the shackle down or tap it: the shackle snaps into the body, the body bounces, the keyhole lights up in the accent and the label rolls from Public to Private. Unlocking pops the shackle against its collar and swivels it open.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "toggle",
+    "switch",
+    "privacy",
+    "encryption",
+    "lock",
+    "metal",
+    "physics",
+    "new"
+  ],
+  "keywords": [
+    "padlock",
+    "lock",
+    "privacy",
+    "private",
+    "public",
+    "visibility",
+    "encryption",
+    "toggle",
+    "switch",
+    "secure",
+    "metal",
+    "unlock",
+    "sharing"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/padlock-toggle",
+  "markdown": "https://uiarc.dev/components/padlock-toggle/markdown",
+  "registry": "https://uiarc.dev/r/pro/padlock-toggle.json",
+  "install": "npx shadcn@latest add @uiarc-pro/padlock-toggle"
+}

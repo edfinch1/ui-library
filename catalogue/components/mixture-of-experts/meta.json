@@ -1,0 +1,37 @@
+{
+  "id": "mixture-of-experts",
+  "kind": "component",
+  "name": "Mixture of experts",
+  "description": "An illustration of mixture of experts routing: each token is scored by a router, travels to its top experts, and their outputs merge into the token's result.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "mixture of experts",
+    "moe",
+    "sparse moe",
+    "expert routing",
+    "gating network",
+    "router",
+    "top k",
+    "top 2 routing",
+    "active parameters",
+    "load balancing",
+    "expert capacity",
+    "token dropping",
+    "llm architecture",
+    "transformer",
+    "illustration"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/mixture-of-experts",
+  "markdown": "https://uiarc.dev/components/mixture-of-experts/markdown",
+  "registry": "https://uiarc.dev/r/pro/mixture-of-experts.json",
+  "install": "npx shadcn@latest add @uiarc-pro/mixture-of-experts"
+}

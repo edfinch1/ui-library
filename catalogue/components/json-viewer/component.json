@@ -1,0 +1,267 @@
+{
+  "id": "json-viewer",
+  "kind": "component",
+  "name": "JSON viewer",
+  "description": "A collapsible JSON tree with search, paging for long arrays, and copy value or path.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react json viewer",
+    "json tree",
+    "json inspector",
+    "collapsible json",
+    "json explorer",
+    "copy json path",
+    "search json",
+    "api response viewer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/json-viewer",
+  "markdown": "https://uiarc.dev/components/json-viewer/markdown",
+  "registry": "https://uiarc.dev/r/json-viewer.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/json-viewer.json",
+  "installNote": null,
+  "whenToUse": [
+    "Inspecting a JSON payload in a developer dashboard, such as webhooks or API logs.",
+    "Large nested objects where search and copy path save time.",
+    "Arrays with hundreds of items, which load in pages of pageSize."
+  ],
+  "whenNotToUse": [
+    "Use code-block to show JSON as formatted source for copying whole.",
+    "Use tree-view for folders, navigation, or other non-JSON hierarchies.",
+    "Use data-grid when the data is a flat list of records."
+  ],
+  "responsive": [
+    "The tree scrolls inside maxHeight; long keys and values truncate with an ellipsis and strings over 40 characters show in full on hover.",
+    "At 420px viewport width and below the indent drops from 16px to 12px, keys cap at 40% of the row, and the path type hides.",
+    "Row copy actions show on hover with a fine pointer; on touch they show on the current row."
+  ],
+  "performance": [
+    "Rows are a flat list rebuilt only when data, open branches, pages, or search change; nothing is virtualized, so paging keeps the DOM small.",
+    "Above 400 visible rows the height animations switch off to keep expand all fast.",
+    "Search walks the whole value on each keystroke; for multi-megabyte payloads control query and debounce it."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "JsonViewer",
+        "description": "A collapsible JSON tree with type colors, search that opens matching branches, paged long branches, and copy value or path per row.",
+        "props": [
+          {
+            "name": "data",
+            "type": "unknown",
+            "required": true,
+            "description": "Any JSON-like value."
+          },
+          {
+            "name": "rootName",
+            "type": "string",
+            "default": "\"root\"",
+            "description": "Name of the root in paths, as in root.users[0].name."
+          },
+          {
+            "name": "defaultExpandDepth",
+            "type": "number",
+            "default": "1",
+            "description": "Levels open on first render when defaultExpanded is not set. 1 opens the root."
+          },
+          {
+            "name": "expanded",
+            "type": "string[]",
+            "description": "Controlled paths of open branches."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "string[]",
+            "description": "Open branch paths on first render when uncontrolled."
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(paths: string[]) => void",
+            "description": "Called when branches open or close."
+          },
+          {
+            "name": "searchable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the search field."
+          },
+          {
+            "name": "query",
+            "type": "string",
+            "description": "Controlled search text."
+          },
+          {
+            "name": "defaultQuery",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Starting search text when uncontrolled."
+          },
+          {
+            "name": "onQueryChange",
+            "type": "(query: string) => void",
+            "description": "Called as the search text changes."
+          },
+          {
+            "name": "pageSize",
+            "type": "number",
+            "default": "50",
+            "description": "Children shown per page in a long array or object."
+          },
+          {
+            "name": "copyable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows copy value and copy path actions."
+          },
+          {
+            "name": "onCopy",
+            "type": "(detail: JsonViewerCopyDetail) => void",
+            "description": "Called after a copy with { kind: \"value\" | \"path\", path, text }."
+          },
+          {
+            "name": "onSelect",
+            "type": "(detail: { path: string; value: unknown; type: JsonValueType }) => void",
+            "description": "Called when a row becomes the current one."
+          },
+          {
+            "name": "showPath",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the current row's path under the tree."
+          },
+          {
+            "name": "maxHeight",
+            "type": "number | string",
+            "default": "420",
+            "description": "Height of the scrolling tree area. Numbers are pixels."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"JSON\"",
+            "description": "Accessible name of the tree."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "description": "The root element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { JsonViewer } from \"@/components/arc/json-viewer/json-viewer\";\n\nexport function WebhookPayload({ payload }: { payload: unknown }) {\n  return (\n    <JsonViewer\n      data={payload}\n      rootName=\"event\"\n      defaultExpandDepth={2}\n      maxHeight={360}\n      onCopy={({ kind }) => toast(kind === \"path\" ? \"Path copied\" : \"Value copied\")}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves to the next or previous visible row."
+      },
+      {
+        "keys": "ArrowRight",
+        "description": "Opens a closed branch, or moves into an open one."
+      },
+      {
+        "keys": "ArrowLeft",
+        "description": "Closes an open branch, or moves to the parent."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last visible row."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Toggles a branch, or loads the next page on a Show more row."
+      },
+      {
+        "keys": "Cmd/Ctrl + C",
+        "description": "Copies the focused row's value; add Shift to copy its path. Ignored while text is selected."
+      },
+      {
+        "keys": "/",
+        "description": "Focuses the search field."
+      },
+      {
+        "keys": "Enter / Shift + Enter (in search)",
+        "description": "Jumps to the next or previous match."
+      },
+      {
+        "keys": "Escape (in search)",
+        "description": "Clears the query."
+      },
+      {
+        "keys": "ArrowDown (in search)",
+        "description": "Moves focus into the tree."
+      }
+    ],
+    "accessibility": [
+      "Follows the WAI-ARIA tree pattern: role=\"tree\" with treeitems carrying aria-level, aria-posinset, aria-setsize, aria-expanded, and aria-selected.",
+      "One row is tabbable at a time; each row's label reads its key and value, or its type and item count.",
+      "The match counter is aria-live polite, and a status region announces copies and failures.",
+      "Row copy buttons are out of the tab order; use Cmd or Ctrl with C, or the path bar's copy button, from the keyboard."
+    ],
+    "motion": [
+      "Each row unfolds its own height, so opening a branch, loading a page, or expanding all share one motion.",
+      "The current-row highlight glides between rows with a shared layout id, and the tree scroll springs to where the row will sit once rows settle.",
+      "Copy glyphs swap to a check or cross with a small scale and blur.",
+      "Reduced motion, or more than 400 visible rows, makes row changes instant; reduced motion also jumps the scroll and highlight."
+    ],
+    "aiNotes": [
+      "Use for API responses, webhook payloads, logs, and config inspection in developer tools.",
+      "Search matches keys and primitive values case-insensitively, opens the branches that hold them, and stops at 2000 matches.",
+      "Control expanded to persist open branches across reloads, or to open a path from elsewhere in the page.",
+      "For formatted source code use code-block; for tabular data use data-grid."
+    ],
+    "related": [
+      "tree-view",
+      "code-block",
+      "search-field",
+      "copy-button"
+    ],
+    "whenToUse": [
+      "Inspecting a JSON payload in a developer dashboard, such as webhooks or API logs.",
+      "Large nested objects where search and copy path save time.",
+      "Arrays with hundreds of items, which load in pages of pageSize."
+    ],
+    "whenNotToUse": [
+      "Use code-block to show JSON as formatted source for copying whole.",
+      "Use tree-view for folders, navigation, or other non-JSON hierarchies.",
+      "Use data-grid when the data is a flat list of records."
+    ],
+    "responsive": [
+      "The tree scrolls inside maxHeight; long keys and values truncate with an ellipsis and strings over 40 characters show in full on hover.",
+      "At 420px viewport width and below the indent drops from 16px to 12px, keys cap at 40% of the row, and the path type hides.",
+      "Row copy actions show on hover with a fine pointer; on touch they show on the current row."
+    ],
+    "performance": [
+      "Rows are a flat list rebuilt only when data, open branches, pages, or search change; nothing is virtualized, so paging keeps the DOM small.",
+      "Above 400 visible rows the height animations switch off to keep expand all fast.",
+      "Search walks the whole value on each keystroke; for multi-megabyte payloads control query and debounce it."
+    ],
+    "keywords": [
+      "react json viewer",
+      "json tree",
+      "json inspector",
+      "collapsible json",
+      "json explorer",
+      "copy json path",
+      "search json",
+      "api response viewer"
+    ],
+    "examples": []
+  }
+}

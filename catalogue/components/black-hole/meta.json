@@ -1,0 +1,32 @@
+{
+  "id": "black-hole",
+  "kind": "component",
+  "name": "Black hole",
+  "description": "A delete transition that pulls the chosen items into a tiny singularity while the rest of the list bends around it; undo spins them back out.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "webgl",
+    "new"
+  ],
+  "keywords": [
+    "delete animation",
+    "archive transition",
+    "black hole",
+    "singularity",
+    "gravitational lensing",
+    "spiral",
+    "webgl",
+    "undo",
+    "remove items",
+    "list delete"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/black-hole",
+  "markdown": "https://uiarc.dev/components/black-hole/markdown",
+  "registry": "https://uiarc.dev/r/pro/black-hole.json",
+  "install": "npx shadcn@latest add @uiarc-pro/black-hole"
+}

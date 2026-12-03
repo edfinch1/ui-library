@@ -1,0 +1,26 @@
+{
+  "id": "dropdown-menu",
+  "kind": "component",
+  "name": "Dropdown menu",
+  "description": "A focused list of actions anchored to a trigger.",
+  "category": "Actions",
+  "tags": [
+    "menu",
+    "action"
+  ],
+  "keywords": [
+    "react dropdown menu",
+    "actions menu",
+    "menu button",
+    "radix dropdown menu",
+    "animated dropdown",
+    "more actions menu",
+    "kebab menu"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dropdown-menu",
+  "markdown": "https://uiarc.dev/components/dropdown-menu/markdown",
+  "registry": "https://uiarc.dev/r/dropdown-menu.json"
+}

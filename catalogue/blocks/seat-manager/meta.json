@@ -1,0 +1,36 @@
+{
+  "id": "seat-manager",
+  "kind": "block",
+  "name": "Seat manager",
+  "description": "A team seats and billing card where avatars and a seat meter show members, invites and open seats against what you pay for, a stepper rolls the prorated charge for today and the new monthly total live, and changes go through a confirm step before anyone is charged. Pending invites can be resent or revoked with undo, and when every seat is taken the card says so and offers to add one.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "avatar",
+    "textshimmer"
+  ],
+  "keywords": [
+    "seat management",
+    "team seats",
+    "per seat billing",
+    "seat stepper",
+    "proration",
+    "prorated charge",
+    "pending invites",
+    "resend invite",
+    "revoke invite",
+    "seat limit",
+    "team billing",
+    "subscription quantity",
+    "stripe seats"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/seat-manager",
+  "markdown": "https://uiarc.dev/components/blocks/seat-manager/markdown",
+  "registry": "https://uiarc.dev/r/pro/seat-manager.json",
+  "install": "npx shadcn@latest add @uiarc-pro/seat-manager"
+}

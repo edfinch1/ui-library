@@ -1,0 +1,27 @@
+{
+  "id": "now-playing",
+  "kind": "component",
+  "name": "Now playing",
+  "description": "Grow a mini player into the full player in one continuous morph.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "media",
+    "music"
+  ],
+  "keywords": [
+    "react music player",
+    "now playing bar",
+    "mini player",
+    "audio player component",
+    "spotify style player",
+    "waveform scrubber"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/now-playing",
+  "markdown": "https://uiarc.dev/components/now-playing/markdown",
+  "registry": "https://uiarc.dev/r/pro/now-playing.json",
+  "install": "npx shadcn@latest add @uiarc-pro/now-playing"
+}

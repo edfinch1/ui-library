@@ -1,0 +1,35 @@
+{
+  "id": "branch-graph",
+  "kind": "component",
+  "name": "Branch graph",
+  "description": "A git commit graph where branches draw in as colored lanes, merge commits join lines, a rebase lifts commits and replays them onto main, a squash folds them into one, and hovering a commit shows its message, author and diff stats.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "git",
+    "graph",
+    "developer",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "git",
+    "commit graph",
+    "branch",
+    "merge",
+    "rebase",
+    "squash",
+    "pull request",
+    "history",
+    "version control",
+    "developer tools",
+    "diff stats"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/branch-graph",
+  "markdown": "https://uiarc.dev/components/branch-graph/markdown",
+  "registry": "https://uiarc.dev/r/pro/branch-graph.json",
+  "install": "npx shadcn@latest add @uiarc-pro/branch-graph"
+}

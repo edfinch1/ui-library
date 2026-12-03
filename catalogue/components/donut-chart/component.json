@@ -1,0 +1,265 @@
+{
+  "id": "donut-chart",
+  "kind": "component",
+  "name": "Donut chart",
+  "description": "A donut whose arcs morph between datasets, with the active value rolling into the center.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react donut chart",
+    "pie chart",
+    "ring chart",
+    "share of total chart",
+    "animated donut",
+    "chart with legend",
+    "category breakdown",
+    "accessible pie chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/donut-chart",
+  "markdown": "https://uiarc.dev/components/donut-chart/markdown",
+  "registry": "https://uiarc.dev/r/donut-chart.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/donut-chart.json",
+  "installNote": null,
+  "whenToUse": [
+    "Traffic by source, spend by category, or storage by file type.",
+    "A dashboard card where the total and one highlighted share matter most.",
+    "Switching between datasets, such as this month and last month, with the same categories."
+  ],
+  "whenNotToUse": [
+    "Use bar-chart when precise comparison between parts matters or there are many parts.",
+    "Use gauge or usage-meter for a single value against a limit.",
+    "Use line-chart for change over time."
+  ],
+  "responsive": [
+    "The figure is a container: at 460px and wider the legend sits beside the ring, below that it stacks under it.",
+    "The ring scales down from size to fit narrower containers while keeping its aspect ratio.",
+    "Legend hover styles only apply on hover-capable fine pointers; taps pin a segment."
+  ],
+  "performance": [
+    "Arc angles and lifts are motion values; one batched paint per frame writes every path d and transform straight to the DOM, with no React render per frame.",
+    "Counting numbers write their text directly; center readouts stay mounted, so hovering never mounts or unmounts nodes."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "DonutChart",
+        "description": "A donut chart with a synced legend that shows and hides segments, a rolling center readout, automatic Other grouping, and arcs that morph between datasets.",
+        "props": [
+          {
+            "name": "data",
+            "type": "DonutChartDatum[]",
+            "required": true,
+            "description": "Parts: { key, label, value, color? }. Values of zero or less are left out."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the whole is, such as \"Visits by source\". Names the chart for assistive technology."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Unit after values, such as \"visits\". Shown under the total at rest."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "default": "grouped number",
+            "description": "Formats values in the center, legend, and table."
+          },
+          {
+            "name": "totalLabel",
+            "type": "string",
+            "default": "\"Total\"",
+            "description": "Center label at rest, above the total."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "default": "208",
+            "description": "Diameter in pixels. The chart scales down to fit narrower containers."
+          },
+          {
+            "name": "thickness",
+            "type": "number",
+            "default": "24",
+            "description": "Ring thickness in pixels."
+          },
+          {
+            "name": "groupBelow",
+            "type": "number",
+            "default": "0.04",
+            "description": "Parts below this share of the total join Other, when at least two would."
+          },
+          {
+            "name": "maxSegments",
+            "type": "number",
+            "default": "6",
+            "description": "The most segments drawn, counting Other. The smallest parts beyond it are grouped."
+          },
+          {
+            "name": "otherLabel",
+            "type": "string",
+            "default": "\"Other\"",
+            "description": "Label of the grouped segment."
+          },
+          {
+            "name": "activeKey",
+            "type": "string | null",
+            "description": "Controlled selected segment key. Hover and focus preview other segments without changing it."
+          },
+          {
+            "name": "defaultActiveKey",
+            "type": "string | null",
+            "default": "null",
+            "description": "Selected segment on first render when uncontrolled."
+          },
+          {
+            "name": "onActiveChange",
+            "type": "(key: string | null) => void",
+            "description": "Called when a segment is pinned or unpinned by clicking the ring, or a legend row when legendAction is select."
+          },
+          {
+            "name": "hiddenKeys",
+            "type": "string[]",
+            "description": "Controlled hidden segment keys. A hidden segment closes and the rest of the ring redistributes."
+          },
+          {
+            "name": "defaultHiddenKeys",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Hidden segments on first render when uncontrolled."
+          },
+          {
+            "name": "onHiddenKeysChange",
+            "type": "(keys: string[]) => void",
+            "description": "Called when a legend row shows or hides its segment."
+          },
+          {
+            "name": "legendAction",
+            "type": "\"toggle\" | \"select\"",
+            "default": "\"toggle\"",
+            "description": "What clicking a legend row does: show or hide its segment, or pin it as the selected segment."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "default": "true",
+            "description": "The synced legend beside or below the ring."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"No data yet\"",
+            "description": "Center text when the total is zero."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "description": "The figure element."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { DonutChart } from \"@/components/arc/donut-chart/donut-chart\";\n\nexport function TrafficSources() {\n  return (\n    <DonutChart\n      label=\"Visits by source\"\n      unit=\"visits\"\n      data={[\n        { key: \"search\", label: \"Search\", value: 4210 },\n        { key: \"direct\", label: \"Direct\", value: 2380 },\n        { key: \"social\", label: \"Social\", value: 1190 },\n        { key: \"email\", label: \"Email\", value: 640 },\n        { key: \"ads\", label: \"Ads\", value: 120 },\n        { key: \"other\", label: \"Referral\", value: 90 },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowRight",
+        "description": "Moves to the next legend row, looping at the end."
+      },
+      {
+        "keys": "ArrowUp / ArrowLeft",
+        "description": "Moves to the previous legend row."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last row."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Shows or hides the focused segment; with legendAction select, pins or unpins it."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the pinned segment."
+      },
+      {
+        "keys": "Arrow keys on the ring",
+        "description": "Without a legend the ring takes focus: arrows walk the segments, Enter pins one, and each is announced."
+      }
+    ],
+    "accessibility": [
+      "The legend is the keyboard path: each row is a button with aria-pressed (shown, or pinned with legendAction select) and a label giving value, share, and grouped members.",
+      "Showing or hiding a segment is announced in a polite live region with the new total. Without a legend the ring is focusable and announces each segment as the arrows reach it.",
+      "The ring and center readout are aria-hidden; a hidden summary and table list every part, including the members of Other.",
+      "Keyboard focus previews a segment in the ring; hover previews with a mouse only. Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring."
+    ],
+    "motion": [
+      "One sweep the first time the chart scrolls into view: every segment leaves the top together and each trailing edge follows a beat behind the one before.",
+      "New data and hidden segments morph start and end angles, never paths, from wherever each arc is on screen. Springs keep their velocity, so an interrupted change continues smoothly. Segments keep their order and never remount mid-morph.",
+      "The active segment slides out along its middle and thickens slightly while the others dim. One pointer handler hit-tests the angle, so crossing a gap never drops the hover.",
+      "The center readout rolls like a drum toward the active segment with tabular numbers in a fixed cell; totals and shares count to new values.",
+      "Reduced motion jumps arcs, lifts, and text to their final state."
+    ],
+    "aiNotes": [
+      "Use for two to six parts of one whole. With more parts, lean on groupBelow and maxSegments or use bar-chart.",
+      "Keep keys stable between datasets so arcs morph in place.",
+      "Leave color out to get the shared --series-1 to --series-4 palette in data order, then neutral steps; a key keeps its color across datasets. Pass colors only when they carry meaning.",
+      "Legend rows show and hide segments by default; set legendAction to select for the older pin behavior.",
+      "Drive activeKey from a table or filter to highlight the same category elsewhere."
+    ],
+    "related": [
+      "bar-chart",
+      "line-chart",
+      "gauge",
+      "usage-meter"
+    ],
+    "whenToUse": [
+      "Traffic by source, spend by category, or storage by file type.",
+      "A dashboard card where the total and one highlighted share matter most.",
+      "Switching between datasets, such as this month and last month, with the same categories."
+    ],
+    "whenNotToUse": [
+      "Use bar-chart when precise comparison between parts matters or there are many parts.",
+      "Use gauge or usage-meter for a single value against a limit.",
+      "Use line-chart for change over time."
+    ],
+    "responsive": [
+      "The figure is a container: at 460px and wider the legend sits beside the ring, below that it stacks under it.",
+      "The ring scales down from size to fit narrower containers while keeping its aspect ratio.",
+      "Legend hover styles only apply on hover-capable fine pointers; taps pin a segment."
+    ],
+    "performance": [
+      "Arc angles and lifts are motion values; one batched paint per frame writes every path d and transform straight to the DOM, with no React render per frame.",
+      "Counting numbers write their text directly; center readouts stay mounted, so hovering never mounts or unmounts nodes."
+    ],
+    "keywords": [
+      "react donut chart",
+      "pie chart",
+      "ring chart",
+      "share of total chart",
+      "animated donut",
+      "chart with legend",
+      "category breakdown",
+      "accessible pie chart"
+    ],
+    "examples": []
+  }
+}

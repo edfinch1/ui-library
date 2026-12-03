@@ -1,0 +1,30 @@
+{
+  "id": "team-directory",
+  "kind": "block",
+  "name": "Team directory",
+  "description": "A complete people directory for a company. Filter by office, each shown with its local time, then browse team-grouped cards or a sortable table. It also has an org chart you rearrange by dragging, time off approvals, and a profile panel showing the hours each person shares with you.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "avatar",
+    "button",
+    "motion"
+  ],
+  "keywords": [
+    "react team directory",
+    "employee directory",
+    "people search",
+    "staff directory ui",
+    "company directory",
+    "team list with profile"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/team-directory",
+  "markdown": "https://uiarc.dev/components/screens/team-directory/markdown",
+  "registry": "https://uiarc.dev/r/pro/team-directory.json",
+  "install": "npx shadcn@latest add @uiarc-pro/team-directory"
+}

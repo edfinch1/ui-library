@@ -1,0 +1,35 @@
+{
+  "id": "small-multiples",
+  "kind": "block",
+  "name": "Small multiples",
+  "description": "A trellis of small line charts that reads as one chart, with a synced crosshair, a shared or independent y scale that springs the axes, sorting with a FLIP reorder, a ghost of the overall total behind every panel and dimming for flat trends.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "switch"
+  ],
+  "keywords": [
+    "small multiples",
+    "trellis",
+    "facet",
+    "sparklines",
+    "line chart grid",
+    "synced crosshair",
+    "shared scale",
+    "independent scale",
+    "compare regions",
+    "compare products",
+    "trend",
+    "analytics",
+    "dashboard"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/small-multiples",
+  "markdown": "https://uiarc.dev/components/blocks/small-multiples/markdown",
+  "registry": "https://uiarc.dev/r/pro/small-multiples.json",
+  "install": "npx shadcn@latest add @uiarc-pro/small-multiples"
+}

@@ -1,0 +1,252 @@
+{
+  "id": "glass-tabbar",
+  "kind": "component",
+  "name": "Glass tab bar",
+  "description": "A floating Liquid Glass tab bar that refracts what scrolls beneath it, with a glass lens that glides, magnifies and can be dragged between tabs, and an optional search bubble; it compacts on scroll down.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "glass",
+    "navigation",
+    "new"
+  ],
+  "keywords": [
+    "liquid glass",
+    "glass tab bar",
+    "floating tab bar",
+    "bottom navigation",
+    "mobile tab bar",
+    "ios tab bar",
+    "refraction",
+    "lens indicator",
+    "draggable tab indicator",
+    "collapsing tab bar",
+    "hide on scroll",
+    "glassmorphism navigation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/glass-tabbar",
+  "markdown": "https://uiarc.dev/components/glass-tabbar/markdown",
+  "registry": "https://uiarc.dev/r/pro/glass-tabbar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/glass-tabbar",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/glass-tabbar/glass-tabbar.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useRef, useState } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from \"react\";\nimport { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from \"motion/react\";\nimport type { AnimationPlaybackControls, MotionStyle, MotionValue } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./glass-tabbar.module.css\";\n\nexport interface GlassTabBarItem {\n  value: string;\n  label: string;\n  icon: ReactNode;\n  /** Count or short text shown as an accent badge on the icon. */\n  badge?: number | string;\n}\n\n/**\n * A floating Liquid Glass tab bar for mobile layouts. The bar is one translucent glass capsule, and the selected tab sits\n * under a glass lens that glides between tabs on one interruptible spring, stretching a little along its travel and\n * settling as it lands. The lens can also be dragged across the bar. Scrolling down morphs the bar into a compact capsule\n * of icons; scrolling up, or tapping it, grows it back.\n */\nexport interface GlassTabBarProps {\n  items: GlassTabBarItem[];\n  /** Controlled active tab. */\n  value?: string;\n  /** Initial active tab when uncontrolled. Defaults to the first item. */\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  /** A separate round glass tab beside the bar, such as search. Selecting it moves the selection out of the bar. */\n  action?: GlassTabBarItem;\n  /** Controlled compact state. */\n  compact?: boolean;\n  /** Initial compact state when uncontrolled. */\n  defaultCompact?: boolean;\n  onCompactChange?: (compact: boolean) => void;\n  /** Scroll container to watch. Leave it out to watch the window. */\n  scrollRef?: RefObject<HTMLElement | null>;\n  /** Shrink on scroll down and grow on scroll up. Defaults to true. */\n  collapseOnScroll?: boolean;\n  /** Accessible name of the tab list. Defaults to \"Tabs\". */\n  label?: string;\n  className?: string;\n  style?: CSSProperties;\n}\n\nconst SLOT_MAX = 78, SLOT_MIN = 56, SLOT_COMPACT = 48, HEIGHT = 62, HEIGHT_COMPACT = 48, PAD = 4, GAP = 10;\n/** The lens glides on the shared morph spring: a whisper of overshoot, so it lands like a drop of glass. */\nconst glide = motionTokens.spring.morph;\n/** The bar's shrink never overshoots, so nothing reflows past its resting size. */\nconst size = motionTokens.spring.smooth;\n// motion: direct-manipulation drag follow; a stiff physical spring keeps the lens under the finger and its velocity on every retarget.\nconst follow = { type: \"spring\" as const, stiffness: 900, damping: 64 };\nconst clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));\n\ninterface TabProps {\n  item: GlassTabBarItem;\n  index: number;\n  selected: boolean;\n  focusable: boolean;\n  slot: MotionValue<number>;\n  height: MotionValue<number>;\n  pos: MotionValue<number>;\n  lift: MotionValue<number>;\n  presence: MotionValue<number>;\n  compact: MotionValue<number>;\n  buttonRef: (el: HTMLButtonElement | null) => void;\n  onSelect: () => void;\n}\n\n/** One tab. Its tint and magnification follow the lens position, so the colour crossfades with the glide instead of switching. */\nfunction Tab({ item, index, selected, focusable, slot, height, pos, lift, presence, compact, buttonRef, onSelect }: TabProps) {\n  const near = useTransform(() => presence.get() * Math.max(0, 1 - Math.abs(pos.get() - index)));\n  const tint = useTransform(near, v => `color-mix(in oklab, var(--glass-active) ${Math.round(v * 100)}%, var(--glass-ink))`);\n  const scale = useTransform(() => 1 + near.get() * lift.get() * .1);\n  const iconY = useTransform(compact, v => -8 * (1 - v));\n  const labelOpacity = useTransform(compact, v => Math.max(0, 1 - v * 2.5));\n  const labelY = useTransform(compact, v => 5 * v);\n  const labelScale = useTransform(compact, v => 1 - v * .12);\n  const badge = item.badge !== undefined && item.badge !== \"\" && item.badge !== 0;\n\n  return <motion.button ref={buttonRef} type=\"button\" role=\"tab\" aria-selected={selected} tabIndex={focusable ? 0 : -1}\n    className={styles.item} style={{ width: slot, height, color: tint }} data-active={selected || undefined} onClick={onSelect}>\n    <motion.span className={styles.icon} style={{ y: iconY, scale }}>\n      {item.icon}\n      {badge ? <span className={styles.badge} aria-hidden>{item.badge}</span> : null}\n    </motion.span>\n    <motion.span className={styles.label} style={{ opacity: labelOpacity, y: labelY, scale: labelScale }}>{item.label}</motion.span>\n    {badge ? <span className={styles.hidden}>, {item.badge} new</span> : null}\n  </motion.button>;\n}\n\nexport function GlassTabBar({ items, value: valueProp, defaultValue, onValueChange, action, compact: compactProp, defaultCompact = false, onCompactChange, scrollRef, collapseOnScroll = true, label = \"Tabs\", className, style }: GlassTabBarProps) {\n  const reduced = !!useReducedMotion();\n  const [innerValue, setInnerValue] = useState(defaultValue ?? items[0]?.value ?? \"\");\n  const [innerCompact, setInnerCompact] = useState(defaultCompact);\n  const value = valueProp ?? innerValue;\n  const compact = compactProp ?? innerCompact;\n  const n = items.length;\n  const index = items.findIndex(item => item.value === value);\n  const actionSelected = !!action && action.value === value;\n  const buttons = useRef<(HTMLButtonElement | null)[]>([]);\n  const root = useRef<HTMLElement>(null);\n  const bar = useRef<HTMLDivElement>(null);\n\n  const setValue = useCallback((next: string) => { if (valueProp === undefined) setInnerValue(next); onValueChange?.(next); }, [valueProp, onValueChange]);\n  const setCompact = useCallback((next: boolean) => { if (compactProp === undefined) setInnerCompact(next); onCompactChange?.(next); }, [compactProp, onCompactChange]);\n\n  // Tabs share the room they have: up to 78px each, down to 56px so five tabs and an action still fit a 390px screen.\n  const fit = useMotionValue(SLOT_MAX);\n  useEffect(() => {\n    const el = root.current;\n    if (!el) return;\n    const observer = new ResizeObserver(([entry]) => {\n      const room = entry.contentRect.width - (action ? HEIGHT + GAP : 0) - PAD * 2;\n      fit.set(Math.floor(clamp(room / Math.max(1, n), SLOT_MIN, SLOT_MAX)));\n    });\n    observer.observe(el);\n    return () => observer.disconnect();\n  }, [action, n, fit]);\n\n  // One progress value drives the whole morph: 0 is the full bar, 1 is the compact capsule. Slot width, bar height,\n  // lens size, the action circle, and the labels all derive from it, so they move as one shape and never jump.\n  const p = useMotionValue(compact ? 1 : 0);\n  const slot = useTransform(() => fit.get() + (SLOT_COMPACT - fit.get()) * p.get());\n  const height = useTransform(p, v => HEIGHT + (HEIGHT_COMPACT - HEIGHT) * v);\n  const lensH = useTransform(height, h => h - PAD * 2);\n  useEffect(() => {\n    const controls = reduced ? (p.set(compact ? 1 : 0), null) : animate(p, compact ? 1 : 0, size);\n    return () => controls?.stop();\n  }, [compact, reduced, p]);\n\n  // The lens lives in slot units on one spring. Its speed lifts it into a clear glass drop and stretches it along the travel.\n  const pos = useMotionValue(Math.max(0, index));\n  const presence = useMotionValue(index >= 0 ? 1 : 0);\n  const hold = useMotionValue(0);\n  const speed = useVelocity(pos);\n  // Computed values read reduced motion through a motion value, so a change in the preference reaches them.\n  const motionOn = useMotionValue(reduced ? 0 : 1);\n  useEffect(() => { motionOn.set(reduced ? 0 : 1); }, [reduced, motionOn]);\n  const liftTarget = useTransform(() => motionOn.get() * Math.max(hold.get(), Math.min(1, Math.abs(speed.get()) / 4)));\n  // motion: liquid lens physics. The lift eases in and out on its own soft spring, so the lens settles into the fill instead of popping back.\n  const lift = useSpring(liftTarget, { stiffness: 420, damping: 38 });\n  const stretch = useTransform(() => motionOn.get() * Math.min(.16, Math.abs(speed.get()) * .022));\n  const lensX = useTransform(() => PAD + pos.get() * slot.get());\n  const lensScaleX = useTransform(() => (1 + lift.get() * .1 + stretch.get()) * (.7 + .3 * presence.get()));\n  const lensScaleY = useTransform(() => (1 + lift.get() * .1 - stretch.get() * .4) * (.7 + .3 * presence.get()));\n  const lensStyle = { x: lensX, width: slot, height: lensH, scaleX: lensScaleX, scaleY: lensScaleY, opacity: presence, \"--lift\": lift } as MotionStyle;\n\n  const run = useRef<AnimationPlaybackControls | null>(null);\n  const fade = useRef<AnimationPlaybackControls | null>(null);\n  const drag = useRef<{ id: number; x0: number; left: number; active: boolean; target: number } | null>(null);\n  const suppressClick = useRef(false);\n\n  const moveTo = useCallback((target: number, transition: typeof glide | typeof follow) => {\n    run.current?.stop();\n    if (reduced) { pos.set(target); run.current = null; return; }\n    run.current = animate(pos, target, transition);\n  }, [pos, reduced]);\n  const show = useCallback((on: boolean) => {\n    fade.current?.stop();\n    if (reduced) { presence.set(on ? 1 : 0); return; }\n    fade.current = animate(presence, on ? 1 : 0, on ? motionTokens.spring.snappy : { duration: motionTokens.duration.fast, ease: \"easeOut\" });\n  }, [presence, reduced]);\n\n  useEffect(() => {\n    if (index < 0) { show(false); return; }\n    if (drag.current?.active) return;\n    // Coming back from the action, the lens materializes on its tab rather than sliding in from where it faded out.\n    if (presence.get() < .05) { run.current?.stop(); pos.set(index); }\n    else moveTo(index, glide);\n    show(true);\n  }, [index, pos, presence, moveTo, show]);\n\n  // Shrink on scroll down, grow on scroll up or near the top.\n  const live = useRef({ compact, setCompact });\n  useEffect(() => { live.current = { compact, setCompact }; });\n  useEffect(() => {\n    if (!collapseOnScroll) return;\n    const target: HTMLElement | Window = scrollRef?.current ?? window;\n    const read = () => target instanceof Window ? target.scrollY : target.scrollTop;\n    let last = read(), travel = 0;\n    const onScroll = () => {\n      const y = read(), dy = y - last;\n      last = y;\n      if (dy === 0) return;\n      travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;\n      const { compact: now, setCompact: set } = live.current;\n      if (y < 40) { if (now) set(false); return; }\n      if (travel > 24 && !now) set(true);\n      else if (travel < -24 && now) set(false);\n    };\n    target.addEventListener(\"scroll\", onScroll, { passive: true });\n    return () => target.removeEventListener(\"scroll\", onScroll);\n  }, [collapseOnScroll, scrollRef]);\n\n  const select = (next: string) => {\n    if (compact) setCompact(false);\n    if (next !== value) setValue(next);\n  };\n\n  // Drag the lens: past a few pixels it follows the pointer, and letting go lands it on the nearest tab.\n  const toPos = (clientX: number, left: number) => clamp((clientX - left - PAD) / slot.get() - .5, 0, n - 1);\n  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {\n    suppressClick.current = false;\n    if (event.button !== 0 || n < 2 || compact || !bar.current) return;\n    const left = bar.current.getBoundingClientRect().left;\n    drag.current = { id: event.pointerId, x0: event.clientX, left, active: false, target: pos.get() };\n    // Pressing the selected tab lifts its lens straight away, ready to be dragged.\n    if (!reduced && index >= 0 && Math.abs(toPos(event.clientX, left) - pos.get()) < .5) animate(hold, .6, motionTokens.spring.snappy);\n  };\n  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    if (!d || d.id !== event.pointerId) return;\n    if (!d.active) {\n      if (Math.abs(event.clientX - d.x0) < 8) return;\n      d.active = true;\n      event.currentTarget.setPointerCapture(event.pointerId);\n      if (!reduced) animate(hold, 1, motionTokens.spring.snappy);\n      if (index < 0) { run.current?.stop(); pos.set(toPos(event.clientX, d.left)); show(true); }\n    }\n    d.target = toPos(event.clientX, d.left);\n    moveTo(d.target, follow);\n  };\n  const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    if (!d || d.id !== event.pointerId) return;\n    drag.current = null;\n    if (!reduced) animate(hold, 0, size);\n    if (!d.active) return;\n    suppressClick.current = true;\n    const nearest = clamp(Math.round(d.target), 0, n - 1);\n    if (event.type === \"pointercancel\") { if (index >= 0) moveTo(index, glide); else show(false); return; }\n    moveTo(nearest, glide);\n    select(items[nearest].value);\n  };\n\n  const tabs = action ? [...items, action] : items;\n  const selectedAt = actionSelected ? n : index;\n  const focusAt = selectedAt >= 0 ? selectedAt : 0;\n  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {\n    const from = Math.max(0, buttons.current.findIndex(el => el === document.activeElement));\n    const next = event.key === \"ArrowRight\" ? from + 1 : event.key === \"ArrowLeft\" ? from - 1 : event.key === \"Home\" ? 0 : event.key === \"End\" ? tabs.length - 1 : null;\n    if (next === null) return;\n    event.preventDefault();\n    const to = (next + tabs.length) % tabs.length;\n    select(tabs[to].value);\n    buttons.current[to]?.focus();\n  };\n\n  return <nav ref={root} aria-label={label} className={[styles.root, className].filter(Boolean).join(\" \")} style={style}\n    data-compact={compact || undefined}>\n    <div role=\"tablist\" aria-label={label} aria-orientation=\"horizontal\" className={styles.group} onKeyDown={onKeyDown}>\n      <motion.div ref={bar} className={styles.bar} style={{ height }}\n        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>\n        <span className={styles.material} aria-hidden />\n        <motion.span className={styles.lens} aria-hidden style={lensStyle} />\n        {items.map((item, i) => <Tab key={item.value} item={item} index={i} selected={i === index} focusable={i === focusAt}\n          slot={slot} height={height} pos={pos} lift={lift} presence={presence} compact={p}\n          buttonRef={el => { buttons.current[i] = el; }}\n          onSelect={() => { if (suppressClick.current) { suppressClick.current = false; return; } select(item.value); }} />)}\n      </motion.div>\n      {action ? <motion.div className={styles.bubble} style={{ width: height, height }} data-active={actionSelected || undefined}>\n        <span className={styles.material} aria-hidden />\n        <span className={styles.bubbleLens} aria-hidden />\n        <button ref={el => { buttons.current[n] = el; }} type=\"button\" role=\"tab\" aria-selected={actionSelected} aria-label={action.label}\n          tabIndex={focusAt === n ? 0 : -1} className={styles.bubbleButton} onClick={() => select(action.value)}>\n          <span className={styles.bubbleIcon}>{action.icon}</span>\n        </button>\n      </motion.div> : null}\n    </div>\n  </nav>;\n}\n\nexport default GlassTabBar;\n"
+    },
+    {
+      "path": "registry/components/glass-tabbar/glass-tabbar.module.css",
+      "content": "/* Liquid glass tab bar. One translucent capsule per surface: a light tint over a blurred, saturated backdrop, a specular\n   rim lit from above, a soft inner glow for thickness, and one float shadow that lifts it off the content. The selected\n   tab sits under a lens that turns into clear glass while it travels. Only the material layers use backdrop-filter. */\n.root {\n  --glass-tint: oklab(99% 0 0 / .56);\n  --glass-filter: blur(18px) saturate(1.8) brightness(1.04);\n  --glass-rim: oklab(100% 0 0 / .95);\n  --glass-rim-soft: oklab(100% 0 0 / .5);\n  --glass-glow: oklab(100% 0 0 / .32);\n  --glass-edge: oklab(0% 0 0 / .07);\n  --glass-shadow: 0 10px 30px -10px oklab(0% 0 0 / .3), 0 2px 8px -2px oklab(0% 0 0 / .1);\n  --glass-ink: oklab(20% 0 0 / .88);\n  --glass-active: var(--accent);\n  --lens-fill: oklab(0% 0 0 / .07);\n  --lens-edge: oklab(100% 0 0 / .45);\n  --lens-glass: oklab(100% 0 0 / .42);\n  --lens-shadow: 0 6px 18px -6px oklab(0% 0 0 / .28);\n  display: flex;\n  justify-content: center;\n  font-family: var(--font-body);\n  letter-spacing: var(--tracking-body);\n  pointer-events: none;\n}\n:global(:root:not([data-accent])) .root,\n:global(:root[data-accent=\"neutral\"]) .root { --glass-active: var(--foreground); }\n:global(:root[data-theme=\"dark\"]) .root {\n  --glass-tint: oklab(21% 0 0 / .58);\n  --glass-filter: blur(18px) saturate(1.6) brightness(.86);\n  --glass-rim: oklab(100% 0 0 / .36);\n  --glass-rim-soft: oklab(100% 0 0 / .14);\n  --glass-glow: oklab(100% 0 0 / .05);\n  --glass-edge: oklab(100% 0 0 / .07);\n  --glass-shadow: 0 12px 32px -10px oklab(0% 0 0 / .65), 0 2px 8px -2px oklab(0% 0 0 / .4);\n  --glass-ink: oklab(97% 0 0 / .86);\n  --lens-fill: oklab(100% 0 0 / .13);\n  --lens-edge: oklab(100% 0 0 / .1);\n  --lens-glass: oklab(100% 0 0 / .14);\n  --lens-shadow: 0 6px 18px -6px oklab(0% 0 0 / .6);\n}\n\n.group {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  pointer-events: auto;\n}\n\n.bar {\n  position: relative;\n  display: flex;\n  padding: 0 4px;\n  border-radius: var(--radius-pill);\n  touch-action: pan-y;\n  -webkit-user-select: none;\n  user-select: none;\n  -webkit-tap-highlight-color: transparent;\n}\n\n/* The material: tint and backdrop on one layer, the light it catches in box shadows, the specular ring on top. */\n.material {\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  background: var(--glass-tint);\n  -webkit-backdrop-filter: var(--glass-filter);\n  backdrop-filter: var(--glass-filter);\n  box-shadow:\n    0 0 0 .5px var(--glass-edge),\n    inset 0 1px .5px -.5px var(--glass-rim),\n    inset 0 -1px .5px -.5px var(--glass-rim-soft),\n    inset 0 0 16px var(--glass-glow),\n    var(--glass-shadow);\n  pointer-events: none;\n}\n\n/* The specular rim: a hairline ring, brightest along the top left where light enters and faint at the bottom right. */\n.material::after,\n.lens::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  padding: 1px;\n  border-radius: inherit;\n  background: linear-gradient(160deg, var(--glass-rim), oklab(100% 0 0 / .08) 30%, oklab(100% 0 0 / 0) 55%, oklab(100% 0 0 / .06) 78%, var(--glass-rim-soft));\n  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);\n  -webkit-mask-composite: xor;\n  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);\n  pointer-events: none;\n}\n\n/* The lens: a soft fill under the selected tab at rest. While it travels or is held, --lift (0 to 1, set from the\n   component) brings in a clear glass layer with its own rim and shadow, so it reads as a drop of glass gliding. */\n.lens {\n  position: absolute;\n  top: 4px;\n  left: 0;\n  border-radius: var(--radius-pill);\n  background: var(--lens-fill);\n  box-shadow: inset 0 0 0 .5px var(--lens-edge);\n  pointer-events: none;\n  will-change: transform;\n}\n.lens::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  background: var(--lens-glass);\n  box-shadow:\n    inset 0 1px .5px -.5px var(--glass-rim),\n    inset 0 0 10px var(--glass-glow),\n    var(--lens-shadow);\n  opacity: var(--lift, 0);\n}\n.lens::after { opacity: var(--lift, 0); }\n\n.item {\n  position: relative;\n  z-index: 1;\n  display: grid;\n  flex: none;\n  place-items: center;\n  padding: 0;\n  border: 0;\n  border-radius: var(--radius-pill);\n  background: none;\n  font: inherit;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n}\n\n.icon {\n  position: relative;\n  display: grid;\n  place-items: center;\n  transform-origin: 50% 60%;\n  transition: scale var(--duration-fast) var(--ease-standard);\n}\n.icon svg { width: 22px; height: 22px; }\n.item:active .icon { scale: .9; }\n\n.label {\n  position: absolute;\n  bottom: 7px;\n  left: 2px;\n  right: 2px;\n  overflow: hidden;\n  font-size: var(--text-xs);\n  font-weight: 500;\n  line-height: 16px;\n  letter-spacing: 0;\n  text-align: center;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  transform-origin: 50% 0;\n  pointer-events: none;\n}\n\n.badge {\n  position: absolute;\n  top: -5px;\n  left: calc(100% - 8px);\n  min-width: 16px;\n  height: 16px;\n  padding-inline: 4px;\n  border-radius: var(--radius-pill);\n  background: var(--accent);\n  color: var(--accent-foreground);\n  font-size: 11px;\n  font-weight: 500;\n  line-height: 16px;\n  letter-spacing: 0;\n  text-align: center;\n  font-variant-numeric: tabular-nums;\n  box-shadow: 0 0 0 1.5px var(--glass-tint);\n}\n\n.hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n/* The action: the same glass, round, with its own lens that grows in when it is the selected tab. */\n.bubble {\n  position: relative;\n  flex: none;\n  border-radius: var(--radius-pill);\n}\n.bubbleLens {\n  position: absolute;\n  inset: 4px;\n  border-radius: inherit;\n  background: var(--lens-fill);\n  box-shadow: inset 0 0 0 .5px var(--lens-edge);\n  opacity: 0;\n  scale: .6;\n  transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-spring) var(--ease-spring);\n  pointer-events: none;\n}\n.bubble[data-active] .bubbleLens { opacity: 1; scale: 1; }\n.bubbleButton {\n  position: relative;\n  display: grid;\n  width: 100%;\n  height: 100%;\n  place-items: center;\n  padding: 0;\n  border: 0;\n  border-radius: inherit;\n  background: none;\n  color: var(--glass-ink);\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: color var(--duration-standard) var(--ease-standard);\n}\n.bubble[data-active] .bubbleButton { color: var(--glass-active); }\n.bubbleIcon { display: grid; place-items: center; transition: scale var(--duration-fast) var(--ease-standard); }\n.bubbleIcon svg { width: 22px; height: 22px; }\n.bubbleButton:active .bubbleIcon { scale: .9; }\n\n@media (prefers-reduced-motion: reduce) {\n  .icon, .bubbleIcon, .bubbleButton { transition: none; }\n  .item:active .icon, .bubbleButton:active .bubbleIcon { scale: 1; }\n  .bubbleLens { scale: 1; transition: opacity var(--duration-fast) linear; }\n}\n\n@media (prefers-reduced-transparency: reduce) {\n  .root .material {\n    background: var(--surface-raised, var(--surface));\n    -webkit-backdrop-filter: none;\n    backdrop-filter: none;\n    box-shadow: inset 0 0 0 1px var(--border), var(--glass-shadow);\n  }\n  .material::after, .lens::before, .lens::after { display: none; }\n  .root { --lens-fill: var(--surface-muted); --lens-edge: var(--border); }\n}\n\n@media (prefers-contrast: more) {\n  .root { --glass-ink: var(--foreground); --lens-edge: var(--border-strong); }\n  .root .material {\n    background: color-mix(in oklab, var(--surface) 94%, transparent);\n    box-shadow: inset 0 0 0 1px var(--border-strong), var(--glass-shadow);\n  }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Mobile web apps and PWAs with three to five top level sections and one global action such as search.",
+    "Content feeds where the bar should step aside while reading and come back on scroll up."
+  ],
+  "whenNotToUse": [
+    "Desktop layouts with many sections; use a sidebar or morph-nav.",
+    "Switching views inside a card; use segmented-control or tabs."
+  ],
+  "responsive": [
+    "Tabs share the available width, from 78px down to 56px each, so five tabs and an action fit a 390px screen. Compact tabs are 50px.",
+    "The bar and lens take touch with pan-y, so vertical scrolling that starts on the bar still works."
+  ],
+  "performance": [
+    "Motion values drive every frame; React renders only on tab, compact, or size changes. Nothing animates at rest.",
+    "Chromium gets real refraction: an SVG displacement filter inside backdrop-filter bends the backdrop at the rim, with a slight per channel dispersion. Safari and Firefox are detected and keep a blur and saturation glass.",
+    "The lens refraction is a fixed layer clipped to the lens; while it moves, only the clip and the filter's map rectangle update."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "GlassTabBar",
+        "description": "A floating Liquid Glass tab bar. The bar refracts what scrolls under it, and the selected tab sits under a glass lens that glides, lifts, and magnifies as it moves and can be dragged across the tabs. An optional round action bubble sits beside it, and the bar shrinks to a compact pill of icons on scroll down.",
+        "props": [
+          {
+            "name": "items",
+            "type": "GlassTabBarItem[]",
+            "required": true,
+            "description": "Tabs with value, label, icon, and an optional badge."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled active tab. A value that matches no tab, or the action, hides the lens."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "description": "Initial active tab when uncontrolled. Defaults to the first item."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "description": "Called when a tab or the action is chosen by tap, drag, or keyboard."
+          },
+          {
+            "name": "action",
+            "type": "GlassTabBarItem",
+            "description": "A separate round glass tab beside the bar, such as search. It takes part in selection and keyboard order like any tab."
+          },
+          {
+            "name": "compact",
+            "type": "boolean",
+            "description": "Controlled compact state."
+          },
+          {
+            "name": "defaultCompact",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial compact state when uncontrolled."
+          },
+          {
+            "name": "onCompactChange",
+            "type": "(compact: boolean) => void",
+            "description": "Called when the bar shrinks or grows."
+          },
+          {
+            "name": "scrollRef",
+            "type": "RefObject<HTMLElement | null>",
+            "description": "Scroll container to watch. Leave it out to watch the window."
+          },
+          {
+            "name": "collapseOnScroll",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shrink on scroll down and grow on scroll up."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Tabs\"",
+            "description": "Accessible name of the navigation and its tab list."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the nav. Position the bar here, usually fixed or absolute at the bottom."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline style on the nav."
+          }
+        ]
+      },
+      {
+        "name": "GlassTabBarItem",
+        "description": "One tab, or the action.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "Unique value."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label and accessible name. The action shows only its icon and uses the label as its name."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Icon at 22px; lucide icons are sized automatically."
+          },
+          {
+            "name": "badge",
+            "type": "number | string",
+            "description": "Count shown as an accent badge on the icon. 0 or empty hides it."
+          }
+        ]
+      }
+    ],
+    "usage": "import { GlassTabBar } from \"@/components/arc/glass-tabbar/glass-tabbar\";\nimport { Bookmark, Compass, House, Search, UserRound } from \"lucide-react\";\n\nexport function AppShell() {\n  const [tab, setTab] = useState(\"home\");\n  return (\n    <GlassTabBar\n      className=\"tabbar\"\n      value={tab}\n      onValueChange={setTab}\n      items={[\n        { value: \"home\", label: \"Home\", icon: <House /> },\n        { value: \"explore\", label: \"Explore\", icon: <Compass /> },\n        { value: \"saved\", label: \"Saved\", icon: <Bookmark />, badge: 3 },\n        { value: \"profile\", label: \"Profile\", icon: <UserRound /> },\n      ]}\n      action={{ value: \"search\", label: \"Search\", icon: <Search /> }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves focus to the selected tab; the tab list is one stop."
+      },
+      {
+        "keys": "Arrow left / Arrow right",
+        "description": "Moves to and selects the previous or next tab, including the action, wrapping around."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Selects the first tab or the last one."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Selects the focused tab and grows the bar if it is compact."
+      }
+    ],
+    "accessibility": [
+      "Renders a nav landmark around a tablist; every tab, including the action, has role=\"tab\" and aria-selected, with a roving tabindex.",
+      "Labels stay in the accessibility tree when the bar is compact, so each tab keeps its name.",
+      "Badges carry hidden text such as \"3 new\" for screen readers.",
+      "Selection is carried by the lens, the accent tint, and aria-selected, never by color alone.",
+      "Reduced transparency swaps the glass for a solid raised surface; increased contrast strengthens the tint, border, and ink.",
+      "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring."
+    ],
+    "motion": [
+      "The lens glides on the smooth spring, which never overshoots. Its speed lifts it off the bar: it grows, stretches along the direction of travel, and turns into a clear lens that magnifies the icons under it, then settles back into a soft fill.",
+      "Each tab's tint and icon scale follow the lens position, so the accent glides with it instead of switching.",
+      "Press the selected tab and the lens lifts; drag past a few pixels and it follows the pointer across the bar; release snaps it to the nearest tab and selects it.",
+      "One spring drives the compact morph: slot width, bar height, icon lift, and label fade all read from it, so the lens stays on its tab mid morph.",
+      "Reduced motion moves the lens and the size instantly, with no lift, stretch, or magnification."
+    ],
+    "aiNotes": [
+      "Use it as the primary navigation of a mobile web app. Keep it to three to five tabs with short labels, plus at most one action.",
+      "Pass the page's scroll container as scrollRef when the app scrolls inside an element instead of the window.",
+      "Place it with position fixed or absolute at the bottom; the component centers itself and only the glass takes pointer events.",
+      "Put photos or colorful content behind it; the material is designed to be seen over real content, not a flat page.",
+      "Leave content room at the bottom (about 110px) so the last item is not hidden behind the bar."
+    ],
+    "related": [
+      "liquid-tab-bar",
+      "morph-nav",
+      "dock",
+      "tabs"
+    ],
+    "whenToUse": [
+      "Mobile web apps and PWAs with three to five top level sections and one global action such as search.",
+      "Content feeds where the bar should step aside while reading and come back on scroll up."
+    ],
+    "whenNotToUse": [
+      "Desktop layouts with many sections; use a sidebar or morph-nav.",
+      "Switching views inside a card; use segmented-control or tabs."
+    ],
+    "responsive": [
+      "Tabs share the available width, from 78px down to 56px each, so five tabs and an action fit a 390px screen. Compact tabs are 50px.",
+      "The bar and lens take touch with pan-y, so vertical scrolling that starts on the bar still works."
+    ],
+    "performance": [
+      "Motion values drive every frame; React renders only on tab, compact, or size changes. Nothing animates at rest.",
+      "Chromium gets real refraction: an SVG displacement filter inside backdrop-filter bends the backdrop at the rim, with a slight per channel dispersion. Safari and Firefox are detected and keep a blur and saturation glass.",
+      "The lens refraction is a fixed layer clipped to the lens; while it moves, only the clip and the filter's map rectangle update."
+    ],
+    "keywords": [
+      "liquid glass",
+      "glass tab bar",
+      "floating tab bar",
+      "bottom navigation",
+      "mobile tab bar",
+      "ios tab bar",
+      "refraction",
+      "lens indicator",
+      "draggable tab indicator",
+      "collapsing tab bar",
+      "hide on scroll",
+      "glassmorphism navigation"
+    ]
+  }
+}

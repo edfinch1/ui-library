@@ -1,0 +1,35 @@
+{
+  "id": "reasoning-tree",
+  "kind": "component",
+  "name": "Reasoning tree",
+  "description": "An illustration of tree search over thoughts: candidates are scored, weak branches fade, the best expand, and the winning path from question to answer draws in.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "tree of thoughts",
+    "beam search",
+    "reasoning",
+    "search tree",
+    "pruning",
+    "chain of thought",
+    "test time compute",
+    "thought tree",
+    "best path",
+    "llm reasoning",
+    "explainer",
+    "illustration",
+    "ai diagram"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/reasoning-tree",
+  "markdown": "https://uiarc.dev/components/reasoning-tree/markdown",
+  "registry": "https://uiarc.dev/r/pro/reasoning-tree.json",
+  "install": "npx shadcn@latest add @uiarc-pro/reasoning-tree"
+}

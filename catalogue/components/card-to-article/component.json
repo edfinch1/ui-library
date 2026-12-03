@@ -1,0 +1,182 @@
+{
+  "id": "card-to-article",
+  "kind": "component",
+  "name": "Card to article",
+  "description": "Story cards that open into full articles with one seamless morph and shrink back into their exact slot when dragged down.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "layout",
+    "gesture",
+    "new"
+  ],
+  "keywords": [
+    "app store card",
+    "card expand",
+    "shared element transition",
+    "card to detail",
+    "magic motion",
+    "expanding card",
+    "blog grid",
+    "article modal"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/card-to-article",
+  "markdown": "https://uiarc.dev/components/card-to-article/markdown",
+  "registry": "https://uiarc.dev/r/pro/card-to-article.json",
+  "install": "npx shadcn@latest add @uiarc-pro/card-to-article",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/card-to-article/card-to-article.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from \"react\";\nimport { createPortal } from \"react-dom\";\nimport { animate, motion, useMotionValue, useReducedMotion, useTransform } from \"motion/react\";\nimport type { Transition } from \"motion/react\";\nimport { X } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./card-to-article.module.css\";\n\nexport interface ArticleItem {\n  id: string;\n  title: string;\n  /** A short label on the card, such as a category. */\n  tag?: string;\n  /** Small print under the title, such as \"4 min read\". */\n  meta?: string;\n  image: string;\n  imageAlt: string;\n  /** The article body shown under the hero once the card opens. */\n  body: ReactNode;\n}\n\nexport interface CardToArticleProps {\n  items: ArticleItem[];\n  /** Id of the open article, or null. Leave it out for uncontrolled use. */\n  value?: string | null;\n  defaultValue?: string | null;\n  onValueChange?: (id: string | null) => void;\n  /** Width to height ratio of the card and the article hero. They match, so the morph is a pure scale. */\n  aspectRatio?: number;\n  /** Accessible name of the close button. */\n  closeLabel?: string;\n  className?: string;\n}\n\n/** The open and close morph: a larger reveal on open, a quicker morph on close, never overshooting so the card lands flush in its slot. */\nconst expand: Transition = { ...motionTokens.spring.morph, visualDuration: motionTokens.duration.considered };\nconst collapse: Transition = motionTokens.spring.morph;\nconst instant: Transition = { duration: 0 };\nconst { ease } = motionTokens;\nconst PULL_CLOSE = 120;\n\nconst subscribe = () => () => {};\nfunction useHydrated() { return useSyncExternalStore(subscribe, () => true, () => false); }\n\ninterface Box { top: number; left: number; width: number; height: number }\ninterface Sheet { id: string; box: Box; open: boolean }\n\nfunction Hero({ item, titleId, onPointerDown }: { item: ArticleItem; titleId?: string; onPointerDown?: (event: ReactPointerEvent<HTMLDivElement>) => void }) {\n  const Title = titleId ? \"h2\" : \"span\";\n  return (\n    <div className={styles.hero} onPointerDown={onPointerDown}>\n      {/* eslint-disable-next-line @next/next/no-img-element */}\n      <img className={styles.image} src={item.image} alt={titleId ? item.imageAlt : \"\"} draggable={false} />\n      <span className={styles.scrim} aria-hidden=\"true\" />\n      {item.tag && <span className={styles.tag}>{item.tag}</span>}\n      <span className={styles.caption}>\n        <Title id={titleId} className={styles.title}>{item.title}</Title>\n        {item.meta && <span className={styles.meta}>{item.meta}</span>}\n      </span>\n    </div>\n  );\n}\n\n/**\n * A grid of story cards that open into full articles. The card itself becomes the article: image, title, and surface morph as one\n * piece, the body rises in underneath, and it scrolls. Drag it down, pull past the top, press Escape, or use the close button and it\n * shrinks back into its exact slot in the grid.\n */\nexport function CardToArticle({ items, value, defaultValue = null, onValueChange, aspectRatio = 4 / 3, closeLabel = \"Close article\", className }: CardToArticleProps) {\n  const uid = useId().replace(/[^a-zA-Z0-9-]/g, \"\");\n  const hydrated = useHydrated();\n  const reduced = !!useReducedMotion() && hydrated;\n  const controlled = value !== undefined;\n  const [inner, setInner] = useState<string | null>(defaultValue);\n  const selected = controlled ? value : inner;\n\n  const [sheet, setSheet] = useState<Sheet | null>(null);\n  const slotRefs = useRef(new Map<string, HTMLElement>());\n  const cardRefs = useRef(new Map<string, HTMLButtonElement>());\n  const scrollerRef = useRef<HTMLDivElement>(null);\n  const closeRef = useRef<HTMLButtonElement>(null);\n  const sheetRef = useRef<HTMLDivElement>(null);\n\n  // The pull gesture: scale and drop the whole sheet a little, like lifting a page off a stack.\n  const pull = useMotionValue(0);\n  const scale = useTransform(pull, value => 1 - Math.min(value, 480) / 1500);\n  const drop = useTransform(pull, value => Math.min(value, 480) * .3);\n  const progress = useMotionValue(0);\n  function onScroll() {\n    const node = scrollerRef.current;\n    if (!node) return;\n    const range = node.scrollHeight - node.clientHeight;\n    progress.set(range > 0 ? node.scrollTop / range : 0);\n  }\n\n  /** The card's box as drawn (pressed scale included) when opening, its resting slot when closing. */\n  function boxOf(id: string, drawn = false): Box | null {\n    const node = drawn ? cardRefs.current.get(id) : slotRefs.current.get(id);\n    if (!node) return null;\n    const rect = node.getBoundingClientRect();\n    return { top: rect.top, left: rect.left, width: rect.width, height: rect.height };\n  }\n\n  function select(id: string | null) {\n    if (!controlled) setInner(id);\n    onValueChange?.(id);\n  }\n\n  // Selection drives the sheet: open measures the card's slot; close measures it again, since the page may have moved.\n  const [seen, setSeen] = useState<string | null>(null);\n  if (selected !== seen) {\n    setSeen(selected);\n    if (selected) setSheet({ id: selected, box: { top: 0, left: 0, width: 0, height: 0 }, open: false });\n    else if (sheet) setSheet({ ...sheet, open: false });\n  }\n\n  // First frame: sit exactly on the card. Next frame: open, and motion's layout animation carries the card to the sheet.\n  useLayoutEffect(() => {\n    if (!sheet || sheet.open || !selected || sheet.id !== selected) return;\n    if (sheet.box.width === 0) {\n      const box = boxOf(sheet.id, true);\n      if (box) setSheet({ ...sheet, box }); // eslint-disable-line react-hooks/set-state-in-effect -- measure the card, then place the sheet on it before paint\n      return;\n    }\n    const frame = requestAnimationFrame(() => setSheet(current => current && current.id === selected ? { ...current, open: true } : current));\n    return () => cancelAnimationFrame(frame);\n  }, [selected, sheet]);\n\n  // Closing re-aims at the slot. Its box is read once per close.\n  useLayoutEffect(() => {\n    if (!sheet || sheet.open || selected) return;\n    const box = boxOf(sheet.id);\n    if (box && (box.top !== sheet.box.top || box.left !== sheet.box.left || box.width !== sheet.box.width)) setSheet({ ...sheet, box }); // eslint-disable-line react-hooks/set-state-in-effect -- the slot is re-measured once per close\n  }, [selected, sheet]);\n\n  // Lock page scroll while an article is up, keeping the scrollbar's space so the grid does not shift under the card.\n  const active = !!sheet;\n  useEffect(() => {\n    if (!active) return;\n    const root = document.documentElement;\n    const gap = window.innerWidth - root.clientWidth;\n    const prev = { overflow: root.style.overflow, padding: root.style.paddingRight };\n    root.style.overflow = \"hidden\";\n    if (gap > 0) root.style.paddingRight = `${gap}px`;\n    return () => { root.style.overflow = prev.overflow; root.style.paddingRight = prev.padding; };\n  }, [active]);\n\n  // Focus moves into the article and returns to its card.\n  const openId = sheet?.open ? sheet.id : null;\n  useEffect(() => {\n    if (openId) closeRef.current?.focus({ preventScroll: true });\n  }, [openId]);\n\n  function close() {\n    if (!selected) return;\n    const scroller = scrollerRef.current;\n    // Back to the top first, so the hero is where the card will take it from.\n    if (scroller) scroller.scrollTop = 0;\n    animate(pull, 0, reduced ? instant : collapse);\n    select(null);\n  }\n\n  function onLayoutDone() {\n    if (!sheet || sheet.open || selected) return;\n    finish(sheet.id);\n  }\n  function finish(id: string) {\n    const card = cardRefs.current.get(id);\n    progress.set(0);\n    setSheet(current => current && !current.open && current.id === id ? null : current);\n    requestAnimationFrame(() => card?.focus({ preventScroll: true }));\n  }\n\n  // A safety net for when no layout animation runs, such as with reduced motion or an unchanged box.\n  const closingId = sheet && !sheet.open && !selected ? sheet.id : null;\n  useEffect(() => {\n    if (!closingId) return;\n    const timer = window.setTimeout(() => finish(closingId), reduced ? 0 : 1100);\n    return () => window.clearTimeout(timer);\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [closingId, reduced]);\n\n  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {\n    if (event.key === \"Escape\") { event.stopPropagation(); close(); return; }\n    if (event.key !== \"Tab\") return;\n    const focusable = sheetRef.current?.querySelectorAll<HTMLElement>(\"a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex='-1'])\");\n    if (!focusable?.length) return;\n    const first = focusable[0], last = focusable[focusable.length - 1];\n    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }\n    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }\n  }\n\n  // Pull to dismiss, from touch, a trackpad pulling past the top, or a mouse dragging the hero.\n  const gesture = useRef<{ y: number; at: number; lastY: number; lastAt: number; pulling: boolean } | null>(null);\n  function release(velocity: number) {\n    const amount = pull.get();\n    if (amount > PULL_CLOSE || (amount > 24 && velocity > .6)) close();\n    else animate(pull, 0, { ...motionTokens.spring.smooth, velocity: -velocity * 1000 });\n  }\n  useEffect(() => {\n    const scroller = scrollerRef.current;\n    if (!scroller || !openId) return;\n    let wheelTimer = 0;\n    const onTouchStart = (event: TouchEvent) => {\n      if (event.touches.length !== 1) return;\n      const y = event.touches[0].clientY;\n      gesture.current = { y, at: event.timeStamp, lastY: y, lastAt: event.timeStamp, pulling: false };\n    };\n    const onTouchMove = (event: TouchEvent) => {\n      const state = gesture.current;\n      if (!state || event.touches.length !== 1) return;\n      const y = event.touches[0].clientY, dy = y - state.y;\n      if (!state.pulling && scroller.scrollTop <= 0 && dy > 4) { state.pulling = true; state.y = y; }\n      if (!state.pulling) return;\n      event.preventDefault();\n      state.lastAt = event.timeStamp; state.lastY = y;\n      pull.set(Math.max(0, y - state.y));\n    };\n    const onTouchEnd = (event: TouchEvent) => {\n      const state = gesture.current;\n      gesture.current = null;\n      if (!state?.pulling) return;\n      const velocity = (state.lastY - state.y) / Math.max(1, state.lastAt - state.at);\n      release(Math.max(0, (pull.get() > 0 ? velocity : 0)) * (event.type === \"touchcancel\" ? 0 : 1));\n    };\n    const onWheel = (event: WheelEvent) => {\n      if (scroller.scrollTop > 0 || (event.deltaY >= 0 && pull.get() === 0)) return;\n      event.preventDefault();\n      pull.set(Math.max(0, pull.get() - event.deltaY * .6));\n      window.clearTimeout(wheelTimer);\n      if (pull.get() > PULL_CLOSE) { close(); return; }\n      wheelTimer = window.setTimeout(() => release(0), 140);\n    };\n    scroller.addEventListener(\"touchstart\", onTouchStart, { passive: true });\n    scroller.addEventListener(\"touchmove\", onTouchMove, { passive: false });\n    scroller.addEventListener(\"touchend\", onTouchEnd);\n    scroller.addEventListener(\"touchcancel\", onTouchEnd);\n    scroller.addEventListener(\"wheel\", onWheel, { passive: false });\n    return () => {\n      window.clearTimeout(wheelTimer);\n      scroller.removeEventListener(\"touchstart\", onTouchStart);\n      scroller.removeEventListener(\"touchmove\", onTouchMove);\n      scroller.removeEventListener(\"touchend\", onTouchEnd);\n      scroller.removeEventListener(\"touchcancel\", onTouchEnd);\n      scroller.removeEventListener(\"wheel\", onWheel);\n    };\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [openId]);\n\n  function onHeroDown(event: ReactPointerEvent<HTMLDivElement>) {\n    if (event.pointerType !== \"mouse\" || event.button !== 0) return;\n    const start = event.clientY, target = event.currentTarget;\n    let last = { y: start, at: event.timeStamp }, prev = last;\n    target.setPointerCapture(event.pointerId);\n    const move = (e: PointerEvent) => { prev = last; last = { y: e.clientY, at: e.timeStamp }; pull.set(Math.max(0, e.clientY - start)); };\n    const up = () => {\n      target.removeEventListener(\"pointermove\", move);\n      target.removeEventListener(\"pointerup\", up);\n      target.removeEventListener(\"pointercancel\", up);\n      release(Math.max(0, (last.y - prev.y) / Math.max(1, last.at - prev.at)));\n    };\n    target.addEventListener(\"pointermove\", move);\n    target.addEventListener(\"pointerup\", up);\n    target.addEventListener(\"pointercancel\", up);\n  }\n\n  const current = sheet ? items.find(item => item.id === sheet.id) : null;\n  const open = !!sheet?.open;\n  const boxStyle: CSSProperties = sheet && !open ? { top: sheet.box.top, left: sheet.box.left, width: sheet.box.width, height: sheet.box.height } : {};\n  const layout = reduced ? instant : open ? expand : collapse;\n\n  return (\n    <div className={[styles.root, className].filter(Boolean).join(\" \")} style={{ \"--ratio\": aspectRatio } as CSSProperties}>\n      <ul className={styles.grid}>\n        {items.map(item => (\n          <li key={item.id} ref={node => { if (node) slotRefs.current.set(item.id, node); else slotRefs.current.delete(item.id); }} className={styles.slot}>\n            <button type=\"button\" ref={node => { if (node) cardRefs.current.set(item.id, node); else cardRefs.current.delete(item.id); }}\n              className={styles.card} data-away={sheet?.id === item.id || undefined} aria-haspopup=\"dialog\" aria-expanded={selected === item.id}\n              onClick={() => select(item.id)}>\n              <Hero item={item} />\n            </button>\n          </li>\n        ))}\n      </ul>\n\n      {hydrated && sheet && current && sheet.box.width > 0 && createPortal(\n        <div className={styles.layer} style={{ \"--ratio\": aspectRatio } as CSSProperties}>\n          <motion.div className={styles.backdrop} aria-hidden=\"true\" initial={{ opacity: 0 }} animate={{ opacity: open ? 1 : 0 }}\n            transition={reduced ? { duration: motionTokens.duration.instant } : { duration: open ? motionTokens.duration.standard : motionTokens.duration.exit, ease: [...ease.standard] }} onClick={close} />\n          <motion.div className={styles.lift} style={{ scale, y: drop }}>\n            <motion.div ref={sheetRef} layout transition={{ layout }} onLayoutAnimationComplete={onLayoutDone}\n              className={styles.sheet} data-open={open || undefined} style={{ ...boxStyle, borderRadius: open ? 32 : 26 }}\n              role=\"dialog\" aria-modal=\"true\" aria-labelledby={`${uid}-title`} onKeyDown={onKeyDown}>\n              <motion.span className={styles.progress} style={{ scaleX: progress }} aria-hidden=\"true\" />\n              <div ref={scrollerRef} className={styles.scroller} onScroll={onScroll}>\n                <motion.div layout transition={{ layout }} className={styles.heroWrap}>\n                  <Hero item={current} titleId={`${uid}-title`} onPointerDown={onHeroDown} />\n                </motion.div>\n                {/* Position-only layout keeps the body at its own size while the sheet scales, so its text never stretches mid-morph. */}\n                <motion.div className={styles.body} layout=\"position\" initial={false} animate={open ? { opacity: 1, y: 0 } : { opacity: 0, y: reduced ? 0 : 16 }}\n                  transition={open ? { layout, delay: reduced ? 0 : motionTokens.duration.exit, duration: motionTokens.duration.considered, ease: [...ease.standard] } : { layout, duration: motionTokens.duration.instant }}>\n                  {current.body}\n                </motion.div>\n              </div>\n              <motion.button ref={closeRef} type=\"button\" className={styles.close} aria-label={closeLabel} onClick={close}\n                layout=\"position\" initial={false} animate={open ? { opacity: 1, scale: 1 } : { opacity: 0, scale: .8 }}\n                transition={open ? { layout, delay: reduced ? 0 : .18, type: \"spring\", visualDuration: .3, bounce: 0 } : { layout, duration: motionTokens.duration.instant }}>\n                <X size={18} strokeWidth={1.75} aria-hidden=\"true\" />\n              </motion.button>\n            </motion.div>\n          </motion.div>\n        </div>,\n        document.body,\n      )}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "registry/components/card-to-article/card-to-article.module.css",
+      "content": ".root { width: 100%; min-width: 0; container-type: inline-size; font-family: var(--font-body); letter-spacing: var(--tracking-body); }\n.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }\n@container (max-width: 520px) { .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } }\n.slot { position: relative; aspect-ratio: var(--ratio); border-radius: 26px; }\n\n.card {\n  display: block;\n  width: 100%;\n  height: 100%;\n  padding: 0;\n  overflow: hidden;\n  border: 0;\n  border-radius: 26px;\n  background: var(--surface-muted);\n  text-align: left;\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n  transition: transform var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard);\n}\n.card:active { transform: scale(.975); transition-duration: var(--duration-instant); }\n@media (hover: hover) and (pointer: fine) {\n  .card:hover { transform: scale(1.012); box-shadow: var(--shadow-raised); }\n  .card:hover:active { transform: scale(.985); }\n}\n.card[data-away] { visibility: hidden; transition: none; }\n\n/* The hero is identical on the card and in the article, and its type is sized to its own width, so opening is a pure scale. */\n.hero { position: relative; width: 100%; aspect-ratio: var(--ratio); overflow: hidden; container-type: inline-size; color: oklch(99% 0 0); user-select: none; }\n.image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }\n/* Keeps the white title legible over any photo. */\n.scrim { position: absolute; inset: 40% 0 0; background: linear-gradient(to top, oklch(0% 0 0 / .62), oklch(0% 0 0 / 0)); pointer-events: none; }\n.tag {\n  position: absolute;\n  top: 5cqi;\n  left: 5cqi;\n  padding: .45em .9em;\n  border-radius: 999px;\n  background: oklch(100% 0 0 / .82);\n  color: oklch(20% 0 0);\n  font-size: clamp(10px, 3.2cqi, 22px);\n  font-weight: 500;\n  line-height: 1.2;\n  -webkit-backdrop-filter: blur(12px);\n  backdrop-filter: blur(12px);\n}\n.caption { position: absolute; left: 5.5cqi; right: 5.5cqi; bottom: 5cqi; display: grid; gap: 1.4cqi; }\n.title {\n  margin: 0;\n  font-family: var(--font-display);\n  font-size: 7.4cqi;\n  font-weight: 500;\n  letter-spacing: var(--tracking-display);\n  line-height: var(--leading-display);\n  text-wrap: balance;\n}\n.meta { color: oklch(100% 0 0 / .8); font-size: clamp(10px, 3.4cqi, 20px); }\n\n/* The open article lives above the page. */\n.layer { position: fixed; inset: 0; z-index: 1000; font-family: var(--font-body); letter-spacing: var(--tracking-body); }\n.backdrop { position: absolute; inset: 0; background: color-mix(in oklab, var(--background) 55%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1); }\n.lift { position: absolute; inset: 0; pointer-events: none; transform-origin: 50% 30%; }\n.sheet {\n  position: absolute;\n  overflow: hidden;\n  background: var(--surface-raised);\n  box-shadow: var(--shadow-floating);\n  pointer-events: auto;\n}\n.sheet[data-open] {\n  top: 24px;\n  left: 50%;\n  width: min(680px, calc(100vw - 32px));\n  height: calc(100dvh - 48px);\n  margin-left: calc(min(680px, calc(100vw - 32px)) / -2);\n}\n.scroller { position: absolute; inset: 0; overflow: hidden; overscroll-behavior: contain; }\n.sheet[data-open] .scroller { overflow-y: auto; }\n.heroWrap { width: 100%; }\n.heroWrap .hero { cursor: grab; }\n.heroWrap .hero:active { cursor: grabbing; }\n.progress { position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 3px; background: var(--accent); transform-origin: left; pointer-events: none; }\n\n.body { padding: 28px clamp(20px, 6cqi, 48px) 56px; color: var(--foreground); font-size: var(--text-base); line-height: 1.6; }\n.body > :first-child { margin-top: 0; }\n/* While the sheet is card sized, the body keeps the article's width, so its text never rewraps as it fades on close. */\n.sheet:not([data-open]) .body { width: min(680px, calc(100vw - 32px)); }\n\n.close {\n  position: absolute;\n  top: 14px;\n  right: 14px;\n  z-index: 3;\n  display: grid;\n  place-items: center;\n  width: 36px;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: oklch(100% 0 0 / .8);\n  color: oklch(20% 0 0);\n  cursor: pointer;\n  -webkit-backdrop-filter: blur(12px);\n  backdrop-filter: blur(12px);\n  -webkit-tap-highlight-color: transparent;\n}\n.close:active { scale: .92; }\n\n@media (prefers-reduced-motion: reduce) {\n  .card, .card:hover, .card:active, .card:hover:active { transform: none; }\n}\n\n@media (max-width: 520px) {\n  .sheet[data-open] { top: 12px; width: calc(100vw - 16px); margin-left: calc((100vw - 16px) / -2); height: calc(100dvh - 24px); }\n  .sheet:not([data-open]) .body { width: calc(100vw - 16px); }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Blogs, journals, and changelogs where each entry has a strong image.",
+    "Case study and portfolio grids.",
+    "Editorial landing sections that preview stories without leaving the page."
+  ],
+  "whenNotToUse": [
+    "Use a normal link to a page when articles are long or need their own URL and SEO.",
+    "Use expandable-card for small inline details.",
+    "Text only lists with no imagery."
+  ],
+  "responsive": [
+    "Two columns, then one below 520px of container width.",
+    "The article fills the screen with a 12px margin on phones and caps at 680px wide on desktop.",
+    "Title and tag sizes follow the hero's own width through container units."
+  ],
+  "performance": [
+    "The morph is one layout animation plus a scale corrected hero; nothing else re-lays out.",
+    "The pull gesture is transform only and runs from motion values."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "CardToArticle",
+        "description": "A grid of story cards; a card opens into a full scrolling article with a shared element morph and closes back into its slot.",
+        "props": [
+          {
+            "name": "items",
+            "type": "ArticleItem[]",
+            "required": true,
+            "description": "Each item has id, title, image, imageAlt, body, and optional tag and meta."
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "description": "Id of the open article. Leave it out for uncontrolled use."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "default": "null",
+            "description": "Initially open article when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(id: string | null) => void",
+            "description": "Called when an article opens or closes."
+          },
+          {
+            "name": "aspectRatio",
+            "type": "number",
+            "default": "4 / 3",
+            "description": "Ratio of the card and the article hero. They match, so the morph is a pure scale with no distortion."
+          },
+          {
+            "name": "closeLabel",
+            "type": "string",
+            "default": "\"Close article\"",
+            "description": "Accessible name of the close button."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { CardToArticle } from \"@/components/arc/card-to-article/card-to-article\";\n\nconst posts = [\n  {\n    id: \"glass-house\",\n    tag: \"Case study\",\n    title: \"A glass house that stays cool in August\",\n    meta: \"5 min read\",\n    image: \"/media/photos/pool-house.jpg\",\n    imageAlt: \"A modern glass house beside a long pool\",\n    body: <p>The brief was simple and a little unreasonable...</p>,\n  },\n];\n\nexport function Journal() {\n  return <CardToArticle items={posts} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens the focused card."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the article and returns focus to its card."
+      },
+      {
+        "keys": "Tab",
+        "description": "Stays inside the open article."
+      }
+    ],
+    "accessibility": [
+      "Cards are buttons with aria-haspopup=\"dialog\" and aria-expanded.",
+      "The open article is a modal dialog labelled by its title, with focus moved to the close button and trapped inside.",
+      "Closing returns focus to the card it came from.",
+      "Page scroll is locked while the article is open, keeping the scrollbar's space so nothing shifts."
+    ],
+    "motion": [
+      "The card itself becomes the article: its box and corners spring to the sheet while the hero scales as one piece, so image and title never distort.",
+      "The body rises in after the morph; the close button pops in last.",
+      "Drag down on touch, drag the hero with a mouse, or pull past the top with a trackpad: the sheet shrinks and drops with the gesture and closes past a threshold or on a flick.",
+      "Closing re-measures the card's slot and lands flush in it, no bounce. A reading progress bar tracks the scroll.",
+      "Reduced motion opens and closes without travel."
+    ],
+    "aiNotes": [
+      "Keep every image the same ratio as aspectRatio so the hero scales cleanly.",
+      "Titles are drawn on the photo in white over a legibility scrim; pick photos with calm lower areas.",
+      "Use onValueChange to sync the open article with the URL for deep links."
+    ],
+    "related": [
+      "expandable-card",
+      "lightbox-gallery",
+      "photo-grid",
+      "dialog"
+    ],
+    "whenToUse": [
+      "Blogs, journals, and changelogs where each entry has a strong image.",
+      "Case study and portfolio grids.",
+      "Editorial landing sections that preview stories without leaving the page."
+    ],
+    "whenNotToUse": [
+      "Use a normal link to a page when articles are long or need their own URL and SEO.",
+      "Use expandable-card for small inline details.",
+      "Text only lists with no imagery."
+    ],
+    "responsive": [
+      "Two columns, then one below 520px of container width.",
+      "The article fills the screen with a 12px margin on phones and caps at 680px wide on desktop.",
+      "Title and tag sizes follow the hero's own width through container units."
+    ],
+    "performance": [
+      "The morph is one layout animation plus a scale corrected hero; nothing else re-lays out.",
+      "The pull gesture is transform only and runs from motion values."
+    ],
+    "keywords": [
+      "app store card",
+      "card expand",
+      "shared element transition",
+      "card to detail",
+      "magic motion",
+      "expanding card",
+      "blog grid",
+      "article modal"
+    ]
+  }
+}

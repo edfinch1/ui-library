@@ -1,0 +1,82 @@
+/* The SVG is drawn in real pixels of the measured width, so hairlines and text stay crisp at any size. It reaches 8px above and below the
+   track so the swell around a pressed thumb is never clipped. */
+.root {
+  --slide-fill: var(--control-fill);
+  --slide-track: var(--surface-muted);
+  --slide-edge: var(--border);
+  --slide-track-active: color-mix(in oklab, var(--surface-muted), var(--foreground) 5%);
+  --slide-inset: oklch(0% 0 0 / .05);
+  --slide-thumb: var(--control-thumb);
+  --slide-ink: var(--foreground);
+  --slide-shadow-near: oklch(0% 0 0 / .16);
+  --slide-shadow-far: oklch(0% 0 0 / .1);
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 200px;
+  container-type: inline-size;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.root:active { cursor: grabbing; }
+/* Height comes from CSS, so the server render already has the final size and hydration never shifts the layout. It matches the JS rule:
+   56px below 359.5px of width, 64px from there up. */
+.sizer { display: block; height: clamp(56px, (100cqw - 359.499px) * 100000, 64px); pointer-events: none; }
+.root[data-phase="pending"], .root[data-phase="done"] { cursor: default; }
+.root[data-disabled] { cursor: not-allowed; opacity: .5; }
+:global(:root[data-theme="dark"]) .root {
+  --slide-ink: var(--background);
+  --slide-inset: oklch(0% 0 0 / .22);
+  --slide-shadow-near: oklch(0% 0 0 / .45);
+  --slide-shadow-far: oklch(0% 0 0 / .3);
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .root {
+    --slide-ink: var(--background);
+    --slide-inset: oklch(0% 0 0 / .22);
+    --slide-shadow-near: oklch(0% 0 0 / .45);
+    --slide-shadow-far: oklch(0% 0 0 / .3);
+  }
+}
+
+.svg { position: absolute; top: -8px; left: 0; display: block; overflow: visible; }
+
+.track { fill: var(--slide-track); stroke: var(--slide-edge); stroke-width: 1; transition: fill var(--duration-fast) var(--ease-standard); }
+.inset { fill: none; stroke: var(--slide-inset); stroke-width: 3; }
+.fill { fill: var(--slide-fill); }
+/* The confirmed disc keeps the fill color, so the action that was dragged is the one that completes. */
+.success { fill: var(--slide-fill); }
+
+.label, .labelOnFill, .status { font-size: var(--text-base); font-weight: 500; letter-spacing: var(--tracking-body); pointer-events: none; }
+.label { fill: var(--text-secondary); transition: fill var(--duration-fast) var(--ease-standard); }
+.label[data-tone="danger"] { fill: var(--danger); }
+.labelOnFill { fill: var(--control-glyph); }
+.status { fill: var(--foreground); font-variant-numeric: tabular-nums; }
+
+.disc { fill: var(--slide-thumb); }
+.shadowNear { flood-color: var(--slide-shadow-near); }
+.shadowFar { flood-color: var(--slide-shadow-far); }
+.ink, .inkDone { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.ink { stroke: var(--slide-ink); }
+.inkDone { stroke: var(--control-glyph); }
+.spinner { fill: none; stroke: var(--slide-ink); stroke-opacity: .6; stroke-width: 2.25; stroke-linecap: round; }
+
+/* Keyboard position shows through the track tone instead of a ring. */
+.root:focus-visible .track { fill: var(--slide-track-active); }
+@media (hover: hover) and (pointer: fine) { .root:not([data-disabled]):hover .track { fill: var(--slide-track-active); } }
+
+@container (max-width: 359px) {
+  .label, .labelOnFill, .status { font-size: var(--text-sm); }
+}
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .track, .label { transition: none; }
+}

@@ -1,0 +1,29 @@
+.root { position: relative; display: inline-flex; vertical-align: middle; }
+
+.button, .measure {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--control-height-md); padding: 0 20px;
+  font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; letter-spacing: var(--tracking-body); white-space: nowrap;
+}
+.button {
+  position: relative; overflow: hidden; border: 0; border-radius: var(--radius-pill); background: var(--accent); color: var(--accent-foreground);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard);
+}
+.button[data-status="pending"] { cursor: progress; }
+.button[data-status="success"] { cursor: default; }
+.button:disabled { opacity: .45; cursor: not-allowed; }
+.measure { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+.label { display: inline-flex; align-items: center; gap: 8px; }
+.label { white-space: nowrap; }
+.icon { flex: none; }
+
+.spinner {
+  flex: none; width: 14px; height: 14px; border: 1.75px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: spin .7s linear infinite; /* motion: continuous spinner loop */
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.canvas { position: absolute; z-index: 1; pointer-events: none; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 1.6s; } }
+.pop { display: inline-flex; }

@@ -1,0 +1,24 @@
+{
+  "id": "search-field",
+  "kind": "component",
+  "name": "Search field",
+  "description": "A recognizable search entry point with clear affordances.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "search"
+  ],
+  "keywords": [
+    "react search input",
+    "search field",
+    "search bar with clear button",
+    "filter input",
+    "list filter search"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/search-field",
+  "markdown": "https://uiarc.dev/components/search-field/markdown",
+  "registry": "https://uiarc.dev/r/search-field.json"
+}

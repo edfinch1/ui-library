@@ -1,0 +1,172 @@
+{
+  "id": "time-picker",
+  "kind": "component",
+  "name": "Time picker",
+  "description": "Choose a time with sensible keyboard behavior.",
+  "category": "Inputs",
+  "tags": [
+    "time",
+    "field"
+  ],
+  "keywords": [
+    "react time picker",
+    "time select",
+    "time input",
+    "meeting time picker",
+    "12 hour time picker",
+    "time dropdown"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/time-picker",
+  "markdown": "https://uiarc.dev/components/time-picker/markdown",
+  "registry": "https://uiarc.dev/r/time-picker.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/time-picker.json",
+  "installNote": null,
+  "whenToUse": [
+    "Picking a time of day at a fixed interval, such as meetings or reminders.",
+    "Fields that show 12-hour times but store 24-hour HH:mm values."
+  ],
+  "whenNotToUse": [
+    "Use date-picker for dates, pairing the two for a timestamp.",
+    "Use time-dial for a more tactile, showcase time selection.",
+    "Use select when only a few named times are allowed."
+  ],
+  "responsive": [
+    "The list spans the field width and caps at 250px, scrolling itself with contained overscroll.",
+    "It closes on any pointerdown outside the field."
+  ],
+  "performance": [
+    "All options at the chosen step render at once; minuteStep 1 means 1,440 rows, so prefer 5 or more."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TimePicker",
+        "description": "A trigger with a scrolling listbox of times at a fixed minute step; the shown time rolls like a clock.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled time as \"HH:mm\" (24-hour)."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "\"09:00\"",
+            "description": "Initial time when uncontrolled."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: string) => void",
+            "description": "Called with the new \"HH:mm\" value."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Select a time\"",
+            "description": "Shown when the value is empty."
+          },
+          {
+            "name": "minuteStep",
+            "type": "1 | 5 | 10 | 15 | 30",
+            "default": "15",
+            "description": "Spacing between options."
+          },
+          {
+            "name": "format",
+            "type": "\"12h\" | \"24h\"",
+            "default": "\"12h\"",
+            "description": "Display format. Values stay 24-hour."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the trigger."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TimePicker } from \"@/components/arc/time-picker/time-picker\";\n\nexport function MeetingTime() {\n  const [time, setTime] = useState(\"14:30\");\n  return <TimePicker label=\"Start time\" value={time} onChange={setTime} minuteStep={30} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens the list, or selects the active time when open."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Opens the list, then moves through times, wrapping."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the list."
+      }
+    ],
+    "accessibility": [
+      "Trigger has aria-haspopup=\"listbox\", aria-expanded, aria-controls, and aria-labelledby combining the label and a hidden value.",
+      "The menu is role=\"listbox\" with role=\"option\" items carrying aria-selected.",
+      "The list opens centered on the selected time and scrolls only itself, never the page."
+    ],
+    "motion": [
+      "A later time rises in from below and an earlier one drops from above with a soft blur; the menu springs in from slightly above.",
+      "Reduced motion crossfades the value and opens the menu with opacity only."
+    ],
+    "aiNotes": [
+      "Use for picking a time of day at a fixed interval. Pair with date-picker for a full timestamp.",
+      "Controlled or uncontrolled; values are always 24-hour \"HH:mm\" strings regardless of display format."
+    ],
+    "related": [
+      "date-picker",
+      "calendar",
+      "select",
+      "time-dial"
+    ],
+    "whenToUse": [
+      "Picking a time of day at a fixed interval, such as meetings or reminders.",
+      "Fields that show 12-hour times but store 24-hour HH:mm values."
+    ],
+    "whenNotToUse": [
+      "Use date-picker for dates, pairing the two for a timestamp.",
+      "Use time-dial for a more tactile, showcase time selection.",
+      "Use select when only a few named times are allowed."
+    ],
+    "responsive": [
+      "The list spans the field width and caps at 250px, scrolling itself with contained overscroll.",
+      "It closes on any pointerdown outside the field."
+    ],
+    "performance": [
+      "All options at the chosen step render at once; minuteStep 1 means 1,440 rows, so prefer 5 or more."
+    ],
+    "keywords": [
+      "react time picker",
+      "time select",
+      "time input",
+      "meeting time picker",
+      "12 hour time picker",
+      "time dropdown"
+    ]
+  }
+}

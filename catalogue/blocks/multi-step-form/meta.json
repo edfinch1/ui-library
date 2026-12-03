@@ -1,0 +1,29 @@
+{
+  "id": "multi-step-form",
+  "kind": "block",
+  "name": "Multi-step form",
+  "description": "A guided form that presents one decision at a time and preserves progress.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "input",
+    "progress",
+    "button"
+  ],
+  "keywords": [
+    "react multi step form",
+    "form wizard",
+    "step form",
+    "onboarding form",
+    "wizard component",
+    "multi page form"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/multi-step-form",
+  "markdown": "https://uiarc.dev/components/blocks/multi-step-form/markdown",
+  "registry": "https://uiarc.dev/r/pro/multi-step-form.json",
+  "install": "npx shadcn@latest add @uiarc-pro/multi-step-form"
+}

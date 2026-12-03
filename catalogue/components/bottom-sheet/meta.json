@@ -1,0 +1,27 @@
+{
+  "id": "bottom-sheet",
+  "kind": "component",
+  "name": "Bottom sheet",
+  "description": "A sheet that rests at a peek or full height and follows your finger.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "gesture",
+    "motion"
+  ],
+  "keywords": [
+    "react bottom sheet",
+    "mobile bottom sheet",
+    "draggable sheet",
+    "ios sheet",
+    "snap points sheet",
+    "detents",
+    "swipe up panel"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/bottom-sheet",
+  "markdown": "https://uiarc.dev/components/bottom-sheet/markdown",
+  "registry": "https://uiarc.dev/r/bottom-sheet.json"
+}

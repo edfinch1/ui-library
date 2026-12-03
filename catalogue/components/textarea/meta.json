@@ -1,0 +1,25 @@
+{
+  "id": "textarea",
+  "kind": "component",
+  "name": "Textarea",
+  "description": "A multiline field for notes, descriptions, and longer text.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react textarea",
+    "multi-line input",
+    "textarea with character count",
+    "animated textarea",
+    "comment field",
+    "form textarea"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/textarea",
+  "markdown": "https://uiarc.dev/components/textarea/markdown",
+  "registry": "https://uiarc.dev/r/textarea.json"
+}

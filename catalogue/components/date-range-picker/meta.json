@@ -1,0 +1,26 @@
+{
+  "id": "date-range-picker",
+  "kind": "component",
+  "name": "Date range picker",
+  "description": "A range picker that grows from its trigger into two months with presets and a stretching range highlight.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react date range picker",
+    "date range",
+    "calendar range selection",
+    "analytics date filter",
+    "start and end date",
+    "date presets",
+    "booking date picker"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/date-range-picker",
+  "markdown": "https://uiarc.dev/components/date-range-picker/markdown",
+  "registry": "https://uiarc.dev/r/date-range-picker.json"
+}

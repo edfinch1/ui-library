@@ -1,0 +1,26 @@
+{
+  "id": "cookie-consent",
+  "kind": "component",
+  "name": "Cookie consent",
+  "description": "A consent bar that morphs into preferences and folds into a reopen button.",
+  "category": "Feedback",
+  "tags": [
+    "feedback",
+    "new"
+  ],
+  "keywords": [
+    "react cookie consent",
+    "cookie banner",
+    "gdpr consent",
+    "cookie preferences",
+    "consent manager",
+    "privacy banner",
+    "tracking consent"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/cookie-consent",
+  "markdown": "https://uiarc.dev/components/cookie-consent/markdown",
+  "registry": "https://uiarc.dev/r/cookie-consent.json"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "dock",
+  "kind": "component",
+  "name": "Dock",
+  "description": "A floating tool dock with a gliding label, a springy selection, and trays that grow out of it.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "dock",
+    "toolbar"
+  ],
+  "keywords": [
+    "react dock",
+    "floating toolbar",
+    "tool switcher",
+    "canvas toolbar",
+    "macos dock",
+    "toolbar with tray",
+    "reorderable toolbar"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dock",
+  "markdown": "https://uiarc.dev/components/dock/markdown",
+  "registry": "https://uiarc.dev/r/pro/dock.json",
+  "install": "npx shadcn@latest add @uiarc-pro/dock"
+}

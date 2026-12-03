@@ -1,0 +1,131 @@
+{
+  "id": "input",
+  "kind": "component",
+  "name": "Input",
+  "description": "A single line field with clear labels and useful states.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react input",
+    "text field",
+    "animated form input",
+    "input with error message",
+    "form field validation",
+    "labelled input",
+    "input helper text"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/input",
+  "markdown": "https://uiarc.dev/components/input/markdown",
+  "registry": "https://uiarc.dev/r/input.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/input.json",
+  "installNote": null,
+  "whenToUse": [
+    "Any single-line text value in a form, such as name, email, or URL.",
+    "Fields whose helper or error copy changes as the person types, where the message should reword in place.",
+    "Plain form posts, since it forwards name and every native input attribute."
+  ],
+  "whenNotToUse": [
+    "Use textarea for multi-line text.",
+    "Use password-field, search-field, or number-field when the value has that shape.",
+    "Use inline-edit for a value shown as page text and edited in place."
+  ],
+  "responsive": [
+    "The field fills its grid column with min-width 0, so it shrinks inside narrow layouts without overflowing.",
+    "Text stays at the small size on touch, unlike password-strength, so iOS may zoom on focus if your --text-sm is below 16px.",
+    "Hover border styles apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "One ResizeObserver per field measures the helper row for its height spring; cheap for a form, but avoid hundreds in a table.",
+    "Only changed words animate, and numbers roll only the digits that changed."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Input",
+        "description": "A labelled text input with helper and error copy that open on a spring and reword in place.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label, tied to the input with htmlFor."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field, linked through aria-describedby."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error copy. Sets aria-invalid and renders in a role=\"alert\" row."
+          },
+          {
+            "name": "...props",
+            "type": "InputHTMLAttributes<HTMLInputElement>",
+            "description": "Forwarded to the native input, including ref, type, value, onChange, and name."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Input } from \"@/components/arc/input/input\";\n\nexport function EmailField() {\n  const [email, setEmail] = useState(\"\");\n  return (\n    <Input\n      label=\"Email\"\n      type=\"email\"\n      value={email}\n      onChange={(event) => setEmail(event.target.value)}\n      description=\"We only use this for receipts.\"\n      error={email && !email.includes(\"@\") ? \"Enter a valid email\" : undefined}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "Renders a native input with a real label, so focus and form behavior are native.",
+      "Description and error ids are merged into aria-describedby alongside any caller value.",
+      "Errors set aria-invalid and announce through role=\"alert\"; animated words are aria-hidden with a plain screen reader copy."
+    ],
+    "motion": [
+      "Helper and error rows open their height on a smooth spring, then changed words rise in and unblur while numbers roll digit by digit.",
+      "Reduced motion mounts rows at full height and swaps words with an instant fade."
+    ],
+    "aiNotes": [
+      "Default single-line text field. Use password-field, search-field, or number-field when the value has that shape.",
+      "Works controlled or uncontrolled like a native input; pass name for plain form submission.",
+      "Changing the error string rewords it in place, so derive it from state instead of toggling separate messages."
+    ],
+    "related": [
+      "textarea",
+      "password-field",
+      "search-field",
+      "number-field"
+    ],
+    "whenToUse": [
+      "Any single-line text value in a form, such as name, email, or URL.",
+      "Fields whose helper or error copy changes as the person types, where the message should reword in place.",
+      "Plain form posts, since it forwards name and every native input attribute."
+    ],
+    "whenNotToUse": [
+      "Use textarea for multi-line text.",
+      "Use password-field, search-field, or number-field when the value has that shape.",
+      "Use inline-edit for a value shown as page text and edited in place."
+    ],
+    "responsive": [
+      "The field fills its grid column with min-width 0, so it shrinks inside narrow layouts without overflowing.",
+      "Text stays at the small size on touch, unlike password-strength, so iOS may zoom on focus if your --text-sm is below 16px.",
+      "Hover border styles apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "One ResizeObserver per field measures the helper row for its height spring; cheap for a form, but avoid hundreds in a table.",
+      "Only changed words animate, and numbers roll only the digits that changed."
+    ],
+    "keywords": [
+      "react input",
+      "text field",
+      "animated form input",
+      "input with error message",
+      "form field validation",
+      "labelled input",
+      "input helper text"
+    ]
+  }
+}

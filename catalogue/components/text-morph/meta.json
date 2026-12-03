@@ -1,0 +1,26 @@
+{
+  "id": "text-morph",
+  "kind": "component",
+  "name": "Text morph",
+  "description": "Morph a label into its next state, letter by letter.",
+  "category": "Text",
+  "tags": [
+    "text",
+    "motion",
+    "status"
+  ],
+  "keywords": [
+    "react text morph",
+    "morphing text",
+    "animated label",
+    "text transition",
+    "letter morph animation",
+    "shared letter animation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/text-morph",
+  "markdown": "https://uiarc.dev/components/text-morph/markdown",
+  "registry": "https://uiarc.dev/r/text-morph.json"
+}

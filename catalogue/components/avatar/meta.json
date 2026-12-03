@@ -1,0 +1,25 @@
+{
+  "id": "avatar",
+  "kind": "component",
+  "name": "Avatar",
+  "description": "A compact identity marker for people and accounts.",
+  "category": "Data",
+  "tags": [
+    "identity",
+    "people"
+  ],
+  "keywords": [
+    "react avatar",
+    "avatar component",
+    "user avatar with initials",
+    "profile picture",
+    "avatar with status",
+    "online indicator avatar"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/avatar",
+  "markdown": "https://uiarc.dev/components/avatar/markdown",
+  "registry": "https://uiarc.dev/r/avatar.json"
+}

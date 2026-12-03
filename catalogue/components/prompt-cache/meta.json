@@ -1,0 +1,37 @@
+{
+  "id": "prompt-cache",
+  "kind": "component",
+  "name": "Prompt cache",
+  "description": "An animated explainer for prompt caching: the shared prefix of each request is cached once, later requests read it back, and the cost and time saved add up.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "prompt caching",
+    "prompt cache",
+    "cache hit",
+    "cache write",
+    "cache read",
+    "prefix matching",
+    "time to live",
+    "TTL",
+    "time to first token",
+    "token cost",
+    "LLM cost",
+    "Claude",
+    "API pricing",
+    "illustration",
+    "animated diagram"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/prompt-cache",
+  "markdown": "https://uiarc.dev/components/prompt-cache/markdown",
+  "registry": "https://uiarc.dev/r/pro/prompt-cache.json",
+  "install": "npx shadcn@latest add @uiarc-pro/prompt-cache"
+}

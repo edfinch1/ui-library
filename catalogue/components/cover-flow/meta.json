@@ -1,0 +1,27 @@
+{
+  "id": "cover-flow",
+  "kind": "component",
+  "name": "Cover flow",
+  "description": "A depth rail of images you can throw, with soft grounded shadows and a quiet reflection.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "cover flow",
+    "carousel"
+  ],
+  "keywords": [
+    "react cover flow",
+    "coverflow carousel",
+    "3d carousel",
+    "album carousel",
+    "image rail",
+    "itunes cover flow"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/cover-flow",
+  "markdown": "https://uiarc.dev/components/cover-flow/markdown",
+  "registry": "https://uiarc.dev/r/pro/cover-flow.json",
+  "install": "npx shadcn@latest add @uiarc-pro/cover-flow"
+}

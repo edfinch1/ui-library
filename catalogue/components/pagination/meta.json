@@ -1,0 +1,25 @@
+{
+  "id": "pagination",
+  "kind": "component",
+  "name": "Pagination",
+  "description": "Move through a long collection with clear bounds.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "navigation"
+  ],
+  "keywords": [
+    "react pagination",
+    "pagination component",
+    "page numbers",
+    "table pagination",
+    "animated pagination",
+    "next previous pages"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/pagination",
+  "markdown": "https://uiarc.dev/components/pagination/markdown",
+  "registry": "https://uiarc.dev/r/pagination.json"
+}

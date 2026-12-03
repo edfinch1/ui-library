@@ -1,0 +1,27 @@
+{
+  "id": "action-morph",
+  "kind": "component",
+  "name": "Action morph",
+  "description": "A floating button that morphs into a quick-action menu, then an inline form, then back with a check.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "new"
+  ],
+  "keywords": [
+    "react floating action button",
+    "fab menu",
+    "quick actions",
+    "morphing fab",
+    "inline composer",
+    "speed dial",
+    "quick create button"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/action-morph",
+  "markdown": "https://uiarc.dev/components/action-morph/markdown",
+  "registry": "https://uiarc.dev/r/pro/action-morph.json",
+  "install": "npx shadcn@latest add @uiarc-pro/action-morph"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "release-readiness",
+  "kind": "block",
+  "name": "Release readiness",
+  "description": "A launch checklist that keeps prerequisites, progress, and the final action together.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "checkbox",
+    "progress",
+    "switch",
+    "button",
+    "avatar"
+  ],
+  "keywords": [
+    "react release checklist",
+    "launch readiness",
+    "pre release checklist",
+    "deploy gate",
+    "checklist with progress bar",
+    "handoff checklist"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/release-readiness",
+  "markdown": "https://uiarc.dev/components/blocks/release-readiness/markdown",
+  "registry": "https://uiarc.dev/r/pro/release-readiness.json",
+  "install": "npx shadcn@latest add @uiarc-pro/release-readiness"
+}

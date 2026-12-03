@@ -1,0 +1,32 @@
+{
+  "id": "tldr-toggle",
+  "kind": "component",
+  "name": "TL;DR toggle",
+  "description": "An article card with a Full, Summary and Key points switch and a length slider. Switching streams an AI summary in place of the article as the card's height springs to fit, and each key point links back to the paragraph it came from, which gets scrolled to and highlighted.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "tldr",
+    "summarize",
+    "summary toggle",
+    "ai summary",
+    "key points",
+    "article summary",
+    "read mode",
+    "length slider",
+    "streaming summary",
+    "source links",
+    "citations"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tldr-toggle",
+  "markdown": "https://uiarc.dev/components/tldr-toggle/markdown",
+  "registry": "https://uiarc.dev/r/pro/tldr-toggle.json",
+  "install": "npx shadcn@latest add @uiarc-pro/tldr-toggle"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "week-calendar",
+  "kind": "block",
+  "name": "Week calendar",
+  "description": "A full calendar app with a week grid. Drag to create, move and resize events, answer invites right on the grid, and overlay teammates' calendars from a side panel with a mini month and the next meeting. Pages for invites and booking links complete the app.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react calendar app",
+    "week calendar screen",
+    "drag and drop calendar",
+    "notion calendar clone",
+    "google calendar clone",
+    "meeting invites rsvp",
+    "booking links",
+    "app screen"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/week-calendar",
+  "markdown": "https://uiarc.dev/components/screens/week-calendar/markdown",
+  "registry": "https://uiarc.dev/r/pro/week-calendar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/week-calendar"
+}

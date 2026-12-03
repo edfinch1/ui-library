@@ -1,0 +1,25 @@
+{
+  "id": "avatar-group",
+  "kind": "component",
+  "name": "Avatar group",
+  "description": "Show a team or set of contributors in a small space.",
+  "category": "Data",
+  "tags": [
+    "identity",
+    "people"
+  ],
+  "keywords": [
+    "react avatar group",
+    "avatar stack",
+    "overlapping avatars",
+    "team members avatars",
+    "avatar overflow count",
+    "collaborators list"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/avatar-group",
+  "markdown": "https://uiarc.dev/components/avatar-group/markdown",
+  "registry": "https://uiarc.dev/r/avatar-group.json"
+}

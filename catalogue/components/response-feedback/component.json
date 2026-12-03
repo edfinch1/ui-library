@@ -1,0 +1,379 @@
+{
+  "id": "response-feedback",
+  "kind": "component",
+  "name": "Response feedback",
+  "description": "A feedback control for AI replies where thumbs down opens an inline panel with reason chips and an optional note, thumbs up fills and asks what was good, and a submit shows a short thank-you before folding back into the row.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "thumbs up",
+    "thumbs down",
+    "feedback",
+    "ai feedback",
+    "response rating",
+    "message actions",
+    "rlhf",
+    "helpful",
+    "chat feedback",
+    "reasons",
+    "llm evaluation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/response-feedback",
+  "markdown": "https://uiarc.dev/components/response-feedback/markdown",
+  "registry": "https://uiarc.dev/r/pro/response-feedback.json",
+  "install": "npx shadcn@latest add @uiarc-pro/response-feedback",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/response-feedback/response-feedback.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState } from \"react\";\nimport type { KeyboardEvent, MouseEvent, ReactNode, RefObject } from \"react\";\nimport { AnimatePresence, animate, motion, useReducedMotion } from \"motion/react\";\nimport type { AnimationPlaybackControls, Transition } from \"motion/react\";\nimport { CircleAlert, RotateCcw, ThumbsDown, ThumbsUp, X } from \"lucide-react\";\nimport { Button } from \"../button/button\";\nimport { CopyButton } from \"../copy-button/copy-button\";\nimport { Tooltip } from \"../tooltip/tooltip\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport { ClaudeMark } from \"./response-feedback-marks\";\nimport styles from \"./response-feedback.module.css\";\n\nexport type FeedbackRating = \"up\" | \"down\";\n\n/** What `onFeedback` receives. `stage: \"rating\"` fires on every thumb press; `stage: \"details\"` when reasons or a note are submitted. */\nexport interface FeedbackEvent {\n  stage: \"rating\" | \"details\";\n  /** The rating after this change. `null` means the person cleared it. */\n  rating: FeedbackRating | null;\n  /** Chip labels the person picked, in the order they are shown. */\n  reasons: string[];\n  /** The trimmed note, or an empty string. */\n  comment: string;\n  messageId?: string;\n}\n\n/** Persist feedback. Reject to show the inline error and Try again; the signal aborts when the panel closes or the rating changes. */\nexport type FeedbackHandler = (event: FeedbackEvent, context: { signal: AbortSignal }) => void | Promise<void>;\n\nexport interface FeedbackActionsProps {\n  /** Passed back on every event so you can attach feedback to a message. */\n  messageId?: string;\n  /** Controlled rating. Leave undefined to let the control own it. */\n  rating?: FeedbackRating | null;\n  defaultRating?: FeedbackRating | null;\n  onRatingChange?: (rating: FeedbackRating | null) => void;\n  /** Without it, sends are simulated and the thank-you note says so. */\n  onFeedback?: FeedbackHandler;\n  /** Reasons offered after a thumbs down. */\n  negativeReasons?: string[];\n  /** Chips offered after a thumbs up. Pass `[]` to skip the follow-up. */\n  positiveReasons?: string[];\n  /** Show the optional note field after a thumbs down. */\n  allowComment?: boolean;\n  commentPlaceholder?: string;\n  commentMaxLength?: number;\n  /** Quiet line next to Submit, for what gets shared. Hidden below 400px. */\n  privacyNote?: ReactNode;\n  /** Second line of the thank-you state. */\n  thanksMessage?: ReactNode;\n  /** How long the thank-you state holds before the panel folds away, in ms. */\n  thanksDuration?: number;\n  /** Actions before the thumbs, such as copy or regenerate. */\n  leading?: ReactNode;\n  /** Content pinned to the end of the row, such as a timestamp. */\n  trailing?: ReactNode;\n  disabled?: boolean;\n  className?: string;\n}\n\ntype Phase = \"idle\" | \"sending\" | \"error\" | \"thanks\";\n\nexport const defaultNegativeReasons = [\"Inaccurate\", \"Not helpful\", \"Too long\", \"Unsafe\", \"Other\"];\nexport const defaultPositiveReasons = [\"Accurate\", \"Easy to follow\", \"Good examples\", \"Saved me time\"];\n\nconst cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(\" \");\nconst SIMULATED_DELAY = 700;\nconst SPRING = { ...motionTokens.spring.snappy } as const;\nconst EASE = [...motionTokens.ease.standard] as [number, number, number, number];\n\nfunction wait(ms: number, signal: AbortSignal) {\n  return new Promise<void>((resolve, reject) => {\n    const timer = window.setTimeout(resolve, ms);\n    signal.addEventListener(\"abort\", () => { window.clearTimeout(timer); reject(new DOMException(\"Aborted\", \"AbortError\")); }, { once: true });\n  });\n}\n\n/**\n * Springs a wrapper to the height of its content whenever the content changes (the form folding into the thank-you\n * line, chips wrapping), so the page below glides instead of jumping. A width change cuts straight to the new height.\n */\nfunction useAutoHeight(reduced: boolean) {\n  const outer = useRef<HTMLDivElement>(null);\n  const inner = useRef<HTMLDivElement>(null);\n  useEffect(() => {\n    const box = outer.current, content = inner.current;\n    if (!box || !content || typeof ResizeObserver === \"undefined\") return;\n    let height = content.offsetHeight, width = content.offsetWidth;\n    let controls: AnimationPlaybackControls | undefined;\n    const release = () => { box.style.height = \"\"; controls = undefined; };\n    const observer = new ResizeObserver(() => {\n      const nextHeight = content.offsetHeight, nextWidth = content.offsetWidth;\n      const resized = nextWidth !== width;\n      width = nextWidth;\n      if (nextHeight === height) return;\n      const from = controls ? box.getBoundingClientRect().height : height;\n      height = nextHeight;\n      controls?.stop();\n      if (reduced || resized) { release(); return; }\n      controls = animate(box, { height: [from, nextHeight] }, { ...SPRING, onComplete: release });\n    });\n    observer.observe(content);\n    return () => { observer.disconnect(); controls?.stop(); };\n  }, [reduced]);\n  return { outer, inner };\n}\n\n/** The success tick draws itself once, quick to start and easing into place. */\nfunction DrawnCheck({ reduced }: { reduced: boolean }) {\n  return <svg width={16} height={16} viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" strokeWidth={1.75} strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n    <motion.path d=\"M3.25 8.5 6.5 11.75 12.75 4.75\" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: motionTokens.duration.standard, ease: EASE, delay: .06 }} />\n  </svg>;\n}\n\ninterface ThumbProps {\n  kind: FeedbackRating;\n  active: boolean;\n  expanded?: boolean;\n  controls?: string;\n  disabled: boolean;\n  buttonRef: RefObject<HTMLButtonElement | null>;\n  onPress: (event: MouseEvent<HTMLButtonElement>) => void;\n}\n\n/** Outline and filled icons share one cell; the fill fades in, so the press reads instantly with nothing moving. */\nfunction Thumb({ kind, active, expanded, controls, disabled, buttonRef, onPress }: ThumbProps) {\n  const Icon = kind === \"up\" ? ThumbsUp : ThumbsDown;\n  const label = kind === \"up\" ? \"Good response\" : \"Bad response\";\n  return <Tooltip content={label}>\n    <button ref={buttonRef} type=\"button\" className={styles.iconButton} data-active={active || undefined} aria-pressed={active} aria-label={label}\n      aria-expanded={expanded} aria-controls={expanded ? controls : undefined} disabled={disabled} onClick={onPress}>\n      <span className={styles.thumb} aria-hidden=\"true\">\n        <Icon className={styles.thumbOutline} size={16} strokeWidth={1.75} />\n        <Icon className={styles.thumbFill} size={16} strokeWidth={1.75} fill=\"currentColor\" />\n      </span>\n    </button>\n  </Tooltip>;\n}\n\n/** Text that swaps with a single crossfade in a cell that never changes height. */\nfunction Swap({ id, children, className, reduced }: { id: string; children: ReactNode; className?: string; reduced: boolean }) {\n  return <div className={cx(styles.swap, className)}>\n    <AnimatePresence initial={false} mode=\"popLayout\">\n      <motion.div key={id} className={styles.swapItem} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0 }}\n        exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: motionTokens.duration.fast, ease: EASE }}>{children}</motion.div>\n    </AnimatePresence>\n  </div>;\n}\n\n/**\n * Thumbs up and down for an AI reply. Thumbs down opens an inline panel with reason chips and an optional note; thumbs\n * up fills and offers a light \"What was good?\" row. Submitting shows a thank-you line that folds back into the row.\n */\nexport function FeedbackActions({\n  messageId,\n  rating: ratingProp,\n  defaultRating = null,\n  onRatingChange,\n  onFeedback,\n  negativeReasons = defaultNegativeReasons,\n  positiveReasons = defaultPositiveReasons,\n  allowComment = true,\n  commentPlaceholder = \"Add details (optional)\",\n  commentMaxLength = 1000,\n  privacyNote = \"Shares this reply for review\",\n  thanksMessage,\n  thanksDuration = 1600,\n  leading,\n  trailing,\n  disabled = false,\n  className,\n}: FeedbackActionsProps) {\n  const reduced = useReducedMotion() ?? false;\n  const id = useId();\n  const panelId = `${id}-panel`, headingId = `${id}-heading`;\n  const [ratingState, setRatingState] = useState<FeedbackRating | null>(defaultRating);\n  const rating = ratingProp !== undefined ? ratingProp : ratingState;\n  const [open, setOpen] = useState(false);\n  const [kind, setKind] = useState<FeedbackRating>(\"down\");\n  const [phase, setPhase] = useState<Phase>(\"idle\");\n  const [reasons, setReasons] = useState<string[]>([]);\n  const [comment, setComment] = useState(\"\");\n  const [announcement, setAnnouncement] = useState(\"\");\n  const upRef = useRef<HTMLButtonElement>(null);\n  const downRef = useRef<HTMLButtonElement>(null);\n  const firstChipRef = useRef<HTMLButtonElement>(null);\n  const commentRef = useRef<HTMLTextAreaElement>(null);\n  const thanksRef = useRef<HTMLDivElement>(null);\n  const panelRef = useRef<HTMLDivElement>(null);\n  const ratingCall = useRef<AbortController | null>(null);\n  const detailsCall = useRef<AbortController | null>(null);\n  const timer = useRef<number | undefined>(undefined);\n  const focusOnOpen = useRef(false);\n  const focusThanks = useRef(false);\n  const { outer, inner } = useAutoHeight(reduced);\n\n  const simulated = !onFeedback;\n  const thanksNote = thanksMessage ?? (simulated ? \"Simulated, nothing was sent.\" : \"It helps improve future replies.\");\n  const offered = kind === \"down\" ? negativeReasons : positiveReasons;\n\n  useEffect(() => () => { ratingCall.current?.abort(); detailsCall.current?.abort(); window.clearTimeout(timer.current); }, []);\n\n  useEffect(() => {\n    if (open && focusOnOpen.current) { focusOnOpen.current = false; (firstChipRef.current ?? commentRef.current)?.focus({ preventScroll: true }); }\n  }, [open, kind]);\n\n  useEffect(() => {\n    if (phase === \"thanks\" && focusThanks.current) { focusThanks.current = false; thanksRef.current?.focus({ preventScroll: true }); }\n  }, [phase]);\n\n  const thumbRef = (which: FeedbackRating) => which === \"up\" ? upRef : downRef;\n\n  const commitRating = (next: FeedbackRating | null) => {\n    const previous = rating;\n    setRatingState(next);\n    onRatingChange?.(next);\n    ratingCall.current?.abort();\n    if (!onFeedback) return;\n    const call = new AbortController();\n    ratingCall.current = call;\n    Promise.resolve()\n      .then(() => onFeedback({ stage: \"rating\", rating: next, reasons: [], comment: \"\", messageId }, { signal: call.signal }))\n      .catch(() => {\n        if (call.signal.aborted) return;\n        setRatingState(previous);\n        onRatingChange?.(previous);\n        setAnnouncement(\"Couldn't save your rating. Try again.\");\n      });\n  };\n\n  const close = (returnFocus: boolean) => {\n    detailsCall.current?.abort();\n    window.clearTimeout(timer.current);\n    setOpen(false);\n    if (returnFocus) thumbRef(kind).current?.focus({ preventScroll: true });\n  };\n\n  const press = (which: FeedbackRating, event: MouseEvent<HTMLButtonElement>) => {\n    detailsCall.current?.abort();\n    window.clearTimeout(timer.current);\n    if (rating === which) {\n      commitRating(null);\n      setOpen(false);\n      setAnnouncement(simulated ? \"Rating removed. Simulated, nothing was sent.\" : \"Rating removed.\");\n      return;\n    }\n    commitRating(which);\n    const follow = which === \"down\" ? negativeReasons.length > 0 || allowComment : positiveReasons.length > 0;\n    setKind(which);\n    setReasons([]);\n    setComment(\"\");\n    setPhase(\"idle\");\n    setOpen(follow);\n    // Keyboard presses move focus into the reasons; a pointer press leaves focus on the thumb.\n    focusOnOpen.current = follow && which === \"down\" && event.detail === 0;\n    const label = which === \"up\" ? \"Marked as a good response.\" : \"Marked as a bad response.\";\n    setAnnouncement(`${label}${follow ? which === \"down\" ? \" Tell us what went wrong.\" : \" Tell us what was good, or skip.\" : \"\"}${simulated ? \" Simulated, nothing was sent.\" : \"\"}`);\n  };\n\n  const toggleReason = (reason: string) => {\n    if (phase === \"sending\") return;\n    if (phase === \"error\") setPhase(\"idle\");\n    setReasons(current => current.includes(reason) ? current.filter(item => item !== reason) : offered.filter(item => item === reason || current.includes(item)));\n  };\n\n  const canSubmit = reasons.length > 0 || comment.trim().length > 0;\n\n  const submit = (viaKeyboard: boolean) => {\n    if (phase === \"sending\" || !canSubmit) return;\n    window.clearTimeout(timer.current);\n    detailsCall.current?.abort();\n    const call = new AbortController();\n    detailsCall.current = call;\n    const event: FeedbackEvent = { stage: \"details\", rating: kind, reasons, comment: comment.trim(), messageId };\n    setPhase(\"sending\");\n    setAnnouncement(\"Sending feedback.\");\n    const run = onFeedback ? Promise.resolve().then(() => onFeedback(event, { signal: call.signal })) : wait(SIMULATED_DELAY, call.signal);\n    run.then(() => {\n      if (call.signal.aborted) return;\n      focusThanks.current = viaKeyboard || !!panelRef.current?.contains(document.activeElement);\n      setPhase(\"thanks\");\n      setAnnouncement(`Thanks for the feedback. ${typeof thanksNote === \"string\" ? thanksNote : \"\"}`.trim());\n      timer.current = window.setTimeout(() => {\n        const focused = !!panelRef.current?.contains(document.activeElement);\n        setOpen(false);\n        if (focused) thumbRef(kind).current?.focus({ preventScroll: true });\n      }, thanksDuration);\n    }, () => {\n      if (call.signal.aborted) return;\n      setPhase(\"error\");\n      setAnnouncement(\"Couldn't send your feedback. Try again.\");\n    });\n  };\n\n  const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {\n    if (event.key === \"Escape\") { event.stopPropagation(); close(true); }\n  };\n\n  const chips = offered.length ? <div className={styles.chips} role=\"group\" aria-label={kind === \"down\" ? \"Reasons\" : \"What was good\"}>\n    {offered.map((reason, index) => <button key={reason} ref={index === 0 ? firstChipRef : undefined} type=\"button\" className={styles.chip}\n      aria-pressed={reasons.includes(reason)} disabled={phase === \"sending\"}\n      onClick={event => {\n        const picking = !reasons.includes(reason);\n        toggleReason(reason);\n        if (picking && reason === \"Other\" && event.detail > 0) commentRef.current?.focus({ preventScroll: true });\n      }}>{reason}</button>)}\n  </div> : null;\n\n  const errorLine = <span className={styles.error}><CircleAlert size={14} strokeWidth={1.75} aria-hidden=\"true\" /><span className={styles.errorText}>Couldn&apos;t send</span></span>;\n\n  const negative = <div className={styles.form} role=\"group\" aria-labelledby={headingId}>\n    <div className={styles.head}>\n      <span id={headingId} className={styles.heading}>What went wrong?</span>\n      <button type=\"button\" className={styles.close} aria-label=\"Close feedback\" onClick={event => close(event.detail === 0)}><X size={16} strokeWidth={1.75} aria-hidden=\"true\" /></button>\n    </div>\n    {chips}\n    {allowComment ? <textarea ref={commentRef} className={styles.comment} value={comment} maxLength={commentMaxLength} rows={2}\n      aria-label=\"Feedback details\" placeholder={reasons.includes(\"Other\") ? \"Tell us what went wrong\" : commentPlaceholder}\n      onChange={event => { setComment(event.target.value); if (phase === \"error\") setPhase(\"idle\"); }}\n      onKeyDown={event => { if (event.key === \"Enter\" && (event.metaKey || event.ctrlKey)) { event.preventDefault(); submit(true); } }} /> : null}\n    <div className={styles.footer}>\n      <Swap id={phase === \"error\" ? \"error\" : \"note\"} reduced={reduced} className={phase === \"error\" ? undefined : styles.noteCell}>\n        {phase === \"error\" ? errorLine : <span className={styles.note}>{privacyNote}</span>}\n      </Swap>\n      <div className={styles.footActions}>\n        <Button variant=\"ghost\" size=\"sm\" className={cx(styles.action, styles.cancel)} onClick={event => close(event.detail === 0)}>Cancel</Button>\n        <Button variant=\"primary\" size=\"sm\" className={cx(styles.action, styles.submit)} loading={phase === \"sending\"} disabled={!canSubmit && phase !== \"sending\"}\n          onClick={event => submit(event.detail === 0)}>{phase === \"error\" ? \"Try again\" : \"Submit\"}</Button>\n      </div>\n    </div>\n  </div>;\n\n  const positive = <div className={styles.form} role=\"group\" aria-label=\"What was good?\">\n    <div className={styles.head}>\n      <Swap id={phase === \"error\" ? \"error\" : \"label\"} reduced={reduced}>\n        {phase === \"error\" ? errorLine : <span className={styles.heading} aria-hidden=\"true\">What was good?</span>}\n      </Swap>\n      <Button variant={reasons.length ? \"primary\" : \"ghost\"} size=\"sm\" className={cx(styles.action, styles.headAction, reasons.length > 0 && styles.submit)} loading={phase === \"sending\"}\n        onClick={event => reasons.length ? submit(event.detail === 0) : close(event.detail === 0)}>{phase === \"error\" ? \"Try again\" : reasons.length ? \"Send\" : \"Skip\"}</Button>\n    </div>\n    {chips}\n  </div>;\n\n  const thanks = <div ref={thanksRef} className={styles.thanks} tabIndex={-1}>\n    <span className={styles.thanksIcon}><DrawnCheck reduced={reduced} /></span>\n    <span className={styles.thanksTitle}>Thanks for the feedback</span>\n    <span className={styles.muted}>{thanksNote}</span>\n  </div>;\n\n  const contentKey = phase === \"thanks\" ? \"thanks\" : kind;\n\n  return <div className={cx(styles.feedback, className)} data-rating={rating ?? undefined}>\n    <div className={styles.row}>\n      <div className={styles.actions}>\n        {leading}\n        <Thumb kind=\"up\" active={rating === \"up\"} expanded={open && kind === \"up\"} controls={panelId} disabled={disabled} buttonRef={upRef} onPress={event => press(\"up\", event)} />\n        <Thumb kind=\"down\" active={rating === \"down\"} expanded={open && kind === \"down\"} controls={panelId} disabled={disabled} buttonRef={downRef} onPress={event => press(\"down\", event)} />\n      </div>\n      {trailing ? <div className={styles.trailing}>{trailing}</div> : null}\n    </div>\n    <AnimatePresence initial={false}>\n      {open ? <motion.div key=\"panel\" id={panelId} ref={panelRef} className={styles.panelClip} onKeyDown={onPanelKey}\n        initial={{ height: reduced ? \"auto\" : 0, opacity: 0 }} animate={{ height: \"auto\", opacity: 1 }} exit={{ height: reduced ? \"auto\" : 0, opacity: 0 }}\n        transition={reduced ? { duration: motionTokens.duration.instant } as Transition : { height: SPRING, opacity: { duration: motionTokens.duration.fast, ease: EASE } }}>\n        <div className={styles.panelPad}>\n          <div ref={outer} className={styles.panel}>\n            <div ref={inner} className={styles.panelInner}>\n              <AnimatePresence initial={false} mode=\"popLayout\">\n                <motion.div key={contentKey} className={styles.panelContent} initial={{ opacity: 0, y: reduced ? 0 : 2 }} animate={{ opacity: 1, y: 0 }}\n                  exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }} transition={{ duration: motionTokens.duration.fast, ease: EASE, delay: .04 }}>\n                  {phase === \"thanks\" ? thanks : kind === \"down\" ? negative : positive}\n                </motion.div>\n              </AnimatePresence>\n            </div>\n          </div>\n        </div>\n      </motion.div> : null}\n    </AnimatePresence>\n    <span className={styles.srOnly} role=\"status\" aria-live=\"polite\">{announcement}</span>\n  </div>;\n}\n\nexport interface ResponseFeedbackModel {\n  name: string;\n  /** A 16px mark. Defaults to the Claude mark. */\n  mark?: ReactNode;\n}\n\nexport interface ResponseFeedbackProps extends Omit<FeedbackActionsProps, \"leading\"> {\n  /** The model that wrote the reply. */\n  model?: ResponseFeedbackModel;\n  /** The person's message shown above the reply. Pass `null` to hide it. */\n  prompt?: ReactNode | null;\n  /** The reply body. Defaults to a sample Postgres answer. */\n  children?: ReactNode;\n  /** Plain text for the copy action. Pass `null` to hide it. Defaults to the sample reply when no children are given. */\n  copyText?: string | null;\n  /** Shows a regenerate action in the row. */\n  onRegenerate?: () => void;\n}\n\nconst samplePrompt = \"Why did our orders query get slower after we added an index on created_at?\";\n\nconst sampleCopy = `Most likely the planner now prefers the new index for ORDER BY created_at, then filters status = 'paid' row by row. With 4.2M orders and only 3% paid, that walks most of the table.\n\n- Run EXPLAIN (ANALYZE, BUFFERS) and look for an Index Scan on orders_created_at_idx with a large Rows Removed by Filter.\n- Replace it with a composite index on (status, created_at), so the filter and the sort use one index.\n- Run ANALYZE orders afterwards, so the planner sees fresh statistics.`;\n\nfunction SampleReply() {\n  return <>\n    <p>Most likely the planner now prefers the new index for <code>ORDER BY created_at</code>, then filters <code>status = &apos;paid&apos;</code> row by row. With 4.2M orders and only 3% paid, that walks most of the table.</p>\n    <ul>\n      <li>Run <code>EXPLAIN (ANALYZE, BUFFERS)</code> and look for an Index Scan on <code>orders_created_at_idx</code> with a large Rows Removed by Filter.</li>\n      <li>Replace it with a composite index on <code>(status, created_at)</code>, so the filter and the sort use one index.</li>\n      <li>Run <code>ANALYZE orders</code> afterwards, so the planner sees fresh statistics.</li>\n    </ul>\n  </>;\n}\n\n/**\n * An AI reply with its action row: copy, optional regenerate, and the thumbs feedback control. With no props it renders\n * a sample Claude Sonnet 5.5 answer whose feedback runs a local simulation.\n */\nexport function ResponseFeedback({ model = { name: \"Claude Sonnet 5.5\" }, prompt, children, copyText, onRegenerate, className, ...feedback }: ResponseFeedbackProps) {\n  const copyValue = copyText === undefined ? children === undefined ? sampleCopy : undefined : copyText ?? undefined;\n  const leading = <>\n    {copyValue ? <CopyButton value={copyValue} label=\"Copy reply\" iconOnly variant=\"plain\" className={styles.copy} /> : null}\n    {onRegenerate ? <Tooltip content=\"Regenerate\">\n      <button type=\"button\" className={styles.iconButton} aria-label=\"Regenerate reply\" onClick={onRegenerate} disabled={feedback.disabled}><RotateCcw size={16} strokeWidth={1.75} aria-hidden=\"true\" /></button>\n    </Tooltip> : null}\n  </>;\n  return <article className={cx(styles.card, className)} aria-label={`Reply from ${model.name}`}>\n    {prompt !== null ? <div className={styles.prompt}><p className={styles.bubble}>{prompt ?? samplePrompt}</p></div> : null}\n    <div className={styles.reply}>\n      <div className={styles.author}>\n        <span className={styles.mark} aria-hidden=\"true\">{model.mark ?? <ClaudeMark width={16} height={16} />}</span>\n        <span className={styles.modelName}>{model.name}</span>\n      </div>\n      <div className={styles.body}>{children ?? <SampleReply />}</div>\n      <FeedbackActions {...feedback} leading={leading} />\n    </div>\n  </article>;\n}\n\nexport default ResponseFeedback;\n"
+    },
+    {
+      "path": "registry/components/response-feedback/response-feedback.module.css",
+      "content": "/* Response feedback. A reply card (prompt bubble, author line, body, action row) and the feedback control that lives in the\n   row. Geometry: icon buttons are control-height-sm square with 16px icons, and the row pulls left by half the inset, so\n   the first icon lines up with the body text. Panels sit 8px under the row, pad 12px and nest at 18px inside the 26px card. */\n.card { --rf-mono: ui-monospace, \"SFMono-Regular\", Menlo, Consolas, \"Liberation Mono\", monospace; container-type: inline-size; display: grid; width: 100%; max-width: 600px; min-width: 0; gap: var(--space-4, 16px); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: 16px; background: var(--surface); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }\n@container (min-width: 480px) { .card { padding: 24px; } }\n@supports not (container-type: inline-size) { .card { padding: 20px; } }\n\n.prompt { display: flex; justify-content: flex-end; }\n.bubble { max-width: min(85%, 440px); margin: 0; border-radius: var(--radius-control); padding: 8px 12px; background: var(--surface-muted); color: var(--foreground); line-height: 20px; overflow-wrap: anywhere; }\n\n.reply { display: grid; min-width: 0; gap: 8px; }\n.author { display: flex; min-width: 0; align-items: center; gap: 8px; height: 20px; }\n.mark { display: grid; flex: none; width: 16px; height: 16px; place-items: center; }\n.mark svg { display: block; width: 16px; height: 16px; }\n.modelName { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }\n\n.body { display: grid; min-width: 0; gap: 8px; color: var(--foreground); line-height: 22px; overflow-wrap: anywhere; }\n.body p, .body ul, .body ol { margin: 0; }\n.body ul, .body ol { display: grid; gap: 4px; padding-left: 20px; }\n.body ul { list-style: disc; }\n.body ol { list-style: decimal; }\n.body li::marker { color: var(--text-muted); }\n.body code { border-radius: 6px; padding: 1px 5px; background: var(--surface-muted); font-family: var(--rf-mono); font-size: .86em; }\n\n/* The control */\n.feedback { container-type: inline-size; min-width: 0; }\n.card .feedback { margin-top: 4px; }\n.row { display: flex; min-height: var(--control-height-sm); align-items: center; justify-content: space-between; gap: 8px; }\n.actions { display: flex; align-items: center; gap: 2px; margin-left: calc((16px - var(--control-height-sm)) / 2); }\n.trailing { min-width: 0; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }\n\n.iconButton, .close { position: relative; display: inline-grid; flex: none; width: var(--control-height-sm); height: var(--control-height-sm); place-items: center; border: 0; border-radius: var(--radius-control); padding: 0; background: transparent; color: var(--text-secondary); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }\n.iconButton:active:not(:disabled), .close:active { transform: scale(.94); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-instant); transition-timing-function: var(--ease-standard); }\n.iconButton:disabled { color: var(--text-muted); cursor: default; opacity: .6; }\n.iconButton[data-active] { color: var(--foreground); }\n.copy.copy { flex: none; }\n@media (hover: hover) and (pointer: fine) {\n  .iconButton:hover:not(:disabled), .close:hover { background: var(--surface-muted); color: var(--foreground); }\n}\n\n.thumb { display: grid; width: 16px; height: 16px; }\n.thumb > svg { display: block; grid-area: 1 / 1; }\n.thumbFill { opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }\n.iconButton[data-active] .thumbFill { opacity: 1; }\n\n/* Panel: the clip animates height to and from zero; the pad carries the gap, so the gap folds with it. */\n.panelClip { overflow: hidden; }\n.panelPad { padding-top: 8px; }\n.panel { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); }\n.card .panel { background: color-mix(in oklab, var(--surface-muted) 40%, var(--surface)); }\n.panelInner { position: relative; padding: 12px; }\n.panelContent { min-width: 0; }\n\n.form { display: grid; gap: 12px; }\n.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 20px; }\n.heading { font-weight: 500; line-height: 20px; }\n.close { width: 28px; height: 28px; margin: -4px -6px -4px 0; border-radius: 10px; color: var(--text-muted); }\n\n.chips { display: flex; flex-wrap: wrap; gap: 8px; }\n.chip { display: inline-flex; height: 28px; align-items: center; border: 1px solid var(--border); border-radius: 999px; padding: 0 12px; background: var(--surface); color: var(--text-secondary); font: inherit; font-size: var(--text-xs); line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }\n.chip:active:not(:disabled) { transform: scale(.96); transition-duration: var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-instant); }\n.chip[aria-pressed=\"true\"] { border-color: var(--foreground); background: var(--foreground); color: var(--background); }\n.chip:disabled { cursor: default; }\n@media (hover: hover) and (pointer: fine) {\n  .chip:hover:not(:disabled):not([aria-pressed=\"true\"]) { border-color: var(--border-strong, var(--border)); background: var(--surface-muted); color: var(--foreground); }\n}\n@media (pointer: coarse) { .chip { height: 32px; } }\n\n.comment { display: block; width: 100%; height: 72px; min-height: 72px; box-sizing: border-box; resize: none; border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-field); line-height: 20px; transition: border-color var(--duration-fast) var(--ease-standard); }\n.comment::placeholder { color: var(--text-muted); }\n.comment:focus { border-color: var(--border-strong, var(--border)); }\n\n.footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }\n.footActions { display: flex; align-items: center; gap: 8px; }\n.action.action { min-height: 32px; font-size: var(--text-sm); }\n.submit.submit { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); }\n.submit.submit:disabled { border-color: transparent; background: var(--surface-muted); color: var(--text-muted); opacity: 1; }\n\n.swap { position: relative; display: grid; min-width: 0; min-height: 20px; align-items: center; }\n.swapItem { display: flex; min-width: 0; align-items: center; overflow: hidden; }\n.note { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); text-overflow: ellipsis; white-space: nowrap; }\n.error { display: inline-flex; min-width: 0; max-width: 100%; align-items: center; gap: 6px; color: var(--danger); font-size: var(--text-xs); white-space: nowrap; }\n.error svg { flex: none; }\n.errorText { min-width: 0; overflow: hidden; text-overflow: ellipsis; }\n/* Narrow: the note gives way, and Cancel too (Close covers it), so an error and Try again always fit on one line. */\n@container (max-width: 400px) { .noteCell { visibility: hidden; } .cancel.cancel { display: none; } }\n\n.headAction.headAction { margin-block: -6px; }\n.muted { color: var(--text-muted); font-size: var(--text-xs); }\n\n.thanks { display: flex; flex-wrap: wrap; min-height: 32px; align-items: center; column-gap: 8px; row-gap: 2px; padding-left: 24px; position: relative; }\n.thanks:focus { outline: none; }\n.thanksIcon { position: absolute; top: 8px; left: 0; display: grid; width: 16px; height: 16px; place-items: center; color: var(--success); }\n.thanksTitle { font-weight: 500; line-height: 20px; }\n\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }\n\n@media (prefers-reduced-motion: reduce) {\n  .iconButton, .close, .chip { transition-property: background-color, border-color, color; }\n  .iconButton:active:not(:disabled), .close:active, .chip:active:not(:disabled) { transform: none; }\n}\n"
+    },
+    {
+      "path": "registry/components/response-feedback/response-feedback-marks.tsx",
+      "content": "/**\n * Marks used by the response feedback sample. Source: Simple Icons v16 (CC0).\n * The Claude mark keeps its brand fill (#D97757), which reads on light and dark surfaces alike.\n * Brand marks are sample content, never implied endorsements.\n */\nimport type { SVGProps } from \"react\";\n\ntype MarkProps = SVGProps<SVGSVGElement> & { title?: string };\n\n/** Claude \u00b7 brand #D97757 \u00b7 Simple Icons (CC0) */\nexport function ClaudeMark({ title = \"Claude\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"#D97757\" role=\"img\" aria-label={title} {...props}><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\"/></svg>;\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Collecting thumbs up and down on AI replies in a chat, copilot or search answer.",
+    "Gathering structured reasons (inaccurate, unsafe) for model evaluation or support triage.",
+    "Adding a message action row with copy and regenerate next to feedback."
+  ],
+  "whenNotToUse": [
+    "Star or numeric ratings of a product or session: use rating.",
+    "General product feedback not tied to one reply: use feedback-morph.",
+    "Long surveys with many questions: use a form or dialog."
+  ],
+  "responsive": [
+    "The card pads 16px below 480px of container width and 24px above; the panel and chips wrap, so it holds at 360px without horizontal scroll.",
+    "Below 400px of container width the privacy note and Cancel give way (Close covers Cancel), so the error line and Try again always fit on one row.",
+    "Chips grow to 32px tall on coarse pointers."
+  ],
+  "performance": [
+    "Two small motion trees (panel height and content crossfade) mount only while the panel is open.",
+    "One ResizeObserver per open panel animates content height changes; it disconnects when the panel closes.",
+    "No timers run while idle; the thank-you timer and in-flight sends are cleared on unmount."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ResponseFeedback",
+        "description": "An AI reply card: optional prompt bubble, model mark and name, the reply body and an action row with copy, optional regenerate and the thumbs feedback control. With no props it renders a sample Claude Sonnet 5.5 answer with simulated feedback. Accepts every FeedbackActions prop except leading.",
+        "props": [
+          {
+            "name": "model",
+            "type": "{ name: string; mark?: ReactNode }",
+            "default": "{ name: \"Claude Sonnet 5.5\" }",
+            "description": "The model that wrote the reply. The mark is drawn at 16px and defaults to the Claude mark."
+          },
+          {
+            "name": "prompt",
+            "type": "ReactNode | null",
+            "description": "The person's message shown above the reply. Defaults to a sample question; pass null to hide it."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "The reply body. Paragraphs, lists and inline code are styled. Defaults to a sample Postgres answer."
+          },
+          {
+            "name": "copyText",
+            "type": "string | null",
+            "description": "Plain text for the copy action. Defaults to the sample reply when no children are given; pass null to hide copy."
+          },
+          {
+            "name": "onRegenerate",
+            "type": "() => void",
+            "description": "Shows a regenerate action in the row."
+          },
+          {
+            "name": "onFeedback",
+            "type": "(event: FeedbackEvent, context: { signal: AbortSignal }) => void | Promise<void>",
+            "description": "Persists feedback. Fires with stage \"rating\" on every thumb press and stage \"details\" when reasons or a note are submitted. Reject to show the inline error and Try again; the signal aborts when the panel closes or the rating changes. Without it, sends are simulated."
+          },
+          {
+            "name": "messageId",
+            "type": "string",
+            "description": "Passed back on every event so feedback can be stored against a message."
+          },
+          {
+            "name": "rating",
+            "type": "\"up\" | \"down\" | null",
+            "description": "Controlled rating. Leave undefined to let the control own it."
+          },
+          {
+            "name": "defaultRating",
+            "type": "\"up\" | \"down\" | null",
+            "default": "null",
+            "description": "Initial rating when uncontrolled, for example a rating loaded from your database."
+          },
+          {
+            "name": "onRatingChange",
+            "type": "(rating: \"up\" | \"down\" | null) => void",
+            "description": "Called on every rating change, including clearing it by pressing the active thumb again."
+          },
+          {
+            "name": "negativeReasons",
+            "type": "string[]",
+            "default": "[\"Inaccurate\", \"Not helpful\", \"Too long\", \"Unsafe\", \"Other\"]",
+            "description": "Reason chips offered after a thumbs down. A chip labelled Other moves focus to the note and changes its placeholder."
+          },
+          {
+            "name": "positiveReasons",
+            "type": "string[]",
+            "default": "[\"Accurate\", \"Easy to follow\", \"Good examples\", \"Saved me time\"]",
+            "description": "Chips offered after a thumbs up. Pass [] to skip the follow-up row."
+          },
+          {
+            "name": "allowComment",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the optional note field after a thumbs down."
+          },
+          {
+            "name": "commentPlaceholder",
+            "type": "string",
+            "default": "\"Add details (optional)\"",
+            "description": "Placeholder for the note field."
+          },
+          {
+            "name": "commentMaxLength",
+            "type": "number",
+            "default": "1000",
+            "description": "Maximum note length."
+          },
+          {
+            "name": "privacyNote",
+            "type": "ReactNode",
+            "default": "\"Shares this reply for review\"",
+            "description": "Quiet line next to Submit about what gets shared. Hidden below 400px of container width."
+          },
+          {
+            "name": "thanksMessage",
+            "type": "ReactNode",
+            "description": "Second line of the thank-you state. Defaults to a simulated note without onFeedback, otherwise \"It helps improve future replies.\""
+          },
+          {
+            "name": "thanksDuration",
+            "type": "number",
+            "default": "1600",
+            "description": "How long the thank-you state holds before the panel folds away, in ms."
+          },
+          {
+            "name": "trailing",
+            "type": "ReactNode",
+            "description": "Content pinned to the end of the row, such as a timestamp or token count."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the thumbs, for example while the reply is still streaming."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root element."
+          }
+        ]
+      },
+      {
+        "name": "FeedbackActions",
+        "description": "The feedback control on its own, for your own message rows: thumbs up and down, the reasons panel, the What was good row and the thank-you state.",
+        "props": [
+          {
+            "name": "leading",
+            "type": "ReactNode",
+            "description": "Actions rendered before the thumbs, such as copy or regenerate. Use 16px icons in control-height-sm buttons to match."
+          },
+          {
+            "name": "onFeedback",
+            "type": "(event: FeedbackEvent, context: { signal: AbortSignal }) => void | Promise<void>",
+            "description": "Persists feedback. Fires with stage \"rating\" on every thumb press and stage \"details\" when reasons or a note are submitted. Reject to show the inline error and Try again; the signal aborts when the panel closes or the rating changes. Without it, sends are simulated."
+          },
+          {
+            "name": "messageId",
+            "type": "string",
+            "description": "Passed back on every event so feedback can be stored against a message."
+          },
+          {
+            "name": "rating",
+            "type": "\"up\" | \"down\" | null",
+            "description": "Controlled rating. Leave undefined to let the control own it."
+          },
+          {
+            "name": "defaultRating",
+            "type": "\"up\" | \"down\" | null",
+            "default": "null",
+            "description": "Initial rating when uncontrolled, for example a rating loaded from your database."
+          },
+          {
+            "name": "onRatingChange",
+            "type": "(rating: \"up\" | \"down\" | null) => void",
+            "description": "Called on every rating change, including clearing it by pressing the active thumb again."
+          },
+          {
+            "name": "negativeReasons",
+            "type": "string[]",
+            "default": "[\"Inaccurate\", \"Not helpful\", \"Too long\", \"Unsafe\", \"Other\"]",
+            "description": "Reason chips offered after a thumbs down. A chip labelled Other moves focus to the note and changes its placeholder."
+          },
+          {
+            "name": "positiveReasons",
+            "type": "string[]",
+            "default": "[\"Accurate\", \"Easy to follow\", \"Good examples\", \"Saved me time\"]",
+            "description": "Chips offered after a thumbs up. Pass [] to skip the follow-up row."
+          },
+          {
+            "name": "allowComment",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the optional note field after a thumbs down."
+          },
+          {
+            "name": "commentPlaceholder",
+            "type": "string",
+            "default": "\"Add details (optional)\"",
+            "description": "Placeholder for the note field."
+          },
+          {
+            "name": "commentMaxLength",
+            "type": "number",
+            "default": "1000",
+            "description": "Maximum note length."
+          },
+          {
+            "name": "privacyNote",
+            "type": "ReactNode",
+            "default": "\"Shares this reply for review\"",
+            "description": "Quiet line next to Submit about what gets shared. Hidden below 400px of container width."
+          },
+          {
+            "name": "thanksMessage",
+            "type": "ReactNode",
+            "description": "Second line of the thank-you state. Defaults to a simulated note without onFeedback, otherwise \"It helps improve future replies.\""
+          },
+          {
+            "name": "thanksDuration",
+            "type": "number",
+            "default": "1600",
+            "description": "How long the thank-you state holds before the panel folds away, in ms."
+          },
+          {
+            "name": "trailing",
+            "type": "ReactNode",
+            "description": "Content pinned to the end of the row, such as a timestamp or token count."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the thumbs, for example while the reply is still streaming."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { FeedbackActions, ResponseFeedback } from \"@/components/arc/response-feedback/response-feedback\";\n\n// The full reply card\n<ResponseFeedback\n  model={{ name: \"Claude Opus 5.5\" }}\n  prompt={question}\n  copyText={answerText}\n  messageId={message.id}\n  onFeedback={async (event, { signal }) => {\n    await fetch(\"/api/feedback\", { method: \"POST\", body: JSON.stringify(event), signal });\n  }}\n>\n  <Markdown>{answerText}</Markdown>\n</ResponseFeedback>\n\n// Just the control, inside your own message row\n<FeedbackActions\n  messageId={message.id}\n  defaultRating={message.rating}\n  leading={<CopyButton value={answerText} iconOnly variant=\"plain\" label=\"Copy reply\" />}\n  onFeedback={saveFeedback}\n/>",
+    "dependencies": [
+      "motion",
+      "lucide-react",
+      "@radix-ui/react-tooltip"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves through copy, thumbs up and thumbs down, then into the open panel."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Presses a thumb, toggles a reason chip, or activates Submit, Send, Skip and Cancel. Pressing the active thumb clears the rating."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the open panel and returns focus to the thumb that opened it. The rating stays."
+      },
+      {
+        "keys": "Cmd / Ctrl + Enter",
+        "description": "Submits from the note field."
+      }
+    ],
+    "accessibility": [
+      "Thumbs are toggle buttons with aria-pressed and labels Good response and Bad response; aria-expanded and aria-controls point at the panel while it is open.",
+      "Reason chips are toggle buttons with aria-pressed inside a labelled group. Selected chips invert to a solid fill, so the state never relies on hue.",
+      "A keyboard press on thumbs down moves focus to the first reason; a pointer press leaves focus where it is. After a keyboard submit, focus lands on the thank-you line and returns to the thumb when the panel folds.",
+      "A polite live region announces rating changes, sending, the thank-you state, errors, and says when nothing was sent because the send is simulated.",
+      "Errors show an icon and text next to the actions, and Submit becomes Try again."
+    ],
+    "motion": [
+      "The panel opens and closes on a bounce-free spring (0.24s visual duration) that animates measured height, with a 160ms opacity fade.",
+      "Switching between the form and the thank-you line is a single crossfade (out 100ms, in 160ms, 2px rise) while the panel height springs to the new content.",
+      "The filled thumb fades in over 160ms on top of the outline, so nothing moves or resizes. Presses scale to .94 instantly and release on a spring.",
+      "The success tick draws once in 280ms.",
+      "Reduced motion: height changes cut instantly, the panel only fades, and press scales are dropped. All end states and announcements stay."
+    ],
+    "aiNotes": [
+      "Use ResponseFeedback for a single assistant reply with its actions; use FeedbackActions when you already render your own messages.",
+      "Persist both stages: store the rating on stage \"rating\" (null means cleared) and attach reasons and the note on stage \"details\". Always pass messageId.",
+      "Throw or reject from onFeedback to show the error state; the component handles Try again and aborts stale calls through the signal.",
+      "Set disabled while the reply is still streaming, so people rate the finished answer.",
+      "Keep reason labels short (one or two words) so the chips stay on one or two lines at 360px."
+    ],
+    "related": [
+      "chat-thread",
+      "copy-button",
+      "tool-call",
+      "agent-status",
+      "rating",
+      "feedback-morph"
+    ],
+    "whenToUse": [
+      "Collecting thumbs up and down on AI replies in a chat, copilot or search answer.",
+      "Gathering structured reasons (inaccurate, unsafe) for model evaluation or support triage.",
+      "Adding a message action row with copy and regenerate next to feedback."
+    ],
+    "whenNotToUse": [
+      "Star or numeric ratings of a product or session: use rating.",
+      "General product feedback not tied to one reply: use feedback-morph.",
+      "Long surveys with many questions: use a form or dialog."
+    ],
+    "responsive": [
+      "The card pads 16px below 480px of container width and 24px above; the panel and chips wrap, so it holds at 360px without horizontal scroll.",
+      "Below 400px of container width the privacy note and Cancel give way (Close covers Cancel), so the error line and Try again always fit on one row.",
+      "Chips grow to 32px tall on coarse pointers."
+    ],
+    "performance": [
+      "Two small motion trees (panel height and content crossfade) mount only while the panel is open.",
+      "One ResizeObserver per open panel animates content height changes; it disconnects when the panel closes.",
+      "No timers run while idle; the thank-you timer and in-flight sends are cleared on unmount."
+    ],
+    "keywords": [
+      "thumbs up",
+      "thumbs down",
+      "feedback",
+      "ai feedback",
+      "response rating",
+      "message actions",
+      "rlhf",
+      "helpful",
+      "chat feedback",
+      "reasons",
+      "llm evaluation"
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "onboarding-survey",
+  "kind": "block",
+  "name": "Onboarding survey",
+  "description": "A post-signup onboarding survey where each question gets its own step of large option cards, picked with keys 1 to 4 and Enter. A short personalization checklist then ticks off and lands on an editable \"You're all set\" summary.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "kbd",
+    "textshimmer"
+  ],
+  "keywords": [
+    "onboarding survey",
+    "welcome survey",
+    "post signup",
+    "personalization",
+    "onboarding questions",
+    "role picker",
+    "team size",
+    "option cards",
+    "multi step form",
+    "typeform style",
+    "workspace setup",
+    "keyboard shortcuts"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/onboarding-survey",
+  "markdown": "https://uiarc.dev/components/blocks/onboarding-survey/markdown",
+  "registry": "https://uiarc.dev/r/pro/onboarding-survey.json",
+  "install": "npx shadcn@latest add @uiarc-pro/onboarding-survey"
+}

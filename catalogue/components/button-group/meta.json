@@ -1,0 +1,33 @@
+{
+  "id": "button-group",
+  "kind": "component",
+  "name": "Button group",
+  "description": "Related actions joined into one surface with hairline dividers: a hover highlight glides between segments, the pressed one answers in place, and an attached menu can close the row.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "group",
+    "toolbar",
+    "new"
+  ],
+  "keywords": [
+    "button group",
+    "joined buttons",
+    "action group",
+    "toolbar",
+    "segmented buttons",
+    "button bar",
+    "attached buttons",
+    "zoom controls",
+    "more actions",
+    "dropdown",
+    "split",
+    "actions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/button-group",
+  "markdown": "https://uiarc.dev/components/button-group/markdown",
+  "registry": "https://uiarc.dev/r/button-group.json"
+}

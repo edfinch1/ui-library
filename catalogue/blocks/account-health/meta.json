@@ -1,0 +1,35 @@
+{
+  "id": "account-health",
+  "kind": "block",
+  "name": "Account health",
+  "description": "A customer success card where a health score gauge, a renewal countdown and five sourced signals with sparklines lead into an AI risk summary and one recommended next step, like scheduling a QBR before usage slips further.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmentedcontrol",
+    "textshimmer"
+  ],
+  "keywords": [
+    "account health",
+    "customer health score",
+    "customer success",
+    "churn risk",
+    "renewal",
+    "QBR",
+    "NPS",
+    "seat utilization",
+    "health gauge",
+    "AI summary",
+    "CSM",
+    "sparkline"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/account-health",
+  "markdown": "https://uiarc.dev/components/blocks/account-health/markdown",
+  "registry": "https://uiarc.dev/r/pro/account-health.json",
+  "install": "npx shadcn@latest add @uiarc-pro/account-health"
+}

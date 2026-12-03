@@ -1,0 +1,26 @@
+{
+  "id": "tabs",
+  "kind": "component",
+  "name": "Tabs",
+  "description": "Switch between related content in the same context.",
+  "category": "Disclosure",
+  "tags": [
+    "navigation",
+    "layout"
+  ],
+  "keywords": [
+    "react tabs",
+    "animated tabs",
+    "radix tabs",
+    "tab component",
+    "sliding tab indicator",
+    "scrollable tabs",
+    "tabs with animation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tabs",
+  "markdown": "https://uiarc.dev/components/tabs/markdown",
+  "registry": "https://uiarc.dev/r/tabs.json"
+}

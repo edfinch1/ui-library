@@ -1,0 +1,40 @@
+{
+  "id": "ai-answer",
+  "kind": "block",
+  "name": "AI answer",
+  "description": "One AI answer set like a clean article: it thinks, shows its sources as small cards with colored marks, and streams a formatted answer where every citation lights the sentence it supports. Copy, regenerate with options, rate, share, page through versions and ask a related question in place.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "text shimmer",
+    "hover card",
+    "copy button",
+    "tooltip",
+    "popover"
+  ],
+  "keywords": [
+    "ai answer",
+    "answer engine",
+    "cited answer",
+    "citations",
+    "sources",
+    "streaming",
+    "reasoning",
+    "thinking",
+    "regenerate",
+    "feedback",
+    "follow-up questions",
+    "perplexity style",
+    "llm",
+    "markdown",
+    "answer page"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-answer",
+  "markdown": "https://uiarc.dev/components/blocks/ai-answer/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-answer.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-answer"
+}

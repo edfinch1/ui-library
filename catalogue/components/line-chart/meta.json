@@ -1,0 +1,27 @@
+{
+  "id": "line-chart",
+  "kind": "component",
+  "name": "Line chart",
+  "description": "A multi-series line chart with a gliding crosshair, legend toggles, and paths that morph between ranges.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react line chart",
+    "time series chart",
+    "animated line chart",
+    "chart with crosshair",
+    "trend chart",
+    "multi series line chart",
+    "dashboard chart",
+    "accessible chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/line-chart",
+  "markdown": "https://uiarc.dev/components/line-chart/markdown",
+  "registry": "https://uiarc.dev/r/line-chart.json"
+}

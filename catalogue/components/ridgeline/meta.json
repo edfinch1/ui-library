@@ -1,0 +1,27 @@
+{
+  "id": "ridgeline",
+  "kind": "component",
+  "name": "Ridgeline",
+  "description": "Overlapping distributions, one ridge per group: hover to lift a ridge and read its quartiles, switch datasets and every curve morphs.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "ridgeline",
+    "joy plot",
+    "joyplot",
+    "density plot",
+    "distribution",
+    "kde",
+    "quartiles"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ridgeline",
+  "markdown": "https://uiarc.dev/components/ridgeline/markdown",
+  "registry": "https://uiarc.dev/r/ridgeline.json"
+}

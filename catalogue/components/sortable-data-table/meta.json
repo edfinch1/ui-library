@@ -1,0 +1,25 @@
+{
+  "id": "sortable-data-table",
+  "kind": "component",
+  "name": "Sortable data table",
+  "description": "Compare structured records with sortable columns.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "table"
+  ],
+  "keywords": [
+    "react data table",
+    "sortable table",
+    "table with row selection",
+    "animated table sort",
+    "responsive table",
+    "checkbox table"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sortable-data-table",
+  "markdown": "https://uiarc.dev/components/sortable-data-table/markdown",
+  "registry": "https://uiarc.dev/r/sortable-data-table.json"
+}

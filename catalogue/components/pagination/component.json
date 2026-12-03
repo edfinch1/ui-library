@@ -1,0 +1,134 @@
+{
+  "id": "pagination",
+  "kind": "component",
+  "name": "Pagination",
+  "description": "Move through a long collection with clear bounds.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "navigation"
+  ],
+  "keywords": [
+    "react pagination",
+    "pagination component",
+    "page numbers",
+    "table pagination",
+    "animated pagination",
+    "next previous pages"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/pagination",
+  "markdown": "https://uiarc.dev/components/pagination/markdown",
+  "registry": "https://uiarc.dev/r/pagination.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/pagination.json",
+  "installNote": null,
+  "whenToUse": [
+    "Paged server results and long tables.",
+    "Lists where the page should live in the URL or state and fetch on change."
+  ],
+  "whenNotToUse": [
+    "Use carousel for browsing slides.",
+    "Use timeline with maxHeight for a scrolling feed instead of pages."
+  ],
+  "responsive": [
+    "It always shows a five page window plus arrows, so it stays the same width on any screen.",
+    "The row wraps if its container is narrower than the buttons, and the current mark re-measures on resize."
+  ],
+  "performance": [
+    "Only five page buttons render regardless of pageCount; one ResizeObserver repositions the current mark."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Pagination",
+        "description": "Previous and next buttons around a sliding five page window with a traveling current page mark.",
+        "props": [
+          {
+            "name": "page",
+            "type": "number",
+            "required": true,
+            "description": "Current page, 1-based. Clamped to the range."
+          },
+          {
+            "name": "pageCount",
+            "type": "number",
+            "required": true,
+            "description": "Total pages. Zero renders an empty nav."
+          },
+          {
+            "name": "onPageChange",
+            "type": "(page: number) => void",
+            "required": true,
+            "description": "Called with the requested page."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Pagination\"",
+            "description": "Accessible name for the nav landmark."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { Pagination } from \"@/components/arc/pagination/pagination\";\n\nexport function Results() {\n  const [page, setPage] = useState(1);\n  return <Pagination page={page} pageCount={12} onPageChange={setPage} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves between the previous, page, and next buttons."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Goes to that page."
+      }
+    ],
+    "accessibility": [
+      "Renders a nav landmark with the label as its name.",
+      "Page buttons are labelled \"Page 3\" and the current one has aria-current=\"page\".",
+      "Previous and next are disabled at the ends and carry aria-labels."
+    ],
+    "motion": [
+      "The current page mark springs to the selected button.",
+      "When the window shifts, numbers slide like a belt by the number of slots moved.",
+      "Reduced motion jumps the mark and swaps numbers without sliding."
+    ],
+    "aiNotes": [
+      "Use for paged server results and long tables. Use carousel for browsing slides.",
+      "It is fully controlled: keep page in state or the URL and fetch on onPageChange."
+    ],
+    "related": [
+      "sortable-data-table",
+      "filter-toolbar",
+      "carousel"
+    ],
+    "whenToUse": [
+      "Paged server results and long tables.",
+      "Lists where the page should live in the URL or state and fetch on change."
+    ],
+    "whenNotToUse": [
+      "Use carousel for browsing slides.",
+      "Use timeline with maxHeight for a scrolling feed instead of pages."
+    ],
+    "responsive": [
+      "It always shows a five page window plus arrows, so it stays the same width on any screen.",
+      "The row wraps if its container is narrower than the buttons, and the current mark re-measures on resize."
+    ],
+    "performance": [
+      "Only five page buttons render regardless of pageCount; one ResizeObserver repositions the current mark."
+    ],
+    "keywords": [
+      "react pagination",
+      "pagination component",
+      "page numbers",
+      "table pagination",
+      "animated pagination",
+      "next previous pages"
+    ]
+  }
+}

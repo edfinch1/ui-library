@@ -1,0 +1,29 @@
+{
+  "id": "selection-toolbar",
+  "kind": "block",
+  "name": "Selection toolbar",
+  "description": "A contextual batch action surface that appears when items are selected.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "button",
+    "selection state",
+    "action list"
+  ],
+  "keywords": [
+    "react selection toolbar",
+    "bulk actions bar",
+    "floating action bar",
+    "selected items toolbar",
+    "table bulk actions",
+    "multi select actions"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/selection-toolbar",
+  "markdown": "https://uiarc.dev/components/blocks/selection-toolbar/markdown",
+  "registry": "https://uiarc.dev/r/pro/selection-toolbar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/selection-toolbar"
+}

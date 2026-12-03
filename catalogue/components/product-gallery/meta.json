@@ -1,0 +1,28 @@
+{
+  "id": "product-gallery",
+  "kind": "component",
+  "name": "Product gallery",
+  "description": "A product gallery with a hover magnifier, gliding thumbnails, and color and size variants that crossfade photos.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "new"
+  ],
+  "keywords": [
+    "react product gallery",
+    "product image zoom",
+    "ecommerce gallery",
+    "image magnifier",
+    "variant picker",
+    "color and size selector",
+    "product detail page",
+    "fullscreen image viewer"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/product-gallery",
+  "markdown": "https://uiarc.dev/components/product-gallery/markdown",
+  "registry": "https://uiarc.dev/r/pro/product-gallery.json",
+  "install": "npx shadcn@latest add @uiarc-pro/product-gallery"
+}

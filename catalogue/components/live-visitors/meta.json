@@ -1,0 +1,35 @@
+{
+  "id": "live-visitors",
+  "kind": "component",
+  "name": "Live visitors",
+  "description": "A realtime visitors card where the live count rolls digit by digit, new arrivals ping in on a dotted world map, the top pages reorder with bars, and signups and upgrades tick in with country flags.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "live visitors",
+    "realtime analytics",
+    "active users",
+    "visitors now",
+    "world map",
+    "dotted map",
+    "top pages",
+    "signups",
+    "upgrades",
+    "conversion ticker",
+    "rolling number",
+    "odometer",
+    "country flags",
+    "live dashboard"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/live-visitors",
+  "markdown": "https://uiarc.dev/components/live-visitors/markdown",
+  "registry": "https://uiarc.dev/r/pro/live-visitors.json",
+  "install": "npx shadcn@latest add @uiarc-pro/live-visitors"
+}

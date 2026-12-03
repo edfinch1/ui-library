@@ -1,0 +1,26 @@
+{
+  "id": "text-reveal",
+  "kind": "component",
+  "name": "Text reveal",
+  "description": "Reveal a short piece of content with restrained motion.",
+  "category": "Text",
+  "tags": [
+    "text",
+    "motion",
+    "content"
+  ],
+  "keywords": [
+    "react text reveal",
+    "headline animation",
+    "hero text animation",
+    "word by word reveal",
+    "blur text reveal",
+    "css text animation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/text-reveal",
+  "markdown": "https://uiarc.dev/components/text-reveal/markdown",
+  "registry": "https://uiarc.dev/r/text-reveal.json"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "select",
+  "kind": "component",
+  "name": "Select",
+  "description": "A compact choice field with a keyboard friendly menu.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react select",
+    "dropdown select",
+    "radix select",
+    "animated select",
+    "select menu",
+    "form select field"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/select",
+  "markdown": "https://uiarc.dev/components/select/markdown",
+  "registry": "https://uiarc.dev/r/select.json"
+}

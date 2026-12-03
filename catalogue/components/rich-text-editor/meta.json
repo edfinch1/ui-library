@@ -1,0 +1,27 @@
+{
+  "id": "rich-text-editor",
+  "kind": "component",
+  "name": "Rich text editor",
+  "description": "A lightweight editor with markdown shortcuts, a floating toolbar, a slash menu, and HTML and markdown output.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react rich text editor",
+    "markdown editor",
+    "wysiwyg editor",
+    "slash command menu",
+    "floating formatting toolbar",
+    "contenteditable editor",
+    "notion style editor",
+    "lightweight text editor"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/rich-text-editor",
+  "markdown": "https://uiarc.dev/components/rich-text-editor/markdown",
+  "registry": "https://uiarc.dev/r/rich-text-editor.json"
+}

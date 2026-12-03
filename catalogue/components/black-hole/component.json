@@ -1,0 +1,186 @@
+{
+  "id": "black-hole",
+  "kind": "component",
+  "name": "Black hole",
+  "description": "A delete transition that pulls the chosen items into a tiny singularity while the rest of the list bends around it; undo spins them back out.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "webgl",
+    "new"
+  ],
+  "keywords": [
+    "delete animation",
+    "archive transition",
+    "black hole",
+    "singularity",
+    "gravitational lensing",
+    "spiral",
+    "webgl",
+    "undo",
+    "remove items",
+    "list delete"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/black-hole",
+  "markdown": "https://uiarc.dev/components/black-hole/markdown",
+  "registry": "https://uiarc.dev/r/pro/black-hole.json",
+  "install": "npx shadcn@latest add @uiarc-pro/black-hole",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/black-hole/black-hole.tsx",
+      "content": "\"use client\";\n\nimport { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from \"react\";\nimport type { CSSProperties, ReactNode } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./black-hole.module.css\";\n\nexport interface BlackHoleOptions {\n  /** Where the singularity opens, in viewport coordinates. Defaults to the centre of the targets. */\n  origin?: { x: number; y: number };\n  /** Length of the effect in seconds. Defaults to 1.3. */\n  duration?: number;\n}\n\nexport interface BlackHoleHandle {\n  /**\n   * Pulls the elements into a tiny singularity. The surrounding content bends around it while they spiral in, then the\n   * hole collapses with a soft shockwave. The elements stay hidden afterwards; remove them from your data when it resolves.\n   */\n  swallow: (targets: Element[], options?: BlackHoleOptions) => Promise<void>;\n  /**\n   * The reverse. Call it right after the elements are back in the DOM (a layout effect is ideal): they are hidden at once,\n   * the list is given a moment to make room, then they spiral back out of the hole into place.\n   */\n  release: (targets: Element[], options?: BlackHoleOptions) => Promise<void>;\n}\n\n/**\n * A delete and archive transition drawn on the GPU. Everything inside is painted once to a texture, the chosen items are\n * pulled along a logarithmic spiral into a point, stretching as the inner edge falls faster than the outer one, and the rest\n * of the content is gravitationally lensed around the hole. Wrap the list whose items you remove.\n */\nexport interface BlackHoleProps {\n  children: ReactNode;\n  className?: string;\n  style?: CSSProperties;\n}\n\nconst clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));\nconst seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));\nconst outCubic = (x: number) => 1 - Math.pow(1 - x, 3);\nconst inCubic = (x: number) => x * x * x;\nconst outBack = (x: number) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };\n/** Resolves a CSS colour (oklch, hex, anything) to linear 0 to 1 channels through a 1px canvas. */\nfunction rgbOf(color: string, fallback: [number, number, number]): [number, number, number] {\n  const ctx = document.createElement(\"canvas\").getContext(\"2d\", { willReadFrequently: true });\n  if (!ctx || !color) return fallback;\n  ctx.fillStyle = \"#000\"; ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1);\n  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;\n  return [r / 255, g / 255, b / 255];\n}\nconst nextFrame = () => new Promise<number>(resolve => requestAnimationFrame(resolve));\n\n/* ---------- DOM painter: backgrounds, borders, text, images and inline SVG ---------- */\n\ntype PaintMode = { skip?: Set<Element>; only?: Set<Element> };\n\nfunction radii(cs: CSSStyleDeclaration, s: number) {\n  return [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].map(v => (parseFloat(v) || 0) * s);\n}\nfunction visibleColor(color: string) {\n  return !!color && color !== \"transparent\" && !/rgba?\\(.*,\\s*0\\)$/.test(color) && !/\\/\\s*0\\)$/.test(color);\n}\nasync function loadSvgs(root: Element) {\n  const map = new Map<Element, HTMLImageElement>();\n  await Promise.all([...root.querySelectorAll(\"svg\")].map(async svg => {\n    const rect = svg.getBoundingClientRect();\n    if (!rect.width || !rect.height) return;\n    const copy = svg.cloneNode(true) as SVGElement;\n    copy.setAttribute(\"width\", String(rect.width));\n    copy.setAttribute(\"height\", String(rect.height));\n    copy.setAttribute(\"xmlns\", \"http://www.w3.org/2000/svg\");\n    const markup = new XMLSerializer().serializeToString(copy).replace(/currentColor/g, getComputedStyle(svg).color);\n    const image = new Image();\n    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;\n    try { await image.decode(); map.set(svg, image); } catch { /* skip glyphs that fail to decode */ }\n  }));\n  return map;\n}\n\nfunction paintTree(ctx: CanvasRenderingContext2D, node: Element, origin: DOMRect, s: number, mode: PaintMode, svgs: Map<Element, HTMLImageElement>, painting: boolean, forced: boolean) {\n  if (mode.skip?.has(node)) return;\n  if (mode.only?.has(node)) { painting = true; forced = true; }\n  const cs = getComputedStyle(node);\n  if (cs.display === \"none\") return;\n  const opacity = parseFloat(cs.opacity);\n  if (!forced && opacity === 0) return;\n  const shown = forced || cs.visibility !== \"hidden\";\n  const rect = node.getBoundingClientRect();\n  const x = (rect.left - origin.left) * s, y = (rect.top - origin.top) * s, w = rect.width * s, h = rect.height * s;\n  ctx.save();\n  if (painting && !forced) ctx.globalAlpha *= opacity;\n  if (painting && shown && w > 0 && h > 0) {\n    const r = radii(cs, s);\n    if (visibleColor(cs.backgroundColor)) {\n      ctx.fillStyle = cs.backgroundColor;\n      ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();\n    }\n    const widths = [cs.borderTopWidth, cs.borderRightWidth, cs.borderBottomWidth, cs.borderLeftWidth].map(v => (parseFloat(v) || 0) * s);\n    const colors = [cs.borderTopColor, cs.borderRightColor, cs.borderBottomColor, cs.borderLeftColor];\n    if (widths.every(v => v > 0 && v === widths[0]) && colors.every(c => c === colors[0]) && visibleColor(colors[0])) {\n      ctx.strokeStyle = colors[0]; ctx.lineWidth = widths[0];\n      ctx.beginPath(); ctx.roundRect(x + widths[0] / 2, y + widths[0] / 2, w - widths[0], h - widths[0], r.map(v => Math.max(0, v - widths[0] / 2))); ctx.stroke();\n    } else {\n      widths.forEach((width, i) => {\n        if (!width || !visibleColor(colors[i])) return;\n        ctx.fillStyle = colors[i];\n        if (i === 0) ctx.fillRect(x, y, w, width);\n        if (i === 1) ctx.fillRect(x + w - width, y, width, h);\n        if (i === 2) ctx.fillRect(x, y + h - width, w, width);\n        if (i === 3) ctx.fillRect(x, y, width, h);\n      });\n    }\n    if (node instanceof HTMLImageElement && node.complete && node.naturalWidth) {\n      ctx.save();\n      ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();\n      const ratio = node.naturalWidth / node.naturalHeight, box = w / h;\n      const cover = cs.objectFit === \"cover\";\n      let dw = w, dh = h;\n      if (cover) { if (ratio > box) dw = h * ratio; else dh = w / ratio; }\n      try { ctx.drawImage(node, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); } catch { /* ignore */ }\n      ctx.restore();\n    }\n    const svg = svgs.get(node);\n    if (svg) ctx.drawImage(svg, x, y, w, h);\n    if (cs.overflow !== \"visible\" && cs.overflowX !== \"visible\") {\n      ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();\n    }\n  }\n  if (node instanceof SVGElement || node instanceof HTMLImageElement || node instanceof HTMLCanvasElement) { ctx.restore(); return; }\n  for (const child of node.childNodes) {\n    if (child.nodeType === Node.TEXT_NODE) {\n      if (!painting || !shown) continue;\n      const text = child.textContent ?? \"\";\n      if (!text.trim()) continue;\n      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * s}px ${cs.fontFamily}`;\n      ctx.fillStyle = cs.color;\n      if (\"letterSpacing\" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = cs.letterSpacing === \"normal\" ? \"0px\" : `${parseFloat(cs.letterSpacing) * s}px`;\n      ctx.textBaseline = \"alphabetic\";\n      const metrics = ctx.measureText(\"Hg\");\n      const ascent = metrics.fontBoundingBoxAscent ?? parseFloat(cs.fontSize) * s * .8, descent = metrics.fontBoundingBoxDescent ?? parseFloat(cs.fontSize) * s * .2;\n      const range = document.createRange();\n      for (const match of text.matchAll(/\\S+/g)) {\n        range.setStart(child, match.index ?? 0);\n        range.setEnd(child, (match.index ?? 0) + match[0].length);\n        const box = range.getBoundingClientRect();\n        if (!box.width) continue;\n        const bx = (box.left - origin.left) * s, by = (box.top - origin.top) * s, bh = box.height * s;\n        ctx.fillText(match[0], bx, by + (bh - ascent - descent) / 2 + ascent);\n      }\n    } else if (child instanceof Element) {\n      paintTree(ctx, child, origin, s, mode, svgs, painting, forced);\n    }\n  }\n  ctx.restore();\n}\n\n/* ---------- WebGL ---------- */\n\nconst QUAD_VS = `#version 300 es\nin vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;\n\nconst LENS_FS = `#version 300 es\nprecision highp float;\nuniform sampler2D uTex; uniform vec2 uRes; uniform vec2 uO; uniform float uLens;\nout vec4 color;\nvoid main() {\n  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);\n  vec2 d = p - uO; float r = length(d);\n  vec2 q = p;\n  if (uLens > 0.0) { float beta = r - uLens * uLens / max(r, 0.5); q = uO + d / max(r, 0.001) * beta; }\n  vec2 uv = q / uRes;\n  color = (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? vec4(0.0) : texture(uTex, uv);\n}`;\n\nconst MESH_VS = `#version 300 es\nin vec2 aPos;\nuniform vec2 uRes; uniform vec2 uO; uniform float uT; uniform float uMaxR; uniform float uSpin;\nout vec2 vUv; out float vFade;\nvoid main() {\n  vec2 v = aPos - uO; float r0 = length(v); float a0 = atan(v.y, v.x);\n  float dn = clamp(r0 / uMaxR, 0.0, 1.0);\n  float start = 0.08 + 0.36 * dn;\n  float u = clamp((uT - start) / 0.46, 0.0, 1.0);\n  float f = u * u * (1.5 - 0.5 * u);\n  float r = r0 * (1.0 - f);\n  float a = a0 + uSpin * -log(max(1.0 - f, 0.015)) * 0.55;\n  vec2 p = uO + vec2(cos(a), sin(a)) * r;\n  vUv = aPos / uRes;\n  vFade = 1.0 - smoothstep(0.72, 0.98, f);\n  gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);\n}`;\n\nconst MESH_FS = `#version 300 es\nprecision highp float;\nuniform sampler2D uTex; in vec2 vUv; in float vFade; out vec4 color;\nvoid main() { color = texture(uTex, vUv) * vFade; }`;\n\nconst CORE_FS = `#version 300 es\nprecision highp float;\nuniform vec2 uRes; uniform vec2 uO; uniform float uCore; uniform float uWave; uniform float uWaveAlpha; uniform float uDark; uniform float uPx; uniform vec3 uAccent;\nout vec4 color;\nvoid main() {\n  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);\n  float r = length(p - uO);\n  float halo = uCore > 0.0 ? exp(-max(r - uCore, 0.0) / (uCore * 1.6)) * 0.22 * (1.0 - uDark * 0.4) : 0.0;\n  float ring = uCore > 0.0 ? exp(-pow((r - uCore * 1.18) / (0.8 * uPx), 2.0)) * mix(0.5, 0.65, uDark) : 0.0;\n  float core = uCore > 0.0 ? 1.0 - smoothstep(uCore - 1.2 * uPx, uCore + 0.4 * uPx, r) : 0.0;\n  float wave = uWaveAlpha * exp(-pow((r - uWave) / (2.5 * uPx), 2.0));\n  vec4 c = vec4(0.0);\n  c = vec4(0.0, 0.0, 0.0, halo);\n  // The photon ring and the closing shockwave wear the accent; the core and its halo stay ink.\n  c = vec4(uAccent * ring, ring) + c * (1.0 - ring);\n  c = vec4(uAccent * wave * 0.6, wave * 0.6) + c * (1.0 - wave * 0.6);\n  c = vec4(vec3(0.0), core) + c * (1.0 - core);\n  color = c;\n}`;\n\ntype GL = WebGL2RenderingContext;\nfunction program(gl: GL, vs: string, fs: string) {\n  const make = (type: number, src: string) => { const sh = gl.createShader(type)!; gl.shaderSource(sh, src); gl.compileShader(sh); return sh; };\n  const p = gl.createProgram()!;\n  gl.attachShader(p, make(gl.VERTEX_SHADER, vs)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs));\n  gl.bindAttribLocation(p, 0, \"aPos\");\n  gl.linkProgram(p);\n  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? \"link failed\");\n  const uniforms = new Map<string, WebGLUniformLocation | null>();\n  return { p, u: (name: string) => { if (!uniforms.has(name)) uniforms.set(name, gl.getUniformLocation(p, name)); return uniforms.get(name)!; } };\n}\n\ntype Base = { gl: GL; lens: ReturnType<typeof program>; mesh: ReturnType<typeof program>; core: ReturnType<typeof program>; quad: WebGLBuffer };\ntype Scene = Base & { grid: WebGLBuffer; gridCount: number; rest: WebGLTexture; sel: WebGLTexture };\n\nfunction texture(gl: GL, source: HTMLCanvasElement) {\n  const tex = gl.createTexture()!;\n  gl.bindTexture(gl.TEXTURE_2D, tex);\n  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);\n  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);\n  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);\n  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);\n  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);\n  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);\n  return tex;\n}\n\nfunction gridBuffer(gl: GL, w: number, h: number, cell: number) {\n  const cols = Math.max(1, Math.ceil(w / cell)), rows = Math.max(1, Math.ceil(h / cell));\n  const data = new Float32Array(cols * rows * 12);\n  let i = 0;\n  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {\n    const x0 = c * w / cols, x1 = (c + 1) * w / cols, y0 = r * h / rows, y1 = (r + 1) * h / rows;\n    data.set([x0, y0, x1, y0, x0, y1, x1, y0, x1, y1, x0, y1], i); i += 12;\n  }\n  const buffer = gl.createBuffer()!;\n  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);\n  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);\n  return { buffer, count: cols * rows * 6 };\n}\n\nexport const BlackHole = forwardRef<BlackHoleHandle, BlackHoleProps>(function BlackHole({ children, className, style }, ref) {\n  const reduced = !!useReducedMotion();\n  const rootRef = useRef<HTMLDivElement>(null);\n  const contentRef = useRef<HTMLDivElement>(null);\n  const canvasRef = useRef<HTMLCanvasElement>(null);\n  const queue = useRef<Promise<void>>(Promise.resolve());\n  const reducedRef = useRef(reduced);\n  useEffect(() => { reducedRef.current = reduced; });\n\n  /** One context and compiled programs per instance, prepared while the page is idle so the first delete starts at once. */\n  const glRef = useRef<Base | null | undefined>(undefined);\n  const ensureGl = useCallback((): Base | null => {\n    if (glRef.current !== undefined) return glRef.current;\n    const canvas = canvasRef.current;\n    try {\n      const gl = canvas?.getContext(\"webgl2\", { premultipliedAlpha: true, antialias: true }) ?? null;\n      if (!gl) { glRef.current = null; return null; }\n      const quad = gl.createBuffer()!;\n      gl.bindBuffer(gl.ARRAY_BUFFER, quad);\n      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);\n      glRef.current = { gl, lens: program(gl, QUAD_VS, LENS_FS), mesh: program(gl, MESH_VS, MESH_FS), core: program(gl, QUAD_VS, CORE_FS), quad };\n    } catch { glRef.current = null; }\n    return glRef.current;\n  }, []);\n  useEffect(() => {\n    if (reduced) return;\n    const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));\n    const cancel = window.cancelIdleCallback ?? window.clearTimeout;\n    const handle = idle(() => ensureGl());\n    return () => cancel(handle);\n  }, [ensureGl, reduced]);\n\n  const run = useCallback(async (targets: Element[], direction: 1 | -1, options: BlackHoleOptions = {}) => {\n    const root = rootRef.current, content = contentRef.current, canvas = canvasRef.current;\n    const els = targets.filter(el => el.isConnected) as HTMLElement[];\n    if (!root || !content || !canvas || !els.length) return;\n    if (direction < 0) {\n      els.forEach(el => { el.style.visibility = \"hidden\"; });\n      // Let the list make room before anything flies out.\n      let last = \"\", still = 0;\n      const begin = performance.now(), until = begin + 1200;\n      while ((still < 6 || performance.now() - begin < 160) && performance.now() < until) {\n        await nextFrame();\n        const sig = [root, ...els].map(el => { const r = el.getBoundingClientRect(); return `${r.left.toFixed(1)},${r.top.toFixed(1)},${r.width.toFixed(1)},${r.height.toFixed(1)}`; }).join(\"|\");\n        still = sig === last ? still + 1 : 0; last = sig;\n      }\n    }\n    const fade = (el: HTMLElement, from: number, to: number) => {\n      // Reduced motion and no WebGL both land here: a plain cross-fade, instant when motion is reduced.\n      const ease = from > to ? motionTokens.ease.exit : motionTokens.ease.enter;\n      const duration = reducedRef.current ? 0 : (from > to ? motionTokens.duration.exit : motionTokens.duration.standard) * 1000;\n      return el.animate([{ opacity: from }, { opacity: to }], { duration, easing: `cubic-bezier(${ease.join(\",\")})` }).finished;\n    };\n    const base = reducedRef.current ? null : ensureGl();\n    const gl = base?.gl ?? null;\n    if (!gl) {\n      if (direction > 0) { await Promise.all(els.map(el => fade(el, 1, 0))); els.forEach(el => { el.style.visibility = \"hidden\"; }); }\n      else { els.forEach(el => { el.style.visibility = \"\"; }); await Promise.all(els.map(el => fade(el, 0, 1))); }\n      return;\n    }\n\n    const rect = root.getBoundingClientRect();\n    const dpr = Math.min(2, window.devicePixelRatio || 1);\n    const W = Math.max(1, Math.round(rect.width * dpr)), H = Math.max(1, Math.round(rect.height * dpr));\n    canvas.width = W; canvas.height = H;\n    const targetSet = new Set<Element>(els);\n    const svgs = await loadSvgs(content);\n    const paint = (mode: PaintMode, painting: boolean) => {\n      const c = document.createElement(\"canvas\"); c.width = W; c.height = H;\n      const ctx = c.getContext(\"2d\")!;\n      paintTree(ctx, content, rect, dpr, mode, svgs, painting, false);\n      return c;\n    };\n    const restCanvas = paint({ skip: targetSet }, true);\n    const selCanvas = paint({ only: targetSet }, false);\n\n    // Where the hole opens and how far the farthest corner is.\n    const boxes = els.map(el => el.getBoundingClientRect());\n    const left = Math.min(...boxes.map(b => b.left)), right = Math.max(...boxes.map(b => b.right));\n    const top = Math.min(...boxes.map(b => b.top)), bottom = Math.max(...boxes.map(b => b.bottom));\n    const ox = ((options.origin?.x ?? (left + right) / 2) - rect.left) * dpr, oy = ((options.origin?.y ?? (top + bottom) / 2) - rect.top) * dpr;\n    const maxR = Math.max(...boxes.flatMap(b => [[b.left, b.top], [b.right, b.top], [b.left, b.bottom], [b.right, b.bottom]].map(([x, y]) => Math.hypot((x - rect.left) * dpr - ox, (y - rect.top) * dpr - oy)))) || 1;\n    const dark = document.documentElement.dataset.theme === \"dark\" || (!document.documentElement.dataset.theme && matchMedia(\"(prefers-color-scheme: dark)\").matches);\n    const accent = rgbOf(getComputedStyle(root).getPropertyValue(\"--accent\").trim(), dark ? [1, 1, 1] : [0, 0, 0]);\n\n    const grid = gridBuffer(gl, W, H, 5 * dpr);\n    const scene: Scene = { ...base!, grid: grid.buffer, gridCount: grid.count, rest: texture(gl, restCanvas), sel: texture(gl, selCanvas) };\n\n    const draw = (t: number) => {\n      const g = scene.gl;\n      g.viewport(0, 0, W, H);\n      g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);\n      g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);\n      const open = outBack(seg(t, 0, .16)), collapse = inCubic(seg(t, .84, .92));\n      const core = 6.5 * dpr * (open + seg(t, .2, .8) * .35) * (1 - collapse);\n      const lens = core * 3.4;\n      const waveT = seg(t, .88, 1);\n      // Rest of the content, lensed.\n      g.useProgram(scene.lens.p);\n      g.bindBuffer(g.ARRAY_BUFFER, scene.quad); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);\n      g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, scene.rest);\n      g.uniform1i(scene.lens.u(\"uTex\"), 0); g.uniform2f(scene.lens.u(\"uRes\"), W, H); g.uniform2f(scene.lens.u(\"uO\"), ox, oy); g.uniform1f(scene.lens.u(\"uLens\"), lens);\n      g.drawArrays(g.TRIANGLES, 0, 3);\n      // The chosen items, spiralling in.\n      g.useProgram(scene.mesh.p);\n      g.bindBuffer(g.ARRAY_BUFFER, scene.grid); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);\n      g.bindTexture(g.TEXTURE_2D, scene.sel);\n      g.uniform1i(scene.mesh.u(\"uTex\"), 0); g.uniform2f(scene.mesh.u(\"uRes\"), W, H); g.uniform2f(scene.mesh.u(\"uO\"), ox, oy);\n      g.uniform1f(scene.mesh.u(\"uT\"), t); g.uniform1f(scene.mesh.u(\"uMaxR\"), maxR); g.uniform1f(scene.mesh.u(\"uSpin\"), 1.6);\n      g.drawArrays(g.TRIANGLES, 0, scene.gridCount);\n      // The hole and the shockwave.\n      g.useProgram(scene.core.p);\n      g.bindBuffer(g.ARRAY_BUFFER, scene.quad); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);\n      g.uniform2f(scene.core.u(\"uRes\"), W, H); g.uniform2f(scene.core.u(\"uO\"), ox, oy); g.uniform1f(scene.core.u(\"uCore\"), core);\n      g.uniform1f(scene.core.u(\"uWave\"), outCubic(waveT) * 90 * dpr); g.uniform1f(scene.core.u(\"uWaveAlpha\"), waveT > 0 ? (1 - waveT) * (1 - waveT) : 0);\n      g.uniform1f(scene.core.u(\"uDark\"), dark ? 1 : 0); g.uniform1f(scene.core.u(\"uPx\"), dpr); g.uniform3f(scene.core.u(\"uAccent\"), ...accent);\n      g.drawArrays(g.TRIANGLES, 0, 3);\n    };\n\n    const duration = (options.duration ?? 1.3) * (direction < 0 ? .92 : 1) * 1000;\n    let t = direction > 0 ? 0 : 1;\n    draw(t);\n    canvas.style.visibility = \"visible\";\n    content.style.visibility = \"hidden\";\n    const start = await nextFrame();\n    let now = start;\n    while (direction > 0 ? t < 1 : t > 0) {\n      now = await nextFrame();\n      const p = clamp((now - start) / duration);\n      t = direction > 0 ? p : 1 - p;\n      draw(t);\n    }\n    els.forEach(el => { el.style.visibility = direction > 0 ? \"hidden\" : \"\"; });\n    content.style.visibility = \"\";\n    canvas.style.visibility = \"hidden\";\n    const g = scene.gl;\n    g.deleteTexture(scene.rest); g.deleteTexture(scene.sel); g.deleteBuffer(scene.grid);\n    g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);\n  }, [ensureGl]);\n\n  const enqueue = useCallback((targets: Element[], direction: 1 | -1, options?: BlackHoleOptions) => {\n    if (direction < 0) targets.forEach(el => { (el as HTMLElement).style.visibility = \"hidden\"; });\n    const next = queue.current.then(() => run(targets, direction, options)).catch(() => {\n      targets.forEach(el => { (el as HTMLElement).style.visibility = direction > 0 ? \"hidden\" : \"\"; });\n      if (contentRef.current) contentRef.current.style.visibility = \"\";\n    });\n    queue.current = next;\n    return next;\n  }, [run]);\n\n  useImperativeHandle(ref, () => ({\n    swallow: (targets, options) => enqueue(targets, 1, options),\n    release: (targets, options) => enqueue(targets, -1, options),\n  }), [enqueue]);\n\n  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} style={style}>\n    <div ref={contentRef} className={styles.content}>{children}</div>\n    <canvas ref={canvasRef} className={styles.canvas} aria-hidden />\n  </div>;\n});\n\nexport default BlackHole;\n"
+    },
+    {
+      "path": "registry/components/black-hole/black-hole.module.css",
+      "content": ".root { position: relative; }\n.content { position: relative; }\n.canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }\n"
+    }
+  ],
+  "whenToUse": [
+    "Deleting or archiving a handful of selected rows, cards, or files, with an Undo right after.",
+    "Emptying a trash, clearing notifications, or dismissing a batch where the removal should feel final."
+  ],
+  "whenNotToUse": [
+    "High frequency deletes such as clearing a single chip or tag. Use a quick height collapse instead.",
+    "Irreversible actions without undo. The spectacle should not stand in for a confirmation.",
+    "Very long lists that scroll; the effect paints the visible wrapper, so wrap only the scrolling viewport."
+  ],
+  "responsive": [
+    "Measures the wrapper at the start of every run, so it works at any width including 320px.",
+    "The hole and lensing scale with device pixel ratio, capped at 2x."
+  ],
+  "performance": [
+    "Painting the wrapper to two textures takes a few milliseconds for a typical list; the shaders and context are prepared while the page is idle.",
+    "Drawing is three passes on the GPU per frame (lensed content, a 5px mesh for the falling items, and the hole), well within a frame at 120Hz.",
+    "Textures and buffers are released after each run; one WebGL2 context is kept per instance."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "BlackHole",
+        "description": "Wraps a list or grid. Its ref exposes `swallow` and `release`, which run a GPU transition: the chosen items spiral into a tiny singularity while the rest of the content is gravitationally lensed around it, then the hole collapses with a soft shockwave.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The content that holds the items you remove. It is painted to a texture for the length of the effect."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<BlackHoleHandle>",
+            "description": "Gives access to `swallow` and `release`."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root."
+          }
+        ]
+      },
+      {
+        "name": "BlackHoleHandle",
+        "description": "Imperative methods on the ref. Calls queue, so a release requested during a swallow waits its turn.",
+        "props": [
+          {
+            "name": "swallow",
+            "type": "(targets: Element[], options?: BlackHoleOptions) => Promise<void>",
+            "description": "Pulls the elements in. They stay hidden afterwards; remove them from your data when the promise resolves so the list closes the gap."
+          },
+          {
+            "name": "release",
+            "type": "(targets: Element[], options?: BlackHoleOptions) => Promise<void>",
+            "description": "The reverse. Call it in a layout effect right after the items are back in the DOM: they are hidden at once, the list makes room, then they spiral out into place."
+          }
+        ]
+      },
+      {
+        "name": "BlackHoleOptions",
+        "props": [
+          {
+            "name": "origin",
+            "type": "{ x: number; y: number }",
+            "description": "Where the hole opens, in viewport coordinates. Defaults to the centre of the targets. Pass the delete button's centre to pull items toward it."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "default": "1.3",
+            "description": "Length of the effect in seconds. The reverse runs a little faster."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useLayoutEffect, useRef, useState } from \"react\";\nimport { BlackHole } from \"@/components/arc/black-hole/black-hole\";\nimport type { BlackHoleHandle } from \"@/components/arc/black-hole/black-hole\";\n\nexport function Inbox({ initial }: { initial: Mail[] }) {\n  const hole = useRef<BlackHoleHandle>(null);\n  const rows = useRef(new Map<string, HTMLLIElement>());\n  const [items, setItems] = useState(initial);\n  const [selected, setSelected] = useState<string[]>([]);\n\n  async function remove() {\n    await hole.current?.swallow(selected.map(id => rows.current.get(id)!));\n    setItems(current => current.filter(item => !selected.includes(item.id)));\n    setSelected([]);\n  }\n\n  return (\n    <BlackHole ref={hole}>\n      <ul>\n        {items.map(item => (\n          <li key={item.id} ref={el => { if (el) rows.current.set(item.id, el); }}>{item.subject}</li>\n        ))}\n      </ul>\n    </BlackHole>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "None of its own",
+        "description": "The component has no controls. Wire Delete or Backspace to your own selection, as the demo does."
+      }
+    ],
+    "accessibility": [
+      "The canvas is aria-hidden and only covers the content while the effect runs; the real DOM is back in place the moment it ends.",
+      "Announce the result yourself (for example \"2 conversations deleted\" with an Undo button in a live region). The effect is visual only.",
+      "Pointer events are not blocked on the rest of the page; disable the trigger while a transition runs to avoid double deletes."
+    ],
+    "motion": [
+      "Items fall along a logarithmic spiral. Points nearer the hole start earlier, so the inner edge falls faster than the outer one and rows stretch into arms.",
+      "The rest of the content is lensed with the Einstein ring relation, so text near the hole bends and briefly mirrors around it.",
+      "The hole opens with a slight overshoot, grows a little as it eats, then collapses and sends out one soft shockwave ring. Undo plays the same path backwards.",
+      "With reduced motion, or without WebGL2, the items fade out in 200ms and fade back in on release."
+    ],
+    "aiNotes": [
+      "Use for destructive or archive actions on a list, grid, or board where a moment of drama is welcome and undo is offered.",
+      "Keep refs to the item elements (a Map keyed by id works well) and pass the selected ones to `swallow`. Remove the data only after the promise resolves.",
+      "For undo, restore the data, then call `release` with the re-inserted elements in `useLayoutEffect` so they never flash. Pair the list with height exit and enter animations so gaps close and reopen smoothly.",
+      "The painter handles backgrounds, borders, radii, text, images and inline SVG icons. Box shadows, gradients, pseudo elements and cross origin images are not painted."
+    ],
+    "related": [
+      "swipe-actions",
+      "toast-stack"
+    ],
+    "whenToUse": [
+      "Deleting or archiving a handful of selected rows, cards, or files, with an Undo right after.",
+      "Emptying a trash, clearing notifications, or dismissing a batch where the removal should feel final."
+    ],
+    "whenNotToUse": [
+      "High frequency deletes such as clearing a single chip or tag. Use a quick height collapse instead.",
+      "Irreversible actions without undo. The spectacle should not stand in for a confirmation.",
+      "Very long lists that scroll; the effect paints the visible wrapper, so wrap only the scrolling viewport."
+    ],
+    "responsive": [
+      "Measures the wrapper at the start of every run, so it works at any width including 320px.",
+      "The hole and lensing scale with device pixel ratio, capped at 2x."
+    ],
+    "performance": [
+      "Painting the wrapper to two textures takes a few milliseconds for a typical list; the shaders and context are prepared while the page is idle.",
+      "Drawing is three passes on the GPU per frame (lensed content, a 5px mesh for the falling items, and the hole), well within a frame at 120Hz.",
+      "Textures and buffers are released after each run; one WebGL2 context is kept per instance."
+    ],
+    "keywords": [
+      "delete animation",
+      "archive transition",
+      "black hole",
+      "singularity",
+      "gravitational lensing",
+      "spiral",
+      "webgl",
+      "undo",
+      "remove items",
+      "list delete"
+    ]
+  }
+}

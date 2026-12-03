@@ -1,0 +1,32 @@
+{
+  "id": "webhooks",
+  "kind": "block",
+  "name": "Webhooks",
+  "description": "A webhooks console with delivery history, a payload inspector and retries that roll the rate.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "badge",
+    "button",
+    "checkbox",
+    "copy button",
+    "input",
+    "avatar"
+  ],
+  "keywords": [
+    "react webhooks dashboard",
+    "webhook endpoints ui",
+    "webhook delivery logs",
+    "retry webhook",
+    "payload inspector",
+    "developer settings webhooks"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/webhooks",
+  "markdown": "https://uiarc.dev/components/blocks/webhooks/markdown",
+  "registry": "https://uiarc.dev/r/pro/webhooks.json",
+  "install": "npx shadcn@latest add @uiarc-pro/webhooks"
+}

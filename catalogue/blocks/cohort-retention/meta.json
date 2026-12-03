@@ -1,0 +1,28 @@
+{
+  "id": "cohort-retention",
+  "kind": "block",
+  "name": "Cohort retention",
+  "description": "A cohort retention triangle that morphs into retention curves and rewashes by segment.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "animated counter"
+  ],
+  "keywords": [
+    "react cohort retention chart",
+    "retention triangle",
+    "cohort analysis table",
+    "retention curves",
+    "churn cohort heatmap",
+    "saas retention chart"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/cohort-retention",
+  "markdown": "https://uiarc.dev/components/blocks/cohort-retention/markdown",
+  "registry": "https://uiarc.dev/r/pro/cohort-retention.json",
+  "install": "npx shadcn@latest add @uiarc-pro/cohort-retention"
+}

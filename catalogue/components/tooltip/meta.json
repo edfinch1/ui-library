@@ -1,0 +1,25 @@
+{
+  "id": "tooltip",
+  "kind": "component",
+  "name": "Tooltip",
+  "description": "Short supporting text for unfamiliar controls.",
+  "category": "Disclosure",
+  "tags": [
+    "hint",
+    "overlay"
+  ],
+  "keywords": [
+    "react tooltip",
+    "radix tooltip",
+    "icon button tooltip",
+    "hover label",
+    "animated tooltip",
+    "tooltip component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tooltip",
+  "markdown": "https://uiarc.dev/components/tooltip/markdown",
+  "registry": "https://uiarc.dev/r/tooltip.json"
+}

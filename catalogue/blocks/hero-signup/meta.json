@@ -1,0 +1,31 @@
+{
+  "id": "hero-signup",
+  "kind": "block",
+  "name": "Hero signup",
+  "description": "A full screen waitlist hero on a soft, drifting mesh gradient: the email field validates as you type and its button grows into the confirmation with your place in line.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "gradient mesh",
+    "input",
+    "button"
+  ],
+  "keywords": [
+    "hero",
+    "waitlist",
+    "email signup",
+    "mesh gradient",
+    "early access",
+    "landing page",
+    "email capture",
+    "launch"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/hero-signup",
+  "markdown": "https://uiarc.dev/components/blocks/hero-signup/markdown",
+  "registry": "https://uiarc.dev/r/pro/hero-signup.json",
+  "install": "npx shadcn@latest add @uiarc-pro/hero-signup"
+}

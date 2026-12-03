@@ -1,0 +1,25 @@
+{
+  "id": "sparkline",
+  "kind": "component",
+  "name": "Sparkline",
+  "description": "Show a compact trend beside a value.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart"
+  ],
+  "keywords": [
+    "react sparkline",
+    "mini line chart",
+    "trend line",
+    "inline chart",
+    "scrubbable chart",
+    "svg sparkline"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sparkline",
+  "markdown": "https://uiarc.dev/components/sparkline/markdown",
+  "registry": "https://uiarc.dev/r/sparkline.json"
+}

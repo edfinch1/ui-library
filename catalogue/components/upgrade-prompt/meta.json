@@ -1,0 +1,35 @@
+{
+  "id": "upgrade-prompt",
+  "kind": "component",
+  "name": "Upgrade prompt",
+  "description": "An upgrade nudge for the moment someone hits a limit. It shows a usage meter at 50 of 50 AI credits, a rolling price with a monthly and yearly toggle, three concrete unlocks with real model marks, and Upgrade or Maybe later. Upgrading leads into a success state with the new limits, and the card never changes size between states.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "upgrade",
+    "paywall",
+    "upsell",
+    "limit reached",
+    "usage limit",
+    "credits",
+    "plan upgrade",
+    "pricing toggle",
+    "monthly yearly",
+    "conversion",
+    "nudge",
+    "out of credits",
+    "pro plan",
+    "billing"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/upgrade-prompt",
+  "markdown": "https://uiarc.dev/components/upgrade-prompt/markdown",
+  "registry": "https://uiarc.dev/r/pro/upgrade-prompt.json",
+  "install": "npx shadcn@latest add @uiarc-pro/upgrade-prompt"
+}

@@ -1,0 +1,40 @@
+{
+  "id": "document-extract",
+  "kind": "block",
+  "name": "Document extraction",
+  "description": "Turns a document into typed data with a model and shows where every value came from: fields fill in as the page is read, and hovering a value lights its source on the PDF.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "copy button",
+    "tabs",
+    "text shimmer",
+    "tooltip"
+  ],
+  "keywords": [
+    "document extraction",
+    "structured output",
+    "invoice parsing",
+    "pdf viewer",
+    "data extraction",
+    "ocr",
+    "llm extraction",
+    "json schema",
+    "typed output",
+    "confidence",
+    "human review",
+    "source highlighting",
+    "citations",
+    "form filling",
+    "claude haiku"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/document-extract",
+  "markdown": "https://uiarc.dev/components/blocks/document-extract/markdown",
+  "registry": "https://uiarc.dev/r/pro/document-extract.json",
+  "install": "npx shadcn@latest add @uiarc-pro/document-extract"
+}

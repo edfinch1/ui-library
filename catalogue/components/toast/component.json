@@ -1,0 +1,137 @@
+{
+  "id": "toast",
+  "kind": "component",
+  "name": "Toast",
+  "description": "Brief confirmation for a completed background action.",
+  "category": "Feedback",
+  "tags": [
+    "status",
+    "message"
+  ],
+  "keywords": [
+    "react toast",
+    "toast notification",
+    "success toast",
+    "swipe to dismiss toast",
+    "animated toast",
+    "snackbar"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/toast",
+  "markdown": "https://uiarc.dev/components/toast/markdown",
+  "registry": "https://uiarc.dev/r/toast.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/toast.json",
+  "installNote": null,
+  "whenToUse": [
+    "A single success confirmation, like Changes saved, controlled with local state.",
+    "Demos or small apps that do not need a toast queue."
+  ],
+  "whenNotToUse": [
+    "Use toast-stack for app-wide notifications with types, actions, updates, and stacking.",
+    "Use alert for persistent messages that should stay in the page flow."
+  ],
+  "responsive": [
+    "The toast is min(100%, 26rem) wide and the title ellipsizes on one line.",
+    "Positioning is up to you; fix it to the bottom center on phones so it clears the thumb zone edges.",
+    "It swipes horizontally on touch and mouse; drag is disabled under reduced motion."
+  ],
+  "performance": [
+    "Drag and throw run on motion values, and a ResizeObserver springs the height when copy changes.",
+    "The auto-dismiss timer does not pause on hover, so keep messages short."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Toast",
+        "description": "A single swipeable notification with a drawn check, auto-dismiss, and morphing copy. Default export.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Headline. Changes crossfade while shown."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Supporting line."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "default": "true",
+            "description": "Whether the toast is shown. Setting it true again after a dismiss re-raises it."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called with false on close, swipe, or timeout. Auto-dismiss only runs when this is provided."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "default": "4500",
+            "description": "Milliseconds before auto-dismiss. 0 or less disables it."
+          }
+        ]
+      }
+    ],
+    "usage": "import Toast from \"@/components/arc/toast/toast\";\n\nexport function SavedToast() {\n  const [open, setOpen] = useState(false);\n  return (\n    <>\n      <button type=\"button\" onClick={() => setOpen(true)}>Save</button>\n      <Toast open={open} onOpenChange={setOpen} title=\"Changes saved\" description=\"Synced to all devices.\" />\n    </>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab then Enter",
+        "description": "Reaches and activates the dismiss button."
+      }
+    ],
+    "accessibility": [
+      "Renders role=\"status\" with aria-live=\"polite\" and aria-atomic, so new content is announced without stealing focus.",
+      "The dismiss button is labelled \"Dismiss notification\"; the check icon is aria-hidden.",
+      "Positioning is up to the caller; the auto-dismiss timer does not pause on hover, so keep messages short."
+    ],
+    "motion": [
+      "Enters rising 16px from 0.96 scale on a morph spring while the check draws in; a swipe past 80px or 480px/s throws it off with its release velocity.",
+      "Closing sinks it 8px and fades. Copy changes rise in while the height springs to fit.",
+      "Reduced motion uses opacity fades and disables dragging."
+    ],
+    "aiNotes": [
+      "Use for a single success confirmation you control with local state. Use toast-stack for an app-wide queue with types, actions, updates, and stacking.",
+      "Import as a default export. Position it yourself, for example fixed to the bottom of the viewport."
+    ],
+    "related": [
+      "toast-stack",
+      "alert"
+    ],
+    "whenToUse": [
+      "A single success confirmation, like Changes saved, controlled with local state.",
+      "Demos or small apps that do not need a toast queue."
+    ],
+    "whenNotToUse": [
+      "Use toast-stack for app-wide notifications with types, actions, updates, and stacking.",
+      "Use alert for persistent messages that should stay in the page flow."
+    ],
+    "responsive": [
+      "The toast is min(100%, 26rem) wide and the title ellipsizes on one line.",
+      "Positioning is up to you; fix it to the bottom center on phones so it clears the thumb zone edges.",
+      "It swipes horizontally on touch and mouse; drag is disabled under reduced motion."
+    ],
+    "performance": [
+      "Drag and throw run on motion values, and a ResizeObserver springs the height when copy changes.",
+      "The auto-dismiss timer does not pause on hover, so keep messages short."
+    ],
+    "keywords": [
+      "react toast",
+      "toast notification",
+      "success toast",
+      "swipe to dismiss toast",
+      "animated toast",
+      "snackbar"
+    ]
+  }
+}

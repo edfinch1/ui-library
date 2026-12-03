@@ -1,0 +1,315 @@
+{
+  "id": "mention-input",
+  "kind": "component",
+  "name": "Mention input",
+  "description": "A textarea with @people and #channel mentions that act as single tokens, with suggestions at the caret.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react mention input",
+    "at mention textarea",
+    "mentions autocomplete",
+    "tag people in comment",
+    "channel mention",
+    "slack style mentions",
+    "mention suggestions",
+    "textarea with mentions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/mention-input",
+  "markdown": "https://uiarc.dev/components/mention-input/markdown",
+  "registry": "https://uiarc.dev/r/mention-input.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/mention-input.json",
+  "installNote": null,
+  "whenToUse": [
+    "Comment and reply boxes where people are tagged with @ and should be notified by id.",
+    "Chat or task composers that link #channels or projects inline.",
+    "Any text field whose stored value needs structured references alongside the plain text."
+  ],
+  "whenNotToUse": [
+    "Use textarea for plain notes with no references.",
+    "Use tag-input when the tokens are a separate list rather than part of a sentence.",
+    "Use rich-text-editor when the text also needs headings, lists, or links."
+  ],
+  "responsive": [
+    "Fills its container width. The suggestion panel is 272px wide, capped to the field width, and clamped so it never runs past the right edge.",
+    "With placement auto the panel flips above the caret near the bottom of the viewport, which suits composers pinned to the bottom of a mobile screen.",
+    "Options use pointer events and click, so touch taps choose a suggestion without a hover state."
+  ],
+  "performance": [
+    "Each edit rebuilds a mirror of the text to draw token tints and reconciles mention offsets with a prefix and suffix diff; fine for messages, not for pages of text.",
+    "Two ResizeObservers drive the field and panel height springs; ranking runs over the full people and channels arrays each keystroke, so pass a pre-filtered list past a few thousand entries."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "MentionInput",
+        "description": "An autosizing textarea with @ people and # channel mentions. Mentions are atomic tokens, and the value carries plain text plus a structured mentions array with offsets.",
+        "props": [
+          {
+            "name": "value",
+            "type": "MentionValue",
+            "description": "Controlled value: { text, mentions }. Each mention has kind, id, label, start, and end offsets into text."
+          },
+          {
+            "name": "defaultValue",
+            "type": "MentionValue",
+            "description": "Initial value when uncontrolled. Defaults to empty text and no mentions."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: MentionValue) => void",
+            "description": "Called on every edit with the new text and the mentions moved or dropped to match it."
+          },
+          {
+            "name": "people",
+            "type": "MentionPerson[]",
+            "description": "People offered after @. Each has id, name, and optional role and avatar. Leave it out to turn person mentions off."
+          },
+          {
+            "name": "channels",
+            "type": "MentionChannel[]",
+            "description": "Channels offered after #. Each has id, name, and optional description and members count. Leave it out to turn channel mentions off."
+          },
+          {
+            "name": "onMentionAdd",
+            "type": "(mention: Mention) => void",
+            "description": "Called when a suggestion is chosen and becomes a mention."
+          },
+          {
+            "name": "onSubmit",
+            "type": "(value: MentionValue) => void",
+            "description": "Called on Enter when submitOnEnter is set and the text is not blank."
+          },
+          {
+            "name": "submitOnEnter",
+            "type": "boolean",
+            "default": "false",
+            "description": "Enter submits and Shift+Enter adds a line. Enter during IME composition never submits."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "description": "Placeholder text for the empty field."
+          },
+          {
+            "name": "minRows",
+            "type": "number",
+            "default": "1",
+            "description": "Starting height in rows."
+          },
+          {
+            "name": "maxRows",
+            "type": "number",
+            "default": "8",
+            "description": "The field grows to this many rows, then scrolls."
+          },
+          {
+            "name": "placement",
+            "type": "\"auto\" | \"top\" | \"bottom\"",
+            "default": "\"auto\"",
+            "description": "Where suggestions open. auto flips above the caret when there is less than 300px below it and more room above."
+          },
+          {
+            "name": "maxSuggestions",
+            "type": "number",
+            "default": "6",
+            "description": "Most suggestions shown at once, best matches first."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables the textarea and dims the field."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Forwarded to the textarea. The form value is the plain text; use serializeMentions to keep ids."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Forwarded to the textarea, for an external label."
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "description": "Accessible name when there is no visible label."
+          },
+          {
+            "name": "aria-describedby",
+            "type": "string",
+            "description": "Id of help or error text for the textarea."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      },
+      {
+        "name": "MentionInputHandle",
+        "description": "Methods on the ref.",
+        "props": [
+          {
+            "name": "focus",
+            "type": "() => void",
+            "description": "Focuses the textarea."
+          },
+          {
+            "name": "insert",
+            "type": "(text: string) => void",
+            "description": "Inserts text at the caret as if typed, so it joins the native undo stack."
+          },
+          {
+            "name": "openSuggestions",
+            "type": "(kind: MentionKind) => void",
+            "description": "Types @ or # at the caret so suggestions open, adding a space first when needed. Useful for a mention button."
+          },
+          {
+            "name": "clear",
+            "type": "() => void",
+            "description": "Empties the text and mentions."
+          },
+          {
+            "name": "textarea",
+            "type": "HTMLTextAreaElement | null",
+            "description": "The underlying textarea."
+          }
+        ]
+      },
+      {
+        "name": "serializeMentions",
+        "description": "Turns a value into storage friendly text, <@id> for people and <#id> for channels by default.",
+        "props": [
+          {
+            "name": "value",
+            "type": "MentionValue",
+            "required": true,
+            "description": "The value to serialize."
+          },
+          {
+            "name": "format",
+            "type": "(mention: Mention) => string",
+            "description": "Custom token for each mention, such as a markdown link."
+          }
+        ]
+      },
+      {
+        "name": "mentionText",
+        "description": "Returns the visible text of a mention, @label or #label.",
+        "props": [
+          {
+            "name": "kind",
+            "type": "MentionKind",
+            "required": true,
+            "description": "\"person\" or \"channel\"."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "The mention label."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { MentionInput, serializeMentions, type MentionValue } from \"@/components/arc/mention-input/mention-input\";\n\nconst people = [\n  { id: \"u1\", name: \"Maya Chen\", role: \"Design lead\" },\n  { id: \"u2\", name: \"Theo Park\", role: \"Engineer\" },\n];\nconst channels = [{ id: \"c1\", name: \"launch\", description: \"Release planning\", members: 14 }];\n\nexport function CommentBox({ onPost }: { onPost: (body: string) => void }) {\n  const [value, setValue] = useState<MentionValue>({ text: \"\", mentions: [] });\n  return (\n    <MentionInput\n      aria-label=\"Comment\"\n      placeholder=\"Write a comment, @ to mention\"\n      people={people}\n      channels={channels}\n      value={value}\n      onChange={setValue}\n      submitOnEnter\n      onSubmit={next => {\n        onPost(serializeMentions(next));\n        setValue({ text: \"\", mentions: [] });\n      }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "@ / #",
+        "description": "Opens people or channel suggestions after a space, line start, or opening bracket or quote."
+      },
+      {
+        "keys": "Arrow Down / Arrow Up",
+        "description": "Moves through suggestions, wrapping at the ends."
+      },
+      {
+        "keys": "Enter / Tab",
+        "description": "Turns the highlighted suggestion into a mention."
+      },
+      {
+        "keys": "Escape",
+        "description": "Dismisses suggestions for the current trigger without leaving the field."
+      },
+      {
+        "keys": "Backspace / Delete",
+        "description": "Next to a mention, one press removes the whole token."
+      },
+      {
+        "keys": "Arrow Left / Arrow Right",
+        "description": "Steps over a mention as one unit."
+      },
+      {
+        "keys": "Enter / Shift+Enter",
+        "description": "With submitOnEnter, Enter submits and Shift+Enter adds a line."
+      }
+    ],
+    "accessibility": [
+      "The textarea is a combobox with aria-autocomplete=\"list\", aria-expanded, aria-controls, and aria-activedescendant pointing at the highlighted option.",
+      "Suggestions are a listbox labelled People or Channels, with options marked aria-selected.",
+      "A polite live region announces the result count, such as 3 people or No matches.",
+      "Mention tints come from an aria-hidden mirror behind a transparent textarea, so assistive tech reads the plain text.",
+      "Choosing a suggestion types through execCommand insertText, so native undo keeps working."
+    ],
+    "motion": [
+      "The field height springs to its content between minRows and maxRows.",
+      "Suggestions pop in from the caret with a small scale and a snappy spring; the highlight glides between rows and the panel height springs as results change.",
+      "Reduced motion jumps the height and highlight and fades the panel without scale or offset."
+    ],
+    "aiNotes": [
+      "Choose it for comment boxes, message composers, and task descriptions that tag people or channels. Use textarea for plain multi-line text and tag-input for a list of chips outside the text.",
+      "Store serializeMentions(value) or the mentions array, not only value.text, so renamed people still resolve by id.",
+      "Filter people on the server by passing a fresh people array per keystroke; ranking is prefix, then word start, then substring, then role or description.",
+      "Hook a toolbar @ button to ref.openSuggestions(\"person\")."
+    ],
+    "related": [
+      "textarea",
+      "tag-input",
+      "combobox",
+      "chat-thread",
+      "rich-text-editor"
+    ],
+    "whenToUse": [
+      "Comment and reply boxes where people are tagged with @ and should be notified by id.",
+      "Chat or task composers that link #channels or projects inline.",
+      "Any text field whose stored value needs structured references alongside the plain text."
+    ],
+    "whenNotToUse": [
+      "Use textarea for plain notes with no references.",
+      "Use tag-input when the tokens are a separate list rather than part of a sentence.",
+      "Use rich-text-editor when the text also needs headings, lists, or links."
+    ],
+    "responsive": [
+      "Fills its container width. The suggestion panel is 272px wide, capped to the field width, and clamped so it never runs past the right edge.",
+      "With placement auto the panel flips above the caret near the bottom of the viewport, which suits composers pinned to the bottom of a mobile screen.",
+      "Options use pointer events and click, so touch taps choose a suggestion without a hover state."
+    ],
+    "performance": [
+      "Each edit rebuilds a mirror of the text to draw token tints and reconciles mention offsets with a prefix and suffix diff; fine for messages, not for pages of text.",
+      "Two ResizeObservers drive the field and panel height springs; ranking runs over the full people and channels arrays each keystroke, so pass a pre-filtered list past a few thousand entries."
+    ],
+    "keywords": [
+      "react mention input",
+      "at mention textarea",
+      "mentions autocomplete",
+      "tag people in comment",
+      "channel mention",
+      "slack style mentions",
+      "mention suggestions",
+      "textarea with mentions"
+    ],
+    "examples": []
+  }
+}

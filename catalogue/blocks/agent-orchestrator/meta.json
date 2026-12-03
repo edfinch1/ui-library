@@ -1,0 +1,40 @@
+{
+  "id": "agent-orchestrator",
+  "kind": "block",
+  "name": "Agent orchestrator",
+  "description": "A lead agent splits a goal into a plan, fans the subtasks out to parallel worker lanes and merges what comes back, with each lane's model, progress and result in view.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "copy button",
+    "segmented control",
+    "text shimmer"
+  ],
+  "keywords": [
+    "multi agent",
+    "orchestrator",
+    "subagents",
+    "parallel agents",
+    "fan out",
+    "fan in",
+    "lead agent",
+    "agent workflow",
+    "concurrency",
+    "tool calls",
+    "token usage",
+    "cost",
+    "retry",
+    "agent observability",
+    "claude",
+    "ai agents"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-orchestrator",
+  "markdown": "https://uiarc.dev/components/blocks/agent-orchestrator/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-orchestrator.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-orchestrator"
+}

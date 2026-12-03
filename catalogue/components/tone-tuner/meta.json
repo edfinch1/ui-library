@@ -1,0 +1,31 @@
+{
+  "id": "tone-tuner",
+  "kind": "component",
+  "name": "Tone tuner",
+  "description": "A brand voice card where two sliders (formality and detail) and Friendly, Confident and Empathetic chips rewrite a customer reply. Each changed sentence crossfades in place, new words can be highlighted against the original, and Copy takes the current version.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "tone",
+    "brand voice",
+    "rewrite",
+    "ai writing",
+    "formality",
+    "tone slider",
+    "copy editing",
+    "email reply",
+    "diff highlight",
+    "support reply"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tone-tuner",
+  "markdown": "https://uiarc.dev/components/tone-tuner/markdown",
+  "registry": "https://uiarc.dev/r/pro/tone-tuner.json",
+  "install": "npx shadcn@latest add @uiarc-pro/tone-tuner"
+}

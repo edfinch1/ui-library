@@ -1,0 +1,34 @@
+{
+  "id": "training-run",
+  "kind": "component",
+  "name": "Training run",
+  "description": "A fine-tuning job card where a live train and validation loss curve draws across a fixed step axis that doubles as the epoch progress bar. It shows the learning rate, elapsed time, ETA and the latest evals and checkpoints, has Pause and Cancel while it runs, and ends in results with a Deploy button.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "fine-tuning",
+    "training run",
+    "loss curve",
+    "LoRA",
+    "epochs",
+    "checkpoint",
+    "eval",
+    "learning rate",
+    "ETA",
+    "deploy model",
+    "ML job",
+    "Qwen",
+    "Hugging Face"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/training-run",
+  "markdown": "https://uiarc.dev/components/training-run/markdown",
+  "registry": "https://uiarc.dev/r/pro/training-run.json",
+  "install": "npx shadcn@latest add @uiarc-pro/training-run"
+}

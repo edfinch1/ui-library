@@ -1,0 +1,135 @@
+{
+  "id": "code-block",
+  "kind": "component",
+  "name": "Code block",
+  "description": "Present code with legible hierarchy and copy access.",
+  "category": "Data",
+  "tags": [
+    "content",
+    "developer"
+  ],
+  "keywords": [
+    "react code block",
+    "syntax highlighting",
+    "code snippet component",
+    "copy code block",
+    "collapsible code",
+    "code viewer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/code-block",
+  "markdown": "https://uiarc.dev/components/code-block/markdown",
+  "registry": "https://uiarc.dev/r/code-block.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/code-block.json",
+  "installNote": null,
+  "whenToUse": [
+    "Documentation snippets and install commands with a copy button.",
+    "Long files that should collapse to a few lines with Show all, via maxLines."
+  ],
+  "whenNotToUse": [
+    "Use copy-button alone for a one-line value such as an API key.",
+    "Use text-stream for code arriving from an AI response in progress.",
+    "Use a full highlighter library when you need many languages."
+  ],
+  "responsive": [
+    "Long lines scroll horizontally inside the block, never the page.",
+    "Below 420px the padding and font shrink and the copy button becomes icon-only."
+  ],
+  "performance": [
+    "The built-in highlighter is a small regex pass with no language bundles.",
+    "ResizeObservers measure the source for the height spring; many blocks on one page each run their own."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "CodeBlock",
+        "description": "A source viewer with filename header, light syntax highlighting, copy button, and optional collapse.",
+        "props": [
+          {
+            "name": "code",
+            "type": "string",
+            "required": true,
+            "description": "Source shown and copied."
+          },
+          {
+            "name": "filename",
+            "type": "string",
+            "description": "File name in the header. Defaults to \"Source code\"."
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "default": "\"tsx\"",
+            "description": "Header label and highlighter mode."
+          },
+          {
+            "name": "maxLines",
+            "type": "number",
+            "description": "Collapses longer sources to this many lines with a Show all toggle."
+          }
+        ]
+      }
+    ],
+    "usage": "import { CodeBlock } from \"@/components/arc/code-block/code-block\";\n\nconst snippet = `export function hello() {\n  return \"world\";\n}`;\n\nexport function Example() {\n  return <CodeBlock code={snippet} filename=\"hello.ts\" language=\"ts\" maxLines={12} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the copy button, the scrollable source, and the expand toggle."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Copies the code or toggles the expanded state."
+      }
+    ],
+    "accessibility": [
+      "The block is a section labelled like \"hello.ts source code\"; the pre is focusable so keyboard users can scroll it.",
+      "The expand toggle uses aria-expanded and aria-controls pointing at the source.",
+      "Copy feedback comes from copy-button."
+    ],
+    "motion": [
+      "Expanding or collapsing springs the source height; new code fades up in place.",
+      "The toggle label rolls and its chevron rotates.",
+      "Reduced motion snaps height and swaps text without movement."
+    ],
+    "aiNotes": [
+      "Use for documentation snippets and install commands. The highlighter is lightweight; use a full highlighter for many languages.",
+      "Set maxLines for long files so pages stay scannable."
+    ],
+    "related": [
+      "copy-button",
+      "tree-view"
+    ],
+    "whenToUse": [
+      "Documentation snippets and install commands with a copy button.",
+      "Long files that should collapse to a few lines with Show all, via maxLines."
+    ],
+    "whenNotToUse": [
+      "Use copy-button alone for a one-line value such as an API key.",
+      "Use text-stream for code arriving from an AI response in progress.",
+      "Use a full highlighter library when you need many languages."
+    ],
+    "responsive": [
+      "Long lines scroll horizontally inside the block, never the page.",
+      "Below 420px the padding and font shrink and the copy button becomes icon-only."
+    ],
+    "performance": [
+      "The built-in highlighter is a small regex pass with no language bundles.",
+      "ResizeObservers measure the source for the height spring; many blocks on one page each run their own."
+    ],
+    "keywords": [
+      "react code block",
+      "syntax highlighting",
+      "code snippet component",
+      "copy code block",
+      "collapsible code",
+      "code viewer"
+    ]
+  }
+}

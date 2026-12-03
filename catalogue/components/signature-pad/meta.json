@@ -1,0 +1,26 @@
+{
+  "id": "signature-pad",
+  "kind": "component",
+  "name": "Signature pad",
+  "description": "Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react signature pad",
+    "signature capture",
+    "draw signature",
+    "e-signature field",
+    "pressure sensitive ink",
+    "signature to png",
+    "sign here component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/signature-pad",
+  "markdown": "https://uiarc.dev/components/signature-pad/markdown",
+  "registry": "https://uiarc.dev/r/signature-pad.json"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "glass-tabbar",
+  "kind": "component",
+  "name": "Glass tab bar",
+  "description": "A floating Liquid Glass tab bar that refracts what scrolls beneath it, with a glass lens that glides, magnifies and can be dragged between tabs, and an optional search bubble; it compacts on scroll down.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "glass",
+    "navigation",
+    "new"
+  ],
+  "keywords": [
+    "liquid glass",
+    "glass tab bar",
+    "floating tab bar",
+    "bottom navigation",
+    "mobile tab bar",
+    "ios tab bar",
+    "refraction",
+    "lens indicator",
+    "draggable tab indicator",
+    "collapsing tab bar",
+    "hide on scroll",
+    "glassmorphism navigation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/glass-tabbar",
+  "markdown": "https://uiarc.dev/components/glass-tabbar/markdown",
+  "registry": "https://uiarc.dev/r/pro/glass-tabbar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/glass-tabbar"
+}

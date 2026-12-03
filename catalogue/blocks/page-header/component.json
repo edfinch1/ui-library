@@ -1,0 +1,130 @@
+{
+  "id": "page-header",
+  "kind": "block",
+  "name": "Page header",
+  "description": "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "badge",
+    "animated counter",
+    "avatar group",
+    "avatar",
+    "progress"
+  ],
+  "keywords": [
+    "react page header",
+    "project header",
+    "sticky header on scroll",
+    "condensing header",
+    "record header with tabs",
+    "breadcrumb header",
+    "page title with actions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/page-header",
+  "markdown": "https://uiarc.dev/components/blocks/page-header/markdown",
+  "registry": "https://uiarc.dev/r/page-header.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/page-header.json",
+  "installNote": null,
+  "whenToUse": [
+    "The top of a project, repository, or record page with breadcrumbs, status, people, and tabs.",
+    "Detail pages with long content where the header should fold into a compact bar as people scroll.",
+    "Headers that need a few primary actions plus an overflow menu for the rest."
+  ],
+  "whenNotToUse": [
+    "Use tabs and breadcrumb on their own when the page only needs navigation, not status and people.",
+    "Use workspace-sidebar for app-level navigation between sections.",
+    "Use settings-page for settings screens that need a section nav rather than a record header."
+  ],
+  "responsive": [
+    "A ResizeObserver moves secondary actions into the menu when the action row runs out of room.",
+    "Below a 560px container the root breadcrumb hides, the tab row scrolls sideways with a faded edge, and below 460px the create button drops to an icon.",
+    "The header condenses from the scroll of its own inner scroller, not the window, so page content must live inside that scroller."
+  ],
+  "performance": [
+    "Scroll handling only compares scrollTop to a 16px threshold, so it re-renders when crossing it, not on every frame.",
+    "Tab counts roll with Animated counter and the tab indicator uses a shared layoutId; both are cheap at a handful of tabs."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "PageHeader",
+        "description": "A self-contained project header with breadcrumbs, status, members, progress, tabs and an actions menu that condenses into a compact bar on scroll. The project, people, tabs and counts are sample data declared at the top of page-header.tsx.",
+        "props": []
+      }
+    ],
+    "usage": "import { PageHeader } from \"@/components/arc/blocks/page-header/page-header\";\n\nexport default function ProjectPage() {\n  return (\n    <main>\n      <PageHeader />\n    </main>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react",
+      "@radix-ui/react-tabs",
+      "@radix-ui/react-dropdown-menu"
+    ],
+    "keyboard": [
+      {
+        "keys": "Arrow keys",
+        "description": "Move between tabs (Radix tabs) and through the actions menu, which loops."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Activates the focused tab or menu item."
+      }
+    ],
+    "accessibility": [
+      "Tabs use Radix roles (tab, tabpanel) and the current breadcrumb carries aria-current.",
+      "The icon-only actions trigger has aria-label=\"More actions\"; disabled items use aria-disabled.",
+      "A polite role=\"status\" region announces results of Follow, Share, Copy link and Archive."
+    ],
+    "motion": [
+      "Past a short scroll threshold the header folds into a compact bar; the tab indicator glides with a shared layoutId and counts roll with Animated counter.",
+      "Reduced motion swaps springs for fades, uses instant scroll instead of smooth, and keeps widths static."
+    ],
+    "aiNotes": [
+      "Use at the top of a project, repository or record page that scrolls beneath it.",
+      "The block takes no props: replace the in-file project, people and tab data with your own, or lift them into props.",
+      "Follow, Share update, Copy link, New issue and Archive are simulated; wire them to your API and the breadcrumbs to your router.",
+      "Composes Arc Button, Badge, Animated counter, Avatar, Avatar group and Progress."
+    ],
+    "related": [
+      "tabs",
+      "breadcrumb",
+      "avatar-group",
+      "dropdown-menu",
+      "workspace-sidebar"
+    ],
+    "whenToUse": [
+      "The top of a project, repository, or record page with breadcrumbs, status, people, and tabs.",
+      "Detail pages with long content where the header should fold into a compact bar as people scroll.",
+      "Headers that need a few primary actions plus an overflow menu for the rest."
+    ],
+    "whenNotToUse": [
+      "Use tabs and breadcrumb on their own when the page only needs navigation, not status and people.",
+      "Use workspace-sidebar for app-level navigation between sections.",
+      "Use settings-page for settings screens that need a section nav rather than a record header."
+    ],
+    "responsive": [
+      "A ResizeObserver moves secondary actions into the menu when the action row runs out of room.",
+      "Below a 560px container the root breadcrumb hides, the tab row scrolls sideways with a faded edge, and below 460px the create button drops to an icon.",
+      "The header condenses from the scroll of its own inner scroller, not the window, so page content must live inside that scroller."
+    ],
+    "performance": [
+      "Scroll handling only compares scrollTop to a 16px threshold, so it re-renders when crossing it, not on every frame.",
+      "Tab counts roll with Animated counter and the tab indicator uses a shared layoutId; both are cheap at a handful of tabs."
+    ],
+    "keywords": [
+      "react page header",
+      "project header",
+      "sticky header on scroll",
+      "condensing header",
+      "record header with tabs",
+      "breadcrumb header",
+      "page title with actions"
+    ]
+  }
+}

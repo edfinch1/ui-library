@@ -1,0 +1,25 @@
+{
+  "id": "theme-switch-split",
+  "kind": "component",
+  "name": "Split",
+  "description": "The next appearance opens from a slim center seam.",
+  "category": "Actions",
+  "tags": [
+    "theme",
+    "appearance",
+    "motion"
+  ],
+  "keywords": [
+    "react theme switch",
+    "split theme transition",
+    "dark mode toggle",
+    "view transition split",
+    "theme toggle animation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/theme-switch-split",
+  "markdown": "https://uiarc.dev/components/theme-switch-split/markdown",
+  "registry": "https://uiarc.dev/r/theme-switch-split.json"
+}

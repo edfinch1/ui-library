@@ -1,0 +1,36 @@
+{
+  "id": "image-reveal",
+  "kind": "component",
+  "name": "Image reveal",
+  "description": "An image generation canvas where a soft, blurred preview made from the image's own colors sharpens top to bottom behind a soft-edged band. It works the way ChatGPT, Midjourney and Gemini show images forming, with fine film grain, a translucent progress pill and calm queued and error states.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "image generation",
+    "AI image",
+    "generating",
+    "progressive reveal",
+    "diffusion",
+    "denoising",
+    "latent noise",
+    "sampler steps",
+    "vae decode",
+    "progress",
+    "canvas",
+    "image placeholder",
+    "midjourney style",
+    "chatgpt image"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/image-reveal",
+  "markdown": "https://uiarc.dev/components/image-reveal/markdown",
+  "registry": "https://uiarc.dev/r/pro/image-reveal.json",
+  "install": "npx shadcn@latest add @uiarc-pro/image-reveal"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "reasoning-block",
+  "kind": "component",
+  "name": "Reasoning block",
+  "description": "The collapsible thinking block of an AI reply. While the model thinks, a shimmering label counts the seconds and the latest reasoning streams underneath. When it finishes, it folds to \"Thought for 7s\" and opens to show the full reasoning as calm steps with headings.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "reasoning",
+    "thinking",
+    "thought for",
+    "extended thinking",
+    "chain of thought",
+    "reasoning summary",
+    "collapsible",
+    "ai reply",
+    "claude",
+    "streaming",
+    "llm"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/reasoning-block",
+  "markdown": "https://uiarc.dev/components/reasoning-block/markdown",
+  "registry": "https://uiarc.dev/r/pro/reasoning-block.json",
+  "install": "npx shadcn@latest add @uiarc-pro/reasoning-block"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "gantt-timeline",
+  "kind": "block",
+  "name": "Gantt timeline",
+  "description": "A roadmap app screen where you drag gantt bars to reschedule, follow dependency arrows past a today line, zoom by day, week or month, and group by phase, team or owner. Selecting a task opens a details panel for owner, dates and progress, and the same plan also shows as a sortable list and an updates feed.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react gantt chart",
+    "roadmap screen",
+    "gantt timeline",
+    "project timeline",
+    "drag to reschedule",
+    "task dependencies",
+    "group by team",
+    "project planning app"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/gantt-timeline",
+  "markdown": "https://uiarc.dev/components/screens/gantt-timeline/markdown",
+  "registry": "https://uiarc.dev/r/pro/gantt-timeline.json",
+  "install": "npx shadcn@latest add @uiarc-pro/gantt-timeline"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "support-conversation",
+  "kind": "block",
+  "name": "Support conversation",
+  "description": "A helpdesk conversation screen with inbox views, a live chat thread with notes and shared screenshots, and a composer for replies, notes, saved replies, articles and dropped files. The customer panel shows their profile, connected apps, linked issue, past conversations and an activity timeline.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "button",
+    "avatar",
+    "motion"
+  ],
+  "keywords": [
+    "react support chat",
+    "chat thread ui",
+    "customer support conversation",
+    "help desk chat",
+    "chat with typing indicator",
+    "ticket conversation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/support-conversation",
+  "markdown": "https://uiarc.dev/components/screens/support-conversation/markdown",
+  "registry": "https://uiarc.dev/r/pro/support-conversation.json",
+  "install": "npx shadcn@latest add @uiarc-pro/support-conversation"
+}

@@ -1,0 +1,280 @@
+{
+  "id": "tree-table",
+  "kind": "component",
+  "name": "Tree table",
+  "description": "A table with nested rows, tri-state selection, hierarchy-preserving sort, and lazy-loaded children.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react tree table",
+    "treegrid",
+    "nested table rows",
+    "expandable table",
+    "hierarchical data table",
+    "tri-state checkbox tree",
+    "lazy load tree rows",
+    "file tree table"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tree-table",
+  "markdown": "https://uiarc.dev/components/tree-table/markdown",
+  "registry": "https://uiarc.dev/r/tree-table.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/tree-table.json",
+  "installNote": null,
+  "whenToUse": [
+    "File or folder listings with size, owner, and modified columns.",
+    "Budgets, org charts, or accounts where totals roll up through nested rows.",
+    "Large trees whose deeper levels should load from the server on demand."
+  ],
+  "whenNotToUse": [
+    "Use tree-view for navigation trees without columns.",
+    "Use data-grid or sortable-data-table for flat records.",
+    "Use accordion when each item opens into free form content rather than child rows."
+  ],
+  "responsive": [
+    "A ResizeObserver on the root hides any column whose hideBelow is wider than the table.",
+    "Column widths are grid tracks, so minmax tracks shrink and the tree column truncates instead of overflowing.",
+    "Hover styles apply only on hover-capable fine pointers; touch taps toggle and activate rows directly."
+  ],
+  "performance": [
+    "Every visible row renders and animates; it is not virtualized, so keep expanded trees to a few hundred rows.",
+    "Selection normalization walks the whole known tree on each change; very large preloaded trees should load lazily."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TreeTable",
+        "description": "A table whose rows nest, with spring expand and collapse, indent guides, tri-state selection, hierarchy safe sorting, and lazy children.",
+        "props": [
+          {
+            "name": "rows",
+            "type": "TreeTableRow<T>[]",
+            "required": true,
+            "description": "Top level rows: { id, data, children?, hasChildren? }."
+          },
+          {
+            "name": "columns",
+            "type": "TreeTableColumn<T>[]",
+            "required": true,
+            "description": "Columns: { id, header, cell(data, context), sortValue?, width?, align?, hideBelow? }. The first shown column holds the tree."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the table."
+          },
+          {
+            "name": "expanded",
+            "type": "string[]",
+            "description": "Controlled ids of expanded rows."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Rows expanded at first when uncontrolled."
+          },
+          {
+            "name": "onExpandedChange",
+            "type": "(ids: string[]) => void",
+            "description": "Called when rows expand or collapse."
+          },
+          {
+            "name": "selectable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Adds a checkbox column. Checking a parent checks everything under it."
+          },
+          {
+            "name": "selected",
+            "type": "string[]",
+            "description": "Controlled ids of selected rows."
+          },
+          {
+            "name": "defaultSelected",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Rows selected at first when uncontrolled."
+          },
+          {
+            "name": "onSelectedChange",
+            "type": "(ids: string[]) => void",
+            "description": "Called with the new selection. Parents are added or removed to match their children."
+          },
+          {
+            "name": "sort",
+            "type": "TreeTableSort | null",
+            "description": "Controlled sort: { columnId, direction: \"ascending\" | \"descending\" }."
+          },
+          {
+            "name": "defaultSort",
+            "type": "TreeTableSort | null",
+            "default": "null",
+            "description": "Starting sort when uncontrolled."
+          },
+          {
+            "name": "onSortChange",
+            "type": "(sort: TreeTableSort | null) => void",
+            "description": "Called as a header cycles ascending, descending, and off."
+          },
+          {
+            "name": "loadChildren",
+            "type": "(row: TreeTableRow<T>) => Promise<TreeTableRow<T>[]>",
+            "description": "Loads children of a row with hasChildren on first expand. A rejection shows a retry row."
+          },
+          {
+            "name": "rowLabel",
+            "type": "(data: T) => string",
+            "description": "Names a row for its checkbox, such as the file or team name."
+          },
+          {
+            "name": "onRowActivate",
+            "type": "(row: TreeTableRow<T>) => void",
+            "description": "Called when a row without children is clicked or gets Enter. Parent rows toggle instead."
+          },
+          {
+            "name": "maxHeight",
+            "type": "number | string",
+            "description": "Caps the height; the header stays pinned while the body scrolls."
+          },
+          {
+            "name": "emptyState",
+            "type": "ReactNode",
+            "default": "\"Nothing to show\"",
+            "description": "Shown when there are no rows."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "description": "The root element."
+          }
+        ]
+      },
+      {
+        "name": "collectExpandableIds",
+        "description": "Returns the ids of every row whose children are known, for an external expand all.",
+        "props": [
+          {
+            "name": "rows",
+            "type": "TreeTableRow<T>[]",
+            "required": true,
+            "description": "The tree to walk."
+          },
+          {
+            "name": "loaded",
+            "type": "Record<string, TreeTableRow<T>[]>",
+            "description": "Children loaded so far, keyed by parent id."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TreeTable } from \"@/components/arc/tree-table/tree-table\";\nimport type { TreeTableColumn, TreeTableRow } from \"@/components/arc/tree-table/tree-table\";\n\ntype Item = { name: string; size: number; owner: string };\n\nconst columns: TreeTableColumn<Item>[] = [\n  { id: \"name\", header: \"Name\", cell: item => item.name, sortValue: item => item.name, width: \"minmax(0, 2fr)\" },\n  { id: \"size\", header: \"Size\", cell: item => `${item.size} MB`, sortValue: item => item.size, align: \"end\", width: \"96px\" },\n  { id: \"owner\", header: \"Owner\", cell: item => item.owner, hideBelow: 520 },\n];\n\nexport function Files({ rows }: { rows: TreeTableRow<Item>[] }) {\n  return (\n    <TreeTable\n      label=\"Files\"\n      rows={rows}\n      columns={columns}\n      selectable\n      rowLabel={item => item.name}\n      defaultExpanded={[\"design\"]}\n      loadChildren={row => fetchChildren(row.id)}\n      maxHeight={480}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react",
+      "@radix-ui/react-checkbox"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves between visible rows."
+      },
+      {
+        "keys": "ArrowRight",
+        "description": "Expands a row, or moves to its first child when already open."
+      },
+      {
+        "keys": "ArrowLeft",
+        "description": "Collapses a row, or moves to its parent."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves to the first or last visible row."
+      },
+      {
+        "keys": "PageDown / PageUp",
+        "description": "Moves ten rows."
+      },
+      {
+        "keys": "*",
+        "description": "Expands every sibling of the focused row."
+      },
+      {
+        "keys": "Space",
+        "description": "Toggles selection when selectable."
+      },
+      {
+        "keys": "Enter",
+        "description": "Toggles a parent, retries a failed load, or activates a leaf row."
+      },
+      {
+        "keys": "Cmd/Ctrl+A",
+        "description": "Selects or clears all rows when selectable."
+      }
+    ],
+    "accessibility": [
+      "Follows the treegrid pattern: rows carry aria-level, aria-posinset, aria-setsize, and aria-expanded, with a single roving tabindex.",
+      "Sortable headers expose aria-sort; checkboxes are named from rowLabel and show the indeterminate state for partly selected parents.",
+      "Loading, load errors, sorting, and expand all are announced through a polite live region.",
+      "If the focused row disappears (its parent collapsed), focus moves to the nearest visible ancestor."
+    ],
+    "motion": [
+      "Rows open and close on a height spring with a short stagger per sibling; sorting moves rows with a position layout animation.",
+      "The chevron rotates on a snappy spring and the indent guide of the hovered or focused branch lights up.",
+      "Reduced motion removes the height spring, stagger, and rotation; rows appear with an instant fade."
+    ],
+    "aiNotes": [
+      "Use when hierarchical rows also need columns: file sizes, budgets by team, nested tasks. For a plain nested list with no columns use tree-view.",
+      "Give every row a stable id. For lazy data, set hasChildren and leave children undefined, then pass loadChildren.",
+      "Sort by giving columns a sortValue; siblings sort within their parent so the tree never breaks.",
+      "Use hideBelow on secondary columns so narrow containers keep the tree column readable."
+    ],
+    "related": [
+      "tree-view",
+      "data-grid",
+      "sortable-data-table",
+      "checkbox"
+    ],
+    "whenToUse": [
+      "File or folder listings with size, owner, and modified columns.",
+      "Budgets, org charts, or accounts where totals roll up through nested rows.",
+      "Large trees whose deeper levels should load from the server on demand."
+    ],
+    "whenNotToUse": [
+      "Use tree-view for navigation trees without columns.",
+      "Use data-grid or sortable-data-table for flat records.",
+      "Use accordion when each item opens into free form content rather than child rows."
+    ],
+    "responsive": [
+      "A ResizeObserver on the root hides any column whose hideBelow is wider than the table.",
+      "Column widths are grid tracks, so minmax tracks shrink and the tree column truncates instead of overflowing.",
+      "Hover styles apply only on hover-capable fine pointers; touch taps toggle and activate rows directly."
+    ],
+    "performance": [
+      "Every visible row renders and animates; it is not virtualized, so keep expanded trees to a few hundred rows.",
+      "Selection normalization walks the whole known tree on each change; very large preloaded trees should load lazily."
+    ],
+    "keywords": [
+      "react tree table",
+      "treegrid",
+      "nested table rows",
+      "expandable table",
+      "hierarchical data table",
+      "tri-state checkbox tree",
+      "lazy load tree rows",
+      "file tree table"
+    ]
+  }
+}

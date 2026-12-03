@@ -1,0 +1,34 @@
+{
+  "id": "speculative-decoding",
+  "kind": "component",
+  "name": "Speculative decoding",
+  "description": "An illustration of speculative decoding: a fast draft model guesses a few tokens, the target model checks them in one pass, and accepted guesses join the answer.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "speculative decoding",
+    "draft model",
+    "target model",
+    "assisted generation",
+    "inference speed",
+    "llm latency",
+    "token acceptance",
+    "tokens per pass",
+    "verify",
+    "ai illustration",
+    "explainer",
+    "decoding"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/speculative-decoding",
+  "markdown": "https://uiarc.dev/components/speculative-decoding/markdown",
+  "registry": "https://uiarc.dev/r/pro/speculative-decoding.json",
+  "install": "npx shadcn@latest add @uiarc-pro/speculative-decoding"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "roles-permissions",
+  "kind": "block",
+  "name": "Roles and permissions",
+  "description": "A permissions matrix with group toggles that ripple, role duplication and a review bar.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "animated counter",
+    "text morph",
+    "avatar group"
+  ],
+  "keywords": [
+    "react permissions matrix",
+    "roles and permissions ui",
+    "rbac settings",
+    "access control table",
+    "role editor",
+    "permission toggles"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/roles-permissions",
+  "markdown": "https://uiarc.dev/components/blocks/roles-permissions/markdown",
+  "registry": "https://uiarc.dev/r/pro/roles-permissions.json",
+  "install": "npx shadcn@latest add @uiarc-pro/roles-permissions"
+}

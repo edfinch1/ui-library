@@ -1,0 +1,28 @@
+{
+  "id": "stats-band",
+  "kind": "block",
+  "name": "Stats band",
+  "description": "Headline numbers that count up in view, each with a tiny visual that proves it and a context line on hover, plain or in a hairline grid.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control"
+  ],
+  "keywords": [
+    "stats",
+    "statistics",
+    "numbers",
+    "count up",
+    "counter",
+    "metrics band",
+    "social proof",
+    "kpi"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/stats-band",
+  "markdown": "https://uiarc.dev/components/blocks/stats-band/markdown",
+  "registry": "https://uiarc.dev/r/stats-band.json"
+}

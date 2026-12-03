@@ -1,0 +1,26 @@
+{
+  "id": "usage-meter",
+  "kind": "component",
+  "name": "Usage meter",
+  "description": "Show what fills an allowance and how close it is to the limit.",
+  "category": "Feedback",
+  "tags": [
+    "meter",
+    "usage",
+    "storage"
+  ],
+  "keywords": [
+    "react usage meter",
+    "storage usage bar",
+    "quota meter",
+    "plan limit indicator",
+    "segmented progress bar",
+    "billing usage"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/usage-meter",
+  "markdown": "https://uiarc.dev/components/usage-meter/markdown",
+  "registry": "https://uiarc.dev/r/usage-meter.json"
+}

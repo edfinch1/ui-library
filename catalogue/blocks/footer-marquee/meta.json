@@ -1,0 +1,30 @@
+{
+  "id": "footer-marquee",
+  "kind": "block",
+  "name": "Footer marquee",
+  "description": "A footer with a giant wordmark marquee that speeds up and leans with scroll, scrubs and throws under a drag, and slows to a crawl on hover.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "footer",
+    "marquee",
+    "ticker",
+    "wordmark",
+    "scroll velocity",
+    "drag",
+    "fling",
+    "infinite scroll text",
+    "marketing",
+    "landing page"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/footer-marquee",
+  "markdown": "https://uiarc.dev/components/blocks/footer-marquee/markdown",
+  "registry": "https://uiarc.dev/r/pro/footer-marquee.json",
+  "install": "npx shadcn@latest add @uiarc-pro/footer-marquee"
+}

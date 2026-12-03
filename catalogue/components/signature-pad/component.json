@@ -1,0 +1,214 @@
+{
+  "id": "signature-pad",
+  "kind": "component",
+  "name": "Signature pad",
+  "description": "Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react signature pad",
+    "signature capture",
+    "draw signature",
+    "e-signature field",
+    "pressure sensitive ink",
+    "signature to png",
+    "sign here component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/signature-pad",
+  "markdown": "https://uiarc.dev/components/signature-pad/markdown",
+  "registry": "https://uiarc.dev/r/signature-pad.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/signature-pad.json",
+  "installNote": null,
+  "whenToUse": [
+    "Contracts, delivery confirmations, and consent forms that need a drawn signature.",
+    "Initials or quick sketches where pen pressure and natural stroke width matter.",
+    "Flows that need a clean, cropped PNG or SVG of the signature."
+  ],
+  "whenNotToUse": [
+    "Use input for a typed name when a legal drawn signature is not required.",
+    "Use file-upload when the user already has a scanned signature image.",
+    "Use hold-to-confirm for a simple deliberate confirmation without a signature artifact."
+  ],
+  "responsive": [
+    "The pad keeps a 600 / 260 aspect ratio at every width, and strokes scale with it.",
+    "touch-action: none on the pad keeps finger strokes from scrolling the page; coalesced pointer events capture fast strokes on touch and pen.",
+    "The toolbar wraps on narrow widths; hover styles apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "The live stroke writes its SVG path directly to the DOM on each pointer move, without a React render.",
+    "History keeps the last 60 states; replay runs a rAF loop that re-renders the visible strokes each frame, so very long signatures cost more to replay.",
+    "PNG export draws to an offscreen canvas at 3x by default."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SignaturePad",
+        "description": "A signature field with pressure-sensitive ink, undo and redo, a wipe to clear, replay, and PNG or SVG export.",
+        "props": [
+          {
+            "name": "signer",
+            "type": "string",
+            "description": "Printed under the baseline, such as the signer's name."
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "default": "\"Sign here\"",
+            "description": "Resting hint on the baseline before the first stroke."
+          },
+          {
+            "name": "defaultColor",
+            "type": "\"black\" | \"blue\" | \"violet\"",
+            "default": "\"black\"",
+            "description": "Starting ink color."
+          },
+          {
+            "name": "defaultWidth",
+            "type": "\"fine\" | \"medium\" | \"bold\"",
+            "default": "\"medium\"",
+            "description": "Starting nib width."
+          },
+          {
+            "name": "onChange",
+            "type": "(strokes: InkStroke[]) => void",
+            "description": "Receives the strokes after every change, including undo, redo, and clear."
+          },
+          {
+            "name": "fileName",
+            "type": "string",
+            "default": "\"signature\"",
+            "description": "File name for exports, without extension."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Signature pad\"",
+            "description": "Accessible name of the drawing surface."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      },
+      {
+        "name": "signatureToSvg",
+        "description": "Returns a standalone SVG string of the strokes, cropped to the ink with print ink colors. Empty string for no strokes.",
+        "props": [
+          {
+            "name": "strokes",
+            "type": "InkStroke[]",
+            "required": true,
+            "description": "Strokes as received from onChange."
+          }
+        ]
+      },
+      {
+        "name": "signatureToPng",
+        "description": "Resolves to a transparent PNG Blob cropped to the ink. Rejects when there are no strokes.",
+        "props": [
+          {
+            "name": "strokes",
+            "type": "InkStroke[]",
+            "required": true,
+            "description": "Strokes as received from onChange."
+          },
+          {
+            "name": "scale",
+            "type": "number",
+            "default": "3",
+            "description": "Multiple of the 600 by 260 pad resolution."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { SignaturePad, signatureToSvg } from \"@/components/arc/signature-pad/signature-pad\";\nimport type { InkStroke } from \"@/components/arc/signature-pad/signature-pad\";\n\nexport function SignContract() {\n  const [strokes, setStrokes] = useState<InkStroke[]>([]);\n\n  return (\n    <form onSubmit={event => { event.preventDefault(); submit(signatureToSvg(strokes)); }}>\n      <SignaturePad signer=\"Ada Lovelace\" fileName=\"ada-signature\" onChange={setStrokes} />\n      <button type=\"submit\" disabled={!strokes.length}>Sign</button>\n    </form>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Mod + Z",
+        "description": "Undoes the last change while the pad is focused."
+      },
+      {
+        "keys": "Shift + Mod + Z / Mod + Y",
+        "description": "Redoes."
+      },
+      {
+        "keys": "Delete / Backspace",
+        "description": "Clears the signature with the wipe; undo brings it back."
+      },
+      {
+        "keys": "Escape",
+        "description": "Stops a replay in progress."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Move between ink colors or nib widths inside each radio group."
+      }
+    ],
+    "accessibility": [
+      "The pad is focusable with role=\"img\", aria-roledescription=\"signature pad\", and a label that states the stroke count.",
+      "Keyboard shortcuts are described through aria-describedby on a visually hidden paragraph.",
+      "Ink color and width are radio groups with roving tabindex; toolbar icon buttons carry aria-label and title.",
+      "A polite status region announces strokes added, undo, redo, clear, replay, and export results."
+    ],
+    "motion": [
+      "Clear sweeps a squeegee edge across the pad while a clip-path wipe removes the ink over 0.56s.",
+      "Replay redraws each stroke in its original rhythm with a nib dot, capping gaps between strokes and fitting the whole replay into about 3.2s.",
+      "The hint fades up from a soft blur; the selected color and width highlight glides with a shared layout spring.",
+      "Reduced motion skips the wipe and blur and uses short opacity fades."
+    ],
+    "aiNotes": [
+      "Use for capturing a handwritten signature or initials. Store the InkStroke[] from onChange, or convert it with signatureToSvg or signatureToPng on submit.",
+      "Strokes are stored in a 600 by 260 coordinate space (PAD_WIDTH, PAD_HEIGHT), so they scale with the pad and can be replayed later.",
+      "getStrokeOutline, outlineToPath, and strokePath are also exported if you need the raw outline math.",
+      "The pad is uncontrolled; to reset it, remount it with a new key."
+    ],
+    "related": [
+      "file-upload",
+      "multi-step-form",
+      "hold-to-confirm",
+      "input"
+    ],
+    "whenToUse": [
+      "Contracts, delivery confirmations, and consent forms that need a drawn signature.",
+      "Initials or quick sketches where pen pressure and natural stroke width matter.",
+      "Flows that need a clean, cropped PNG or SVG of the signature."
+    ],
+    "whenNotToUse": [
+      "Use input for a typed name when a legal drawn signature is not required.",
+      "Use file-upload when the user already has a scanned signature image.",
+      "Use hold-to-confirm for a simple deliberate confirmation without a signature artifact."
+    ],
+    "responsive": [
+      "The pad keeps a 600 / 260 aspect ratio at every width, and strokes scale with it.",
+      "touch-action: none on the pad keeps finger strokes from scrolling the page; coalesced pointer events capture fast strokes on touch and pen.",
+      "The toolbar wraps on narrow widths; hover styles apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "The live stroke writes its SVG path directly to the DOM on each pointer move, without a React render.",
+      "History keeps the last 60 states; replay runs a rAF loop that re-renders the visible strokes each frame, so very long signatures cost more to replay.",
+      "PNG export draws to an offscreen canvas at 3x by default."
+    ],
+    "keywords": [
+      "react signature pad",
+      "signature capture",
+      "draw signature",
+      "e-signature field",
+      "pressure sensitive ink",
+      "signature to png",
+      "sign here component"
+    ]
+  }
+}

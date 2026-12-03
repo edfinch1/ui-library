@@ -1,0 +1,29 @@
+{
+  "id": "lightbox-gallery",
+  "kind": "component",
+  "name": "Lightbox gallery",
+  "description": "A masonry grid where photos zoom from their slot into a viewer you can swipe, pinch, and drag away.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "gallery",
+    "lightbox",
+    "images"
+  ],
+  "keywords": [
+    "react lightbox",
+    "image gallery",
+    "masonry gallery",
+    "photo lightbox",
+    "fullscreen image viewer",
+    "zoomable gallery",
+    "next image gallery"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/lightbox-gallery",
+  "markdown": "https://uiarc.dev/components/lightbox-gallery/markdown",
+  "registry": "https://uiarc.dev/r/pro/lightbox-gallery.json",
+  "install": "npx shadcn@latest add @uiarc-pro/lightbox-gallery"
+}

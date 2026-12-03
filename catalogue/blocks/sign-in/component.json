@@ -1,0 +1,125 @@
+{
+  "id": "sign-in",
+  "kind": "block",
+  "name": "Sign in",
+  "description": "A sign in card that morphs from email to a six digit code to your account.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "otp input",
+    "button",
+    "avatar"
+  ],
+  "keywords": [
+    "react sign in",
+    "passwordless login",
+    "email code login",
+    "magic code sign in",
+    "passkey login",
+    "sso buttons",
+    "otp login"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/sign-in",
+  "markdown": "https://uiarc.dev/components/blocks/sign-in/markdown",
+  "registry": "https://uiarc.dev/r/sign-in.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/sign-in.json",
+  "installNote": null,
+  "whenToUse": [
+    "The entry screen of an app with email code sign in.",
+    "Sign in cards that also offer passkeys and single sign-on.",
+    "Passwordless flows that should confirm the account before continuing."
+  ],
+  "whenNotToUse": [
+    "Use login-centered, login-split, or login-immersive for password based layouts.",
+    "Use signup-form to create an account.",
+    "Use otp-input on its own when the code step lives in your own form."
+  ],
+  "responsive": [
+    "The card is a container; below 380px its padding and heading shrink, and the provider buttons tighten.",
+    "Below a 480px viewport the card corners soften to the panel radius."
+  ],
+  "performance": [
+    "A ResizeObserver drives the height morph between steps.",
+    "The signed in avatar reuses the same image through a layoutId, so the morph does not wait on a second image."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SignIn",
+        "description": "A sign in card that moves from email to a six digit code to a signed in account, with passkey and single sign-on buttons. Sending and checking codes is simulated.",
+        "props": [
+          {
+            "name": "demoCode",
+            "type": "string",
+            "default": "\"123456\"",
+            "description": "The code the simulated email contains."
+          },
+          {
+            "name": "onSignIn",
+            "type": "(account: SignInAccount, method: SignInMethod) => void",
+            "description": "Called once sign in succeeds. SignInAccount is { name, email, photo? }; SignInMethod is \"Email code\", \"Passkey\", \"Google\", \"Apple\", or \"GitHub\"."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SignIn } from \"@/components/arc/blocks/sign-in/sign-in\";\nimport { useRouter } from \"next/navigation\";\n\nexport function SignInPage() {\n  const router = useRouter();\n\n  return <SignIn onSignIn={() => router.push(\"/dashboard\")} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "accessibility": [
+      "Single sign-on providers are a labelled group of buttons with visible names.",
+      "Step changes and errors are announced through a visually hidden role=\"status\" region.",
+      "Provider marks are aria-hidden SVGs next to text labels."
+    ],
+    "motion": [
+      "The card morphs its height between the email, code, and done steps, sliding content in the direction of travel.",
+      "Reduced motion swaps the slide for a plain fade."
+    ],
+    "aiNotes": [
+      "Use as the entry screen of an app.",
+      "Send and verify codes through your auth provider instead of demoCode, connect the passkey button to WebAuthn, and the provider buttons to OAuth.",
+      "Composes Arc input, otp-input, button, and avatar; exports SignInAccount and SignInMethod types."
+    ],
+    "related": [
+      "otp-input",
+      "login-centered",
+      "login-split",
+      "signup-form",
+      "password-field"
+    ],
+    "whenToUse": [
+      "The entry screen of an app with email code sign in.",
+      "Sign in cards that also offer passkeys and single sign-on.",
+      "Passwordless flows that should confirm the account before continuing."
+    ],
+    "whenNotToUse": [
+      "Use login-centered, login-split, or login-immersive for password based layouts.",
+      "Use signup-form to create an account.",
+      "Use otp-input on its own when the code step lives in your own form."
+    ],
+    "responsive": [
+      "The card is a container; below 380px its padding and heading shrink, and the provider buttons tighten.",
+      "Below a 480px viewport the card corners soften to the panel radius."
+    ],
+    "performance": [
+      "A ResizeObserver drives the height morph between steps.",
+      "The signed in avatar reuses the same image through a layoutId, so the morph does not wait on a second image."
+    ],
+    "keywords": [
+      "react sign in",
+      "passwordless login",
+      "email code login",
+      "magic code sign in",
+      "passkey login",
+      "sso buttons",
+      "otp login"
+    ]
+  }
+}

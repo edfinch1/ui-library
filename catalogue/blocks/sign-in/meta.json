@@ -1,0 +1,30 @@
+{
+  "id": "sign-in",
+  "kind": "block",
+  "name": "Sign in",
+  "description": "A sign in card that morphs from email to a six digit code to your account.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "otp input",
+    "button",
+    "avatar"
+  ],
+  "keywords": [
+    "react sign in",
+    "passwordless login",
+    "email code login",
+    "magic code sign in",
+    "passkey login",
+    "sso buttons",
+    "otp login"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/sign-in",
+  "markdown": "https://uiarc.dev/components/blocks/sign-in/markdown",
+  "registry": "https://uiarc.dev/r/sign-in.json"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "brush-chart",
+  "kind": "component",
+  "name": "Brush chart",
+  "description": "A dense time series with an overview strip: drag a window to zoom, resize it by its handles, and read events in place.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "brush chart",
+    "zoomable time series",
+    "chart with overview",
+    "range selector chart",
+    "focus and context chart",
+    "stock chart brush",
+    "d3 brush react",
+    "annotated line chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/brush-chart",
+  "markdown": "https://uiarc.dev/components/brush-chart/markdown",
+  "registry": "https://uiarc.dev/r/brush-chart.json"
+}

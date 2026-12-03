@@ -1,0 +1,220 @@
+{
+  "id": "radar-chart",
+  "kind": "component",
+  "name": "Radar chart",
+  "description": "Two or three profiles on one web: shapes morph when you swap a profile, and a sweep across the axes compares values in place.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "radar chart",
+    "spider chart",
+    "web chart",
+    "react radar chart",
+    "comparison chart",
+    "animated radar chart",
+    "profile comparison",
+    "polar chart"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/radar-chart",
+  "markdown": "https://uiarc.dev/components/radar-chart/markdown",
+  "registry": "https://uiarc.dev/r/pro/radar-chart.json",
+  "install": "npx shadcn@latest add @uiarc-pro/radar-chart",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/radar-chart/radar-chart.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from \"react\";\nimport { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./radar-chart.module.css\";\n\nexport interface RadarAxis {\n  /** Stable identity, such as \"talent\". */\n  key: string;\n  /** Name around the chart, in the tooltip, and in the data table. */\n  label: string;\n  /** Top of this axis. Defaults to the chart's max. */\n  max?: number;\n}\n\nexport interface RadarSeries {\n  /** Stable identity. */\n  key: string;\n  /** Name in the legend, the tooltip, and the table. */\n  label: string;\n  /** One value per axis key. Missing values count as zero. */\n  values: Record<string, number | undefined>;\n}\n\n/** Use a radar chart to compare the shape of two or three profiles across the same five to eight measures. */\nexport interface RadarChartProps {\n  axes: RadarAxis[];\n  /**\n   * Up to three profiles. Shapes are drawn by position: the first takes the first series (derived from the accent), and replacing the series at a position\n   * morphs that shape into the new one instead of swapping it.\n   */\n  series: RadarSeries[];\n  /** What is compared, such as \"Office locations\". Names the chart for assistive technology. */\n  label: string;\n  /** Default top of every axis. */\n  max?: number;\n  /** Concentric guides. */\n  rings?: number;\n  /** Largest diameter of the web in pixels. It shrinks to fit narrow containers. */\n  size?: number;\n  formatValue?: (value: number, axis: RadarAxis) => string;\n  /** Controlled axis in focus. */\n  activeAxis?: string | null;\n  onActiveAxisChange?: (key: string | null) => void;\n  /** Profile names with a line key below the chart. */\n  legend?: boolean;\n  emptyLabel?: string;\n  ref?: Ref<HTMLElement>;\n  className?: string;\n}\n\nconst physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .0005) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: \"spring\" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };\n// motion: the chart shape morphs between datasets and draws in on a longer chart timing.\nconst morph = physical({ visualDuration: .6, bounce: motionTokens.spring.morph.bounce });\nconst follow = { stiffness: motionTokens.spring.responsive.stiffness, damping: motionTokens.spring.responsive.damping, restDelta: .01 };\nconst SLOTS = 3;\nconst LABEL_ROOM = 64;\nconst clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));\nconst grouped = new Intl.NumberFormat(\"en-US\", { maximumFractionDigits: 1 });\n\nconst subscribeNothing = () => () => {};\nfunction useReducedMotionSafe() {\n  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\nexport function RadarChart({ axes, series, label, max = 100, rings = 4, size = 320, formatValue, activeAxis, onActiveAxisChange, legend = true, emptyLabel = \"No data\", ref, className }: RadarChartProps) {\n  const reduced = useReducedMotionSafe();\n  const figure = useRef<HTMLElement>(null);\n  const stage = useRef<HTMLDivElement>(null);\n  const tip = useRef<HTMLDivElement>(null);\n  const shapes = useRef<(SVGPathElement | null)[]>([]);\n  useImperativeHandle(ref, () => figure.current as HTMLElement);\n  const inView = useInView(figure, { once: true, amount: .35 });\n  const n = axes.length;\n  const shown = series.slice(0, SLOTS);\n  const empty = n < 3 || shown.length === 0;\n\n  const [width, setWidth] = useState(0);\n  useLayoutEffect(() => {\n    const node = stage.current;\n    if (!node) return;\n    const read = () => setWidth(node.clientWidth);\n    read();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(read);\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, []);\n  const room = width < 360 ? 46 : LABEL_ROOM;\n  const radius = Math.max(40, Math.min(size, width - room * 2) / 2);\n  const box = radius * 2 + room * 2;\n  const cx = box / 2, cy = box / 2;\n  const angle = (i: number) => (i / Math.max(1, n)) * Math.PI * 2;\n  const pointAt = useCallback((i: number, share: number) => ({ x: cx + Math.sin(angle(i)) * radius * share, y: cy - Math.cos(angle(i)) * radius * share }), [cx, cy, radius, n]); // eslint-disable-line react-hooks/exhaustive-deps\n\n  // Each position keeps a live shape (shares 0..1 per axis) that blends toward its target.\n  const targets = Array.from({ length: SLOTS }, (_, slot) => shown[slot] ? axes.map(axis => clamp((shown[slot].values[axis.key] ?? 0) / (axis.max ?? max), 0, 1)) : axes.map(() => 0));\n  const signature = `${axes.map(axis => `${axis.key}:${axis.max ?? max}`).join(\",\")}|${targets.map(list => list.join(\",\")).join(\";\")}`;\n  const live = useRef<number[][]>(Array.from({ length: SLOTS }, () => axes.map(() => 0)));\n  const grow = useMotionValue(0);\n\n  const paint = useCallback(() => {\n    const g = grow.get();\n    live.current.forEach((shares, slot) => {\n      const node = shapes.current[slot];\n      if (!node) return;\n      if (!n || shares.every(value => value === 0)) { node.setAttribute(\"d\", \"\"); return; }\n      const d = shares.map((share, i) => { const p = pointAt(i, share * g); return `${i ? \"L\" : \"M\"}${p.x.toFixed(2)},${p.y.toFixed(2)}`; }).join(\"\") + \"Z\";\n      node.setAttribute(\"d\", d);\n    });\n  }, [grow, n, pointAt]);\n\n  // Running animations draw through this ref, so a resize mid-morph never paints the old geometry.\n  const paintRef = useRef(paint);\n  useLayoutEffect(() => { paintRef.current = paint; paint(); }, [paint, width]);\n\n  useEffect(() => {\n    const next = targets;\n    const from = live.current.map((shares, slot) => shares.length === n ? shares.slice() : next[slot].map(() => 0));\n    if (reduced) { live.current = next; paintRef.current(); return; }\n    const controls = animate(0, 1, { ...morph, onUpdate: t => { live.current = from.map((shares, slot) => shares.map((value, i) => value + (next[slot][i] - value) * t)); paintRef.current(); } });\n    return () => controls.stop();\n  }, [signature, reduced]); // eslint-disable-line react-hooks/exhaustive-deps\n\n  // The web unfolds from the centre the first time it is seen.\n  useEffect(() => {\n    if (empty) return;\n    if (reduced) { grow.jump(1); paintRef.current(); return; }\n    if (!inView || grow.get() >= 1) return;\n    const controls = animate(grow, 1, { ...physical({ visualDuration: .9, bounce: 0 }), onUpdate: () => paintRef.current() });\n    return () => controls.stop();\n  }, [empty, grow, inView, reduced]);\n\n  const [ownAxis, setOwnAxis] = useState<string | null>(null);\n  const wanted = activeAxis !== undefined ? activeAxis : ownAxis;\n  const index = wanted ? axes.findIndex(axis => axis.key === wanted) : -1;\n  const current = index >= 0 ? index : null;\n  // The tooltip keeps the last reading while it fades out instead of collapsing to an empty box.\n  const [held, setHeld] = useState(current);\n  if (current !== null && current !== held) setHeld(current);\n  const setAxis = (next: number | null) => {\n    const key = next === null ? null : axes[next]?.key ?? null;\n    if (activeAxis === undefined) setOwnAxis(key);\n    if (key !== wanted) onActiveAxisChange?.(key);\n  };\n  const [focusSlot, setFocusSlot] = useState<number | null>(null);\n\n  // Vertex markers glide along the web to the axis in focus, one per profile.\n  const markerX = [useMotionValue(0), useMotionValue(0), useMotionValue(0)];\n  const markerY = [useMotionValue(0), useMotionValue(0), useMotionValue(0)];\n  const springX = [useSpring(markerX[0], follow), useSpring(markerX[1], follow), useSpring(markerX[2], follow)];\n  const springY = [useSpring(markerY[0], follow), useSpring(markerY[1], follow), useSpring(markerY[2], follow)];\n  const tipX = useMotionValue(0), tipY = useMotionValue(0);\n  const tipSpringX = useSpring(tipX, follow), tipSpringY = useSpring(tipY, follow);\n  const wasShown = useRef(false);\n  useLayoutEffect(() => {\n    if (current === null) { wasShown.current = false; return; }\n    const instant = !wasShown.current || reduced;\n    targets.forEach((shares, slot) => {\n      const p = pointAt(current, shares[current] ?? 0);\n      markerX[slot].set(p.x); markerY[slot].set(p.y);\n      if (instant) { springX[slot].jump(p.x); springY[slot].jump(p.y); }\n    });\n    const bubble = tip.current, host = stage.current;\n    if (bubble && host) {\n      const tw = bubble.offsetWidth, th = bubble.offsetHeight, hostWidth = host.clientWidth, hostHeight = host.clientHeight;\n      const offsetX = (hostWidth - box) / 2;\n      // Past the axis label: above or below it on the sides, beside it at the top and bottom, so the label and vertices stay visible.\n      const edge = pointAt(current, 1);\n      const sx = Math.sin(angle(current)), sy = -Math.cos(angle(current));\n      let left: number, top: number;\n      if (Math.abs(sx) < .35) { left = offsetX + edge.x + 60; top = edge.y + sy * 12 - th / 2; }\n      else { left = sx > 0 ? offsetX + edge.x + 2 : offsetX + edge.x - tw - 2; top = sy < 0 ? edge.y - th - 20 : edge.y + 22; }\n      left = clamp(left, 0, Math.max(0, hostWidth - tw)); top = clamp(top, 0, Math.max(0, hostHeight - th));\n      tipX.set(left); tipY.set(top);\n      if (instant) { tipSpringX.jump(left); tipSpringY.jump(top); }\n    }\n    wasShown.current = true;\n  });\n\n  const axisFrom = (clientX: number, clientY: number) => {\n    const rect = stage.current?.getBoundingClientRect();\n    if (!rect || empty) return null;\n    const x = clientX - rect.left - (rect.width - box) / 2 - cx, y = clientY - rect.top - cy;\n    if (Math.hypot(x, y) < radius * .12) return current;\n    const turn = (Math.atan2(x, -y) + Math.PI * 2) % (Math.PI * 2);\n    return Math.round(turn / (Math.PI * 2 / n)) % n;\n  };\n  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType === \"mouse\" || event.buttons) setAxis(axisFrom(event.clientX, event.clientY)); };\n  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => { if (event.pointerType !== \"mouse\") event.currentTarget.setPointerCapture?.(event.pointerId); setAxis(axisFrom(event.clientX, event.clientY)); };\n  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {\n    if (empty) return;\n    if (event.key === \"Escape\" && current !== null) { event.preventDefault(); setAxis(null); return; }\n    const from = current ?? -1;\n    const moves: Record<string, number> = { ArrowRight: from + 1, ArrowDown: from + 1, ArrowLeft: from < 0 ? n - 1 : from - 1, ArrowUp: from < 0 ? n - 1 : from - 1, Home: 0, End: n - 1 };\n    if (!(event.key in moves)) return;\n    event.preventDefault();\n    setAxis((moves[event.key] + n) % n);\n  };\n\n  const format = (value: number, axis: RadarAxis) => formatValue ? formatValue(value, axis) : grouped.format(value);\n  const axis = current !== null ? axes[current] : null;\n  const tipAxis = axis ?? (held !== null ? axes[held] ?? null : null);\n  const readings = tipAxis ? shown.map((item, slot) => ({ item, slot, value: item.values[tipAxis.key] ?? 0 })).sort((a, b) => b.value - a.value) : [];\n  const lead = readings[0]?.value ?? 0;\n  const announce = axis ? `${axis.label}. ${readings.map(entry => `${entry.item.label} ${format(entry.value, axis)}`).join(\", \")}` : \"\";\n  const summary = empty ? `${label}. ${emptyLabel}.` : `${label}. ${shown.map(item => `${item.label}: ${axes.map(entry => `${entry.label} ${format(item.values[entry.key] ?? 0, entry)}`).join(\", \")}`).join(\". \")}.`;\n  const offset = width ? (width - box) / 2 : 0;\n\n  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(\" \")} aria-label={label}>\n    <div ref={stage} className={styles.stage} style={{ height: width ? box : undefined }} data-active={current !== null || undefined} data-focus={focusSlot !== null || undefined}\n      role=\"group\" tabIndex={empty ? -1 : 0} aria-roledescription=\"radar chart\" aria-label={`${label}. Use arrow keys to move between measures.`}\n      onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={event => { if (event.pointerType !== \"mouse\") setAxis(null); }} onPointerCancel={() => setAxis(null)} onPointerLeave={event => { if (event.pointerType === \"mouse\") setAxis(null); }}\n      onKeyDown={onKeyDown} onBlur={() => setAxis(null)} onFocus={event => { if (event.currentTarget.matches(\":focus-visible\") && !empty && current === null) setAxis(0); }}>\n      {width > 0 && <>\n        <svg className={styles.svg} width={box} height={box} style={{ left: offset }} aria-hidden=\"true\" focusable=\"false\">\n          <g className={styles.web} data-shown={inView || reduced || undefined}>\n            {Array.from({ length: rings }, (_, r) => { const share = (r + 1) / rings; return <path key={r} className={styles.ring} d={axes.map((_, i) => { const p = pointAt(i, share); return `${i ? \"L\" : \"M\"}${p.x.toFixed(2)},${p.y.toFixed(2)}`; }).join(\"\") + \"Z\"} />; })}\n            {axes.map((item, i) => { const p = pointAt(i, 1); return <line key={item.key} className={styles.spoke} data-on={current === i || undefined} x1={cx} y1={cy} x2={p.x} y2={p.y} />; })}\n          </g>\n          {Array.from({ length: SLOTS }, (_, slot) => <path key={slot} ref={node => { shapes.current[slot] = node; }} className={styles.shape} data-slot={slot} data-dim={(focusSlot !== null && focusSlot !== slot) || undefined} data-on={focusSlot === slot || undefined} />)}\n          {Array.from({ length: SLOTS }, (_, slot) => shown[slot] ? <motion.circle key={slot} className={styles.marker} data-slot={slot} r={4.5} cx={0} cy={0} style={{ x: reduced ? markerX[slot] : springX[slot], y: reduced ? markerY[slot] : springY[slot] }} /> : null)}\n        </svg>\n        {axes.map((item, i) => {\n          const p = pointAt(i, 1), sx = Math.sin(angle(i)), sy = -Math.cos(angle(i));\n          const anchor = Math.abs(sx) < .2 ? \"center\" : sx > 0 ? \"start\" : \"end\";\n          const style: CSSProperties = { left: offset + p.x + sx * 10, top: p.y + sy * 12, translate: `${anchor === \"center\" ? \"-50%\" : anchor === \"end\" ? \"-100%\" : \"0\"} ${Math.abs(sy) > .8 ? (sy < 0 ? \"-100%\" : \"0\") : \"-50%\"}` };\n          return <span key={item.key} className={styles.axisLabel} data-anchor={anchor} data-on={current === i || undefined} style={{ ...style, maxWidth: anchor === \"center\" ? 120 : room + 8 }} aria-hidden=\"true\">{item.label}</span>;\n        })}\n      </>}\n      <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden=\"true\">\n        <p className={styles.tipTitle}>{tipAxis?.label ?? \"\"}</p>\n        {readings.map(entry => <p key={entry.item.key} className={styles.tipRow} data-slot={entry.slot}>\n          <span className={styles.tipKey} />\n          <span className={styles.tipName}>{entry.item.label}</span>\n          <span className={styles.tipValue}>{tipAxis ? format(entry.value, tipAxis) : \"\"}</span>\n          <span className={styles.tipGap}>{tipAxis && entry.value < lead ? `\u2212${format(lead - entry.value, tipAxis)}` : \"\"}</span>\n        </p>)}\n      </motion.div>\n      {empty && <p className={styles.message}>{emptyLabel}</p>}\n    </div>\n    {legend && !empty && <div className={styles.legend} role=\"group\" aria-label={`${label} profiles`} onPointerLeave={() => setFocusSlot(null)}>\n      {shown.map((item, slot) => <motion.button key={slot} type=\"button\" layout={!reduced} transition={motionTokens.spring.morph} className={styles.key} data-slot={slot} data-dim={(focusSlot !== null && focusSlot !== slot) || undefined}\n        aria-pressed={focusSlot === slot} onClick={() => setFocusSlot(focusSlot === slot ? null : slot)}\n        onPointerEnter={event => { if (event.pointerType === \"mouse\") setFocusSlot(slot); }}>\n        {/* A new name morphs the key's width and the row recentres, instead of the neighbours jumping. */}\n        <motion.span layout={!reduced && \"position\"} transition={motionTokens.spring.morph} className={styles.keyLine} aria-hidden=\"true\" />\n        <motion.span layout={!reduced && \"position\"} transition={motionTokens.spring.morph} className={styles.keyLabel}>{item.label}</motion.span>\n      </motion.button>)}\n    </div>}\n    <p className={styles.srOnly} aria-live=\"polite\" aria-atomic=\"true\">{announce}</p>\n    <p className={styles.srOnly}>{summary}</p>\n    {!empty && <div className={styles.srOnly}><table>\n      <caption>{label}</caption>\n      <thead><tr><th scope=\"col\">Measure</th>{shown.map(item => <th key={item.key} scope=\"col\">{item.label}</th>)}</tr></thead>\n      <tbody>{axes.map(entry => <tr key={entry.key}><th scope=\"row\">{entry.label}</th>{shown.map(item => <td key={item.key}>{format(item.values[entry.key] ?? 0, entry)}</td>)}</tr>)}</tbody>\n    </table></div>}\n  </figure>;\n}\n\nexport default RadarChart;\n"
+    },
+    {
+      "path": "registry/components/radar-chart/radar-chart.module.css",
+      "content": ".figure { position: relative; display: grid; min-width: 0; gap: var(--space-4); margin: 0; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }\n\n/* Series colors (--series-1 to --series-4) come from registry/foundation.css. */\n\n.stage { position: relative; min-width: 0; min-height: 200px; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }\n.svg { position: absolute; top: 0; display: block; overflow: visible; }\n\n/* Hairline web: rings and spokes stay one step off the surface. */\n.web { opacity: 0; transition: opacity var(--duration-considered) var(--ease-standard); }\n.web[data-shown] { opacity: 1; }\n.ring { fill: none; stroke: var(--border); stroke-width: 1; }\n.spoke { stroke: var(--border); stroke-width: 1; transition: stroke var(--duration-fast) var(--ease-standard); }\n.spoke[data-on] { stroke: color-mix(in oklab, var(--foreground) 45%, transparent); }\n\n/* Profiles take the series palette in order, the first derived from the accent. Text never takes these colours. */\n.shape { --ink: var(--series-2); fill: var(--ink); fill-opacity: .06; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; transition: opacity var(--duration-fast) var(--ease-standard), fill-opacity var(--duration-fast) var(--ease-standard); }\n.shape[data-slot=\"0\"] { --ink: var(--series-1); fill-opacity: .12; }\n.shape[data-slot=\"2\"] { --ink: var(--series-3); }\n.shape[data-on] { fill-opacity: .2; }\n.shape[data-dim] { opacity: .22; }\n\n.marker { --ink: var(--series-2); fill: var(--ink); stroke: var(--surface); stroke-width: 2; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); pointer-events: none; }\n.marker[data-slot=\"0\"] { --ink: var(--series-1); }\n.marker[data-slot=\"2\"] { --ink: var(--series-3); }\n.stage[data-active] .marker { opacity: 1; }\n\n.axisLabel { position: absolute; max-width: 96px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.25; pointer-events: none; transition: color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }\n.axisLabel[data-anchor=\"center\"] { text-align: center; }\n.axisLabel[data-anchor=\"end\"] { text-align: right; }\n.stage[data-active] .axisLabel:not([data-on]) { opacity: .55; }\n.axisLabel[data-on] { color: var(--foreground); }\n\n.tooltip { position: absolute; top: 0; left: 0; z-index: 2; display: grid; min-width: 164px; max-width: min(240px, 100%); gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }\n.stage[data-active] .tooltip { opacity: 1; scale: 1; }\n.tipTitle { margin: 0 0 2px; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); white-space: nowrap; }\n.tipRow { display: flex; min-width: 0; align-items: center; gap: 8px; margin: 0; font-size: var(--text-sm); line-height: 1.3; }\n.tipKey { --ink: var(--series-2); width: 10px; height: 2.5px; flex: none; border-radius: 2px; background: var(--ink); }\n.tipRow[data-slot=\"0\"] .tipKey { --ink: var(--series-1); }\n.tipRow[data-slot=\"2\"] .tipKey { --ink: var(--series-3); }\n.tipName { min-width: 0; flex: 1; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }\n.tipValue { flex: none; margin-left: 8px; color: var(--foreground); font-weight: 500; font-variant-numeric: tabular-nums; }\n.tipGap { flex: none; min-width: 2.6em; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; text-align: right; }\n\n.legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 4px; }\n.key { --ink: var(--series-2); display: inline-flex; min-height: 32px; align-items: center; gap: 8px; padding: 0 10px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), scale var(--duration-instant) var(--ease-standard); }\n.key[data-slot=\"0\"] { --ink: var(--series-1); }\n.key[data-slot=\"2\"] { --ink: var(--series-3); }\n.key:active { scale: .97; }\n.key[aria-pressed=\"true\"] { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 5%, transparent); }\n.key[data-dim] { opacity: .5; }\n@media (hover: hover) and (pointer: fine) { .key:hover { color: var(--foreground); } }\n.keyLine { width: 14px; height: 2.5px; border-radius: 2px; background: var(--ink); }\n.keyLabel { white-space: nowrap; }\n\n.message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); }\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n@media (prefers-reduced-motion: reduce) {\n  .web, .spoke, .shape, .marker, .axisLabel, .tooltip, .key { transition: none; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Comparing the profile of a few options across shared measures.",
+    "Showing strengths and gaps at a glance, such as scores or ratings."
+  ],
+  "whenNotToUse": [
+    "Use bar-chart when the precise difference on one measure matters.",
+    "Use plan-matrix for feature comparisons with yes or no values.",
+    "Avoid more than three profiles; the shapes stop being readable."
+  ],
+  "responsive": [
+    "The web shrinks to the container and the label ring tightens below 360px; axis labels wrap.",
+    "The tooltip clamps inside the chart at every width.",
+    "Touch reads axes with a press and drag."
+  ],
+  "performance": [
+    "Shapes are rewritten from one paint function during morphs; React renders once per change.",
+    "One ResizeObserver measures the container."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "RadarChart",
+        "description": "Two or three profiles on one web of five to eight measures. Profiles are drawn by position, so replacing one morphs its shape into the next. Moving across the web picks the nearest axis and compares every profile's value there.",
+        "props": [
+          {
+            "name": "axes",
+            "type": "RadarAxis[]",
+            "required": true,
+            "description": "Measures around the web, clockwise from the top: { key, label, max? }. At least three."
+          },
+          {
+            "name": "series",
+            "type": "RadarSeries[]",
+            "required": true,
+            "description": "Up to three profiles: { key, label, values }. They take the series hues in order, the first derived from the accent; replacing the series at a position morphs that shape."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What is compared. Names the chart, the summary, and the table."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Default top of every axis."
+          },
+          {
+            "name": "rings",
+            "type": "number",
+            "default": "4",
+            "description": "Concentric guides."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "default": "320",
+            "description": "Largest web diameter in pixels. It shrinks to fit narrow containers."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number, axis: RadarAxis) => string",
+            "description": "Formats values in the tooltip and table."
+          },
+          {
+            "name": "activeAxis",
+            "type": "string | null",
+            "description": "Controlled axis in focus."
+          },
+          {
+            "name": "onActiveAxisChange",
+            "type": "(key: string | null) => void",
+            "description": "Called as the axis in focus changes."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "default": "true",
+            "description": "Profile names with a line key. Hovering or pressing one brings its shape forward."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"No data\"",
+            "description": "Message with fewer than three axes or no series."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "description": "Forwarded to the figure."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { RadarChart } from \"@/components/arc/radar-chart/radar-chart\";\n\nconst axes = [\n  { key: \"talent\", label: \"Talent pool\" },\n  { key: \"afford\", label: \"Affordability\" },\n  { key: \"transit\", label: \"Transit\" },\n  { key: \"life\", label: \"Quality of life\" },\n  { key: \"tax\", label: \"Tax climate\" },\n];\n\nexport function Offices({ rival }: { rival: RadarSeries }) {\n  return <RadarChart axes={axes} series={[lisbon, rival]} label=\"Office locations\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the web and reads the first axis, then the legend."
+      },
+      {
+        "keys": "ArrowRight / ArrowDown",
+        "description": "Next axis, clockwise."
+      },
+      {
+        "keys": "ArrowLeft / ArrowUp",
+        "description": "Previous axis."
+      },
+      {
+        "keys": "Home / End",
+        "description": "First or last axis."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the reading."
+      }
+    ],
+    "accessibility": [
+      "The web is a focusable group with a roledescription and instructions; shapes and labels are aria-hidden.",
+      "A polite live region reads the axis and every profile's value there.",
+      "A visually hidden summary and a table list every value by measure and profile.",
+      "Profiles are named in the legend and the tooltip with a line key, so identity never relies on colour alone."
+    ],
+    "motion": [
+      "Swapping a profile morphs its shape from the one on screen with a gently bouncing spring.",
+      "The web unfolds from the centre the first time it is seen.",
+      "Vertex markers and the tooltip glide between axes on springs; the tooltip sits past the axis label so the label and vertices stay visible.",
+      "Reduced motion swaps shapes and moves markers immediately."
+    ],
+    "aiNotes": [
+      "Choose it for the overall shape of two or three profiles on the same five to eight measures: products, plans, locations, candidates.",
+      "Put the subject of the story first so it takes the accent derived first series, and drive the second position from a picker to get the morph.",
+      "Every axis must point the same way, higher is better, or the shape misleads.",
+      "For exact comparison of values, pair it with a table or use bar-chart."
+    ],
+    "related": [
+      "bar-chart",
+      "slope-chart",
+      "beeswarm",
+      "donut-chart"
+    ],
+    "whenToUse": [
+      "Comparing the profile of a few options across shared measures.",
+      "Showing strengths and gaps at a glance, such as scores or ratings."
+    ],
+    "whenNotToUse": [
+      "Use bar-chart when the precise difference on one measure matters.",
+      "Use plan-matrix for feature comparisons with yes or no values.",
+      "Avoid more than three profiles; the shapes stop being readable."
+    ],
+    "responsive": [
+      "The web shrinks to the container and the label ring tightens below 360px; axis labels wrap.",
+      "The tooltip clamps inside the chart at every width.",
+      "Touch reads axes with a press and drag."
+    ],
+    "performance": [
+      "Shapes are rewritten from one paint function during morphs; React renders once per change.",
+      "One ResizeObserver measures the container."
+    ],
+    "keywords": [
+      "radar chart",
+      "spider chart",
+      "web chart",
+      "react radar chart",
+      "comparison chart",
+      "animated radar chart",
+      "profile comparison",
+      "polar chart"
+    ]
+  }
+}

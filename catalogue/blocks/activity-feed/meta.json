@@ -1,0 +1,33 @@
+{
+  "id": "activity-feed",
+  "kind": "block",
+  "name": "Activity feed",
+  "description": "A team activity feed grouped by day on a quiet avatar timeline, with a type filter, a live new updates button, expandable details, and a mark all read sweep.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "animated counter",
+    "button"
+  ],
+  "keywords": [
+    "activity feed",
+    "team activity",
+    "timeline",
+    "recent activity",
+    "mark all read",
+    "new updates",
+    "live feed",
+    "diff",
+    "filters",
+    "grouped by day"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/activity-feed",
+  "markdown": "https://uiarc.dev/components/blocks/activity-feed/markdown",
+  "registry": "https://uiarc.dev/r/pro/activity-feed.json",
+  "install": "npx shadcn@latest add @uiarc-pro/activity-feed"
+}

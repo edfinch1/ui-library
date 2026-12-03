@@ -1,0 +1,33 @@
+{
+  "id": "task-breakdown",
+  "kind": "block",
+  "name": "Task breakdown",
+  "description": "A goal input where AI breaks one sentence into a plan: tasks stream in with estimates, owners and dependencies, and a live timeline shows whether the deadline holds. Reorder, edit or regenerate any task, then send the plan to Linear or Jira with progress for each issue and links.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "textshimmer"
+  ],
+  "keywords": [
+    "task breakdown",
+    "ai project plan",
+    "goal to tasks",
+    "linear export",
+    "jira export",
+    "estimates",
+    "critical path",
+    "timeline",
+    "drag reorder",
+    "ai planning",
+    "work breakdown"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/task-breakdown",
+  "markdown": "https://uiarc.dev/components/blocks/task-breakdown/markdown",
+  "registry": "https://uiarc.dev/r/pro/task-breakdown.json",
+  "install": "npx shadcn@latest add @uiarc-pro/task-breakdown"
+}

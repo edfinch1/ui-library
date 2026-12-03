@@ -1,0 +1,26 @@
+{
+  "id": "timeline",
+  "kind": "component",
+  "name": "Timeline",
+  "description": "Follow what happened, newest first, grouped by day.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "feed",
+    "activity"
+  ],
+  "keywords": [
+    "react timeline",
+    "activity feed",
+    "audit log",
+    "vertical timeline",
+    "event feed",
+    "changelog timeline"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/timeline",
+  "markdown": "https://uiarc.dev/components/timeline/markdown",
+  "registry": "https://uiarc.dev/r/timeline.json"
+}

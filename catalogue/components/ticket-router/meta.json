@@ -1,0 +1,35 @@
+{
+  "id": "ticket-router",
+  "kind": "component",
+  "name": "Ticket router",
+  "description": "A support ticket router where messages from Gmail, Intercom, Slack and Zendesk come in one at a time. An AI classifier labels each one with intent, sentiment and confidence, and the ticket moves into a team lane with an assignee. Low confidence tickets wait in a review lane, and one click there routes them to the suggested team.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "ticket routing",
+    "support triage",
+    "ai classifier",
+    "helpdesk",
+    "intent detection",
+    "sentiment",
+    "confidence",
+    "queue",
+    "assignment",
+    "intercom",
+    "zendesk",
+    "gmail",
+    "slack",
+    "customer support"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ticket-router",
+  "markdown": "https://uiarc.dev/components/ticket-router/markdown",
+  "registry": "https://uiarc.dev/r/pro/ticket-router.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ticket-router"
+}

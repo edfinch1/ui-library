@@ -1,0 +1,283 @@
+{
+  "id": "phone-input",
+  "kind": "component",
+  "name": "Phone input",
+  "description": "A phone field with a country picker, formatting as you type, and E.164 output.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react phone input",
+    "phone number field",
+    "country code picker",
+    "international phone input",
+    "e164 phone",
+    "phone number formatting",
+    "tel input with flag"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/phone-input",
+  "markdown": "https://uiarc.dev/components/phone-input/markdown",
+  "registry": "https://uiarc.dev/r/phone-input.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/phone-input.json",
+  "installNote": null,
+  "whenToUse": [
+    "Sign up, checkout, and contact forms that need a phone number in E.164.",
+    "International audiences where the country and calling code must be clear.",
+    "Two factor setup before sending an SMS code."
+  ],
+  "whenNotToUse": [
+    "Use input with type=\"tel\" when you only store free text and never dial or text the number.",
+    "Use otp-input for the verification code itself.",
+    "Use a full metadata library if you need carrier or number type validation beyond length."
+  ],
+  "responsive": [
+    "The open list is as wide as the field up to 340px, measured with a ResizeObserver, so it fits phones without covering the page.",
+    "The number input uses inputMode=\"tel\" for the phone keypad; hover styles apply only on fine pointers."
+  ],
+  "performance": [
+    "The country table is about 50 entries inline, with no network request; search filters it on each keystroke.",
+    "The morph animates width and height on one element; keep one picker open at a time."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "PhoneInput",
+        "description": "A phone number field with a searchable country picker that grows out of the flag button, formatting as you type and returning E.164.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Field label."
+          },
+          {
+            "name": "hideLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Keeps the label for screen readers only."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled number in E.164, such as \"+14155550132\". An empty string clears the field."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "description": "Starting number when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string, details: PhoneInputDetails) => void",
+            "description": "Fires on every edit with the E.164 number (empty without digits) and { country, formatted, status, valid }."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Controlled ISO code of the selected country."
+          },
+          {
+            "name": "defaultCountry",
+            "type": "string",
+            "default": "\"US\"",
+            "description": "ISO code used until someone picks a country or enters an international number."
+          },
+          {
+            "name": "onCountryChange",
+            "type": "(iso: string) => void",
+            "description": "Called when the country changes, including from a pasted number."
+          },
+          {
+            "name": "countries",
+            "type": "string[]",
+            "description": "Limit the picker to these ISO codes."
+          },
+          {
+            "name": "preferredCountries",
+            "type": "string[]",
+            "default": "[\"US\", \"CA\", \"GB\"]",
+            "description": "Pinned at the top of the picker under Suggested."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Hint under the field."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Replaces the built-in validation message."
+          },
+          {
+            "name": "validate",
+            "type": "boolean",
+            "default": "true",
+            "description": "Show a message after blur when the number has the wrong length."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the number and the picker."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "description": "Marks the number input required."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Adds a hidden input carrying the E.164 value for native form submission."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Id of the number input."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: FocusEvent<HTMLInputElement>) => void",
+            "description": "Called when the number input loses focus."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "description": "Forwarded to the number input."
+          }
+        ]
+      },
+      {
+        "name": "parsePhoneNumber / formatPhoneNumber / formatNational",
+        "description": "Helpers: parse \"+44 (0)7911\u2026\" or \"0044\u2026\" into { country, national }, format E.164 for display, or format national digits for a country.",
+        "props": [
+          {
+            "name": "input",
+            "type": "string",
+            "required": true,
+            "description": "parsePhoneNumber(input, pool?) returns { country, national } or null."
+          },
+          {
+            "name": "e164",
+            "type": "string",
+            "required": true,
+            "description": "formatPhoneNumber(e164) returns \"+44 7400 123456\", or the input when it can not be read."
+          },
+          {
+            "name": "entry, digits",
+            "type": "PhoneCountry, string",
+            "required": true,
+            "description": "formatNational(entry, digits) formats national digits, keeping a typed trunk prefix."
+          }
+        ]
+      },
+      {
+        "name": "PHONE_COUNTRIES / flagOf",
+        "description": "The built-in table of 49 countries with calling codes, patterns, trunk prefixes, and examples, and a helper that turns an ISO code into a flag emoji.",
+        "props": []
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { PhoneInput } from \"@/components/arc/phone-input/phone-input\";\n\nexport function ContactPhone() {\n  const [phone, setPhone] = useState(\"\");\n  const [valid, setValid] = useState(false);\n  return (\n    <PhoneInput\n      label=\"Phone number\"\n      name=\"phone\"\n      value={phone}\n      onValueChange={(value, details) => { setPhone(value); setValid(details.valid); }}\n      defaultCountry=\"GB\"\n      preferredCountries={[\"GB\", \"IE\", \"US\"]}\n      description={valid ? undefined : \"We only text about your order\"}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "+ (in the number)",
+        "description": "Opens the picker with a calling code search."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp (on the country button)",
+        "description": "Opens the picker."
+      },
+      {
+        "keys": "Any letter (on the country button)",
+        "description": "Opens the picker searching for that letter."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp / PageDown / PageUp",
+        "description": "Moves through countries while searching."
+      },
+      {
+        "keys": "Home / End",
+        "description": "First or last country when the search is empty."
+      },
+      {
+        "keys": "Enter",
+        "description": "Picks the highlighted country and returns to the number."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the picker and returns to the country button."
+      },
+      {
+        "keys": "Backspace / Delete",
+        "description": "Over a separator, deletes the digit beside it."
+      }
+    ],
+    "accessibility": [
+      "The search is a combobox with aria-activedescendant over a listbox of options grouped into Suggested and All countries.",
+      "The country button reads \"Country, <name> +<code>\"; picks, pasted country changes, and result counts are announced politely.",
+      "The number input is type=\"tel\" with autocomplete=\"tel\"; errors are linked with aria-describedby and shown with role=\"alert\" after blur.",
+      "A valid number is announced as \"Valid <country> number\" while a check appears."
+    ],
+    "motion": [
+      "One surface springs its width, height, and corner radius from the country button into the list, and back when closing.",
+      "The flag and code roll in the direction of the list when the country changes; the highlight glides between rows.",
+      "Messages open on a height spring with a small rise and blur; the valid check pops in.",
+      "Reduced motion jumps the surface to size and replaces rolls, blurs, and glides with short fades."
+    ],
+    "aiNotes": [
+      "Store the E.164 value; format it for display with formatPhoneNumber. details.valid tells you when the length matches the country.",
+      "Validation checks length per country only; confirm ownership with an OTP step (otp-input) when it matters.",
+      "Pasted or autofilled international numbers choose their own country, and +1 splits into Canada by area code.",
+      "Restrict countries with countries and pin the likely ones with preferredCountries; the table ships inline with no metadata download."
+    ],
+    "related": [
+      "input",
+      "otp-input",
+      "combobox",
+      "select",
+      "signup-form"
+    ],
+    "whenToUse": [
+      "Sign up, checkout, and contact forms that need a phone number in E.164.",
+      "International audiences where the country and calling code must be clear.",
+      "Two factor setup before sending an SMS code."
+    ],
+    "whenNotToUse": [
+      "Use input with type=\"tel\" when you only store free text and never dial or text the number.",
+      "Use otp-input for the verification code itself.",
+      "Use a full metadata library if you need carrier or number type validation beyond length."
+    ],
+    "responsive": [
+      "The open list is as wide as the field up to 340px, measured with a ResizeObserver, so it fits phones without covering the page.",
+      "The number input uses inputMode=\"tel\" for the phone keypad; hover styles apply only on fine pointers."
+    ],
+    "performance": [
+      "The country table is about 50 entries inline, with no network request; search filters it on each keystroke.",
+      "The morph animates width and height on one element; keep one picker open at a time."
+    ],
+    "keywords": [
+      "react phone input",
+      "phone number field",
+      "country code picker",
+      "international phone input",
+      "e164 phone",
+      "phone number formatting",
+      "tel input with flag"
+    ]
+  }
+}

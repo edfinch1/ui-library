@@ -1,0 +1,37 @@
+{
+  "id": "eval-suite",
+  "kind": "block",
+  "name": "Eval suite",
+  "description": "Run an evaluation suite on a new version of an LLM feature against its baseline: results stream in case by case, and regressions and fixes are called out with the cases behind them.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "text shimmer"
+  ],
+  "keywords": [
+    "eval",
+    "evals",
+    "evaluation suite",
+    "llm evaluation",
+    "regression testing",
+    "llm judge",
+    "rubric",
+    "test cases",
+    "pass rate",
+    "baseline",
+    "prompt regression",
+    "model comparison",
+    "diff",
+    "ai quality",
+    "ci for prompts"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/eval-suite",
+  "markdown": "https://uiarc.dev/components/blocks/eval-suite/markdown",
+  "registry": "https://uiarc.dev/r/pro/eval-suite.json",
+  "install": "npx shadcn@latest add @uiarc-pro/eval-suite"
+}

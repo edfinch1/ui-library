@@ -1,0 +1,35 @@
+{
+  "id": "settings-command",
+  "kind": "block",
+  "name": "Settings command",
+  "description": "Workspace settings where a search field grows into a palette that flies you to any setting.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "switch",
+    "segmented control",
+    "animated counter",
+    "text morph",
+    "button"
+  ],
+  "keywords": [
+    "settings",
+    "preferences",
+    "search settings",
+    "command palette",
+    "jump to setting",
+    "unsaved changes",
+    "save bar",
+    "sticky nav",
+    "scroll spy",
+    "admin settings"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/settings-command",
+  "markdown": "https://uiarc.dev/components/blocks/settings-command/markdown",
+  "registry": "https://uiarc.dev/r/pro/settings-command.json",
+  "install": "npx shadcn@latest add @uiarc-pro/settings-command"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "semantic-zoom",
+  "kind": "block",
+  "name": "Semantic zoom",
+  "description": "An infinite-zoom map of a company that reveals teams, projects, tasks and people as you fly in.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "react semantic zoom",
+    "infinite zoom canvas",
+    "zoomable org chart",
+    "zoom ui",
+    "portfolio map",
+    "canvas zoom and pan"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/semantic-zoom",
+  "markdown": "https://uiarc.dev/components/blocks/semantic-zoom/markdown",
+  "registry": "https://uiarc.dev/r/pro/semantic-zoom.json",
+  "install": "npx shadcn@latest add @uiarc-pro/semantic-zoom"
+}

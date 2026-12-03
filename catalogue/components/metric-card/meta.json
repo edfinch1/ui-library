@@ -1,0 +1,25 @@
+{
+  "id": "metric-card",
+  "kind": "component",
+  "name": "Metric card",
+  "description": "A compact summary for a number that needs context.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "summary"
+  ],
+  "keywords": [
+    "react metric card",
+    "kpi card",
+    "odometer number",
+    "rolling number card",
+    "dashboard metric",
+    "stat tile"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/metric-card",
+  "markdown": "https://uiarc.dev/components/metric-card/markdown",
+  "registry": "https://uiarc.dev/r/metric-card.json"
+}

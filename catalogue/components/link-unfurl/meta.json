@@ -1,0 +1,36 @@
+{
+  "id": "link-unfurl",
+  "kind": "component",
+  "name": "Link unfurl",
+  "description": "A composer where pasting a URL shows a loading shimmer on the link, then unfurls it into a rich preview card with title, image and favicon in one morph, which can be collapsed back to the inline link or removed.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "composer",
+    "link-preview",
+    "morph",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "link preview",
+    "unfurl",
+    "open graph",
+    "og image",
+    "rich link",
+    "embed",
+    "url preview",
+    "composer",
+    "chat input",
+    "slack",
+    "paste link",
+    "morph"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/link-unfurl",
+  "markdown": "https://uiarc.dev/components/link-unfurl/markdown",
+  "registry": "https://uiarc.dev/r/pro/link-unfurl.json",
+  "install": "npx shadcn@latest add @uiarc-pro/link-unfurl"
+}

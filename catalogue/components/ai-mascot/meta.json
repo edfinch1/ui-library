@@ -1,0 +1,37 @@
+{
+  "id": "ai-mascot",
+  "kind": "component",
+  "name": "AI mascot",
+  "description": "A small assistant character, a soft pebble with pill eyes and a companion dot, that shows what the AI is doing. It breathes and glances when idle, leans in to listen, looks up while the dot orbits its head, reads along the line it writes, squints with a sparkle when done and shakes once with worried brows on an error.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "ai mascot",
+    "assistant character",
+    "ai avatar",
+    "thinking animation",
+    "generating",
+    "loading character",
+    "agent face",
+    "blob",
+    "listening",
+    "writing",
+    "done sparkle",
+    "error shake",
+    "empty state",
+    "eyes follow cursor",
+    "svg animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ai-mascot",
+  "markdown": "https://uiarc.dev/components/ai-mascot/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-mascot.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-mascot"
+}

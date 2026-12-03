@@ -1,0 +1,33 @@
+{
+  "id": "docs-sidebar",
+  "kind": "block",
+  "name": "Docs sidebar",
+  "description": "A docs layout with a live filtering nav tree, version switcher, and a gliding on this page outline.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "search field",
+    "dropdown menu",
+    "code block",
+    "copy button",
+    "badge",
+    "avatar",
+    "button"
+  ],
+  "keywords": [
+    "react docs layout",
+    "documentation sidebar",
+    "docs navigation",
+    "table of contents scroll spy",
+    "on this page outline",
+    "api docs template"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/docs-sidebar",
+  "markdown": "https://uiarc.dev/components/blocks/docs-sidebar/markdown",
+  "registry": "https://uiarc.dev/r/pro/docs-sidebar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/docs-sidebar"
+}

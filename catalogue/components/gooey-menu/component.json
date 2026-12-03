@@ -1,0 +1,225 @@
+{
+  "id": "gooey-menu",
+  "kind": "component",
+  "name": "Gooey menu",
+  "description": "A floating action button whose actions bud off like liquid and merge back in.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "gooey menu",
+    "metaball menu",
+    "liquid button",
+    "floating action button",
+    "fab menu",
+    "speed dial",
+    "svg goo filter",
+    "blob menu"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/gooey-menu",
+  "markdown": "https://uiarc.dev/components/gooey-menu/markdown",
+  "registry": "https://uiarc.dev/r/pro/gooey-menu.json",
+  "install": "npx shadcn@latest add @uiarc-pro/gooey-menu",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/gooey-menu/gooey-menu.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode } from \"react\";\nimport { motion, useReducedMotion } from \"motion/react\";\nimport type { Transition } from \"motion/react\";\nimport { Plus } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./gooey-menu.module.css\";\n\nexport interface GooeyMenuItem {\n  /** Visible label beside the item and its accessible name. */\n  label: string;\n  /** Icon inside the bubble. */\n  icon: ReactNode;\n  onSelect?: () => void;\n  disabled?: boolean;\n}\n\n/**\n * A floating action button whose actions bud off it like drops of liquid. Opening stretches each bubble out of the button\n * and lets it pinch off; closing pulls them back in until they merge. Labels fade in beside the bubbles once they land.\n * Use it for three to five quick create actions on a canvas, a map, or a mobile screen.\n */\nexport interface GooeyMenuProps {\n  items: GooeyMenuItem[];\n  /** Controlled open state. */\n  open?: boolean;\n  /** Initial open state when uncontrolled. */\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  /** Where the bubbles travel. Defaults to \"up\". */\n  direction?: \"up\" | \"down\" | \"left\" | \"right\";\n  /** Which side labels sit on when the bubbles travel up or down. Defaults to \"start\" (left in left to right text). */\n  labelSide?: \"start\" | \"end\";\n  /** Accessible name of the trigger. Defaults to \"Create\". */\n  label?: string;\n  /** Trigger icon. It turns 45 degrees when the menu opens, so a plus becomes a close mark. */\n  icon?: ReactNode;\n  /** Trigger diameter in px. Defaults to 56. Items are 80% of it. */\n  size?: number;\n  /** Space between bubbles in px. Defaults to 14. */\n  gap?: number;\n  className?: string;\n  style?: CSSProperties;\n}\n\ntype Vector = { x: number; y: number };\nconst DIRECTIONS: Record<NonNullable<GooeyMenuProps[\"direction\"]>, Vector> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };\n\n/** motion: gooey effect whose point is the bounce, so OUT and FAST keep their own springs. Out with a little overshoot so the bubble visibly pinches off; back in without it so the merge reads as one pull. */\nconst OUT: Transition = { type: \"spring\", visualDuration: .46, bounce: .32 };\nconst BACK: Transition = { ...motionTokens.spring.smooth };\nconst FAST: Transition = { type: \"spring\", visualDuration: .22, bounce: .2 };\n\nconst subscribe = () => () => {};\nfunction useReducedFlag() {\n  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\nexport function GooeyMenu({ items, open: openProp, defaultOpen = false, onOpenChange, direction = \"up\", labelSide = \"start\", label = \"Create\", icon, size = 56, gap = 14, className, style }: GooeyMenuProps) {\n  const reduced = useReducedFlag();\n  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, \"\");\n  const filterId = `goo-${uid}`, menuId = `menu-${uid}`;\n  const [localOpen, setLocalOpen] = useState(defaultOpen);\n  const open = openProp ?? localOpen;\n  const [hovered, setHovered] = useState(-1);\n  const [pressed, setPressed] = useState(-2);\n  const rootRef = useRef<HTMLDivElement>(null);\n  const triggerRef = useRef<HTMLButtonElement>(null);\n  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);\n  const focusFirst = useRef(false);\n\n  const setOpen = useCallback((next: boolean) => {\n    if (openProp === undefined) setLocalOpen(next);\n    onOpenChange?.(next);\n  }, [openProp, onOpenChange]);\n\n  const itemSize = Math.round(size * .8);\n  const vector = DIRECTIONS[direction];\n  const vertical = direction === \"up\" || direction === \"down\";\n  const offset = (index: number) => {\n    const distance = size / 2 + gap + itemSize / 2 + index * (itemSize + gap);\n    return { x: vector.x * distance, y: vector.y * distance };\n  };\n  const reach = size / 2 + gap + items.length * (itemSize + gap);\n  const count = items.length;\n\n  // Keyboard opening lands on the first action; pointer opening leaves focus on the trigger.\n  useEffect(() => {\n    if (!open || !focusFirst.current) return;\n    focusFirst.current = false;\n    const first = itemRefs.current.find((node, index) => node && !items[index]?.disabled);\n    first?.focus();\n  }, [open, items]);\n\n  useEffect(() => {\n    if (!open) return;\n    const onDown = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false); };\n    document.addEventListener(\"pointerdown\", onDown);\n    return () => document.removeEventListener(\"pointerdown\", onDown);\n  }, [open, setOpen]);\n\n  const toggle = (event: ReactMouseEvent) => {\n    if (!open && event.detail === 0) focusFirst.current = true;\n    setOpen(!open);\n  };\n\n  const select = (item: GooeyMenuItem) => {\n    if (item.disabled) return;\n    item.onSelect?.();\n    setOpen(false);\n    triggerRef.current?.focus();\n  };\n\n  const onMenuKey = (event: ReactKeyboardEvent) => {\n    const enabled = itemRefs.current.filter((node, index): node is HTMLButtonElement => !!node && !items[index]?.disabled);\n    const current = enabled.indexOf(document.activeElement as HTMLButtonElement);\n    const outward = { up: \"ArrowUp\", down: \"ArrowDown\", left: \"ArrowLeft\", right: \"ArrowRight\" }[direction];\n    const inward = { up: \"ArrowDown\", down: \"ArrowUp\", left: \"ArrowRight\", right: \"ArrowLeft\" }[direction];\n    const move = (next: number) => { event.preventDefault(); enabled[(next + enabled.length) % enabled.length]?.focus(); };\n    if (event.key === outward || (vertical ? event.key === \"ArrowRight\" : event.key === \"ArrowDown\")) move(current + 1);\n    else if (event.key === inward || (vertical ? event.key === \"ArrowLeft\" : event.key === \"ArrowUp\")) move(current - 1);\n    else if (event.key === \"Home\") move(0);\n    else if (event.key === \"End\") move(enabled.length - 1);\n    else if (event.key === \"Escape\") { event.preventDefault(); setOpen(false); triggerRef.current?.focus(); }\n    else if (event.key === \"Tab\") setOpen(false);\n  };\n\n  const transitionFor = (index: number): Transition => {\n    // Reduced motion: no travel. Bubbles fade in at their spot, and on close they fade out before snapping home.\n    if (reduced) return { duration: 0, delay: open ? 0 : motionTokens.duration.fast };\n    return open ? { ...OUT, delay: index * .04 } : { ...BACK, delay: (count - 1 - index) * .025 };\n  };\n\n  const blobScale = (index: number) => {\n    if (!open) return .7;\n    if (pressed === index) return .9;\n    return hovered === index ? 1.12 : 1;\n  };\n\n  const vars = { \"--goo-size\": `${size}px`, \"--goo-item\": `${itemSize}px`, \"--goo-reach\": `${reach}px`, ...style } as CSSProperties;\n  const labelAt = labelSide === \"end\" ? \"end\" : \"start\";\n\n  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} style={vars} data-direction={direction} data-open={open || undefined} data-reduced={reduced || undefined}>\n    <svg className={styles.defs} aria-hidden=\"true\" focusable=\"false\">\n      <filter id={filterId} colorInterpolationFilters=\"sRGB\">\n        <feGaussianBlur in=\"SourceGraphic\" stdDeviation={size / 7} result=\"blur\" />\n        <feColorMatrix in=\"blur\" mode=\"matrix\" values=\"1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9\" result=\"goo\" />\n        <feComposite in=\"SourceGraphic\" in2=\"goo\" operator=\"atop\" result=\"shape\" />\n        <feDropShadow in=\"shape\" dx=\"0\" dy={size / 9} stdDeviation={size / 7} floodColor=\"#000\" floodOpacity=\".16\" />\n      </filter>\n    </svg>\n\n    {/* The liquid: plain circles merged by the filter. Icons and labels live in a crisp layer above it. */}\n    <div className={styles.goo} style={reduced ? undefined : { filter: `url(#${filterId})` }} aria-hidden=\"true\">\n      {items.map((item, index) => <motion.span key={item.label} className={styles.blob} data-item=\"\"\n        initial={false}\n        animate={{ ...(open ? offset(index) : { x: 0, y: 0 }), scale: reduced ? 1 : blobScale(index), opacity: reduced && !open ? 0 : 1 }}\n        transition={reduced ? { default: transitionFor(index), opacity: { duration: motionTokens.duration.fast } } : hovered === index || pressed === index ? FAST : transitionFor(index)} />)}\n      <motion.span className={styles.blob} initial={false} animate={{ scale: pressed === -1 && !reduced ? .92 : 1 }} transition={FAST} />\n    </div>\n\n    <div id={menuId} role=\"menu\" aria-label={label} aria-orientation={vertical ? \"vertical\" : \"horizontal\"} className={styles.menu} inert={!open || undefined} onKeyDown={onMenuKey}>\n      {items.map((item, index) => {\n        const at = offset(index);\n        return <motion.button key={item.label} ref={node => { itemRefs.current[index] = node; }} type=\"button\" role=\"menuitem\" tabIndex={-1}\n          className={styles.item} disabled={item.disabled} aria-disabled={item.disabled || undefined}\n          initial={false}\n          animate={{ ...(open ? at : { x: 0, y: 0 }), opacity: open ? 1 : 0, scale: open ? 1 : .7 }}\n          transition={{ default: transitionFor(index), opacity: { duration: reduced ? motionTokens.duration.fast : open ? motionTokens.duration.exit : .1, delay: open && !reduced ? index * .04 + .14 : 0 } }}\n          onPointerEnter={() => setHovered(index)} onPointerLeave={() => { setHovered(-1); setPressed(-2); }}\n          onPointerDown={() => setPressed(index)} onPointerUp={() => setPressed(-2)} onPointerCancel={() => setPressed(-2)}\n          onFocus={() => setHovered(index)} onBlur={() => setHovered(-1)}\n          onClick={() => select(item)}>\n          <span className={styles.icon} aria-hidden=\"true\">{item.icon}</span>\n          <motion.span className={styles.label} data-side={vertical ? labelAt : \"above\"}\n            initial={false}\n            animate={{ opacity: open && (vertical || hovered === index) ? 1 : 0, x: reduced || !vertical || open ? 0 : labelAt === \"start\" ? 6 : -6 }}\n            transition={{ duration: open ? motionTokens.duration.standard : .08, delay: open && vertical && !reduced ? .16 + index * .04 : 0, ease: motionTokens.ease.enter }}>\n            {item.label}\n          </motion.span>\n        </motion.button>;\n      })}\n    </div>\n\n    <button ref={triggerRef} type=\"button\" className={styles.trigger} aria-label={label} aria-haspopup=\"menu\" aria-expanded={open} aria-controls={menuId}\n      onClick={toggle} onPointerDown={() => setPressed(-1)} onPointerUp={() => setPressed(-2)} onPointerLeave={() => setPressed(-2)} onPointerCancel={() => setPressed(-2)}\n      onKeyDown={event => { if (event.key === \"Escape\" && open) { event.preventDefault(); setOpen(false); } if ((event.key === \"ArrowUp\" || event.key === \"ArrowDown\") && !open) { event.preventDefault(); focusFirst.current = true; setOpen(true); } }}>\n      <motion.span className={styles.triggerIcon} aria-hidden=\"true\" initial={false} animate={{ rotate: open ? 45 : 0, scale: pressed === -1 && !reduced ? .92 : 1 }} transition={reduced ? { duration: 0 } : { type: \"spring\", visualDuration: .34, bounce: .25 }}>\n        {icon ?? <Plus size={22} strokeWidth={1.75} />}\n      </motion.span>\n    </button>\n  </div>;\n}\n"
+    },
+    {
+      "path": "registry/components/gooey-menu/gooey-menu.module.css",
+      "content": "/* The root is exactly the trigger. Position it where the button should sit; bubbles travel outside it. */\n.root {\n  --goo-color: var(--accent);\n  --goo-ink: var(--accent-foreground);\n  position: relative;\n  display: inline-block;\n  width: var(--goo-size);\n  height: var(--goo-size);\n  flex: none;\n  font-family: var(--font-body);\n  letter-spacing: var(--tracking-body);\n  -webkit-tap-highlight-color: transparent;\n}\n\n.defs { position: absolute; width: 0; height: 0; overflow: hidden; }\n\n/* Big enough that the blur never touches its edge, so the liquid is never clipped by the filter region. */\n.goo {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  width: calc(var(--goo-reach) * 2 + var(--goo-size) * 2);\n  height: calc(var(--goo-reach) * 2 + var(--goo-size) * 2);\n  pointer-events: none;\n  transform: translate(-50%, -50%);\n}\n.blob {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  width: var(--goo-size);\n  height: var(--goo-size);\n  margin: calc(var(--goo-size) / -2) 0 0 calc(var(--goo-size) / -2);\n  border-radius: 50%;\n  background: var(--goo-color);\n  will-change: transform;\n}\n.blob[data-item] { width: var(--goo-item); height: var(--goo-item); margin: calc(var(--goo-item) / -2) 0 0 calc(var(--goo-item) / -2); }\n.root[data-reduced] .blob { box-shadow: var(--shadow-raised); }\n\n.menu { position: absolute; inset: 0; z-index: 1; pointer-events: none; }\n.item {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  display: grid;\n  width: var(--goo-item);\n  height: var(--goo-item);\n  margin: calc(var(--goo-item) / -2) 0 0 calc(var(--goo-item) / -2);\n  place-items: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--goo-ink);\n  font: inherit;\n  cursor: pointer;\n  pointer-events: auto;\n  -webkit-tap-highlight-color: transparent;\n}\n.root:not([data-open]) .item { pointer-events: none; }\n.item:disabled { cursor: default; opacity: .4; }\n.icon { display: grid; place-items: center; }\n.icon :is(svg) { width: 20px; height: 20px; }\n\n.label {\n  position: absolute;\n  top: 50%;\n  padding: 5px 10px;\n  border: 1px solid var(--border);\n  border-radius: 10px;\n  background: var(--surface-raised);\n  box-shadow: var(--shadow-raised);\n  color: var(--foreground);\n  font-size: var(--text-sm);\n  line-height: var(--leading-body);\n  white-space: nowrap;\n  pointer-events: none;\n  translate: 0 -50%;\n}\n.label[data-side=\"start\"] { right: calc(100% + 12px); }\n.label[data-side=\"end\"] { left: calc(100% + 12px); }\n.label[data-side=\"above\"] { bottom: calc(100% + 10px); top: auto; left: 50%; translate: -50% 0; }\n\n.trigger {\n  position: absolute;\n  inset: 0;\n  z-index: 2;\n  display: grid;\n  place-items: center;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: none;\n  color: var(--goo-ink);\n  cursor: pointer;\n  -webkit-tap-highlight-color: transparent;\n}\n.triggerIcon { display: grid; place-items: center; }\n"
+    }
+  ],
+  "whenToUse": [
+    "A floating create button on a mobile or canvas screen with a few actions.",
+    "A map or media view that needs quick actions without a toolbar.",
+    "A playful product where the menu itself is part of the brand."
+  ],
+  "whenNotToUse": [
+    "Use dropdown-menu for more than five actions or actions with descriptions.",
+    "Use a plain button when there is only one primary action.",
+    "Use orbit-menu for a press and drag radial picker."
+  ],
+  "responsive": [
+    "The root is only the trigger, so it fits any corner; plan room for bubbles in the chosen direction.",
+    "Labels sit beside vertical menus and need about 120px on that side.",
+    "Taps respond on press with a dip; touch targets are at least 44px at the default size."
+  ],
+  "performance": [
+    "The SVG filter only repaints while bubbles move; at rest it is static.",
+    "Bubble positions animate on transform through Motion.",
+    "The filter region is sized to the reach of the menu so it never clips or grows larger than needed."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "GooeyMenu",
+        "description": "A floating action button whose actions bud off it like drops of liquid, pinch off, and merge back in on close. Labels fade in beside the bubbles.",
+        "props": [
+          {
+            "name": "items",
+            "type": "GooeyMenuItem[]",
+            "required": true,
+            "description": "Actions with label, icon, onSelect, and optional disabled. The first sits nearest the button."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial open state when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the menu opens or closes."
+          },
+          {
+            "name": "direction",
+            "type": "\"up\" | \"down\" | \"left\" | \"right\"",
+            "default": "\"up\"",
+            "description": "Where the bubbles travel."
+          },
+          {
+            "name": "labelSide",
+            "type": "\"start\" | \"end\"",
+            "default": "\"start\"",
+            "description": "Side of the labels when bubbles travel up or down. Horizontal menus show a label above the hovered or focused bubble."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Create\"",
+            "description": "Accessible name of the trigger and the menu."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "Trigger icon. Turns 45 degrees when open, so a plus becomes a close mark. Defaults to a plus."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "default": "56",
+            "description": "Trigger diameter in px. Items are 80% of it."
+          },
+          {
+            "name": "gap",
+            "type": "number",
+            "default": "14",
+            "description": "Space between bubbles in px."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root, which is exactly the trigger. Position it here."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline style on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { GooeyMenu } from \"@/components/arc/gooey-menu/gooey-menu\";\nimport { Camera, FileText, Mic } from \"lucide-react\";\n\nexport function CreateButton() {\n  return (\n    <div style={{ position: \"fixed\", right: 24, bottom: 24 }}>\n      <GooeyMenu\n        items={[\n          { label: \"Note\", icon: <FileText />, onSelect: () => createNote() },\n          { label: \"Photo\", icon: <Camera />, onSelect: () => openCamera() },\n          { label: \"Voice memo\", icon: <Mic />, onSelect: () => record() },\n        ]}\n      />\n    </div>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens or closes the menu. Opening with the keyboard focuses the first action."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown on the trigger",
+        "description": "Opens the menu and focuses the first action."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Moves between actions, wrapping at the ends."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Focuses the first or last action."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the menu and returns focus to the trigger."
+      },
+      {
+        "keys": "Tab",
+        "description": "Closes the menu and moves on."
+      }
+    ],
+    "accessibility": [
+      "The trigger has aria-haspopup=\"menu\", aria-expanded, and aria-controls; actions are role=\"menuitem\" in a labelled role=\"menu\".",
+      "Closed actions are inert, so they cannot be focused or clicked while hidden inside the button.",
+      "Each action's visible label is its accessible name; icons are aria-hidden.",
+      "Clicking outside closes the menu."
+    ],
+    "motion": [
+      "Bubbles are plain circles merged by an SVG blur and alpha threshold filter, so they stretch out of the button, neck, and pinch off; icons live in a crisp layer above.",
+      "Opening uses a spring with bounce 0.32 and a 40ms stagger; closing uses a critically damped spring in reverse order so they merge as one pull.",
+      "Hovered bubbles swell 12% and pressed ones dip, and the liquid bulges toward neighbours as they do.",
+      "The trigger icon turns 45 degrees on a spring.",
+      "Reduced motion drops the filter and travel; actions fade in and out in place."
+    ],
+    "aiNotes": [
+      "Choose it for three to five quick create actions on a mobile screen, a canvas, or a map.",
+      "Put the most common action first; it sits nearest the button.",
+      "Position the root with fixed or absolute positioning; bubbles and labels overflow it on purpose, so do not clip the parent too tightly.",
+      "The liquid is the accent (--accent with --accent-foreground icons), so it follows the accent setting. Set --goo-color and --goo-ink on the root to change the liquid and icon colors.",
+      "Use direction=\"left\" or \"right\" for toolbars along an edge."
+    ],
+    "related": [
+      "orbit-menu",
+      "action-morph",
+      "dropdown-menu",
+      "dock"
+    ],
+    "whenToUse": [
+      "A floating create button on a mobile or canvas screen with a few actions.",
+      "A map or media view that needs quick actions without a toolbar.",
+      "A playful product where the menu itself is part of the brand."
+    ],
+    "whenNotToUse": [
+      "Use dropdown-menu for more than five actions or actions with descriptions.",
+      "Use a plain button when there is only one primary action.",
+      "Use orbit-menu for a press and drag radial picker."
+    ],
+    "responsive": [
+      "The root is only the trigger, so it fits any corner; plan room for bubbles in the chosen direction.",
+      "Labels sit beside vertical menus and need about 120px on that side.",
+      "Taps respond on press with a dip; touch targets are at least 44px at the default size."
+    ],
+    "performance": [
+      "The SVG filter only repaints while bubbles move; at rest it is static.",
+      "Bubble positions animate on transform through Motion.",
+      "The filter region is sized to the reach of the menu so it never clips or grows larger than needed."
+    ],
+    "keywords": [
+      "gooey menu",
+      "metaball menu",
+      "liquid button",
+      "floating action button",
+      "fab menu",
+      "speed dial",
+      "svg goo filter",
+      "blob menu"
+    ]
+  }
+}

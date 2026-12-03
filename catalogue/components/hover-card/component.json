@@ -1,0 +1,203 @@
+{
+  "id": "hover-card",
+  "kind": "component",
+  "name": "Hover card",
+  "description": "Preview a person or link on hover or focus without leaving the page.",
+  "category": "Disclosure",
+  "tags": [
+    "preview",
+    "people",
+    "popover"
+  ],
+  "keywords": [
+    "react hover card",
+    "profile preview",
+    "user hover card",
+    "mention preview",
+    "link preview popup",
+    "radix hover card"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/hover-card",
+  "markdown": "https://uiarc.dev/components/hover-card/markdown",
+  "registry": "https://uiarc.dev/r/hover-card.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/hover-card.json",
+  "installNote": null,
+  "whenToUse": [
+    "Previews of people behind mentions, avatars, or author names.",
+    "Link or reference previews where the click must stay free for navigation.",
+    "Dense lists where moving between triggers should open cards almost instantly."
+  ],
+  "whenNotToUse": [
+    "Use tooltip for a plain text label.",
+    "Use popover when the content has buttons or inputs.",
+    "Use user-menu for the account menu on your own avatar."
+  ],
+  "responsive": [
+    "The card is 18.5rem wide, capped at the space Radix reports as available or the viewport minus 24px.",
+    "On touch, a tap toggles the card instead of waiting for hover.",
+    "Long names and roles ellipsize and stats wrap onto new lines."
+  ],
+  "performance": [
+    "Only one hover card is open on the page, and it mounts in a portal only while open.",
+    "Open and close use timers, not pointer tracking loops; the profile avatar decodes async."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "HoverCard",
+        "description": "A read-only preview that opens after a short hover or keyboard focus and stays open while the pointer travels into it.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactElement",
+            "required": true,
+            "description": "The trigger, such as a mention button or link. Must accept a ref and be focusable."
+          },
+          {
+            "name": "content",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The preview. HoverCardProfile covers people."
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"bottom\" | \"left\" | \"right\"",
+            "default": "\"bottom\"",
+            "description": "Preferred side of the trigger."
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "default": "\"start\"",
+            "description": "Alignment against the trigger."
+          },
+          {
+            "name": "openDelay",
+            "type": "number",
+            "default": "500",
+            "description": "Milliseconds of hover before the first card opens."
+          },
+          {
+            "name": "closeDelay",
+            "type": "number",
+            "default": "140",
+            "description": "Grace in milliseconds after the pointer leaves."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the card surface."
+          }
+        ]
+      },
+      {
+        "name": "HoverCardProfile",
+        "description": "A person preview: portrait, name, role, bio, stats, and a footer line.",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "Full name. Initials are derived from it when there is no avatar."
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "description": "Role and team."
+          },
+          {
+            "name": "avatar",
+            "type": "string | ReactNode",
+            "description": "Portrait URL or your own image element such as next/image."
+          },
+          {
+            "name": "bio",
+            "type": "string",
+            "description": "Short bio paragraph."
+          },
+          {
+            "name": "stats",
+            "type": "{ label: string; value: string | number }[]",
+            "default": "[]",
+            "description": "Rendered as a definition list."
+          },
+          {
+            "name": "meta",
+            "type": "ReactNode",
+            "description": "Footer line such as location and local time."
+          }
+        ]
+      }
+    ],
+    "usage": "import { HoverCard, HoverCardProfile } from \"@/components/arc/hover-card/hover-card\";\n\nexport function Mention() {\n  return (\n    <HoverCard\n      content={<HoverCardProfile name=\"Maya Chen\" role=\"Product designer, Payments\" stats={[{ label: \"Projects\", value: 12 }]} />}\n    >\n      <button type=\"button\">@maya</button>\n    </HoverCard>\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-popover",
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Keyboard focus on the trigger opens the card immediately."
+      },
+      {
+        "keys": "Enter",
+        "description": "Opens the card without the hover delay."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the card and keeps it closed while the pointer rests on the trigger."
+      }
+    ],
+    "accessibility": [
+      "The card has role=\"tooltip\" and the trigger gets aria-describedby while it is open.",
+      "Focus never moves into the card, so keep its content read only.",
+      "On touch, a tap toggles the card instead of relying on hover."
+    ],
+    "motion": [
+      "Grows from the trigger edge: scale from 0.96 and a 4px offset on a smooth spring, with a separate fade. Mid-exit returns retarget instead of jumping.",
+      "Within 300ms of another card, the next opens after 80ms with a fade only. Profile rows settle in with a small stagger.",
+      "Reduced motion drops scale and travel and keeps a short fade."
+    ],
+    "aiNotes": [
+      "Use for previews of people, links, or references where the click must stay free for navigation. Use tooltip for plain labels and popover for interactive content.",
+      "Only one hover card is open at a time on the page. Anything actionable belongs behind the trigger itself."
+    ],
+    "related": [
+      "tooltip",
+      "popover",
+      "avatar",
+      "user-menu"
+    ],
+    "whenToUse": [
+      "Previews of people behind mentions, avatars, or author names.",
+      "Link or reference previews where the click must stay free for navigation.",
+      "Dense lists where moving between triggers should open cards almost instantly."
+    ],
+    "whenNotToUse": [
+      "Use tooltip for a plain text label.",
+      "Use popover when the content has buttons or inputs.",
+      "Use user-menu for the account menu on your own avatar."
+    ],
+    "responsive": [
+      "The card is 18.5rem wide, capped at the space Radix reports as available or the viewport minus 24px.",
+      "On touch, a tap toggles the card instead of waiting for hover.",
+      "Long names and roles ellipsize and stats wrap onto new lines."
+    ],
+    "performance": [
+      "Only one hover card is open on the page, and it mounts in a portal only while open.",
+      "Open and close use timers, not pointer tracking loops; the profile avatar decodes async."
+    ],
+    "keywords": [
+      "react hover card",
+      "profile preview",
+      "user hover card",
+      "mention preview",
+      "link preview popup",
+      "radix hover card"
+    ]
+  }
+}

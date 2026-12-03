@@ -1,0 +1,29 @@
+{
+  "id": "celebrate-button",
+  "kind": "component",
+  "name": "Celebrate button",
+  "description": "A button that bursts confetti from its own edges on success while the label morphs to done.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "action",
+    "canvas",
+    "new"
+  ],
+  "keywords": [
+    "confetti button",
+    "celebrate button",
+    "success animation",
+    "particle burst",
+    "success button",
+    "react confetti",
+    "done button"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/celebrate-button",
+  "markdown": "https://uiarc.dev/components/celebrate-button/markdown",
+  "registry": "https://uiarc.dev/r/pro/celebrate-button.json",
+  "install": "npx shadcn@latest add @uiarc-pro/celebrate-button"
+}

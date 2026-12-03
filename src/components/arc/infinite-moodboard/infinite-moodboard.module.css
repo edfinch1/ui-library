@@ -1,0 +1,71 @@
+/* The board is a neutral surface; tiles are photos with a quiet radius. Size the frame with aspectRatio or a height. */
+.root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+}
+.root[data-dragging] { cursor: grabbing; }
+.root[data-dragging] .tile { pointer-events: none; }
+
+.board { position: absolute; inset: 0; transition: filter var(--duration-considered) var(--ease-standard), transform var(--duration-considered) var(--ease-standard); }
+.board[data-dimmed] { transform: scale(.985); filter: blur(3px); }
+
+.tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: var(--border);
+  cursor: inherit;
+  will-change: transform;
+}
+.tile[data-hidden] { opacity: 0; }
+/* Hover rings a tile in the accent, so the one a click will open is clear without covering the photo. */
+.tile::after { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--accent); content: ""; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .tile:hover::after { opacity: 1; } }
+.image { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--duration-considered) var(--ease-standard); pointer-events: none; }
+.image[data-loaded] { opacity: 1; }
+
+.scrim { position: absolute; inset: 0; z-index: 1; background: color-mix(in oklab, var(--surface) 64%, transparent); }
+.focus {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--border);
+  box-shadow: var(--shadow-floating);
+  cursor: zoom-out;
+}
+.focusImage { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* Full screen: the board takes the whole display, edge to edge. */
+.root[data-fullscreen] { width: 100vw; height: 100vh; border: 0; border-radius: 0; }
+.fullscreen {
+  position: absolute; z-index: 3; top: 12px; right: 12px;
+  display: grid; width: 40px; height: 40px; place-items: center; padding: 0;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent); border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--surface-raised) 78%, transparent); color: var(--foreground);
+  box-shadow: 0 1px 2px oklch(0% 0 0 / .06), 0 6px 18px oklch(0% 0 0 / .08);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  cursor: pointer; transition: transform var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+}
+.fullscreen:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .fullscreen:hover { background: var(--surface-raised); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .board, .tile::after { transition: none; }
+  .board[data-dimmed] { transform: none; }
+}

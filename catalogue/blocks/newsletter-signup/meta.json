@@ -1,0 +1,29 @@
+{
+  "id": "newsletter-signup",
+  "kind": "block",
+  "name": "Newsletter signup",
+  "description": "An email signup framed by a stack of past issues; subscribing drops the next issue, addressed to you, onto the front.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control"
+  ],
+  "keywords": [
+    "newsletter",
+    "email signup",
+    "subscribe",
+    "waitlist",
+    "email capture",
+    "mailing list",
+    "form",
+    "digest",
+    "issue"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/newsletter-signup",
+  "markdown": "https://uiarc.dev/components/blocks/newsletter-signup/markdown",
+  "registry": "https://uiarc.dev/r/newsletter-signup.json"
+}

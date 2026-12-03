@@ -1,0 +1,30 @@
+{
+  "id": "inbox-triage",
+  "kind": "block",
+  "name": "Inbox triage",
+  "description": "A support inbox where a team assigns, snoozes, resolves and replies to customer conversations, with views, channels and tags in the sidebar and the customer's billing, tags and linked issue beside the thread. Bulk select rows, triage from the keyboard with J, K, E and H, and undo any move.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "button",
+    "motion"
+  ],
+  "keywords": [
+    "react support inbox",
+    "helpdesk ui",
+    "email triage screen",
+    "shared inbox",
+    "ticket queue",
+    "customer support dashboard",
+    "assign snooze resolve"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/inbox-triage",
+  "markdown": "https://uiarc.dev/components/screens/inbox-triage/markdown",
+  "registry": "https://uiarc.dev/r/pro/inbox-triage.json",
+  "install": "npx shadcn@latest add @uiarc-pro/inbox-triage"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "checkout-live",
+  "kind": "block",
+  "name": "Live checkout",
+  "description": "A subscription checkout whose summary recomputes as you edit, then glides to the centre and unfolds into a receipt.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "checkbox",
+    "input",
+    "button",
+    "animated counter"
+  ],
+  "keywords": [
+    "checkout",
+    "subscription",
+    "billing",
+    "payment form",
+    "order summary",
+    "coupon",
+    "receipt",
+    "seats",
+    "saas upgrade"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/checkout-live",
+  "markdown": "https://uiarc.dev/components/blocks/checkout-live/markdown",
+  "registry": "https://uiarc.dev/r/pro/checkout-live.json",
+  "install": "npx shadcn@latest add @uiarc-pro/checkout-live"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "goal-tracker",
+  "kind": "block",
+  "name": "Goal tracker",
+  "description": "A team goals card where objectives open into key results with owners, confidence and progress bars. A weekly check-in updates a value, confidence and note in place, fills the bar and recalculates the objective, and a quarter selector steps from last quarter's final scores to next quarter's planning.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "avatar",
+    "segmentedcontrol"
+  ],
+  "keywords": [
+    "okr",
+    "goals",
+    "objectives",
+    "key results",
+    "goal tracker",
+    "check-in",
+    "progress bar",
+    "quarterly goals",
+    "confidence",
+    "lattice",
+    "team goals"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/goal-tracker",
+  "markdown": "https://uiarc.dev/components/blocks/goal-tracker/markdown",
+  "registry": "https://uiarc.dev/r/pro/goal-tracker.json",
+  "install": "npx shadcn@latest add @uiarc-pro/goal-tracker"
+}

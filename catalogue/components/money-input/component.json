@@ -1,0 +1,274 @@
+{
+  "id": "money-input",
+  "kind": "component",
+  "name": "Money input",
+  "description": "A currency field with live grouping, stable width, rolling digits, and minor-unit output.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react money input",
+    "currency input",
+    "amount field",
+    "price input",
+    "cents input",
+    "currency selector",
+    "formatted number input",
+    "payment amount"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/money-input",
+  "markdown": "https://uiarc.dev/components/money-input/markdown",
+  "registry": "https://uiarc.dev/r/money-input.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/money-input.json",
+  "installNote": null,
+  "whenToUse": [
+    "Payment, tip, transfer, or budget amounts entered by hand.",
+    "Invoice and expense forms where the currency may change.",
+    "Amount fields that benefit from quick add chips such as +$10."
+  ],
+  "whenNotToUse": [
+    "Use number-field for quantities and non currency numbers.",
+    "Use slider or price-ladder when people pick from a range rather than type.",
+    "Use scrub-input for design tool style drag adjustments."
+  ],
+  "responsive": [
+    "Under 420px viewport width the amount text drops a size and the padding tightens.",
+    "A ResizeObserver scales the amount down to fit its box instead of scrolling, so long numbers stay readable on phones.",
+    "inputMode is decimal (numeric for zero decimal currencies like JPY), which brings up the number keypad on touch."
+  ],
+  "performance": [
+    "Intl.NumberFormat instances are cached per locale and currency.",
+    "Each digit is its own animated column; amounts are capped at 12 integer digits, which keeps the column count small."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "MoneyInput",
+        "description": "A currency amount field that groups digits as you type, holds missing cents as ghosts, scales long amounts to fit, and returns minor units.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Field label."
+          },
+          {
+            "name": "hideLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Keeps the label for screen readers only."
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "description": "Controlled amount in minor units (cents for USD, yen for JPY). null is empty."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number | null",
+            "default": "null",
+            "description": "Starting amount in minor units when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number | null, details: MoneyInputDetails) => void",
+            "description": "Called with minor units and { currency, major, formatted }."
+          },
+          {
+            "name": "currency",
+            "type": "string",
+            "description": "Controlled ISO 4217 code, such as \"USD\"."
+          },
+          {
+            "name": "defaultCurrency",
+            "type": "string",
+            "default": "\"USD\"",
+            "description": "Starting currency when uncontrolled."
+          },
+          {
+            "name": "onCurrencyChange",
+            "type": "(currency: string) => void",
+            "description": "Called when a currency is picked. The major amount carries over."
+          },
+          {
+            "name": "currencies",
+            "type": "string[]",
+            "default": "[\"USD\", \"EUR\", \"GBP\", \"JPY\", \"CAD\", \"AUD\", \"CHF\", \"INR\"]",
+            "description": "Codes in the currency menu. Pass one code to hide the menu."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "description": "Lowest amount in minor units. Checked when the field loses focus."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "description": "Highest amount in minor units. Typing past it is refused with a nudge."
+          },
+          {
+            "name": "quickAdd",
+            "type": "number[]",
+            "default": "[10, 50, 100]",
+            "description": "Quick add chips in major units. Pass an empty array to hide them."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "description": "Arrow keys move by this many minor units. Defaults to one major unit; Shift moves ten times as far."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Formatting locale. Fixed by default so server and client render the same digits."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Hint under the field."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Replaces the built-in range message."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the field, menu, and chips."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Adds a hidden input carrying the amount in minor units."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Id of the input."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          },
+          {
+            "name": "onBlur",
+            "type": "(event: FocusEvent<HTMLInputElement>) => void",
+            "description": "Called when the input loses focus, after the fraction settles."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "description": "Forwarded to the input."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { MoneyInput } from \"@/components/arc/money-input/money-input\";\n\nexport function TipAmount() {\n  const [cents, setCents] = useState<number | null>(1500);\n  return (\n    <MoneyInput\n      label=\"Amount\"\n      name=\"amount\"\n      value={cents}\n      onValueChange={setCents}\n      currencies={[\"USD\"]}\n      min={100}\n      max={100_000}\n      quickAdd={[5, 10, 20]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Adds or subtracts one step (one major unit by default)."
+      },
+      {
+        "keys": "Shift+ArrowUp / Shift+ArrowDown",
+        "description": "Moves ten steps."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "Moves ten steps."
+      },
+      {
+        "keys": "Enter",
+        "description": "Settles the fraction, such as 12.5 to 12.50."
+      },
+      {
+        "keys": "Backspace / Delete",
+        "description": "Over a group separator, deletes the digit beside it."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp (on the currency button)",
+        "description": "Opens the currency menu."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp / Home / End (in the menu)",
+        "description": "Moves through currencies; typing jumps by code or name."
+      },
+      {
+        "keys": "Enter / Space (in the menu)",
+        "description": "Picks the highlighted currency."
+      },
+      {
+        "keys": "Escape (in the menu)",
+        "description": "Closes the menu and returns to the button."
+      }
+    ],
+    "accessibility": [
+      "The input has role=\"spinbutton\" with aria-valuenow in major units, aria-valuetext as the full currency string, and min and max when set.",
+      "The animated digits are aria-hidden; the real input carries the value, so screen readers and autofill see plain text.",
+      "The range, hint, and error are linked with aria-describedby; limits, chip adds, and currency changes are announced politely.",
+      "The currency menu is a listbox with aria-activedescendant and typeahead."
+    ],
+    "motion": [
+      "Chips and arrow keys roll each digit column in the direction of change while new columns open their width; typing cuts straight to the result so the caret never lags.",
+      "A refused change kicks the amount sideways on a bouncy spring and flashes the range.",
+      "The currency symbol swaps with a short roll while its slot springs to the new width; long amounts scale down to fit on a spring.",
+      "Reduced motion removes the rolls, kick, and width springs; digits fade and sizes jump."
+    ],
+    "aiNotes": [
+      "Store the value in minor units (integers) to avoid floating point errors; details.major and details.formatted are for display.",
+      "Use for money only. For plain numbers with units use number-field, and for drag-to-adjust values use scrub-input.",
+      "Pass one code in currencies to lock the currency; the code then shows as static text.",
+      "max refuses typing past it; min is only checked on blur, so people can type through smaller amounts on the way."
+    ],
+    "related": [
+      "number-field",
+      "scrub-input",
+      "input",
+      "pricing-calculator",
+      "invoice-studio"
+    ],
+    "whenToUse": [
+      "Payment, tip, transfer, or budget amounts entered by hand.",
+      "Invoice and expense forms where the currency may change.",
+      "Amount fields that benefit from quick add chips such as +$10."
+    ],
+    "whenNotToUse": [
+      "Use number-field for quantities and non currency numbers.",
+      "Use slider or price-ladder when people pick from a range rather than type.",
+      "Use scrub-input for design tool style drag adjustments."
+    ],
+    "responsive": [
+      "Under 420px viewport width the amount text drops a size and the padding tightens.",
+      "A ResizeObserver scales the amount down to fit its box instead of scrolling, so long numbers stay readable on phones.",
+      "inputMode is decimal (numeric for zero decimal currencies like JPY), which brings up the number keypad on touch."
+    ],
+    "performance": [
+      "Intl.NumberFormat instances are cached per locale and currency.",
+      "Each digit is its own animated column; amounts are capped at 12 integer digits, which keeps the column count small."
+    ],
+    "keywords": [
+      "react money input",
+      "currency input",
+      "amount field",
+      "price input",
+      "cents input",
+      "currency selector",
+      "formatted number input",
+      "payment amount"
+    ]
+  }
+}

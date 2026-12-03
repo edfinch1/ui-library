@@ -1,0 +1,31 @@
+{
+  "id": "starter-prompts",
+  "kind": "component",
+  "name": "Starter prompts",
+  "description": "A greeting and a grid of starter cards for the empty state of an AI app. The cards are grouped into Write, Code, Analyze and Plan tabs, and a shuffle swaps them with a short staggered crossfade. Picking a card fills the composer, and cards that use a connected app show its mark (Gmail, GitHub, Notion, Linear, Google Calendar).",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "starter prompts",
+    "prompt suggestions",
+    "empty state",
+    "ai chat",
+    "new chat",
+    "conversation starters",
+    "prompt cards",
+    "composer",
+    "shuffle",
+    "integrations"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/starter-prompts",
+  "markdown": "https://uiarc.dev/components/starter-prompts/markdown",
+  "registry": "https://uiarc.dev/r/pro/starter-prompts.json",
+  "install": "npx shadcn@latest add @uiarc-pro/starter-prompts"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "sankey-flow",
+  "kind": "component",
+  "name": "Sankey flow",
+  "description": "Flows between stages as ribbons with drifting particles; hover any node or ribbon to pour its share through the whole journey.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "sankey diagram",
+    "sankey chart react",
+    "flow diagram",
+    "funnel flow",
+    "user journey chart",
+    "alluvial diagram",
+    "particle flow chart",
+    "conversion flow"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sankey-flow",
+  "markdown": "https://uiarc.dev/components/sankey-flow/markdown",
+  "registry": "https://uiarc.dev/r/pro/sankey-flow.json",
+  "install": "npx shadcn@latest add @uiarc-pro/sankey-flow"
+}

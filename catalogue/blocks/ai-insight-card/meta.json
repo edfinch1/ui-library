@@ -1,0 +1,32 @@
+{
+  "id": "ai-insight-card",
+  "kind": "block",
+  "name": "AI insight card",
+  "description": "A KPI card that explains itself. Explain streams a short reason for the change and ranks three drivers with contribution bars. A numbered annotation lights up on the sparkline as each driver is read, and follow-up chips ask the next question in place.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "textshimmer"
+  ],
+  "keywords": [
+    "ai insight",
+    "kpi card",
+    "explain metric",
+    "revenue explanation",
+    "drivers",
+    "sparkline",
+    "analytics ai",
+    "metric annotation",
+    "why did revenue drop",
+    "dashboard card"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-insight-card",
+  "markdown": "https://uiarc.dev/components/blocks/ai-insight-card/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-insight-card.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-insight-card"
+}

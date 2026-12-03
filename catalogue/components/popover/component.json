@@ -1,0 +1,187 @@
+{
+  "id": "popover",
+  "kind": "component",
+  "name": "Popover",
+  "description": "A small anchored surface for contextual information.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "menu"
+  ],
+  "keywords": [
+    "react popover",
+    "radix popover",
+    "floating panel",
+    "click popover",
+    "animated popover",
+    "anchored popup"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/popover",
+  "markdown": "https://uiarc.dev/components/popover/markdown",
+  "registry": "https://uiarc.dev/r/popover.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/popover.json",
+  "installNote": null,
+  "whenToUse": [
+    "Click-opened panels with interactive content, like share settings or a small filter form.",
+    "Non-modal helpers that should stay open while people interact with the rest of the page.",
+    "Custom pickers built from your own controls anchored to a button."
+  ],
+  "whenNotToUse": [
+    "Use tooltip for short hover labels.",
+    "Use hover-card for read-only previews that open on hover.",
+    "Use dialog when the choice must block the page, and dropdown-menu for a list of commands."
+  ],
+  "responsive": [
+    "The panel is at least 12rem and at most min(22rem, 100vw minus 20px), so it never overflows a phone screen.",
+    "Radix collision handling keeps it 10px from viewport edges by default and flips sides when needed."
+  ],
+  "performance": [
+    "Pure CSS transitions with no motion runtime; content mounts in a portal only while open."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Popover",
+        "description": "Radix Popover.Root. Holds open state.",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial open state when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the popover opens or closes."
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "default": "false",
+            "description": "Traps focus and blocks outside interaction when true."
+          }
+        ]
+      },
+      {
+        "name": "PopoverTrigger",
+        "description": "Radix trigger that opts out of press-scale so the panel does not shift on open.",
+        "props": [
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof PopoverPrimitive.Trigger>",
+            "description": "Radix trigger props, including asChild and ref."
+          }
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "description": "Portaled floating panel anchored to the trigger.",
+        "props": [
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "default": "\"start\"",
+            "description": "Alignment against the trigger."
+          },
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "default": "6",
+            "description": "Gap from the trigger in px."
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number",
+            "default": "10",
+            "description": "Minimum distance from viewport edges in px."
+          },
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>",
+            "description": "Radix content props such as side, className, and onOpenAutoFocus."
+          }
+        ]
+      },
+      {
+        "name": "PopoverClose",
+        "description": "Radix Popover.Close for an explicit dismiss button.",
+        "props": [
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof PopoverPrimitive.Close>",
+            "description": "Radix close props, including asChild."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Popover, PopoverContent, PopoverTrigger } from \"@/components/arc/popover/popover\";\nimport { Button } from \"@/components/arc/button/button\";\n\nexport function ShareMenu() {\n  return (\n    <Popover>\n      <PopoverTrigger asChild><Button variant=\"secondary\">Share</Button></PopoverTrigger>\n      <PopoverContent>\n        <p>Anyone with the link can view.</p>\n      </PopoverContent>\n    </Popover>\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-popover"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens the popover from the trigger."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the popover and returns focus to the trigger."
+      }
+    ],
+    "accessibility": [
+      "Radix sets aria-expanded, aria-controls, and aria-haspopup=\"dialog\" on the trigger.",
+      "Focus moves into the content on open and back to the trigger on close.",
+      "Content is non-modal by default; give it a heading or aria-label when it holds controls."
+    ],
+    "motion": [
+      "CSS transitions: the panel fades and settles from 5px toward its trigger at 0.97 scale on a spring; it leaves in 140ms.",
+      "Transitions instead of keyframes, so a reopen mid-close reverses from where the panel is.",
+      "Reduced motion drops the transform and keeps a short opacity fade."
+    ],
+    "aiNotes": [
+      "Use for click-opened, non-modal panels with interactive content. Use tooltip for short hover labels, hover-card for read-only previews, dialog when the choice must block.",
+      "Compose Popover > PopoverTrigger asChild + PopoverContent. Pass side for placement."
+    ],
+    "related": [
+      "tooltip",
+      "hover-card",
+      "dialog",
+      "dropdown-menu"
+    ],
+    "whenToUse": [
+      "Click-opened panels with interactive content, like share settings or a small filter form.",
+      "Non-modal helpers that should stay open while people interact with the rest of the page.",
+      "Custom pickers built from your own controls anchored to a button."
+    ],
+    "whenNotToUse": [
+      "Use tooltip for short hover labels.",
+      "Use hover-card for read-only previews that open on hover.",
+      "Use dialog when the choice must block the page, and dropdown-menu for a list of commands."
+    ],
+    "responsive": [
+      "The panel is at least 12rem and at most min(22rem, 100vw minus 20px), so it never overflows a phone screen.",
+      "Radix collision handling keeps it 10px from viewport edges by default and flips sides when needed."
+    ],
+    "performance": [
+      "Pure CSS transitions with no motion runtime; content mounts in a portal only while open."
+    ],
+    "keywords": [
+      "react popover",
+      "radix popover",
+      "floating panel",
+      "click popover",
+      "animated popover",
+      "anchored popup"
+    ]
+  }
+}

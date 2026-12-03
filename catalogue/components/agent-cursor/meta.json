@@ -1,0 +1,32 @@
+{
+  "id": "agent-cursor",
+  "kind": "component",
+  "name": "Agent cursor",
+  "description": "A live document where Claude edits like a collaborator. Its labeled cursor comes out of its avatar, selects a paragraph and streams in a rewrite, adds a heading and fixes a typo, while a teammate's cursor reads along. Changes stay tinted until someone accepts or undoes them from a floating review bar.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "ai cursor",
+    "agent cursor",
+    "multiplayer cursor",
+    "collaborative editing",
+    "ai writing assistant",
+    "live document edit",
+    "accept changes",
+    "suggested edits",
+    "claude",
+    "notion ai",
+    "presence"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/agent-cursor",
+  "markdown": "https://uiarc.dev/components/agent-cursor/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-cursor.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-cursor"
+}

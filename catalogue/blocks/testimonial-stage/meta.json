@@ -1,0 +1,29 @@
+{
+  "id": "testimonial-stage",
+  "kind": "block",
+  "name": "Studio perspectives",
+  "description": "Portrait led editorial stories with a focused reading state.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "button",
+    "motion"
+  ],
+  "keywords": [
+    "react testimonial section",
+    "testimonial slider",
+    "customer quotes",
+    "testimonials with photos",
+    "review showcase",
+    "quote carousel"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/testimonial-stage",
+  "markdown": "https://uiarc.dev/components/blocks/testimonial-stage/markdown",
+  "registry": "https://uiarc.dev/r/pro/testimonial-stage.json",
+  "install": "npx shadcn@latest add @uiarc-pro/testimonial-stage"
+}

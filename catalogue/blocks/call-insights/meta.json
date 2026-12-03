@@ -1,0 +1,36 @@
+{
+  "id": "call-insights",
+  "kind": "block",
+  "name": "Call insights",
+  "description": "A sales call insights card where talk time, flagged pricing, competitor and objection moments, an AI summary and owned next steps sit in one view. Selecting a moment plays its quote, and checking off next steps lowers the deal risk.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "checkbox",
+    "copybutton",
+    "textshimmer"
+  ],
+  "keywords": [
+    "call insights",
+    "sales call",
+    "conversation intelligence",
+    "gong",
+    "talk time",
+    "talk ratio",
+    "call recording",
+    "deal risk",
+    "next steps",
+    "call summary",
+    "objection",
+    "competitor mention"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/call-insights",
+  "markdown": "https://uiarc.dev/components/blocks/call-insights/markdown",
+  "registry": "https://uiarc.dev/r/pro/call-insights.json",
+  "install": "npx shadcn@latest add @uiarc-pro/call-insights"
+}

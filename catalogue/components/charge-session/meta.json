@@ -1,0 +1,37 @@
+{
+  "id": "charge-session",
+  "kind": "component",
+  "name": "Charge session",
+  "description": "An EV or device charging card. Energy packets flow from a charger along the cable into the battery pack, which fills toward a draggable charge limit. The charge curve tapers near full, and power, energy, time to limit and cost update live. Stop charging drains the flow.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "progress",
+    "energy",
+    "new"
+  ],
+  "keywords": [
+    "ev charging",
+    "charging",
+    "battery",
+    "charge session",
+    "electric vehicle",
+    "charge limit",
+    "charge curve",
+    "time to full",
+    "kwh",
+    "cost",
+    "energy",
+    "fleet",
+    "charger",
+    "power"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/charge-session",
+  "markdown": "https://uiarc.dev/components/charge-session/markdown",
+  "registry": "https://uiarc.dev/r/pro/charge-session.json",
+  "install": "npx shadcn@latest add @uiarc-pro/charge-session"
+}

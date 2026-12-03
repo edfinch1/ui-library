@@ -1,0 +1,37 @@
+{
+  "id": "gesture-onboarding",
+  "kind": "component",
+  "name": "Gesture onboarding",
+  "description": "An onboarding carousel where each slide teaches a gesture (swipe, press and hold, double tap, pull to refresh). A hand shows each gesture on a real piece of interface, and the slide completes when you do the gesture yourself.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "onboarding",
+    "gestures",
+    "touch",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "onboarding",
+    "gesture",
+    "tutorial",
+    "coach marks",
+    "first run",
+    "swipe",
+    "long press",
+    "press and hold",
+    "double tap",
+    "pull to refresh",
+    "hand hint",
+    "walkthrough",
+    "carousel"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/gesture-onboarding",
+  "markdown": "https://uiarc.dev/components/gesture-onboarding/markdown",
+  "registry": "https://uiarc.dev/r/pro/gesture-onboarding.json",
+  "install": "npx shadcn@latest add @uiarc-pro/gesture-onboarding"
+}

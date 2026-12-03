@@ -1,0 +1,138 @@
+{
+  "id": "animated-counter",
+  "kind": "component",
+  "name": "Animated counter",
+  "description": "Give changing totals a clear sense of movement.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "motion"
+  ],
+  "keywords": [
+    "react animated counter",
+    "number ticker",
+    "odometer counter",
+    "rolling digits",
+    "count up animation",
+    "animated number"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/animated-counter",
+  "markdown": "https://uiarc.dev/components/animated-counter/markdown",
+  "registry": "https://uiarc.dev/r/animated-counter.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/animated-counter.json",
+  "installNote": null,
+  "whenToUse": [
+    "Standalone numbers that change, such as totals, prices, or live counts.",
+    "Hero stats that roll up from zero when they scroll into view, via animateOnView."
+  ],
+  "whenNotToUse": [
+    "Use metric-card or stat-card when the number needs a card around it.",
+    "Use text-morph for words rather than numbers."
+  ],
+  "responsive": [
+    "It sizes to its digits, and columns slide in or out when the digit count changes, so neighbours shift slightly."
+  ],
+  "performance": [
+    "Each digit is its own motion column; fine for a few counters, not for every cell of a table.",
+    "The first reveal waits for 60% visibility through useInView."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "AnimatedCounter",
+        "description": "An odometer style number whose digit columns roll to each new value.",
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "description": "The number to show."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Small label above the number."
+          },
+          {
+            "name": "prefix",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Text before the number, such as \"$\"."
+          },
+          {
+            "name": "suffix",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Text after the number, such as \"%\"."
+          },
+          {
+            "name": "decimals",
+            "type": "number",
+            "default": "0",
+            "description": "Fixed fraction digits."
+          },
+          {
+            "name": "animateOnView",
+            "type": "boolean",
+            "default": "false",
+            "description": "Rolls every digit up from zero the first time it scrolls into view."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Formatting locale. Fixed by default so server and client match."
+          }
+        ]
+      }
+    ],
+    "usage": "import { AnimatedCounter } from \"@/components/arc/animated-counter/animated-counter\";\n\nexport function Raised({ amount }: { amount: number }) {\n  return <AnimatedCounter label=\"Raised\" value={amount} prefix=\"$\" animateOnView />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "A visually hidden copy holds the full formatted text; the rolling digits are aria-hidden.",
+      "It does not announce changes; wrap it in a live region if updates must be spoken."
+    ],
+    "motion": [
+      "Each digit column turns in the direction the whole number moved, wrapping 9 to 0, with a slight stagger on first reveal.",
+      "Columns and separators slide in or out when the digit count changes.",
+      "Reduced motion jumps digits into place."
+    ],
+    "aiNotes": [
+      "Use for standalone numbers that change: totals, prices, counts. Use metric-card or stat-card when the number needs a card around it.",
+      "Pass a raw number and let decimals, prefix, and suffix format it; do not pass preformatted strings."
+    ],
+    "related": [
+      "metric-card",
+      "text-morph"
+    ],
+    "whenToUse": [
+      "Standalone numbers that change, such as totals, prices, or live counts.",
+      "Hero stats that roll up from zero when they scroll into view, via animateOnView."
+    ],
+    "whenNotToUse": [
+      "Use metric-card or stat-card when the number needs a card around it.",
+      "Use text-morph for words rather than numbers."
+    ],
+    "responsive": [
+      "It sizes to its digits, and columns slide in or out when the digit count changes, so neighbours shift slightly."
+    ],
+    "performance": [
+      "Each digit is its own motion column; fine for a few counters, not for every cell of a table.",
+      "The first reveal waits for 60% visibility through useInView."
+    ],
+    "keywords": [
+      "react animated counter",
+      "number ticker",
+      "odometer counter",
+      "rolling digits",
+      "count up animation",
+      "animated number"
+    ]
+  }
+}

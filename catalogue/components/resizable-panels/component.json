@@ -1,0 +1,205 @@
+{
+  "id": "resizable-panels",
+  "kind": "component",
+  "name": "Resizable panels",
+  "description": "Trade space between panes by dragging the divider between them.",
+  "category": "Disclosure",
+  "tags": [
+    "split view",
+    "resizable",
+    "panes"
+  ],
+  "keywords": [
+    "react resizable panels",
+    "split view",
+    "resizable sidebar",
+    "draggable divider",
+    "split pane",
+    "collapsible panel",
+    "resizable layout"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/resizable-panels",
+  "markdown": "https://uiarc.dev/components/resizable-panels/markdown",
+  "registry": "https://uiarc.dev/r/resizable-panels.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/resizable-panels.json",
+  "installNote": null,
+  "whenToUse": [
+    "Editor, mail, or dashboard layouts where people trade space between side-by-side panes.",
+    "Sidebars that should collapse by dragging or flicking toward the edge.",
+    "Layouts whose pane sizes should persist between visits via onLayoutChange."
+  ],
+  "whenNotToUse": [
+    "Use drawer for a panel that slides over the page.",
+    "Use tabs when only one pane needs to be visible at a time.",
+    "Avoid it for vertical splits, since it is horizontal only."
+  ],
+  "responsive": [
+    "Panes do not stack on narrow screens; on mobile, render a single pane or switch to tabs yourself.",
+    "Dividers use pointer capture with touch-action none, so touch, pen, and mouse drags all work.",
+    "The group needs a definite height from its parent."
+  ],
+  "performance": [
+    "A ResizeObserver on the group refits pane widths when the container resizes.",
+    "Dragging sets widths directly and springs only on release or collapse; pane content is never re-rendered by the drag itself."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ResizablePanels",
+        "description": "A horizontal split view with draggable, keyboard-operable dividers between panes. Needs a definite height.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "ResizablePanel elements in order. The set of panes should stay stable."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "aria-label for the group."
+          },
+          {
+            "name": "onLayoutChange",
+            "type": "(sizes: number[]) => void",
+            "description": "Called with each pane's share in percent after a resize settles."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the group element."
+          }
+        ]
+      },
+      {
+        "name": "ResizablePanel",
+        "description": "Configuration for one pane. The group renders it.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id, used by the divider's aria-controls."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Names the pane for its divider."
+          },
+          {
+            "name": "defaultSize",
+            "type": "number",
+            "required": true,
+            "description": "Starting share of the group. Shares are relative and need not sum to 100."
+          },
+          {
+            "name": "minSize",
+            "type": "number",
+            "default": "80",
+            "description": "Width in px where the pane starts to resist. Content clips and fades below it."
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "description": "Maximum width in px."
+          },
+          {
+            "name": "collapsible",
+            "type": "boolean",
+            "description": "Dragging well past the minimum or flicking toward the edge snaps the pane closed."
+          },
+          {
+            "name": "defaultCollapsed",
+            "type": "boolean",
+            "description": "Starts collapsed. Requires collapsible."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the pane."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Pane content."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ResizablePanel, ResizablePanels } from \"@/components/arc/resizable-panels/resizable-panels\";\n\nexport function MailLayout() {\n  return (\n    <div style={{ height: 480 }}>\n      <ResizablePanels label=\"Mail\" onLayoutChange={saveLayout}>\n        <ResizablePanel id=\"folders\" label=\"Folders\" defaultSize={22} minSize={160} collapsible>\n          <FolderList />\n        </ResizablePanel>\n        <ResizablePanel id=\"messages\" label=\"Messages\" defaultSize={78}>\n          <MessageList />\n        </ResizablePanel>\n      </ResizablePanels>\n    </div>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves the focused divider 16px; with Shift, 64px. Past a limit, collapses a collapsible pane."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves the divider to its minimum or maximum."
+      },
+      {
+        "keys": "Enter",
+        "description": "Collapses or restores a collapsible neighbouring pane."
+      },
+      {
+        "keys": "Escape",
+        "description": "During a drag, returns the divider to where it started."
+      }
+    ],
+    "accessibility": [
+      "Each divider is a focusable role=\"separator\" with aria-orientation, aria-controls, aria-valuenow, min, and max in percent.",
+      "aria-valuetext announces the share, or that a pane is hidden and Enter shows it.",
+      "Collapsed panes are inert. The group has role=\"group\"; pass label to name it."
+    ],
+    "motion": [
+      "Dividers follow the pointer 1:1, rubber-band past limits, and spring to rest; flicks toward an edge collapse a pane. Double-click resets the layout.",
+      "Pane content fades as it is squeezed below its minimum and a restore tab pops in on a snappy spring.",
+      "Reduced motion jumps panes to their targets and fades the restore tab."
+    ],
+    "aiNotes": [
+      "Use for editor, mail, or dashboard layouts where people trade space between side-by-side panes. Horizontal only.",
+      "Give the parent a definite height and persist onLayoutChange shares to restore via defaultSize."
+    ],
+    "related": [
+      "drawer",
+      "tree-view",
+      "tabs"
+    ],
+    "whenToUse": [
+      "Editor, mail, or dashboard layouts where people trade space between side-by-side panes.",
+      "Sidebars that should collapse by dragging or flicking toward the edge.",
+      "Layouts whose pane sizes should persist between visits via onLayoutChange."
+    ],
+    "whenNotToUse": [
+      "Use drawer for a panel that slides over the page.",
+      "Use tabs when only one pane needs to be visible at a time.",
+      "Avoid it for vertical splits, since it is horizontal only."
+    ],
+    "responsive": [
+      "Panes do not stack on narrow screens; on mobile, render a single pane or switch to tabs yourself.",
+      "Dividers use pointer capture with touch-action none, so touch, pen, and mouse drags all work.",
+      "The group needs a definite height from its parent."
+    ],
+    "performance": [
+      "A ResizeObserver on the group refits pane widths when the container resizes.",
+      "Dragging sets widths directly and springs only on release or collapse; pane content is never re-rendered by the drag itself."
+    ],
+    "keywords": [
+      "react resizable panels",
+      "split view",
+      "resizable sidebar",
+      "draggable divider",
+      "split pane",
+      "collapsible panel",
+      "resizable layout"
+    ]
+  }
+}

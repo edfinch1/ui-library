@@ -1,0 +1,27 @@
+{
+  "id": "site-header",
+  "kind": "block",
+  "name": "Site header",
+  "description": "A sticky website header that turns solid on scroll, with a gliding active link, mega menu panels, and a mobile sheet.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react site header",
+    "marketing navbar",
+    "mega menu",
+    "responsive navbar",
+    "sticky header",
+    "mobile menu sheet",
+    "landing page header"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/site-header",
+  "markdown": "https://uiarc.dev/components/blocks/site-header/markdown",
+  "registry": "https://uiarc.dev/r/site-header.json"
+}

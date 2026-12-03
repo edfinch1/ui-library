@@ -1,0 +1,137 @@
+{
+  "id": "password-field",
+  "kind": "component",
+  "name": "Password field",
+  "description": "Capture sensitive text with a visible reveal control.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "security"
+  ],
+  "keywords": [
+    "react password input",
+    "show hide password",
+    "password toggle",
+    "password field with eye icon",
+    "login password field"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/password-field",
+  "markdown": "https://uiarc.dev/components/password-field/markdown",
+  "registry": "https://uiarc.dev/r/password-field.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/password-field.json",
+  "installNote": null,
+  "whenToUse": [
+    "Sign in forms and password confirmation fields.",
+    "Any secret the person may want to check by revealing it."
+  ],
+  "whenNotToUse": [
+    "Use password-strength when creating or changing a password.",
+    "Use input for non-secret values."
+  ],
+  "responsive": [
+    "The field fills its column; the reveal button sits inside the shell, so it never wraps below the input.",
+    "Hover styles apply only on fine pointers."
+  ],
+  "performance": [
+    "One ResizeObserver per field measures the helper row for its height spring; cheap for a form, but avoid hundreds in a table.",
+    "The reveal effect is a short CSS animation, and the slash is one drawn path."
+  ],
+  "examples": [
+    {
+      "title": "Translated",
+      "code": "<PasswordField label=\"Passwort\" messages={{ showPassword: \"Passwort anzeigen\", hidePassword: \"Passwort verbergen\" }} />"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "PasswordField",
+        "description": "A password input with a show and hide toggle whose eye icon is slashed by a drawn line.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label tied to the input."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field, linked through aria-describedby."
+          },
+          {
+            "name": "messages",
+            "type": "Partial<{ showPassword: string; hidePassword: string }>",
+            "default": "{ showPassword: \"Show password\", hidePassword: \"Hide password\" }",
+            "description": "Names of the reveal toggle, for translation. Pass only the strings you change."
+          },
+          {
+            "name": "...props",
+            "type": "Omit<InputHTMLAttributes<HTMLInputElement>, \"type\">",
+            "description": "Forwarded to the input, including ref, value, onChange, name, and autoComplete."
+          }
+        ]
+      }
+    ],
+    "usage": "import { PasswordField } from \"@/components/arc/password-field/password-field\";\n\nexport function SignInPassword() {\n  return (\n    <PasswordField\n      label=\"Password\"\n      name=\"password\"\n      autoComplete=\"current-password\"\n      required\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "On the toggle button, shows or hides the password."
+      }
+    ],
+    "accessibility": [
+      "Toggle is a native button with aria-pressed and a label that switches between \"Show password\" and \"Hide password\" (messages.showPassword and messages.hidePassword).",
+      "Description is linked through aria-describedby.",
+      "Set autoComplete to current-password or new-password so password managers work."
+    ],
+    "motion": [
+      "A slash draws across the eye and masks the outline beneath it instead of swapping icons.",
+      "After the first toggle, the value resolves through a short CSS reveal on each change; reduced motion draws the slash instantly."
+    ],
+    "aiNotes": [
+      "Use for sign in and password confirmation. Use password-strength when the user is creating a new password.",
+      "Uncontrolled by default; pass value and onChange to control it like a native input.",
+      "Every built-in string can be translated through messages; the label and description are your own props."
+    ],
+    "related": [
+      "password-strength",
+      "input"
+    ],
+    "whenToUse": [
+      "Sign in forms and password confirmation fields.",
+      "Any secret the person may want to check by revealing it."
+    ],
+    "whenNotToUse": [
+      "Use password-strength when creating or changing a password.",
+      "Use input for non-secret values."
+    ],
+    "responsive": [
+      "The field fills its column; the reveal button sits inside the shell, so it never wraps below the input.",
+      "Hover styles apply only on fine pointers."
+    ],
+    "performance": [
+      "One ResizeObserver per field measures the helper row for its height spring; cheap for a form, but avoid hundreds in a table.",
+      "The reveal effect is a short CSS animation, and the slash is one drawn path."
+    ],
+    "keywords": [
+      "react password input",
+      "show hide password",
+      "password toggle",
+      "password field with eye icon",
+      "login password field"
+    ],
+    "examples": [
+      {
+        "title": "Translated",
+        "code": "<PasswordField label=\"Passwort\" messages={{ showPassword: \"Passwort anzeigen\", hidePassword: \"Passwort verbergen\" }} />"
+      }
+    ]
+  }
+}

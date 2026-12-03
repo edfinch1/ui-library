@@ -1,0 +1,35 @@
+{
+  "id": "api-keys",
+  "kind": "block",
+  "name": "API keys",
+  "description": "API key management where Create key unfolds into its form and each secret is shown once.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "hold to confirm",
+    "copy button",
+    "input",
+    "segmented control",
+    "checkbox",
+    "badge",
+    "avatar",
+    "button"
+  ],
+  "keywords": [
+    "react api keys",
+    "api key management",
+    "developer settings",
+    "create api key",
+    "revoke api key",
+    "secret reveal",
+    "token management"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/api-keys",
+  "markdown": "https://uiarc.dev/components/blocks/api-keys/markdown",
+  "registry": "https://uiarc.dev/r/pro/api-keys.json",
+  "install": "npx shadcn@latest add @uiarc-pro/api-keys"
+}

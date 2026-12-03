@@ -1,0 +1,39 @@
+{
+  "id": "generation-stats",
+  "kind": "component",
+  "name": "Generation stats",
+  "description": "A live stats strip for a streaming LLM response where time to first token, speed with a sparkline, output tokens and cost count up in tabular numerals beside the model's real mark, then settle and open into a latency and token cost breakdown.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "generation stats",
+    "llm stats",
+    "tokens per second",
+    "time to first token",
+    "ttft",
+    "latency",
+    "token usage",
+    "cost",
+    "streaming",
+    "sparkline",
+    "prompt cache",
+    "cached tokens",
+    "reasoning tokens",
+    "claude",
+    "gpt",
+    "gemini",
+    "dev panel",
+    "usage meter"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/generation-stats",
+  "markdown": "https://uiarc.dev/components/generation-stats/markdown",
+  "registry": "https://uiarc.dev/r/pro/generation-stats.json",
+  "install": "npx shadcn@latest add @uiarc-pro/generation-stats"
+}

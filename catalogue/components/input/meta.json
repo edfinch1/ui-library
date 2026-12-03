@@ -1,0 +1,26 @@
+{
+  "id": "input",
+  "kind": "component",
+  "name": "Input",
+  "description": "A single line field with clear labels and useful states.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react input",
+    "text field",
+    "animated form input",
+    "input with error message",
+    "form field validation",
+    "labelled input",
+    "input helper text"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/input",
+  "markdown": "https://uiarc.dev/components/input/markdown",
+  "registry": "https://uiarc.dev/r/input.json"
+}

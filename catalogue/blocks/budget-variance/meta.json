@@ -1,0 +1,36 @@
+{
+  "id": "budget-variance",
+  "kind": "block",
+  "name": "Budget variance",
+  "description": "Budget against actual operating spend by department as aligned bullet charts, with favorable and unfavorable variance, a month, quarter and year to date switch that springs every bar, in-place drill-down into budget lines, and a total row.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "avatar"
+  ],
+  "keywords": [
+    "budget",
+    "budget vs actual",
+    "variance",
+    "bullet chart",
+    "finance",
+    "fp&a",
+    "operating expenses",
+    "opex",
+    "cost center",
+    "department spend",
+    "favorable",
+    "unfavorable",
+    "plan vs actual",
+    "month close"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/budget-variance",
+  "markdown": "https://uiarc.dev/components/blocks/budget-variance/markdown",
+  "registry": "https://uiarc.dev/r/pro/budget-variance.json",
+  "install": "npx shadcn@latest add @uiarc-pro/budget-variance"
+}

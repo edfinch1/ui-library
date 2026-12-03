@@ -1,0 +1,196 @@
+{
+  "id": "stretch-refresh",
+  "kind": "component",
+  "name": "Stretch refresh",
+  "description": "Pull a feed down and a line stretches to tell you when to let go.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion"
+  ],
+  "keywords": [
+    "react pull to refresh",
+    "pull to refresh",
+    "refresh feed",
+    "rubber band refresh",
+    "mobile pull down refresh",
+    "feed refresh animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/stretch-refresh",
+  "markdown": "https://uiarc.dev/components/stretch-refresh/markdown",
+  "registry": "https://uiarc.dev/r/pro/stretch-refresh.json",
+  "install": "npx shadcn@latest add @uiarc-pro/stretch-refresh",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/stretch-refresh/stretch-refresh.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useEffectEvent, useId, useRef, useState } from \"react\";\nimport type { CSSProperties, ReactNode, Ref, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from \"react\";\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from \"motion/react\";\nimport type { MotionStyle, TargetAndTransition } from \"motion/react\";\nimport { Check, RotateCw, TriangleAlert } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./stretch-refresh.module.css\";\n\n/**\n * A feed that refreshes when it is pulled down past its top edge, or scrolled up again once it is already at the top. The sheet rubber-bands with growing\n * resistance while its rows spread apart, a line in the gap stretches toward full length and tells you when to let go, runs while the work happens, and\n * gives way to a short result as new rows settle in from the top. Use it for timelines, inboxes, and activity where new entries arrive at the top; the refresh button gives keyboard and switch users the same path.\n */\nexport interface StretchRefreshProps<T> {\n  /** Heading above the feed. */\n  title: string;\n  /** Short status under the heading, such as \u201cUpdated 14 min ago\u201d. A change rises in. */\n  subtitle?: string;\n  items: readonly T[];\n  getKey: (item: T) => string;\n  renderItem: (item: T) => ReactNode;\n  /**\n   * Runs after a pull past the threshold or a press of the refresh button. The sheet stays open until it settles. Update the items before it resolves, and\n   * resolve with a short result such as \u201c3 new updates\u201d. Keep it at least half a second so the spinner reads as work, not a flicker.\n   */\n  onRefresh: () => Promise<string | void>;\n  /** Pull distance in pixels, after resistance, that arms a refresh. */\n  threshold?: number;\n  /** Result shown when onRefresh resolves without one. */\n  doneLabel?: string;\n  /** Result shown when onRefresh rejects. */\n  errorLabel?: string;\n  /** Accessible name of the refresh button. */\n  refreshLabel?: string;\n  className?: string;\n}\n\ntype Phase = \"idle\" | \"pulling\" | \"armed\" | \"refreshing\" | \"done\";\ntype Outcome = { label: string; ok: boolean };\n\nconst { spring, duration, ease, blur, stagger } = motionTokens;\nconst enter = [...ease.enter] as [number, number, number, number];\nconst standard = [...ease.standard] as [number, number, number, number];\nconst instant = { duration: 0 } as const;\n/** How far the sheet stays open while it refreshes. */\nconst HOLD = 60;\n/** The pull approaches this distance but never reaches it. */\nconst LIMIT = 280;\n/** Height of the line and its label, centred in the gap the pull opens. */\nconst INDICATOR = 34;\nconst GIVE = .7;\n/** Early pixels follow the pointer at about 0.7 to 1; each further pixel moves the sheet less, like a rubber band. */\nconst resist = (raw: number) => (LIMIT * GIVE * raw) / (GIVE * raw + LIMIT);\n/** The finger distance that produces a given pull, so a new gesture can catch a sheet that is still settling. */\nconst unresist = (pull: number) => (pull >= LIMIT - 1 ? LIMIT * 40 : (pull * LIMIT) / (GIVE * (LIMIT - pull)));\nconst rest: TargetAndTransition = { opacity: 1, y: 0, scale: 1, filter: \"blur(0px)\" };\nconst textIn: TargetAndTransition = { opacity: 0, y: \"0.35em\", filter: `blur(${blur.soft}px)` };\nconst iconIn: TargetAndTransition = { opacity: 0, scale: .5, filter: `blur(${blur.subtle}px)` };\n\n/** Scale and position ride a spring; opacity and blur tween. Reduced motion keeps the same targets and only fades. */\nconst pop = (reduced: boolean, delay = 0) => reduced\n  ? { duration: duration.fast, scale: instant, y: instant, rotate: instant, filter: instant }\n  : { ...spring.snappy, delay, opacity: { duration: duration.fast, ease: enter, delay }, filter: { duration: duration.fast, ease: enter, delay } };\n\nfunction DrawnCheck({ reduced }: { reduced: boolean }) {\n  return <svg width={14} height={14} viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" strokeWidth={2.4} strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n    <motion.path d=\"M4.5 12.5l4.8 4.8L19.5 7\" initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={reduced ? { duration: 0 } : { pathLength: { duration: motionTokens.duration.considered, ease: enter, delay: .16 }, opacity: { duration: motionTokens.duration.instant, delay: .16 } }} />\n  </svg>;\n}\n\n/** Changed words rise in from a soft blur; the old words leave faster. */\nfunction RisingText({ text, reduced, className }: { text: string; reduced: boolean; className?: string }) {\n  return <span className={[styles.rise, className].filter(Boolean).join(\" \")}><AnimatePresence mode=\"popLayout\" initial={false}>\n    <motion.span key={text} className={styles.riseItem} initial={textIn} animate={rest} exit={{ opacity: 0, y: \"-0.3em\", filter: `blur(${blur.subtle}px)`, transition: { duration: duration.instant, ease: standard } }} transition={reduced ? { duration: duration.fast, y: instant, filter: instant } : { duration: duration.standard, ease: enter }}>{text}</motion.span>\n  </AnimatePresence></span>;\n}\n\n/** New rows arrive from above in order, a beat after the sheet makes room; rows already on screen glide to their new place. The ref lets popLayout lift a leaving row out of the flow. */\nfunction Row({ ref, index, reduced, children }: { ref?: Ref<HTMLLIElement>; index: number; reduced: boolean; children: ReactNode }) {\n  const delay = .1 + Math.min(index, 5) * stagger.line * .75;\n  return <motion.li ref={ref} layout=\"position\" className={styles.item}\n    initial={{ opacity: 0, y: -16, scale: .97, filter: `blur(${blur.soft}px)` }}\n    animate={rest}\n    exit={{ opacity: 0, scale: .97, filter: `blur(${blur.subtle}px)`, transition: { duration: reduced ? duration.instant : duration.exit, ease: standard } }}\n    transition={reduced\n      ? { duration: duration.fast, y: instant, scale: instant, filter: instant, layout: instant }\n      : { y: { ...spring.morph, delay }, scale: { ...spring.morph, delay }, opacity: { duration: duration.standard, ease: enter, delay }, filter: { duration: duration.standard, ease: enter, delay }, layout: spring.smooth }}>\n    <div className={styles.row} style={{ \"--i\": Math.min(index, 6) } as CSSProperties}>{children}</div>\n  </motion.li>;\n}\n\nexport function StretchRefresh<T>({ title, subtitle, items, getKey, renderItem, onRefresh, threshold = 72, doneLabel = \"Up to date\", errorLabel = \"Couldn\u2019t refresh\", refreshLabel = \"Refresh\", className }: StretchRefreshProps<T>) {\n  const reduced = useReducedMotion() ?? false;\n  const titleId = useId();\n  const viewport = useRef<HTMLDivElement>(null);\n  const [phase, setPhase] = useState<Phase>(\"idle\");\n  const [outcome, setOutcome] = useState<Outcome | null>(null);\n  /** Gesture bookkeeping lives outside React so a drag never renders per frame. */\n  const live = useRef({ phase: \"idle\" as Phase, source: null as \"pointer\" | \"touch\" | \"wheel\" | null, pulling: false, startY: 0, raw: 0, pointer: -1, lastWheel: -1e9, wheelTimer: 0, closeTimer: 0, suppressClick: false, alive: true });\n\n  /** The sheet offset. Everything spatial derives from it. */\n  const pull = useMotionValue(0);\n  /** Spreads the rows apart while dragging, then snaps them back together on release. */\n  const tension = useMotionValue(0);\n  /** Runs a short segment back and forth along the line while the refresh works. */\n  const turn = useMotionValue(0);\n  /** The line stretches from its centre with the pull and reaches full length exactly at the threshold. */\n  const fill = useTransform(pull, (value) => Math.min(1, value / threshold));\n  const runX = useTransform(turn, (value) => `${value * 150}%`);\n  const anchorY = useTransform(pull, (value) => (value - INDICATOR) / 2);\n  const anchorOpacity = useTransform(pull, [4, 28], [0, 1]);\n  const peel = useTransform(pull, [0, 40], [0, 1]);\n\n  const go = (next: Phase) => { live.current.phase = next; setPhase(next); };\n  const atTop = () => (viewport.current?.scrollTop ?? 0) <= 0;\n\n  function settle(target: number) {\n    animate(pull, target, reduced ? instant : { ...(target ? spring.morph : spring.smooth), velocity: pull.getVelocity() });\n    animate(tension, 0, reduced ? instant : { ...spring.morph, velocity: tension.getVelocity() });\n  }\n\n  function close() {\n    animate(pull, 0, reduced ? instant : spring.smooth).then(() => {\n      if (!live.current.alive || live.current.phase !== \"done\") return;\n      turn.set(0);\n      go(\"idle\");\n    });\n  }\n\n  async function refresh() {\n    const state = live.current;\n    if (state.phase === \"refreshing\" || state.phase === \"done\") return;\n    window.clearTimeout(state.wheelTimer);\n    state.source = null; state.pulling = false; state.pointer = -1;\n    go(\"refreshing\");\n    settle(HOLD);\n    turn.set(0);\n    // motion: continuous refreshing loop.\n    if (!reduced) animate(turn, 1, { duration: .7, ease: [...ease.inOut] as [number, number, number, number], repeat: Infinity, repeatType: \"mirror\" });\n    const node = viewport.current;\n    if (node && node.scrollTop > 0) node.scrollTo({ top: 0, behavior: reduced ? \"auto\" : \"smooth\" });\n    let next: Outcome;\n    try { next = { ok: true, label: (await onRefresh()) || doneLabel }; } catch { next = { ok: false, label: errorLabel }; }\n    if (!state.alive) return;\n    turn.stop();\n    setOutcome(next);\n    go(\"done\");\n    window.clearTimeout(state.closeTimer);\n    state.closeTimer = window.setTimeout(close, next.ok ? 1200 : 1800);\n  }\n\n  function drag(raw: number) {\n    const state = live.current;\n    state.raw = Math.max(0, raw);\n    const value = resist(state.raw);\n    pull.set(value);\n    tension.set(value);\n    const next = value >= threshold ? \"armed\" : \"pulling\";\n    if (state.phase !== next) go(next);\n  }\n\n  function begin(source: \"pointer\" | \"touch\" | \"wheel\", y: number) {\n    const state = live.current;\n    if (state.source || state.phase !== \"idle\" || !atTop()) return false;\n    pull.stop(); tension.stop();\n    const carried = unresist(pull.get());\n    state.source = source;\n    state.pulling = carried > 0;\n    state.raw = carried;\n    state.startY = y - carried;\n    return true;\n  }\n\n  /** Returns true while the gesture owns the movement. A first move upward hands it back to native scrolling. */\n  function move(y: number, slop: number) {\n    const state = live.current;\n    const raw = y - state.startY;\n    if (!state.pulling) {\n      if (raw < 0) { state.source = null; state.pointer = -1; return false; }\n      if (raw <= slop) return false;\n      state.pulling = true;\n    }\n    drag(raw);\n    return true;\n  }\n\n  function release() {\n    const state = live.current;\n    if (!state.source) return;\n    const pulled = state.pulling;\n    window.clearTimeout(state.wheelTimer);\n    state.source = null; state.pulling = false; state.pointer = -1; state.raw = 0;\n    if (!pulled) return;\n    if (state.phase === \"armed\") { void refresh(); return; }\n    go(\"idle\");\n    settle(0);\n  }\n\n  function wheel(event: WheelEvent) {\n    const state = live.current;\n    const dy = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);\n    const gap = event.timeStamp - state.lastWheel;\n    state.lastWheel = event.timeStamp;\n    if (state.source !== \"wheel\") {\n      // Only a fresh upward scroll at the top pulls. Momentum that carries a scroll into the top edge never refreshes by accident.\n      if (dy >= 0 || gap < 180 || Math.abs(event.deltaX) > Math.abs(dy) || !begin(\"wheel\", 0)) return;\n      state.pulling = true;\n    }\n    event.preventDefault();\n    drag(state.raw - dy);\n    window.clearTimeout(state.wheelTimer);\n    if (state.raw <= 0) release();\n    else state.wheelTimer = window.setTimeout(release, 160);\n  }\n\n  const onWheel = useEffectEvent((event: WheelEvent) => wheel(event));\n  const onTouchStart = useEffectEvent((event: TouchEvent) => { if (event.touches.length === 1) begin(\"touch\", event.touches[0].clientY); });\n  const onTouchMove = useEffectEvent((event: TouchEvent) => {\n    if (live.current.source !== \"touch\" || event.touches.length !== 1) return;\n    if (move(event.touches[0].clientY, 0) && event.cancelable) event.preventDefault();\n  });\n  const onTouchEnd = useEffectEvent(() => { if (live.current.source === \"touch\") release(); });\n\n  useEffect(() => {\n    const node = viewport.current;\n    const state = live.current;\n    state.alive = true;\n    if (!node) return;\n    const wheelListener = (event: WheelEvent) => onWheel(event);\n    const startListener = (event: TouchEvent) => onTouchStart(event);\n    const moveListener = (event: TouchEvent) => onTouchMove(event);\n    const endListener = () => onTouchEnd();\n    node.addEventListener(\"wheel\", wheelListener, { passive: false });\n    node.addEventListener(\"touchstart\", startListener, { passive: true });\n    node.addEventListener(\"touchmove\", moveListener, { passive: false });\n    node.addEventListener(\"touchend\", endListener);\n    node.addEventListener(\"touchcancel\", endListener);\n    return () => {\n      state.alive = false;\n      turn.stop();\n      window.clearTimeout(state.wheelTimer);\n      window.clearTimeout(state.closeTimer);\n      node.removeEventListener(\"wheel\", wheelListener);\n      node.removeEventListener(\"touchstart\", startListener);\n      node.removeEventListener(\"touchmove\", moveListener);\n      node.removeEventListener(\"touchend\", endListener);\n      node.removeEventListener(\"touchcancel\", endListener);\n    };\n  }, [turn]);\n\n  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {\n    if (event.pointerType === \"touch\" || event.button !== 0) return;\n    const node = event.currentTarget;\n    // Leave the scrollbar to the browser.\n    if (event.clientX - node.getBoundingClientRect().left > node.clientWidth) return;\n    if (begin(\"pointer\", event.clientY)) live.current.pointer = event.pointerId;\n  }\n\n  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {\n    const state = live.current;\n    if (state.source !== \"pointer\" || event.pointerId !== state.pointer) return;\n    const started = !state.pulling;\n    if (move(event.clientY, 4) && started) {\n      event.currentTarget.setPointerCapture(event.pointerId);\n      window.getSelection()?.removeAllRanges();\n    }\n  }\n\n  function onPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {\n    const state = live.current;\n    if (state.source !== \"pointer\" || event.pointerId !== state.pointer) return;\n    if (state.pulling) {\n      state.suppressClick = true;\n      window.setTimeout(() => { state.suppressClick = false; }, 0);\n    }\n    release();\n  }\n\n  /** A drag that ends over a row must not also press it. */\n  function onClickCapture(event: ReactMouseEvent<HTMLDivElement>) {\n    if (!live.current.suppressClick) return;\n    event.preventDefault();\n    event.stopPropagation();\n  }\n\n  const armed = phase === \"armed\";\n  const spinning = phase === \"refreshing\";\n  const done = phase === \"done\";\n  const ok = outcome?.ok ?? true;\n  const busy = spinning || done;\n  const buttonIcon = done ? (ok ? \"done\" : \"error\") : \"refresh\";\n\n  return <section className={[styles.root, className].filter(Boolean).join(\" \")} aria-labelledby={titleId} data-state={phase} data-pulling={phase === \"pulling\" || armed || undefined}>\n    <header className={styles.header}>\n      <div className={styles.heading}>\n        <h3 id={titleId} className={styles.title}>{title}</h3>\n        {subtitle && <p className={styles.subtitle}><RisingText text={subtitle} reduced={reduced} /></p>}\n      </div>\n      <button type=\"button\" className={styles.refresh} onClick={() => void refresh()} aria-label={refreshLabel} aria-disabled={busy || undefined} data-busy={spinning || undefined}>\n        <span className={styles.refreshGlyph}>\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            <motion.span key={buttonIcon} className={styles.refreshIcon} data-tone={buttonIcon} initial={iconIn} animate={rest} exit={{ ...iconIn, transition: { duration: duration.instant } }} transition={pop(reduced)}>\n              {buttonIcon === \"done\" ? <Check size={16} strokeWidth={2.2} aria-hidden=\"true\" /> : buttonIcon === \"error\" ? <TriangleAlert size={16} strokeWidth={2} aria-hidden=\"true\" /> : <RotateCw size={16} strokeWidth={2} aria-hidden=\"true\" className={styles.refreshTurn} />}\n            </motion.span>\n          </AnimatePresence>\n        </span>\n      </button>\n    </header>\n\n    <div className={styles.stage}>\n      <div className={styles.tray} aria-hidden=\"true\">\n        <motion.div className={styles.anchor} style={{ y: anchorY, opacity: anchorOpacity }}>\n          <div className={styles.indicator} data-tone={done && !ok ? \"warning\" : undefined}>\n            <motion.span className={styles.meter} initial={false} animate={done ? { opacity: 0, scaleX: .4 } : { opacity: 1, scaleX: armed && !reduced ? 1.12 : 1 }} transition={reduced ? { duration: duration.fast } : done ? { duration: duration.exit, ease: standard } : spring.snappy}>\n              <motion.span className={styles.meterFill} style={{ scaleX: fill }} initial={false} animate={{ opacity: spinning || done ? 0 : 1 }} transition={{ duration: duration.fast }} />\n              <motion.span className={styles.meterRun} style={{ x: runX }} initial={false} animate={{ opacity: spinning ? 1 : 0 }} transition={{ duration: duration.fast }} />\n            </motion.span>\n            <span className={styles.status}>\n              <AnimatePresence initial={false}>\n                {done && <motion.span key={ok ? \"ok\" : \"error\"} className={styles.mark} initial={iconIn} animate={rest} exit={{ opacity: 0, transition: { duration: duration.instant } }} transition={pop(reduced, .06)}>\n                  {ok ? <DrawnCheck reduced={reduced} /> : <TriangleAlert size={14} strokeWidth={2} />}\n                </motion.span>}\n              </AnimatePresence>\n              <RisingText text={done && outcome ? outcome.label : spinning ? \"Refreshing\" : armed ? \"Release to refresh\" : \"Pull to refresh\"} reduced={reduced} />\n            </span>\n          </div>\n        </motion.div>\n      </div>\n\n      <motion.div ref={viewport} layoutScroll className={styles.viewport} style={{ y: pull, \"--peel\": peel } as MotionStyle} role=\"region\" aria-labelledby={titleId} tabIndex={0}\n        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onClickCapture={onClickCapture}>\n        <motion.ul className={styles.list} aria-busy={spinning || undefined} style={{ \"--tension\": tension } as MotionStyle}>\n          <AnimatePresence mode=\"popLayout\" initial={false}>\n            {items.map((item, index) => <Row key={getKey(item)} index={index} reduced={reduced}>{renderItem(item)}</Row>)}\n          </AnimatePresence>\n        </motion.ul>\n      </motion.div>\n    </div>\n\n    <p className={styles.srOnly} role=\"status\" aria-live=\"polite\">{spinning ? \"Refreshing\" : done && outcome ? outcome.label : \"\"}</p>\n  </section>;\n}\n\nexport default StretchRefresh;\n"
+    },
+    {
+      "path": "registry/components/stretch-refresh/stretch-refresh.module.css",
+      "content": "/* A panel with a header and a stage. The feed is a sheet over a recessed tray; pulling slides the sheet down and reveals the indicator in the tray. */\n.root { position: relative; display: flex; min-height: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); line-height: var(--leading-body); isolation: isolate; }\n\n.header { position: relative; z-index: 2; display: flex; flex: none; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5); border-bottom: 1px solid var(--border-subtle); background: var(--surface); }\n.heading { display: grid; min-width: 0; gap: 1px; }\n.title { margin: 0; overflow: hidden; font-size: var(--text-base); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }\n.subtitle { margin: 0; color: var(--text-muted); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }\n\n/* The rising text keeps one line of height while the old and new words trade places. */\n.rise { position: relative; display: inline-flex; overflow: clip; overflow-clip-margin: 3px; vertical-align: top; }\n.riseItem { display: block; white-space: nowrap; }\n\n.refresh { display: grid; width: var(--control-height-sm); height: var(--control-height-sm); flex: none; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }\n.refresh[aria-disabled=\"true\"] { cursor: default; }\n.refresh:not([aria-disabled=\"true\"]):active { transform: scale(.94); }\n@media (hover: hover) and (pointer: fine) { .refresh:not([aria-disabled=\"true\"]):hover { border-color: var(--border-strong); background: var(--surface-muted); color: var(--foreground); } }\n.refreshGlyph { display: grid; width: 16px; height: 16px; place-items: center; }\n.refreshIcon { display: grid; grid-area: 1 / 1; place-items: center; }\n.refreshIcon[data-tone=\"done\"] { color: var(--success); }\n.refreshIcon[data-tone=\"error\"] { color: var(--warning); }\n@keyframes turn { to { rotate: 360deg; } }\n.refresh[data-busy] .refreshTurn { animation: turn .85s linear infinite; }\n\n.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--surface-muted); }\n.tray { position: absolute; inset: 0 0 auto; display: flex; justify-content: center; pointer-events: none; }\n.anchor { display: flex; justify-content: center; }\n/* A line that stretches with the pull and a label that says what letting go will do. */\n.indicator { display: grid; height: 34px; justify-items: center; align-content: center; gap: 9px; color: var(--text-muted); }\n.meter { position: relative; display: block; width: 72px; height: 3px; overflow: hidden; border-radius: var(--radius-pill); background: var(--border); }\n.meterFill { position: absolute; inset: 0; border-radius: inherit; background: var(--text-muted); transition: background-color var(--duration-fast) var(--ease-standard); }\n.root[data-state=\"armed\"] .meterFill { background: var(--foreground); }\n.meterRun { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: inherit; background: var(--foreground); }\n.status { display: inline-flex; align-items: center; gap: 6px; height: 16px; font-size: var(--text-xs); font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; transition: color var(--duration-fast) var(--ease-standard); }\n.root[data-state=\"armed\"] .status, .root[data-state=\"refreshing\"] .status, .root[data-state=\"done\"] .status { color: var(--foreground); }\n.mark { display: grid; place-items: center; color: var(--success); }\n.indicator[data-tone=\"warning\"] .mark { color: var(--warning); }\n\n/* The sheet. Its top corners round and its edge casts onto the tray as it peels away; at rest both sit above the stage and are clipped. */\n.viewport { position: absolute; z-index: 1; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; border-radius: calc(var(--peel, 0) * var(--radius-panel)) calc(var(--peel, 0) * var(--radius-panel)) 0 0; background: var(--surface); box-shadow: 0 -1px 0 var(--border-subtle), 0 -10px 24px -6px oklch(0% 0 0 / .1); outline: none; scrollbar-width: thin; }\n.root[data-pulling] .viewport { cursor: grabbing; user-select: none; -webkit-user-select: none; }\n\n.list { position: relative; margin: 0; padding: var(--space-1) 0 var(--space-3); list-style: none; }\n.item { position: relative; }\n/* Each row trails a little further than the one above while the sheet is stretched, so the list opens like a spring. */\n.row { position: relative; padding: var(--space-3) var(--space-5); translate: 0 calc(var(--tension, 0) * var(--i, 0) * .05px); }\n.item + .item .row::before { position: absolute; top: 0; right: var(--space-5); left: var(--space-5); height: 1px; background: var(--border-subtle); content: \"\"; }\n\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }\n\n@media (prefers-reduced-motion: reduce) {\n  .refresh, .meterFill, .status { transition: none; }\n  .refresh[data-busy] .refreshTurn { animation: none; }\n  /* The line holds still and breathes instead of running. motion: continuous loop while refreshing. */\n  @keyframes breathe { from { opacity: 1; } to { opacity: .45; } }\n  .root[data-state=\"refreshing\"] .meter { animation: breathe .8s ease-in-out infinite alternate; }\n  .root[data-state=\"refreshing\"] .meterRun { width: 100%; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Timelines, inboxes, and activity feeds where new entries arrive at the top.",
+    "Panels that should support pull to refresh by touch, mouse drag, and trackpad scroll."
+  ],
+  "whenNotToUse": [
+    "Use a plain list for static content that never refreshes.",
+    "Use pagination for paging through older items.",
+    "Use timeline for a static history of events."
+  ],
+  "responsive": [
+    "The root is a flex column with min-height 0, so give it a sized parent; the feed scrolls inside it.",
+    "Touch pulls use native listeners and only take over once the feed is at the top, so normal scrolling is untouched."
+  ],
+  "performance": [
+    "Rows are not virtualized and use layout position animation; keep the feed to what one panel shows plus a page or so.",
+    "Wheel and touchmove listeners are non-passive so the pull can prevent scrolling, but they return early unless pulling."
+  ],
+  "examples": [
+    {
+      "title": "Fill the height of a sidebar",
+      "code": "<aside style={{ display: \"flex\", flexDirection: \"column\", height: \"100dvh\" }}>\n  <StretchRefresh\n    title=\"Activity\"\n    items={events}\n    getKey={e => e.id}\n    renderItem={e => <EventRow event={e} />}\n    onRefresh={reload}\n    className=\"grow\"\n  />\n</aside>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "StretchRefresh",
+        "description": "A feed that refreshes when pulled down past its top edge. The sheet rubber-bands while rows spread apart, a line in the gap stretches to show when to let go, then runs while the work happens.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Heading above the feed."
+          },
+          {
+            "name": "subtitle",
+            "type": "string",
+            "description": "Short status under the heading, such as \"Updated 14 min ago\". A change rises in."
+          },
+          {
+            "name": "items",
+            "type": "readonly T[]",
+            "required": true,
+            "description": "Rows in the feed."
+          },
+          {
+            "name": "getKey",
+            "type": "(item: T) => string",
+            "required": true,
+            "description": "Stable key for each row."
+          },
+          {
+            "name": "renderItem",
+            "type": "(item: T) => ReactNode",
+            "required": true,
+            "description": "Renders one row."
+          },
+          {
+            "name": "onRefresh",
+            "type": "() => Promise<string | void>",
+            "required": true,
+            "description": "Runs after a pull past the threshold or a press of the refresh button. Update items before it resolves; resolve with a short result such as \"3 new updates\"."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "default": "72",
+            "description": "Pull distance in px, after resistance, that arms a refresh."
+          },
+          {
+            "name": "doneLabel",
+            "type": "string",
+            "default": "\"Up to date\"",
+            "description": "Result shown when onRefresh resolves without one."
+          },
+          {
+            "name": "errorLabel",
+            "type": "string",
+            "default": "\"Couldn\u2019t refresh\"",
+            "description": "Result shown when onRefresh rejects."
+          },
+          {
+            "name": "refreshLabel",
+            "type": "string",
+            "default": "\"Refresh\"",
+            "description": "Accessible name of the refresh button."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { StretchRefresh } from \"@/components/arc/stretch-refresh/stretch-refresh\";\n\nexport function Inbox() {\n  const [messages, setMessages] = useState(initial);\n  return (\n    <StretchRefresh\n      title=\"Inbox\"\n      items={messages}\n      getKey={m => m.id}\n      renderItem={m => <MessageRow message={m} />}\n      onRefresh={async () => {\n        const fresh = await fetchNew();\n        setMessages(prev => [...fresh, ...prev]);\n        return `${fresh.length} new messages`;\n      }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "On the refresh button, runs a refresh without pulling."
+      }
+    ],
+    "accessibility": [
+      "A refresh button gives keyboard and switch users the same path as the pull gesture, with aria-disabled while busy.",
+      "The feed is a labelled, focusable region and the list sets aria-busy while refreshing.",
+      "\"Refreshing\" and the result are announced in a polite status region."
+    ],
+    "motion": [
+      "The sheet rubber-bands with growing resistance while rows spread apart; scrolling up again at the top also pulls.",
+      "A line in the gap reaches full length exactly at the threshold, runs while refreshing, then gives way to the result as new rows settle in from the top.",
+      "Reduced motion keeps the same states and only fades."
+    ],
+    "aiNotes": [
+      "Choose it for timelines, inboxes, and activity feeds where new entries arrive at the top. For static lists use a plain list, and for paging use pagination.",
+      "Update items inside onRefresh before it resolves, and keep the call at least half a second so the running line reads as work."
+    ],
+    "related": [
+      "timeline",
+      "skeleton",
+      "toast",
+      "reorderable-list"
+    ],
+    "whenToUse": [
+      "Timelines, inboxes, and activity feeds where new entries arrive at the top.",
+      "Panels that should support pull to refresh by touch, mouse drag, and trackpad scroll."
+    ],
+    "whenNotToUse": [
+      "Use a plain list for static content that never refreshes.",
+      "Use pagination for paging through older items.",
+      "Use timeline for a static history of events."
+    ],
+    "responsive": [
+      "The root is a flex column with min-height 0, so give it a sized parent; the feed scrolls inside it.",
+      "Touch pulls use native listeners and only take over once the feed is at the top, so normal scrolling is untouched."
+    ],
+    "performance": [
+      "Rows are not virtualized and use layout position animation; keep the feed to what one panel shows plus a page or so.",
+      "Wheel and touchmove listeners are non-passive so the pull can prevent scrolling, but they return early unless pulling."
+    ],
+    "keywords": [
+      "react pull to refresh",
+      "pull to refresh",
+      "refresh feed",
+      "rubber band refresh",
+      "mobile pull down refresh",
+      "feed refresh animation"
+    ],
+    "examples": [
+      {
+        "title": "Fill the height of a sidebar",
+        "code": "<aside style={{ display: \"flex\", flexDirection: \"column\", height: \"100dvh\" }}>\n  <StretchRefresh\n    title=\"Activity\"\n    items={events}\n    getKey={e => e.id}\n    renderItem={e => <EventRow event={e} />}\n    onRefresh={reload}\n    className=\"grow\"\n  />\n</aside>"
+      }
+    ]
+  }
+}

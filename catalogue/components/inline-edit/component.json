@@ -1,0 +1,173 @@
+{
+  "id": "inline-edit",
+  "kind": "component",
+  "name": "Inline edit",
+  "description": "Rename in place: the text becomes a field without moving.",
+  "category": "Inputs",
+  "tags": [
+    "inline edit",
+    "rename",
+    "click to edit"
+  ],
+  "keywords": [
+    "react inline edit",
+    "click to edit",
+    "editable text",
+    "inline editing",
+    "rename in place",
+    "optimistic save field"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/inline-edit",
+  "markdown": "https://uiarc.dev/components/inline-edit/markdown",
+  "registry": "https://uiarc.dev/r/inline-edit.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/inline-edit.json",
+  "installNote": null,
+  "whenToUse": [
+    "Titles and descriptions read far more often than edited, like a project name.",
+    "Single fields that save on their own with optimistic updates and rollback."
+  ],
+  "whenNotToUse": [
+    "Use input or textarea in a form when several fields save together.",
+    "Use input when the field should always look editable."
+  ],
+  "responsive": [
+    "Text wraps within the column and reserves 66px at the end for the save and cancel buttons.",
+    "With multiline the box grows in height as the text wraps.",
+    "Hover hints apply only on fine pointers; on touch a tap starts editing."
+  ],
+  "performance": [
+    "Two ResizeObservers size the frame; sizes are measured in a layout effect, so no frame shows a wrong width."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "InlineEdit",
+        "description": "Click-to-edit text that becomes a field in place with the same metrics, saves optimistically, and rolls back on failure.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "The saved value. Outside changes replace the text while not editing."
+          },
+          {
+            "name": "onSave",
+            "type": "(next: string) => void | Promise<unknown>",
+            "required": true,
+            "description": "Persists the value. Return a promise to show saving; reject it to roll back with a retry."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name, for example \"Project name\"."
+          },
+          {
+            "name": "validate",
+            "type": "(next: string) => string | null | undefined",
+            "description": "Returns an error message to block saving."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Shown when the value is empty."
+          },
+          {
+            "name": "multiline",
+            "type": "boolean",
+            "default": "false",
+            "description": "Wraps and grows in height; Shift+Enter adds a line break."
+          },
+          {
+            "name": "variant",
+            "type": "\"title\" | \"body\"",
+            "default": "\"title\"",
+            "description": "Type style: title for names and headings, body for descriptions."
+          },
+          {
+            "name": "as",
+            "type": "\"span\" | \"p\" | \"h1\" | \"h2\" | \"h3\"",
+            "default": "\"span\"",
+            "description": "Element that holds the text, so a title can stay a heading."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { InlineEdit } from \"@/components/arc/inline-edit/inline-edit\";\n\nexport function ProjectTitle({ project }: { project: { id: string; name: string } }) {\n  return (\n    <InlineEdit\n      as=\"h1\"\n      label=\"Project name\"\n      value={project.name}\n      validate={(next) => (next.trim() ? null : \"Name can\u2019t be empty\")}\n      onSave={(next) => renameProject(project.id, next)}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "On the text, starts editing."
+      },
+      {
+        "keys": "Enter",
+        "description": "Saves the draft. In multiline mode, Shift+Enter inserts a line break."
+      },
+      {
+        "keys": "Escape",
+        "description": "Cancels and rolls the text back."
+      },
+      {
+        "keys": "Tab",
+        "description": "Leaving the component saves, the way a rename does."
+      }
+    ],
+    "accessibility": [
+      "The resting text is a native button labelled \"<label>: <value>\", so it is focusable and announced as editable.",
+      "The field has aria-label and aria-invalid; validation and save errors render in a polite live region linked through aria-describedby.",
+      "Save progress and results are announced through a role=\"status\" region; save and cancel buttons are labelled."
+    ],
+    "motion": [
+      "Text rolls between values, a check draws once a save lands, and multiline boxes follow their height; failed saves roll back with motion.",
+      "Reduced motion crossfades text, draws the check instantly, and replaces the spinner with a static mark."
+    ],
+    "aiNotes": [
+      "Use for single fields read far more often than edited, like titles and descriptions. Use a regular form with input or textarea when several fields save together.",
+      "value is controlled by the saved data; update it after onSave resolves. Return a promise from onSave to get saving, saved, and failed states.",
+      "Exported as both named and default."
+    ],
+    "related": [
+      "input",
+      "textarea",
+      "toast"
+    ],
+    "whenToUse": [
+      "Titles and descriptions read far more often than edited, like a project name.",
+      "Single fields that save on their own with optimistic updates and rollback."
+    ],
+    "whenNotToUse": [
+      "Use input or textarea in a form when several fields save together.",
+      "Use input when the field should always look editable."
+    ],
+    "responsive": [
+      "Text wraps within the column and reserves 66px at the end for the save and cancel buttons.",
+      "With multiline the box grows in height as the text wraps.",
+      "Hover hints apply only on fine pointers; on touch a tap starts editing."
+    ],
+    "performance": [
+      "Two ResizeObservers size the frame; sizes are measured in a layout effect, so no frame shows a wrong width."
+    ],
+    "keywords": [
+      "react inline edit",
+      "click to edit",
+      "editable text",
+      "inline editing",
+      "rename in place",
+      "optimistic save field"
+    ]
+  }
+}

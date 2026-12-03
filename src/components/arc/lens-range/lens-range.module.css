@@ -1,0 +1,57 @@
+/* Lens range. --lr-inset is INSET and the bubble height is BUBBLE_H in lens-range.tsx; change them together. */
+.root {
+  --lr-accent: var(--control-on);
+  --lr-fill: var(--control-fill);
+  --lr-tick: var(--border-strong);
+  --lr-bubble: var(--foreground);
+  --lr-bubble-text: var(--background);
+  --lr-inset: 14px;
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: var(--space-2);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Sits on the 4px grid, a pixel inside the low thumb's edge, so it lines up with text padded by --space-1 around it. */
+.label { padding-inline: calc(var(--lr-inset) - 10px); font-weight: 500; }
+
+/* Value bubbles: caps and stretched middles so a pill can change width on a spring and two pills can fuse. */
+.bubbles { position: relative; height: 36px; pointer-events: none; }
+.cap, .mid, .bridge, .pointer, .text { position: absolute; top: 0; left: 0; will-change: transform; }
+.cap { width: 28px; height: 28px; border-radius: 50%; background: var(--lr-bubble); }
+.mid, .bridge { width: 100px; height: 28px; background: var(--lr-bubble); transform-origin: 0 50%; }
+.bridge { opacity: 0; }
+.pointer { top: 27px; width: 10px; height: 6px; background: var(--lr-bubble); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.text { height: 28px; color: var(--lr-bubble-text); font-size: var(--text-sm); font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* The whole scale takes the press; vertical pans still scroll the page on touch. */
+.scale { position: relative; height: 68px; margin-top: -2px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.ticks { position: absolute; top: 0; right: var(--lr-inset); left: var(--lr-inset); height: 40px; pointer-events: none; }
+.tick { position: absolute; bottom: 0; left: 0; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: var(--lr-tick); transform-origin: 50% 100%; will-change: transform; }
+.tickOn { position: absolute; inset: 0; border-radius: inherit; background: var(--lr-accent); opacity: 0; }
+.track { position: absolute; top: 53px; right: var(--lr-inset); left: var(--lr-inset); height: 2px; border-radius: var(--radius-pill); background: var(--control-track); }
+.fill { position: absolute; inset: 0; border-radius: inherit; background: var(--lr-fill); transform-origin: 0 50%; transform: scaleX(0); }
+/* Preset stops on the track. */
+.stop { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--text-muted); }
+.knobs { position: absolute; inset: 0 var(--lr-inset); pointer-events: none; }
+.knob { position: absolute; top: 43px; left: 0; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; pointer-events: auto; cursor: grab; outline: none; will-change: transform; }
+/* A generous invisible hit area for fingertips. */
+.knob::after { content: ""; position: absolute; inset: -11px; border-radius: inherit; }
+.knobFace { position: absolute; inset: 0; border-radius: inherit; background: var(--control-thumb); box-shadow: var(--control-thumb-shadow); }
+
+.presets { position: relative; height: 22px; margin-inline: var(--lr-inset); }
+.preset { position: absolute; top: 0; left: 0; display: inline-flex; height: 22px; align-items: center; padding: 0 4px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted); font: inherit; font-size: var(--text-xs); white-space: nowrap; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
+.presetDot { position: absolute; top: 50%; left: -4px; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--lr-accent); opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .preset:hover { color: var(--foreground); } }
+
+.root[data-dragging], .root[data-dragging] .scale, .root[data-dragging] .knob { cursor: grabbing; }
+.root[data-disabled] { opacity: .5; }
+.root[data-disabled] .scale, .root[data-disabled] .knob, .root[data-disabled] .preset { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .preset, .presetDot { transition: none; } }

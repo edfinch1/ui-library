@@ -1,0 +1,26 @@
+{
+  "id": "site-footer",
+  "kind": "block",
+  "name": "Site footer",
+  "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading Arc mark.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react footer",
+    "site footer",
+    "footer with newsletter",
+    "footer link columns",
+    "minimal footer",
+    "marketing footer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/site-footer",
+  "markdown": "https://uiarc.dev/components/blocks/site-footer/markdown",
+  "registry": "https://uiarc.dev/r/site-footer.json"
+}

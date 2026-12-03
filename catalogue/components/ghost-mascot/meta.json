@@ -1,0 +1,37 @@
+{
+  "id": "ghost-mascot",
+  "kind": "component",
+  "name": "Ghost mascot",
+  "description": "A floating ghost mascot whose soft sheet ripples at the hem while it hovers. It blinks when idle, turns toward you to listen, fades a little translucent while thinking, draws a tiny pen line while writing, smiles with a sparkle when done and wobbles once on an error.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "ghost mascot",
+    "ai mascot",
+    "assistant character",
+    "ai avatar",
+    "generating animation",
+    "thinking animation",
+    "loading character",
+    "ghost",
+    "listening",
+    "writing",
+    "done sparkle",
+    "error wobble",
+    "empty state",
+    "svg path morph",
+    "wavy hem"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ghost-mascot",
+  "markdown": "https://uiarc.dev/components/ghost-mascot/markdown",
+  "registry": "https://uiarc.dev/r/pro/ghost-mascot.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ghost-mascot"
+}

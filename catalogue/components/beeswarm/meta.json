@@ -1,0 +1,29 @@
+{
+  "id": "beeswarm",
+  "kind": "component",
+  "name": "Beeswarm",
+  "description": "Every item as a dot, packed without overlap, that flows to its new place when the metric or rows change, with a brush to select a range.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "beeswarm chart",
+    "swarm plot",
+    "dot plot react",
+    "strip plot",
+    "customer distribution chart",
+    "brushable scatter",
+    "jitter plot",
+    "animated beeswarm"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/beeswarm",
+  "markdown": "https://uiarc.dev/components/beeswarm/markdown",
+  "registry": "https://uiarc.dev/r/pro/beeswarm.json",
+  "install": "npx shadcn@latest add @uiarc-pro/beeswarm"
+}

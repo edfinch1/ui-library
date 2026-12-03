@@ -1,0 +1,170 @@
+{
+  "id": "logo-marquee",
+  "kind": "block",
+  "name": "Logo marquee",
+  "description": "A quiet, continuously moving row of brand marks with a pause control.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion",
+    "button",
+    "brand marks"
+  ],
+  "keywords": [
+    "react logo marquee",
+    "logo cloud",
+    "infinite logo scroll",
+    "trusted by logos",
+    "customer logos strip",
+    "css marquee"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/logo-marquee",
+  "markdown": "https://uiarc.dev/components/blocks/logo-marquee/markdown",
+  "registry": "https://uiarc.dev/r/logo-marquee.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/logo-marquee.json",
+  "installNote": null,
+  "whenToUse": [
+    "A customer or integration logo strip on a landing page.",
+    "Social proof sections with a heading and a short supporting line."
+  ],
+  "whenNotToUse": [
+    "Use integrations when each logo needs a description or a connect action.",
+    "Use testimonial-stage when quotes matter more than logos.",
+    "Use carousel when people should browse items by hand."
+  ],
+  "responsive": [
+    "Below 700px the heading and description stack and the marks shrink.",
+    "The track fades at both edges with a mask, so logos never hard-cut at narrow widths."
+  ],
+  "performance": [
+    "The loop is a single CSS transform keyframe on one track, with no JavaScript animation.",
+    "Two copies of the list are rendered for a seamless loop; under reduced motion the animation stops and the copy is hidden.",
+    "Logos are CSS masks from SVG URLs, so use small single-color SVGs."
+  ],
+  "examples": [
+    {
+      "title": "Integration logos",
+      "code": "<LogoMarquee\n  title=\"Works with your stack\"\n  description=\"Connect the tools your team already uses.\"\n  brands={[\n    { name: \"Linear\", icon: \"/logos/linear.svg\" },\n    { name: \"Figma\", icon: \"/logos/figma.svg\" },\n    { name: \"Notion\", icon: \"/logos/notion.svg\" },\n  ]}\n/>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "LogoMarquee",
+        "description": "A heading, a looping row of brand marks, and a pause control.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "default": "\"Good work moves between tools\"",
+            "description": "Section heading."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "default": "\"From the first idea to the final handoff, a familiar set of tools stays close to the work.\"",
+            "description": "Supporting line under the heading."
+          },
+          {
+            "name": "brands",
+            "type": "LogoMarqueeBrand[]",
+            "default": "exampleBrands",
+            "description": "Marks to show. Defaults to seven sample tool logos."
+          },
+          {
+            "name": "tone",
+            "type": "\"color\" | \"mono\"",
+            "default": "\"color\"",
+            "description": "Color shows each mark in its official brand colors; mono draws every mark in the text color for a quieter row."
+          }
+        ]
+      },
+      {
+        "name": "LogoMarqueeBrand",
+        "description": "One brand entry.",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "Visible brand name."
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": true,
+            "description": "URL of a single-color SVG, applied as a CSS mask so it inherits the text color."
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "description": "Official brand color for a single-color mark in color tone. Leave out for black or white marks such as GitHub, Notion, and Vercel so they follow the text."
+          },
+          {
+            "name": "colorIcon",
+            "type": "string",
+            "description": "URL of a full color SVG for multicolor marks such as Slack or Figma, used in color tone."
+          }
+        ]
+      }
+    ],
+    "usage": "import { LogoMarquee } from \"@/components/arc/blocks/logo-marquee/logo-marquee\";\n\nexport function Customers() {\n  return (\n    <LogoMarquee\n      title=\"Trusted by product teams\"\n      description=\"Teams of every size ship with us.\"\n      brands={[{ name: \"Acme\", icon: \"/logos/acme.svg\" }, { name: \"Globex\", icon: \"/logos/globex.svg\" }]}\n    />\n  );\n}",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "accessibility": [
+      "The duplicated loop copy is aria-hidden, so each brand is read once.",
+      "The pause button uses aria-pressed and a live region announces the motion state."
+    ],
+    "motion": [
+      "A CSS keyframe loop scrolls two copies of the list for a seamless track.",
+      "Under prefers-reduced-motion the animation stops and the duplicate list is hidden."
+    ],
+    "aiNotes": [
+      "Use for a customer or integration logo strip on a landing page.",
+      "Only pass brands you have permission to show; the defaults are illustrative.",
+      "Composes Arc Button for the pause control."
+    ],
+    "related": [
+      "testimonial-stage",
+      "integrations",
+      "carousel"
+    ],
+    "whenToUse": [
+      "A customer or integration logo strip on a landing page.",
+      "Social proof sections with a heading and a short supporting line."
+    ],
+    "whenNotToUse": [
+      "Use integrations when each logo needs a description or a connect action.",
+      "Use testimonial-stage when quotes matter more than logos.",
+      "Use carousel when people should browse items by hand."
+    ],
+    "responsive": [
+      "Below 700px the heading and description stack and the marks shrink.",
+      "The track fades at both edges with a mask, so logos never hard-cut at narrow widths."
+    ],
+    "performance": [
+      "The loop is a single CSS transform keyframe on one track, with no JavaScript animation.",
+      "Two copies of the list are rendered for a seamless loop; under reduced motion the animation stops and the copy is hidden.",
+      "Logos are CSS masks from SVG URLs, so use small single-color SVGs."
+    ],
+    "keywords": [
+      "react logo marquee",
+      "logo cloud",
+      "infinite logo scroll",
+      "trusted by logos",
+      "customer logos strip",
+      "css marquee"
+    ],
+    "examples": [
+      {
+        "title": "Integration logos",
+        "code": "<LogoMarquee\n  title=\"Works with your stack\"\n  description=\"Connect the tools your team already uses.\"\n  brands={[\n    { name: \"Linear\", icon: \"/logos/linear.svg\" },\n    { name: \"Figma\", icon: \"/logos/figma.svg\" },\n    { name: \"Notion\", icon: \"/logos/notion.svg\" },\n  ]}\n/>"
+      }
+    ]
+  }
+}

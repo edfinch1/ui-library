@@ -1,0 +1,28 @@
+{
+  "id": "comparison-table",
+  "kind": "block",
+  "name": "Comparison table",
+  "description": "An us versus them table with a sticky header, a highlighted column, and a stacked phone view.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "switch",
+    "button"
+  ],
+  "keywords": [
+    "comparison table",
+    "us vs them",
+    "competitor comparison",
+    "feature comparison",
+    "alternatives page",
+    "sticky header table",
+    "react comparison table"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/comparison-table",
+  "markdown": "https://uiarc.dev/components/blocks/comparison-table/markdown",
+  "registry": "https://uiarc.dev/r/comparison-table.json"
+}

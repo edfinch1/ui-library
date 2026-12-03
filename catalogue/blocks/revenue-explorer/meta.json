@@ -1,0 +1,28 @@
+{
+  "id": "revenue-explorer",
+  "kind": "block",
+  "name": "Revenue explorer",
+  "description": "A SaaS revenue chart you zoom with a brush while paths, axes and figures glide to the range.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "animated counter"
+  ],
+  "keywords": [
+    "react revenue chart",
+    "mrr chart",
+    "chart with brush zoom",
+    "range selector chart",
+    "saas analytics chart",
+    "comparison line chart",
+    "interactive area chart"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/revenue-explorer",
+  "markdown": "https://uiarc.dev/components/blocks/revenue-explorer/markdown",
+  "registry": "https://uiarc.dev/r/pro/revenue-explorer.json",
+  "install": "npx shadcn@latest add @uiarc-pro/revenue-explorer"
+}

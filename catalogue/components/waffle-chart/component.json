@@ -1,0 +1,232 @@
+{
+  "id": "waffle-chart",
+  "kind": "component",
+  "name": "Waffle chart",
+  "description": "A ten by ten unit chart where every cell is one percent, and cells fly to their new group when the data changes.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "waffle chart",
+    "unit chart",
+    "square pie chart",
+    "percentage grid",
+    "part to whole chart",
+    "react waffle chart",
+    "animated waffle",
+    "isotype chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/waffle-chart",
+  "markdown": "https://uiarc.dev/components/waffle-chart/markdown",
+  "registry": "https://uiarc.dev/r/waffle-chart.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/waffle-chart.json",
+  "installNote": null,
+  "whenToUse": [
+    "Showing shares of one whole where people should be able to count units.",
+    "Comparing the same categories across a few datasets, such as countries or years.",
+    "Replacing a pie or donut when small shares need to stay visible."
+  ],
+  "whenNotToUse": [
+    "Use line-chart or streamgraph for how shares change over time.",
+    "Use bar-chart when exact comparison of many categories matters more than the whole.",
+    "Use sunburst for nested parts of a whole."
+  ],
+  "responsive": [
+    "The grid is square and fills up to 300px; the legend moves beside it from 420px of container width.",
+    "Legend labels truncate with an ellipsis; the full name stays in the tooltip, the live region, and the table.",
+    "Touch reads cells with a press and drag; the page still scrolls vertically."
+  ],
+  "performance": [
+    "One element per cell, 100 by default, animated with transforms only.",
+    "Hover is resolved from pointer position arithmetic, not per-cell listeners.",
+    "Grid size is measured with one ResizeObserver."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "WaffleChart",
+        "description": "A unit chart where every cell is one share of the whole. When the data changes, cells keep following their category and fly to their new block with a staggered spring, and the shares in the legend roll to their new values.",
+        "props": [
+          {
+            "name": "data",
+            "type": "WaffleCategory[]",
+            "required": true,
+            "description": "Categories in fill order: { key, label, value, color? }. The first fills from the bottom-left corner, column by column. Shares come from the total."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What the whole is, such as \"Electricity generation, 2023\". Names the chart, the summary, and the table."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Unit after raw values in the tooltip and table, such as \"TWh\"."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number, category: WaffleCategory) => string",
+            "description": "Formats raw values. Shares are always percentages."
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "default": "10",
+            "description": "Grid rows. rows \u00d7 columns cells make the whole."
+          },
+          {
+            "name": "columns",
+            "type": "number",
+            "default": "10",
+            "description": "Grid columns. 10 \u00d7 10 means one cell per percent."
+          },
+          {
+            "name": "accentKey",
+            "type": "string | null",
+            "default": "first key",
+            "description": "The category painted in the first series hue, derived from the accent. The next three take the supporting series and later ones fall back to neutral steps."
+          },
+          {
+            "name": "activeKey",
+            "type": "string | null",
+            "description": "Controlled focused category. Other cells dim while one is focused."
+          },
+          {
+            "name": "defaultActiveKey",
+            "type": "string | null",
+            "default": "null",
+            "description": "Initial focused category when uncontrolled."
+          },
+          {
+            "name": "onActiveChange",
+            "type": "(key: string | null) => void",
+            "description": "Called when a legend item is pinned or released."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "default": "true",
+            "description": "Category list with rolling shares. It sits beside the grid from 420px and below it on narrower containers."
+          },
+          {
+            "name": "decimals",
+            "type": "number",
+            "default": "0",
+            "description": "Decimal places for shares."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"No data\"",
+            "description": "Message when the data is empty or sums to zero."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "description": "Forwarded to the figure."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { WaffleChart } from \"@/components/arc/waffle-chart/waffle-chart\";\n\nconst mix = [\n  { key: \"wind-solar\", label: \"Wind and solar\", value: 218 },\n  { key: \"hydro\", label: \"Hydro\", value: 20 },\n  { key: \"gas\", label: \"Gas\", value: 76 },\n  { key: \"coal\", label: \"Coal\", value: 132 },\n  { key: \"other\", label: \"Other\", value: 61 },\n];\n\nexport function PowerMix() {\n  return <WaffleChart data={mix} label=\"Electricity generation, 2023\" unit=\"TWh\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the grid, then each legend item."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Move the reading cell by cell across the grid."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "Jump to the first cell of the previous or next category."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Go to the first or last filled cell."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the reading."
+      },
+      {
+        "keys": "Enter / Space on a legend item",
+        "description": "Pins or releases that category."
+      }
+    ],
+    "accessibility": [
+      "The grid is a focusable group with a roledescription and instructions; cells are decorative and aria-hidden.",
+      "A polite live region reads the category, share, and value under the keyboard cursor.",
+      "A visually hidden summary and a table list every category with its value, share, and cell count.",
+      "Legend items are toggle buttons with aria-pressed; identity never relies on colour alone because every category is named in the legend."
+    ],
+    "motion": [
+      "Cells are persistent: a data change keeps as many cells in place as possible and flies the rest to their new block, staggered by position so the grid refills like a wave.",
+      "A travelling cell dips in scale mid-flight and changes colour with the same delay, so it reads as lifting out of one group and landing in another.",
+      "Shares in the legend roll to their new values on a critically damped spring.",
+      "The first time the chart is seen, cells pop in from the bottom-left corner.",
+      "Reduced motion places cells and shares immediately and drops the dip, pop, and stagger."
+    ],
+    "aiNotes": [
+      "Choose it for part-to-whole with four to eight categories where countable units help, such as energy mix, survey answers, or budget split.",
+      "Keep categories in a meaningful order; the fill order is the reading order.",
+      "Use accentKey for the category the story is about and leave the rest neutral.",
+      "Switching datasets with the same keys is where it shines: cells travel instead of repainting."
+    ],
+    "related": [
+      "donut-chart",
+      "sunburst",
+      "bar-chart",
+      "usage-meter",
+      "funnel-chart"
+    ],
+    "whenToUse": [
+      "Showing shares of one whole where people should be able to count units.",
+      "Comparing the same categories across a few datasets, such as countries or years.",
+      "Replacing a pie or donut when small shares need to stay visible."
+    ],
+    "whenNotToUse": [
+      "Use line-chart or streamgraph for how shares change over time.",
+      "Use bar-chart when exact comparison of many categories matters more than the whole.",
+      "Use sunburst for nested parts of a whole."
+    ],
+    "responsive": [
+      "The grid is square and fills up to 300px; the legend moves beside it from 420px of container width.",
+      "Legend labels truncate with an ellipsis; the full name stays in the tooltip, the live region, and the table.",
+      "Touch reads cells with a press and drag; the page still scrolls vertically."
+    ],
+    "performance": [
+      "One element per cell, 100 by default, animated with transforms only.",
+      "Hover is resolved from pointer position arithmetic, not per-cell listeners.",
+      "Grid size is measured with one ResizeObserver."
+    ],
+    "keywords": [
+      "waffle chart",
+      "unit chart",
+      "square pie chart",
+      "percentage grid",
+      "part to whole chart",
+      "react waffle chart",
+      "animated waffle",
+      "isotype chart"
+    ]
+  }
+}

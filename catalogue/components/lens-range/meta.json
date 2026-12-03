@@ -1,0 +1,38 @@
+{
+  "id": "lens-range",
+  "kind": "component",
+  "name": "Lens range",
+  "description": "A range on a fine scale that magnifies like a dock under each thumb, with magnetic presets and value bubbles that fuse into one when they meet.",
+  "category": "Inputs",
+  "tags": [
+    "input",
+    "slider",
+    "range",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "range slider",
+    "dual slider",
+    "lens",
+    "magnify",
+    "fisheye",
+    "dock",
+    "ticks",
+    "presets",
+    "detents",
+    "snap",
+    "salary range",
+    "budget",
+    "value bubble",
+    "tooltip",
+    "min max"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/lens-range",
+  "markdown": "https://uiarc.dev/components/lens-range/markdown",
+  "registry": "https://uiarc.dev/r/pro/lens-range.json",
+  "install": "npx shadcn@latest add @uiarc-pro/lens-range"
+}

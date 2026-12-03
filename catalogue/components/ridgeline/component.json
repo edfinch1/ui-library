@@ -1,0 +1,203 @@
+{
+  "id": "ridgeline",
+  "kind": "component",
+  "name": "Ridgeline",
+  "description": "Overlapping distributions, one ridge per group: hover to lift a ridge and read its quartiles, switch datasets and every curve morphs.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "ridgeline",
+    "joy plot",
+    "joyplot",
+    "density plot",
+    "distribution",
+    "kde",
+    "quartiles"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ridgeline",
+  "markdown": "https://uiarc.dev/components/ridgeline/markdown",
+  "registry": "https://uiarc.dev/r/ridgeline.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/ridgeline.json",
+  "installNote": null,
+  "whenToUse": [
+    "Seasonal or categorical distributions such as temperatures by month or response times by region.",
+    "Showing where two groups differ in shape, such as bimodal winters."
+  ],
+  "whenNotToUse": [
+    "Use beeswarm when each individual observation matters.",
+    "Use bar-chart when only one summary number per group matters."
+  ],
+  "responsive": [
+    "Label gutter and tick count adapt to width; the plot redraws at the measured size so strokes stay crisp.",
+    "Touch taps lift a ridge and read at the tapped value."
+  ],
+  "performance": [
+    "Densities are computed once per dataset (96 samples per ridge); animation interpolates arrays and writes path strings directly.",
+    "Suitable for up to a few thousand observations per series."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Ridgeline",
+        "description": "A ridgeline (joy) plot: one smoothed distribution per row, overlapping like mountain ridges, tinted by median. Hover lifts a ridge above its neighbours to read its quartiles; switching datasets morphs every curve.",
+        "props": [
+          {
+            "name": "series",
+            "type": "{ id: string; label: string; values: number[] }[]",
+            "required": true,
+            "description": "One ridge per series, drawn top to bottom. Values are raw observations; the ridge is their kernel density."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What is measured. Names the chart for assistive technology."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "description": "Unit after each value, such as \"\u00b0\" or \" ms\"."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "description": "Formats values. Overrides unit."
+          },
+          {
+            "name": "domain",
+            "type": "[number, number]",
+            "description": "Value range of the axis. Fix it to keep the axis still across datasets. Defaults to the data with room on each side."
+          },
+          {
+            "name": "overlap",
+            "type": "number",
+            "default": "2.4",
+            "description": "How far the tallest ridge rises into the rows above, in row heights."
+          },
+          {
+            "name": "rowHeight",
+            "type": "number",
+            "default": "30",
+            "description": "Height of one row in pixels."
+          },
+          {
+            "name": "bandwidth",
+            "type": "number",
+            "description": "Smoothing in value units. Defaults to Silverman's rule per series."
+          },
+          {
+            "name": "tint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shades each ridge by its median, from a light tint to the full first series color, with a stepped scale under the axis."
+          },
+          {
+            "name": "active",
+            "type": "string | null",
+            "description": "Controlled id of the lifted ridge."
+          },
+          {
+            "name": "defaultActive",
+            "type": "string | null",
+            "default": "null",
+            "description": "Initial lifted ridge when uncontrolled."
+          },
+          {
+            "name": "onActiveChange",
+            "type": "(id: string | null) => void",
+            "description": "Called when the lifted ridge changes."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"No data yet\"",
+            "description": "Shown when there are no values."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Ridgeline } from \"@/components/arc/ridgeline/ridgeline\";\n\nexport function Latency({ regions }: { regions: { id: string; label: string; values: number[] }[] }) {\n  return <Ridgeline series={regions} label=\"API latency by region\" unit=\" ms\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Lifts the previous or next ridge."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves the reading cursor along the values by one axis step."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Lifts the first or last ridge."
+      },
+      {
+        "keys": "Escape",
+        "description": "Lowers the ridge and clears the reading."
+      }
+    ],
+    "accessibility": [
+      "The plot is a focusable group; the lifted ridge's median, middle half, range, and count are announced through a polite live region.",
+      "A visually hidden table lists median, quartiles, extremes, and count for every series.",
+      "Every row is labelled in text; the median tint is backed by the table and tooltip."
+    ],
+    "motion": [
+      "Curves are sampled on a shared grid, so a new dataset or domain interpolates every point: ridges swell, slide, and split in one spring.",
+      "The first reveal rolls the ridges in from the top row down.",
+      "The lifted ridge is a copy drawn above the others that rises 6px on a spring, with its middle half shaded and its median marked.",
+      "The tooltip glides after the pointer and stays inside the chart. Reduced motion draws final shapes immediately."
+    ],
+    "aiNotes": [
+      "Choose it to compare the shape of many distributions: spread, skew, and bimodality, not just averages.",
+      "Pass raw observations, at least 20 per series, and fix domain when switching datasets so shapes move on a still axis.",
+      "Keep rows to about 20; beyond that, use small multiples or a box plot.",
+      "Colors come from the shared --series-1 to --series-4 tokens in foundation.css: series 1 is the accent itself and series 2 to 4 rotate its hue, validated all-pairs for color vision deficiency across every accent in light and dark. Override the tokens on any ancestor to rebrand."
+    ],
+    "related": [
+      "beeswarm",
+      "streamgraph",
+      "line-chart",
+      "activity-heatmap"
+    ],
+    "whenToUse": [
+      "Seasonal or categorical distributions such as temperatures by month or response times by region.",
+      "Showing where two groups differ in shape, such as bimodal winters."
+    ],
+    "whenNotToUse": [
+      "Use beeswarm when each individual observation matters.",
+      "Use bar-chart when only one summary number per group matters."
+    ],
+    "responsive": [
+      "Label gutter and tick count adapt to width; the plot redraws at the measured size so strokes stay crisp.",
+      "Touch taps lift a ridge and read at the tapped value."
+    ],
+    "performance": [
+      "Densities are computed once per dataset (96 samples per ridge); animation interpolates arrays and writes path strings directly.",
+      "Suitable for up to a few thousand observations per series."
+    ],
+    "keywords": [
+      "ridgeline",
+      "joy plot",
+      "joyplot",
+      "density plot",
+      "distribution",
+      "kde",
+      "quartiles"
+    ]
+  }
+}

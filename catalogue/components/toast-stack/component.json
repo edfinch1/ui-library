@@ -1,0 +1,222 @@
+{
+  "id": "toast-stack",
+  "kind": "component",
+  "name": "Toast stack",
+  "description": "Stack short results at the edge until you reach for them.",
+  "category": "Feedback",
+  "tags": [
+    "toast",
+    "notification",
+    "sonner"
+  ],
+  "keywords": [
+    "react toast stack",
+    "toast notifications",
+    "sonner alternative",
+    "stacked toasts",
+    "notification queue",
+    "promise toast",
+    "undo toast"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/toast-stack",
+  "markdown": "https://uiarc.dev/components/toast-stack/markdown",
+  "registry": "https://uiarc.dev/r/toast-stack.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/toast-stack.json",
+  "installNote": null,
+  "whenToUse": [
+    "App-wide notifications for async results, errors, and undo.",
+    "Loading toasts that morph into success or error when work finishes.",
+    "Toasts with an action button, like View or Undo."
+  ],
+  "whenNotToUse": [
+    "Use toast for a single locally controlled confirmation.",
+    "Use alert for persistent messages tied to a page.",
+    "Use notification-center for a history people can come back to."
+  ],
+  "responsive": [
+    "The viewport is min(22.5rem, 100% minus a 32px gutter) wide; below 30rem it centers at the bottom regardless of position.",
+    "Below a 21rem toast width the action button drops under the copy instead of squeezing it.",
+    "On touch, a tap fans out the stack, and a right swipe dismisses a toast."
+  ],
+  "performance": [
+    "At most 12 toasts are kept by default and only 3 show; each has its own ResizeObserver for height.",
+    "Timers pause while hovered, focused, dragged, or when the tab is hidden."
+  ],
+  "examples": [
+    {
+      "title": "Undo action",
+      "code": "const { toast, dismiss } = useToastStack();\n\ntoast({\n  type: \"info\",\n  title: \"Message archived\",\n  action: { label: \"Undo\", onClick: id => { restore(); dismiss(id); } },\n});"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "ToastStackProvider",
+        "description": "Scopes a toast queue to its subtree. Wrap the app or panel once.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Subtree that can raise toasts."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "default": "5000",
+            "description": "Base lifetime in ms. Warnings and errors stay 1.6 times longer; loading waits for an update."
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "default": "12",
+            "description": "Oldest toasts beyond this count are dropped."
+          }
+        ]
+      },
+      {
+        "name": "ToastStack",
+        "description": "The viewport. Toasts rise from the bottom, tuck behind each other, and fan out on hover or focus.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Notifications\"",
+            "description": "Accessible name of the region."
+          },
+          {
+            "name": "position",
+            "type": "\"bottom-right\" | \"bottom-center\" | \"bottom-left\"",
+            "default": "\"bottom-right\"",
+            "description": "Corner of the viewport."
+          },
+          {
+            "name": "contained",
+            "type": "boolean",
+            "default": "false",
+            "description": "Pins the stack inside the nearest positioned ancestor instead of the window."
+          },
+          {
+            "name": "visibleToasts",
+            "type": "number",
+            "default": "3",
+            "description": "How many toasts show at once."
+          },
+          {
+            "name": "hotkey",
+            "type": "boolean",
+            "default": "true",
+            "description": "Alt+T moves focus into the stack."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the region."
+          }
+        ]
+      },
+      {
+        "name": "useToastStack",
+        "description": "Hook returning { toast, update, dismiss, count }. Must be called inside ToastStackProvider.",
+        "props": [
+          {
+            "name": "toast",
+            "type": "(options: ToastOptions) => string",
+            "description": "Shows a toast and returns its id. Options: id, type (\"success\" | \"info\" | \"warning\" | \"error\" | \"loading\"), title, description, action { label, onClick(id) }, duration."
+          },
+          {
+            "name": "update",
+            "type": "(id: string, patch: Partial<Omit<ToastOptions, \"id\">>) => void",
+            "description": "Morphs a toast in place and restarts its timer. Pass action: undefined to remove the action."
+          },
+          {
+            "name": "dismiss",
+            "type": "(id?: string) => void",
+            "description": "Dismisses one toast, or all when called without an id."
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "description": "How many toasts are queued."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ToastStack, ToastStackProvider, useToastStack } from \"@/components/arc/toast-stack/toast-stack\";\n\nfunction PublishButton() {\n  const { toast, update } = useToastStack();\n  async function publish() {\n    const id = toast({ type: \"loading\", title: \"Publishing\" });\n    await api.publish();\n    update(id, { type: \"success\", title: \"Published\", action: { label: \"View\", onClick: openSite } });\n  }\n  return <button type=\"button\" onClick={publish}>Publish</button>;\n}\n\nexport function App() {\n  return <ToastStackProvider><PublishButton /><ToastStack /></ToastStackProvider>;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Alt+T",
+        "description": "Moves focus to the front toast and fans out the stack."
+      },
+      {
+        "keys": "Tab",
+        "description": "Moves between toast actions and dismiss buttons."
+      },
+      {
+        "keys": "Escape",
+        "description": "Dismisses the focused toast."
+      }
+    ],
+    "accessibility": [
+      "The viewport is a labelled section with aria-live=\"polite\" and aria-relevant=\"additions text\", so new and updated toasts are announced.",
+      "Each toast prefixes a screen-reader-only type label such as \"Error:\"; outgoing copy is aria-hidden while it fades.",
+      "Hidden and leaving toasts are inert. When a focused toast closes, keyboard focus moves to the next toast or back to where it came from.",
+      "Timers pause while the stack is hovered, focused, dragged, or the tab is hidden."
+    ],
+    "motion": [
+      "New toasts rise from their own height below the edge; older ones tuck behind at 14px peeks and 0.05 scale steps, and fan out on a morph spring.",
+      "Swiping right follows the finger and throws with velocity; left rubber-bands. Updates morph the icon, copy, height, and action width in place.",
+      "Reduced motion jumps positions and uses short opacity fades."
+    ],
+    "aiNotes": [
+      "Default for app-wide notifications, async results, and undo. Use toast for a single locally controlled confirmation and alert for persistent inline messages.",
+      "Render ToastStack once inside ToastStackProvider and call useToastStack anywhere below. Reuse an id or call update to morph loading into success or error."
+    ],
+    "related": [
+      "toast",
+      "alert",
+      "hold-to-confirm"
+    ],
+    "whenToUse": [
+      "App-wide notifications for async results, errors, and undo.",
+      "Loading toasts that morph into success or error when work finishes.",
+      "Toasts with an action button, like View or Undo."
+    ],
+    "whenNotToUse": [
+      "Use toast for a single locally controlled confirmation.",
+      "Use alert for persistent messages tied to a page.",
+      "Use notification-center for a history people can come back to."
+    ],
+    "responsive": [
+      "The viewport is min(22.5rem, 100% minus a 32px gutter) wide; below 30rem it centers at the bottom regardless of position.",
+      "Below a 21rem toast width the action button drops under the copy instead of squeezing it.",
+      "On touch, a tap fans out the stack, and a right swipe dismisses a toast."
+    ],
+    "performance": [
+      "At most 12 toasts are kept by default and only 3 show; each has its own ResizeObserver for height.",
+      "Timers pause while hovered, focused, dragged, or when the tab is hidden."
+    ],
+    "keywords": [
+      "react toast stack",
+      "toast notifications",
+      "sonner alternative",
+      "stacked toasts",
+      "notification queue",
+      "promise toast",
+      "undo toast"
+    ],
+    "examples": [
+      {
+        "title": "Undo action",
+        "code": "const { toast, dismiss } = useToastStack();\n\ntoast({\n  type: \"info\",\n  title: \"Message archived\",\n  action: { label: \"Undo\", onClick: id => { restore(); dismiss(id); } },\n});"
+      }
+    ]
+  }
+}

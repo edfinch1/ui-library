@@ -1,0 +1,37 @@
+{
+  "id": "agent-plan",
+  "kind": "component",
+  "name": "Agent plan",
+  "description": "The plan an agent writes before it acts: edit, reorder or add steps while it is a draft, then watch it work through them as a live checklist.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "agent plan",
+    "plan mode",
+    "todo list",
+    "task plan",
+    "checklist",
+    "approve plan",
+    "coding agent",
+    "ai agent",
+    "step list",
+    "reorder",
+    "drag and drop",
+    "progress",
+    "retry",
+    "human in the loop",
+    "claude"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/agent-plan",
+  "markdown": "https://uiarc.dev/components/agent-plan/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-plan.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-plan"
+}

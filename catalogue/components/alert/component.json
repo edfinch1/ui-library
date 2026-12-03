@@ -1,0 +1,144 @@
+{
+  "id": "alert",
+  "kind": "component",
+  "name": "Alert",
+  "description": "A persistent message that helps people recover or continue.",
+  "category": "Feedback",
+  "tags": [
+    "status",
+    "message"
+  ],
+  "keywords": [
+    "react alert",
+    "alert banner",
+    "inline notification",
+    "warning message",
+    "animated alert",
+    "dismissible alert",
+    "callout"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/alert",
+  "markdown": "https://uiarc.dev/components/alert/markdown",
+  "registry": "https://uiarc.dev/r/alert.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/alert.json",
+  "installNote": null,
+  "whenToUse": [
+    "Persistent, in-flow messages about a page or form, such as an expiring card.",
+    "Status that changes over time, where one alert should morph between tones.",
+    "Dismissible notices that should collapse and close the gap below them."
+  ],
+  "whenNotToUse": [
+    "Use toast or toast-stack for transient results of an action.",
+    "Use empty-state when there is no content to show.",
+    "Use dialog when people must respond before continuing."
+  ],
+  "responsive": [
+    "The alert fills its container and the copy wraps; the icon and dismiss button keep fixed sizes.",
+    "Hover styles on the dismiss button apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "A ResizeObserver lets the height spring when copy changes; keep only a few alerts mounted per page."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Alert",
+        "description": "An inline message with a tone icon, title, and optional details that morph when they change.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Headline. A new title rises in over the old one."
+          },
+          {
+            "name": "tone",
+            "type": "\"info\" | \"success\" | \"warning\" | \"danger\"",
+            "default": "\"info\"",
+            "description": "Colour and icon. Danger uses role=\"alert\"; the rest use role=\"status\"."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Details under the title. String children crossfade when they change."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controls presence. Hiding collapses the height and fades it out."
+          },
+          {
+            "name": "onDismiss",
+            "type": "() => void",
+            "description": "Shows a dismiss button. Uncontrolled alerts collapse first, then call this."
+          },
+          {
+            "name": "...props",
+            "type": "HTMLAttributes<HTMLDivElement>",
+            "description": "Forwarded to the alert element, such as className and id."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Alert } from \"@/components/arc/alert/alert\";\n\nexport function BillingNotice() {\n  return (\n    <Alert tone=\"warning\" title=\"Card expires soon\" onDismiss={() => track(\"dismissed\")}>\n      Update your payment method before March 1 to avoid interruption.\n    </Alert>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Activates the dismiss button when present."
+      }
+    ],
+    "accessibility": [
+      "Danger alerts use role=\"alert\" and interrupt; other tones use role=\"status\" and announce politely.",
+      "Outgoing copies are aria-hidden while they fade, so the live region reads only the current text.",
+      "The dismiss button is labelled \"Dismiss: <title>\"; the tone icon is aria-hidden."
+    ],
+    "motion": [
+      "Presence collapses or expands the height on a smooth spring with a fade, so content below closes the gap.",
+      "Tone changes morph the icon through a small scale and blur; copy changes rise in while the height springs to fit.",
+      "Reduced motion swaps content with short fades and no height animation."
+    ],
+    "aiNotes": [
+      "Use for persistent, in-flow messages tied to a page or form. Use toast or toast-stack for transient results of an action.",
+      "Keep one Alert mounted and change tone, title, and children to morph between states instead of swapping components."
+    ],
+    "related": [
+      "toast",
+      "toast-stack",
+      "empty-state"
+    ],
+    "whenToUse": [
+      "Persistent, in-flow messages about a page or form, such as an expiring card.",
+      "Status that changes over time, where one alert should morph between tones.",
+      "Dismissible notices that should collapse and close the gap below them."
+    ],
+    "whenNotToUse": [
+      "Use toast or toast-stack for transient results of an action.",
+      "Use empty-state when there is no content to show.",
+      "Use dialog when people must respond before continuing."
+    ],
+    "responsive": [
+      "The alert fills its container and the copy wraps; the icon and dismiss button keep fixed sizes.",
+      "Hover styles on the dismiss button apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "A ResizeObserver lets the height spring when copy changes; keep only a few alerts mounted per page."
+    ],
+    "keywords": [
+      "react alert",
+      "alert banner",
+      "inline notification",
+      "warning message",
+      "animated alert",
+      "dismissible alert",
+      "callout"
+    ]
+  }
+}

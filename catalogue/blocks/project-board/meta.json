@@ -1,0 +1,29 @@
+{
+  "id": "project-board",
+  "kind": "block",
+  "name": "Project board",
+  "description": "A full project overview screen: live progress stats, a milestone track that picks the task list, recent activity and a team panel. Tasks group by stage with filters and drag to reorder, and the task panel edits fields, subtasks and comments in place.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "avatar",
+    "motion"
+  ],
+  "keywords": [
+    "react project overview",
+    "project dashboard",
+    "project management screen",
+    "milestone tracker",
+    "task list with drag to reorder",
+    "linear style project page"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/project-board",
+  "markdown": "https://uiarc.dev/components/screens/project-board/markdown",
+  "registry": "https://uiarc.dev/r/pro/project-board.json",
+  "install": "npx shadcn@latest add @uiarc-pro/project-board"
+}

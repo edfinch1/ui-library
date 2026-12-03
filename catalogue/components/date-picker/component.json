@@ -1,0 +1,179 @@
+{
+  "id": "date-picker",
+  "kind": "component",
+  "name": "Date picker",
+  "description": "Choose a date without losing context.",
+  "category": "Inputs",
+  "tags": [
+    "date",
+    "field"
+  ],
+  "keywords": [
+    "react date picker",
+    "datepicker",
+    "date input with calendar",
+    "calendar popover",
+    "form date field",
+    "animated date picker"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/date-picker",
+  "markdown": "https://uiarc.dev/components/date-picker/markdown",
+  "registry": "https://uiarc.dev/r/date-picker.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/date-picker.json",
+  "installNote": null,
+  "whenToUse": [
+    "A date field in a form, such as a start or due date.",
+    "Dates with limits or blocked days, shown in a locale format."
+  ],
+  "whenNotToUse": [
+    "Use calendar inline when the grid should stay visible.",
+    "Use time-picker for times, and pair it with this for a full timestamp."
+  ],
+  "responsive": [
+    "The popover is min(320px, 100vw minus 32px) wide, left-aligned to the field.",
+    "Below 360px of viewport the popover stretches to both field edges.",
+    "It closes on any pointerdown outside, so a tap elsewhere dismisses it."
+  ],
+  "performance": [
+    "The calendar mounts only while open, and changed date parts roll with layout position animation."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "DatePicker",
+        "description": "A field button that opens Calendar in a popover and shows the date with per-part rolling.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label tied to the trigger."
+          },
+          {
+            "name": "value",
+            "type": "Date",
+            "description": "Selected date."
+          },
+          {
+            "name": "onChange",
+            "type": "(date: Date | undefined) => void",
+            "description": "Called on pick and with undefined from the Clear button."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Select a date\"",
+            "description": "Shown with no value."
+          },
+          {
+            "name": "minDate",
+            "type": "Date",
+            "description": "Earliest selectable day."
+          },
+          {
+            "name": "maxDate",
+            "type": "Date",
+            "description": "Latest selectable day."
+          },
+          {
+            "name": "disabledDates",
+            "type": "(date: Date) => boolean",
+            "description": "Return true to block a day."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Formatting and calendar locale."
+          },
+          {
+            "name": "format",
+            "type": "Intl.DateTimeFormatOptions",
+            "default": "{ month: \"short\", day: \"numeric\", year: \"numeric\" }",
+            "description": "How the value is shown."
+          },
+          {
+            "name": "showToday",
+            "type": "boolean",
+            "description": "Adds a Today button to the calendar header."
+          },
+          {
+            "name": "...props",
+            "type": "Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"value\" | \"onChange\">",
+            "description": "Forwarded to the trigger button, including id, disabled, and className (applied to the root)."
+          }
+        ]
+      }
+    ],
+    "usage": "import { DatePicker } from \"@/components/arc/date-picker/date-picker\";\n\nexport function StartDateField() {\n  const [start, setStart] = useState<Date>();\n  return (\n    <DatePicker\n      label=\"Start date\"\n      value={start}\n      onChange={setStart}\n      minDate={new Date()}\n      showToday\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / ArrowDown",
+        "description": "Opens the calendar and focuses the selected or current day."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the popover and returns focus to the trigger."
+      },
+      {
+        "keys": "Calendar keys",
+        "description": "Arrows, Home, End, PageUp, and PageDown navigate days as in Calendar."
+      }
+    ],
+    "accessibility": [
+      "Trigger has aria-haspopup=\"dialog\" and aria-expanded; the popover is role=\"dialog\" labelled \"<label> calendar\".",
+      "The formatted value lives in a visually hidden span; the rolling text is aria-hidden.",
+      "Tabbing out or clicking outside closes it, and focus returns to the trigger when it was inside."
+    ],
+    "motion": [
+      "Changed date parts roll up for a later date and down for an earlier one; the popover springs in and closes about 240 ms after a pick so the highlight can land.",
+      "Reduced motion crossfades the value and closes immediately after a pick."
+    ],
+    "aiNotes": [
+      "Use for a date field in forms. Use calendar inline when the grid should stay visible, and time-picker for times.",
+      "value is controlled only. There is no name prop; serialize the Date into a hidden input for plain forms."
+    ],
+    "related": [
+      "calendar",
+      "time-picker",
+      "input"
+    ],
+    "whenToUse": [
+      "A date field in a form, such as a start or due date.",
+      "Dates with limits or blocked days, shown in a locale format."
+    ],
+    "whenNotToUse": [
+      "Use calendar inline when the grid should stay visible.",
+      "Use time-picker for times, and pair it with this for a full timestamp."
+    ],
+    "responsive": [
+      "The popover is min(320px, 100vw minus 32px) wide, left-aligned to the field.",
+      "Below 360px of viewport the popover stretches to both field edges.",
+      "It closes on any pointerdown outside, so a tap elsewhere dismisses it."
+    ],
+    "performance": [
+      "The calendar mounts only while open, and changed date parts roll with layout position animation."
+    ],
+    "keywords": [
+      "react date picker",
+      "datepicker",
+      "date input with calendar",
+      "calendar popover",
+      "form date field",
+      "animated date picker"
+    ]
+  }
+}

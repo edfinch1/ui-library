@@ -1,0 +1,360 @@
+{
+  "id": "shortcut-recorder",
+  "kind": "component",
+  "name": "Shortcut recorder",
+  "description": "Record key combinations into key caps, with conflict warnings, Kbd, and a searchable cheatsheet.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react shortcut recorder",
+    "keyboard shortcut input",
+    "hotkey recorder",
+    "keybinding editor",
+    "kbd component",
+    "keyboard shortcuts cheatsheet",
+    "record hotkey"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/shortcut-recorder",
+  "markdown": "https://uiarc.dev/components/shortcut-recorder/markdown",
+  "registry": "https://uiarc.dev/r/shortcut-recorder.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/shortcut-recorder.json",
+  "installNote": null,
+  "whenToUse": [
+    "Settings pages where people remap keyboard shortcuts.",
+    "A keyboard shortcut cheatsheet or help dialog, with ShortcutList.",
+    "Inline key hints in menus, tooltips, and docs, with ShortcutKbd or ShortcutKeys."
+  ],
+  "whenNotToUse": [
+    "Use ShortcutKbd alone when shortcuts are fixed and only need to be shown.",
+    "Use command-palette to let people run actions by name rather than bind keys.",
+    "Avoid it on touch-only products where no hardware keyboard is expected."
+  ],
+  "responsive": [
+    "ShortcutList is a container with a query at 520px that puts groups in two columns; below that they stack.",
+    "The recorder keeps a fixed height and caps wrap within it; hover styles apply only on fine pointers."
+  ],
+  "performance": [
+    "usePressedKeys adds window keydown and keyup listeners only while enabled; turn off highlightPressed for lists that do not need it.",
+    "ShortcutList filters on every keystroke by building token strings per row; it suits lists of a few hundred shortcuts."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ShortcutRecorder",
+        "description": "A field that records a keyboard shortcut, lights held keys as caps, and asks before taking a combination already in use.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Field label."
+          },
+          {
+            "name": "hideLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Keeps the label for screen readers only."
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "description": "Controlled shortcut, such as \"mod+shift+k\". mod is Command on Apple platforms and Ctrl elsewhere."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "default": "null",
+            "description": "Starting shortcut when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string | null, details: { replaced?: ShortcutBinding }) => void",
+            "description": "Called with the new shortcut; replaced is the binding it was taken from after Use anyway."
+          },
+          {
+            "name": "resetValue",
+            "type": "string | null",
+            "description": "What the reset button restores. Defaults to defaultValue."
+          },
+          {
+            "name": "bindings",
+            "type": "ShortcutBinding[]",
+            "default": "[]",
+            "description": "Shortcuts already in use: { shortcut, label }. Recording one asks before taking it."
+          },
+          {
+            "name": "warnReserved",
+            "type": "boolean",
+            "default": "true",
+            "description": "Also warn about combinations the browser or system keeps, such as \u2318W and \u2318C."
+          },
+          {
+            "name": "requireModifier",
+            "type": "boolean",
+            "default": "true",
+            "description": "Require \u2318, Ctrl, or \u2325. Function keys are always allowed."
+          },
+          {
+            "name": "platform",
+            "type": "\"mac\" | \"other\"",
+            "description": "Overrides the detected platform."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Record shortcut\"",
+            "description": "Shown when there is no shortcut."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Hint under the field."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables recording."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Id of the recorder button."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          }
+        ]
+      },
+      {
+        "name": "ShortcutList",
+        "description": "A searchable, grouped shortcut cheatsheet. Holding a modifier lights its caps and fades rows that do not use it.",
+        "props": [
+          {
+            "name": "groups",
+            "type": "ShortcutListGroup[]",
+            "required": true,
+            "description": "Groups: { label, items: { label, shortcut, keywords? }[] }."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Keyboard shortcuts\"",
+            "description": "Accessible name of the list."
+          },
+          {
+            "name": "searchable",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the search field."
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "default": "\"Search shortcuts\"",
+            "description": "Search placeholder and label."
+          },
+          {
+            "name": "highlightPressed",
+            "type": "boolean",
+            "default": "true",
+            "description": "Light caps as keys are held and fade rows that do not use the held modifiers."
+          },
+          {
+            "name": "platform",
+            "type": "\"mac\" | \"other\"",
+            "description": "Overrides the detected platform."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          }
+        ]
+      },
+      {
+        "name": "ShortcutKeys",
+        "description": "A shortcut drawn as key caps in platform order, with a spoken label.",
+        "props": [
+          {
+            "name": "shortcut",
+            "type": "string",
+            "required": true,
+            "description": "Such as \"mod+k\"."
+          },
+          {
+            "name": "platform",
+            "type": "\"mac\" | \"other\"",
+            "description": "Overrides the detected platform."
+          },
+          {
+            "name": "pressed",
+            "type": "ReadonlySet<string>",
+            "description": "Held key ids from usePressedKeys; matching caps light up."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "default": "\"md\"",
+            "description": "Cap size."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the wrapper."
+          }
+        ]
+      },
+      {
+        "name": "ShortcutKbd",
+        "description": "A single key cap for inline copy and menus. Also exported as Kbd, a deprecated alias.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The key label."
+          },
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "default": "false",
+            "description": "Draws the key pushed down and lit."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "default": "\"md\"",
+            "description": "Cap size."
+          },
+          {
+            "name": "...props",
+            "type": "HTMLAttributes<HTMLElement>",
+            "description": "Forwarded to the kbd element."
+          }
+        ]
+      },
+      {
+        "name": "matchesShortcut / formatShortcut / usePlatform / usePressedKeys",
+        "description": "Helpers: test a keydown against a stored shortcut, format it as \"\u2318\u21e7K\" or \"Ctrl+Shift+K\" with a spoken form, read the platform, and track held keys.",
+        "props": [
+          {
+            "name": "event, shortcut, platform",
+            "type": "KeyboardEvent, string, Platform",
+            "required": true,
+            "description": "matchesShortcut returns true when the keydown is this shortcut."
+          },
+          {
+            "name": "shortcut, platform",
+            "type": "string, Platform",
+            "required": true,
+            "description": "formatShortcut returns { text, spoken }."
+          },
+          {
+            "name": "override",
+            "type": "Platform",
+            "description": "usePlatform(override?) returns \"mac\" or \"other\"; the server assumes mac."
+          },
+          {
+            "name": "enabled",
+            "type": "boolean",
+            "default": "true",
+            "description": "usePressedKeys(enabled?) returns the set of held key ids."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useEffect, useState } from \"react\";\nimport { ShortcutRecorder, matchesShortcut, usePlatform } from \"@/components/arc/shortcut-recorder/shortcut-recorder\";\n\nexport function SearchShortcut() {\n  const platform = usePlatform();\n  const [shortcut, setShortcut] = useState<string | null>(\"mod+k\");\n\n  useEffect(() => {\n    if (!shortcut) return;\n    const onKey = (event: KeyboardEvent) => {\n      if (matchesShortcut(event, shortcut, platform)) { event.preventDefault(); openSearch(); }\n    };\n    window.addEventListener(\"keydown\", onKey);\n    return () => window.removeEventListener(\"keydown\", onKey);\n  }, [platform, shortcut]);\n\n  return (\n    <ShortcutRecorder\n      label=\"Open search\"\n      value={shortcut}\n      onValueChange={setShortcut}\n      resetValue=\"mod+k\"\n      bindings={[{ shortcut: \"mod+p\", label: \"Print\" }]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Starts recording."
+      },
+      {
+        "keys": "Any combination (while recording)",
+        "description": "Records it; held modifiers show as caps as you build the chord."
+      },
+      {
+        "keys": "Escape (while recording)",
+        "description": "Cancels recording."
+      },
+      {
+        "keys": "Backspace / Delete",
+        "description": "Clears the shortcut, while recording or while the field has focus."
+      },
+      {
+        "keys": "Tab (while recording)",
+        "description": "Stops recording and moves on without recording Tab."
+      },
+      {
+        "keys": "Escape (in list search)",
+        "description": "Clears the ShortcutList search."
+      }
+    ],
+    "accessibility": [
+      "The recorder is a button with aria-pressed while recording, named by the label plus the spoken shortcut, such as \"Command Shift K\".",
+      "Recording, results, conflicts, and clears are announced through a polite live region; the message row is linked with aria-describedby.",
+      "Key caps are aria-hidden inside the recorder; ShortcutKeys uses role=\"img\" with a spoken aria-label.",
+      "Conflicts offer Use anyway and Cancel as real buttons, and focus returns to the recorder after either."
+    ],
+    "motion": [
+      "Caps pop in with a small scale and blur, staggered when a finished shortcut settles, and slide on a snappy layout spring as the chord changes.",
+      "A recording dot pulses; the message row opens on a height spring.",
+      "In ShortcutList, groups and rows collapse on a height spring as search filters them.",
+      "Reduced motion removes the scale, stagger, layout slide, and height springs; caps and messages fade."
+    ],
+    "aiNotes": [
+      "Store shortcuts as normalized strings with mod (\"mod+shift+k\"); they read as \u2318 on Mac and Ctrl elsewhere without a second binding.",
+      "Run bound actions with matchesShortcut in a keydown listener; it compares physical keys, so \u2325K matches \"alt+k\" rather than \"\u02da\".",
+      "Pass every existing binding in bindings, and use details.replaced from onValueChange to unbind the old owner after Use anyway.",
+      "Use ShortcutList for a help sheet and ShortcutKbd for inline hints such as in menus or command-palette rows."
+    ],
+    "related": [
+      "command-palette",
+      "input",
+      "tooltip",
+      "dropdown-menu",
+      "settings-page"
+    ],
+    "whenToUse": [
+      "Settings pages where people remap keyboard shortcuts.",
+      "A keyboard shortcut cheatsheet or help dialog, with ShortcutList.",
+      "Inline key hints in menus, tooltips, and docs, with ShortcutKbd or ShortcutKeys."
+    ],
+    "whenNotToUse": [
+      "Use ShortcutKbd alone when shortcuts are fixed and only need to be shown.",
+      "Use command-palette to let people run actions by name rather than bind keys.",
+      "Avoid it on touch-only products where no hardware keyboard is expected."
+    ],
+    "responsive": [
+      "ShortcutList is a container with a query at 520px that puts groups in two columns; below that they stack.",
+      "The recorder keeps a fixed height and caps wrap within it; hover styles apply only on fine pointers."
+    ],
+    "performance": [
+      "usePressedKeys adds window keydown and keyup listeners only while enabled; turn off highlightPressed for lists that do not need it.",
+      "ShortcutList filters on every keystroke by building token strings per row; it suits lists of a few hundred shortcuts."
+    ],
+    "keywords": [
+      "react shortcut recorder",
+      "keyboard shortcut input",
+      "hotkey recorder",
+      "keybinding editor",
+      "kbd component",
+      "keyboard shortcuts cheatsheet",
+      "record hotkey"
+    ]
+  }
+}

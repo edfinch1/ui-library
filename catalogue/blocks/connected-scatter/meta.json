@@ -1,0 +1,37 @@
+{
+  "id": "connected-scatter",
+  "kind": "block",
+  "name": "Connected scatter",
+  "description": "A connected scatterplot of monthly CAC against LTV where the path draws itself in, a scrubber moves a head along the curve, and a channel switch morphs the path against a shaded 3x target line.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "button"
+  ],
+  "keywords": [
+    "connected scatter",
+    "connected scatterplot",
+    "scatter plot",
+    "cac",
+    "ltv",
+    "ltv to cac",
+    "unit economics",
+    "time series",
+    "trajectory",
+    "path chart",
+    "scrubber",
+    "morph",
+    "growth",
+    "acquisition channels",
+    "price volume"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/connected-scatter",
+  "markdown": "https://uiarc.dev/components/blocks/connected-scatter/markdown",
+  "registry": "https://uiarc.dev/r/pro/connected-scatter.json",
+  "install": "npx shadcn@latest add @uiarc-pro/connected-scatter"
+}

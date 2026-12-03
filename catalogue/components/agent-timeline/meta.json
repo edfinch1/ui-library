@@ -1,0 +1,38 @@
+{
+  "id": "agent-timeline",
+  "kind": "component",
+  "name": "Agent timeline",
+  "description": "A compact timeline of one orchestrated agent run: the orchestrator and its subagents share a time axis, handoffs draw in between rows, and a playhead replays thinking, tool calls and waiting while the header counts time, tokens and cost. Hover a span for what it did, or click it to trace its handoff path.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "agent timeline",
+    "multi-agent",
+    "orchestrator",
+    "subagents",
+    "agent trace",
+    "gantt",
+    "handoff",
+    "tool calls",
+    "run replay",
+    "playhead",
+    "scrubber",
+    "tokens",
+    "cost",
+    "parallel agents",
+    "ai",
+    "llm"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/agent-timeline",
+  "markdown": "https://uiarc.dev/components/agent-timeline/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-timeline.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-timeline"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "agent-handoff",
+  "kind": "component",
+  "name": "Agent handoff",
+  "description": "A support conversation where an AI assistant hands off to a person. When it transfers, a card shows the summary it passes to the team and the typical wait. The person then joins and takes over, and a thin timeline on the left marks each step.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "agent handoff",
+    "human handoff",
+    "AI escalation",
+    "transfer to human",
+    "support chat",
+    "live chat",
+    "Intercom",
+    "Zendesk",
+    "AI support agent",
+    "customer support widget",
+    "escalation summary"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/agent-handoff",
+  "markdown": "https://uiarc.dev/components/agent-handoff/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-handoff.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-handoff"
+}

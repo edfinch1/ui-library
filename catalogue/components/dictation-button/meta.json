@@ -1,0 +1,36 @@
+{
+  "id": "dictation-button",
+  "kind": "component",
+  "name": "Dictation button",
+  "description": "A chat composer with voice input, where the mic springs into a recording pill with a smooth live waveform, a timer, and cancel and insert buttons. Words stream into the field as you speak, muted until the recognizer settles them.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "dictation",
+    "voice input",
+    "speech to text",
+    "mic button",
+    "microphone",
+    "voice typing",
+    "transcription",
+    "web speech api",
+    "speechrecognition",
+    "waveform",
+    "recording pill",
+    "composer",
+    "chat input",
+    "interim results",
+    "AI composer"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dictation-button",
+  "markdown": "https://uiarc.dev/components/dictation-button/markdown",
+  "registry": "https://uiarc.dev/r/pro/dictation-button.json",
+  "install": "npx shadcn@latest add @uiarc-pro/dictation-button"
+}

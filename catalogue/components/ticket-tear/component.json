@@ -1,0 +1,182 @@
+{
+  "id": "ticket-tear",
+  "kind": "component",
+  "name": "Ticket tear",
+  "description": "Pull a ticket stub and it tears along the perforation hole by hole, then drops away.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "gesture",
+    "ticket",
+    "new"
+  ],
+  "keywords": [
+    "ticket tear",
+    "tear off stub",
+    "perforated ticket",
+    "event ticket",
+    "boarding pass",
+    "coupon tear",
+    "react ticket",
+    "tear animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ticket-tear",
+  "markdown": "https://uiarc.dev/components/ticket-tear/markdown",
+  "registry": "https://uiarc.dev/r/pro/ticket-tear.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ticket-tear",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/ticket-tear/ticket-tear.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from \"react\";\nimport { animate, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from \"motion/react\";\nimport type { AnimationPlaybackControls } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./ticket-tear.module.css\";\n\n/**\n * An event ticket with a perforated stub. Pull the stub down or away and the paper rips along the dotted line from the\n * top, hole by hole, with ragged, fibrous edges on both sides and the loose flap springing away from the tear. Tear it all\n * the way, or flick it, and the rip races to the bottom and the stub peels off with a spin. Enter or Space tears it for keyboard users. Use it for check-in, redeeming a pass,\n * or confirming entry to an event.\n */\nexport interface TicketTearProps {\n  /** The main ticket body. */\n  children: ReactNode;\n  /** The stub on the right of the perforation. */\n  stub: ReactNode;\n  /** Controlled torn state. Setting it back to false puts a fresh stub on. */\n  torn?: boolean;\n  /** Initial state when uncontrolled. */\n  defaultTorn?: boolean;\n  /** Called once the stub is off, and with false when it is restored through the controlled prop. */\n  onTornChange?: (torn: boolean) => void;\n  /** Stub width in px. Defaults to 104. */\n  stubWidth?: number;\n  /** Accessible name of the stub control. Defaults to \"Tear off stub\". */\n  label?: string;\n  className?: string;\n  style?: CSSProperties;\n}\n\ntype Phase = \"attached\" | \"falling\" | \"torn\";\n\n/** Stub paper overlaps the body by this much so the seam is invisible until it tears. */\nconst PAD = 5;\nconst HOLE = 10;\nconst NOTCH = 9;\n\nconst subscribe = () => () => {};\nfunction useReducedFlag() {\n  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\n/** Edge samples per hole. Fine enough for fibers, cheap enough to rebuild every frame. */\nconst STEPS = 8;\nconst STEP = HOLE / STEPS;\n\nfunction hash(k: number, seed: number) {\n  const n = Math.sin(k * 12.9898 + seed * 78.233) * 43758.5453;\n  return n - Math.floor(n);\n}\n\n/** The torn edge: it passes through the center of every hole and wanders between them, coarse and fine at once. */\nfunction tearOffset(y: number) {\n  const k = Math.round(y / STEP);\n  const phase = ((k % STEPS) + STEPS) % STEPS;\n  if (phase === STEPS / 2) return 0;\n  const nearHole = Math.abs(phase - STEPS / 2) === 1;\n  const coarse = (hash(Math.floor(k / 2), 1) - .5) * 4.4;\n  const fine = (hash(k, 2) - .5) * 1.6;\n  return nearHole ? fine * .6 : coarse + fine;\n}\n\n/** Loose fibers past the edge, pointing away from the paper they came from. Mostly short, now and then a long one. */\nfunction fiber(y: number) {\n  const r = hash(Math.round(y / STEP), 3);\n  return .5 + r * 1.3 + (r > .86 ? 1.4 : 0);\n}\n\n/** Points down the torn edge to the tip of the tear at py. dir > 0 adds fibers to the right, dir < 0 to the left. */\nfunction edgePoints(py: number, x0: number, dir = 0) {\n  const points: string[] = [];\n  for (let y = 0; y < py; y += STEP) {\n    const fade = Math.min(1, (py - y) / 14);\n    const x = x0 + (tearOffset(y) + (dir ? dir * fiber(y) : 0)) * fade;\n    points.push(`${x.toFixed(2)}px ${y.toFixed(2)}px`);\n  }\n  points.push(`${x0}px ${py.toFixed(2)}px`);\n  return points;\n}\n\nexport function TicketTear({ children, stub, torn: tornProp, defaultTorn = false, onTornChange, stubWidth = 104, label = \"Tear off stub\", className, style }: TicketTearProps) {\n  const reduced = useReducedFlag();\n  const [inner, setInner] = useState(defaultTorn);\n  const controlled = tornProp !== undefined;\n  const torn = controlled ? tornProp : inner;\n  const [phase, setPhase] = useState<Phase>(torn ? \"torn\" : \"attached\");\n  const [height, setHeight] = useState(0);\n  const [bodyWidth, setBodyWidth] = useState(0);\n\n  const rootRef = useRef<HTMLDivElement>(null);\n  const drag = useRef<{ id: number; x: number; y: number; t0: number; samples: { x: number; y: number; t: number }[] } | null>(null);\n  const phaseRef = useRef(phase);\n  useLayoutEffect(() => { phaseRef.current = phase; }, [phase]);\n  const running = useRef<AnimationPlaybackControls[]>([]);\n  const lastHole = useRef(0);\n  const cb = useRef(onTornChange);\n  useLayoutEffect(() => { cb.current = onTornChange; });\n\n  const progress = useMotionValue(torn ? 1 : 0);\n  // Where the flap wants to be; the spring gives it the weight and give of paper.\n  // motion: tearing, falling and flinging are physical effects, so this component keeps its own springs and gravity curves.\n  const bend = useMotionValue(0);\n  const skew = useSpring(bend, { stiffness: 620, damping: 28, mass: .5 });\n  const fallX = useMotionValue(0), fallY = useMotionValue(0), fallRotate = useMotionValue(0), fallOpacity = useMotionValue(1);\n  const enterOpacity = useMotionValue(1), enterX = useMotionValue(0);\n\n  useLayoutEffect(() => {\n    const root = rootRef.current;\n    if (!root) return;\n    const measure = () => { setHeight(root.offsetHeight); setBodyWidth(root.offsetWidth - stubWidth); };\n    measure();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(measure);\n    observer.observe(root);\n    return () => observer.disconnect();\n  }, [stubWidth]);\n\n  const H = Math.max(height, 1);\n  const stubW = stubWidth + PAD;\n  // Size lives in motion values too, so the clip paths recompute on resize without re-subscribing.\n  const size = useMotionValue({ h: 1, w: 0 });\n  useLayoutEffect(() => { size.set({ h: H, w: bodyWidth }); }, [H, bodyWidth, size]);\n  const pivot = useTransform(() => Math.max(0, Math.min(1, progress.get())) * size.get().h);\n\n  const bodyClip = useTransform(() => {\n    const py = pivot.get(), { h, w } = size.get();\n    return `polygon(0px 0px, ${edgePoints(py, w).join(\", \")}, ${w + PAD}px ${py.toFixed(2)}px, ${w + PAD}px ${h}px, 0px ${h}px)`;\n  });\n  const bodyRimClip = useTransform(() => {\n    const py = pivot.get(), { h, w } = size.get();\n    return py < .5 ? \"polygon(0px 0px, 0px 0px, 0px 0px)\" : `polygon(0px 0px, ${edgePoints(py, w, 1).join(\", \")}, ${w}px ${py.toFixed(2)}px, ${w}px ${h}px, 0px ${h}px)`;\n  });\n  const topClip = useTransform(() => {\n    const py = pivot.get();\n    return py < .5 ? \"polygon(0px 0px, 0px 0px, 0px 0px)\" : `polygon(${edgePoints(py, PAD).join(\", \")}, ${stubW}px ${py.toFixed(2)}px, ${stubW}px 0px)`;\n  });\n  const bottomClip = useTransform(() => {\n    const py = Math.max(0, pivot.get() - .5), { h } = size.get();\n    return `polygon(0px ${py.toFixed(2)}px, ${stubW}px ${py.toFixed(2)}px, ${stubW}px ${h}px, 0px ${h}px)`;\n  });\n  const topRimClip = useTransform(() => {\n    const py = pivot.get();\n    return py < .5 ? \"polygon(0px 0px, 0px 0px, 0px 0px)\" : `polygon(${edgePoints(py, PAD, -1).join(\", \")}, ${stubW}px ${py.toFixed(2)}px, ${stubW}px 0px)`;\n  });\n  const topOrigin = useTransform(() => `${PAD}px ${pivot.get().toFixed(2)}px`);\n  const fullClip = `polygon(${edgePoints(H, PAD).join(\", \")}, ${stubW}px ${H}px, ${stubW}px 0px)`;\n  const fullRimClip = `polygon(${edgePoints(H, PAD, -1).join(\", \")}, ${stubW}px ${H}px, ${stubW}px 0px)`;\n\n  const stop = () => { running.current.forEach(control => control.stop()); running.current = []; };\n\n  const feel = (py: number) => {\n    const hole = Math.floor(py / HOLE);\n    if (hole > lastHole.current) {\n      lastHole.current = hole;\n      if (typeof navigator !== \"undefined\" && \"vibrate\" in navigator && drag.current) navigator.vibrate?.(2);\n    }\n  };\n\n  const drop = useCallback((vx: number) => {\n    stop();\n    setPhase(\"falling\");\n    const start = skew.get();\n    fallX.set(0); fallY.set(0); fallRotate.set(start); fallOpacity.set(1);\n    if (reduced) {\n      running.current = [animate(fallOpacity, 0, { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard], onComplete: () => setPhase(\"torn\") })];\n    } else {\n      const spinDir = vx < -200 ? -1 : 1;\n      const fling = Math.max(-200, Math.min(200, vx * .12));\n      running.current = [\n        // Freed, the stub pops up a hair as the tension lets go, then gravity takes it.\n        animate(fallY, [0, -6, H * 1.2 + 140], { duration: .58, times: [0, .16, 1], ease: [\"easeOut\", [.55, 0, .9, .4]] }),\n        animate(fallX, 30 + fling, { duration: .58, ease: [.12, .7, .3, 1] }),\n        // A spring keeps the spin alive: it overshoots a touch as it falls, like a flicked card.\n        animate(fallRotate, start + spinDir * (16 + Math.min(28, Math.abs(vx) * .014)), { type: \"spring\", stiffness: 210, damping: 18, velocity: spinDir * 140 }),\n        animate(fallOpacity, 0, { duration: .18, delay: .24, ease: [...motionTokens.ease.inOut], onComplete: () => setPhase(\"torn\") }),\n      ];\n    }\n    if (!controlled) setInner(true);\n    cb.current?.(true);\n  }, [H, controlled, fallOpacity, fallRotate, fallX, fallY, reduced, skew]);\n\n  /** Rips the rest of the way on its own, accelerating like a perforation that has started to give, then drops the stub. */\n  const tearAll = useCallback((vx = 0, quick = false) => {\n    if (phaseRef.current !== \"attached\") return;\n    stop();\n    if (reduced) { progress.set(1); drop(vx); return; }\n    const remaining = 1 - progress.get();\n    const duration = quick ? Math.max(.07, remaining * .14) : Math.max(.12, remaining * .3);\n    bend.set(Math.max(bend.get(), quick ? 13 : 11));\n    running.current = [\n      animate(progress, 1, { duration, ease: quick ? [.25, .5, .6, 1] : [.6, 0, .85, .45], onUpdate: value => feel(value * H), onComplete: () => drop(vx) }),\n    ];\n  }, [H, bend, drop, progress, reduced]);\n\n  /** Puts a fresh stub on the ticket. */\n  const restore = useCallback(() => {\n    stop();\n    progress.set(0); bend.set(0); skew.jump(0); lastHole.current = 0;\n    fallX.set(0); fallY.set(0); fallRotate.set(0); fallOpacity.set(1);\n    setPhase(\"attached\");\n    if (reduced) { enterOpacity.set(0); running.current = [animate(enterOpacity, 1, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] })]; return; }\n    enterOpacity.set(0); enterX.set(18);\n    running.current = [\n      animate(enterOpacity, 1, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }),\n      animate(enterX, 0, motionTokens.spring.morph),\n    ];\n  }, [bend, enterOpacity, enterX, fallOpacity, fallRotate, fallX, fallY, progress, reduced, skew]);\n\n  // Follow the controlled prop in both directions.\n  const wasTorn = useRef(torn);\n  useEffect(() => {\n    if (wasTorn.current === torn) return;\n    wasTorn.current = torn;\n    if (torn && phaseRef.current === \"attached\") tearAll();\n    if (!torn && phaseRef.current !== \"attached\") restore();\n  }, [torn, tearAll, restore]);\n\n  useEffect(() => () => stop(), []);\n\n  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {\n    if (phase !== \"attached\" || drag.current || (event.pointerType === \"mouse\" && event.button !== 0)) return;\n    stop();\n    event.currentTarget.setPointerCapture(event.pointerId);\n    const now = performance.now();\n    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, t0: progress.get(), samples: [{ x: event.clientX, y: event.clientY, t: now }] };\n  };\n\n  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    if (!d || d.id !== event.pointerId) return;\n    const dx = event.clientX - d.x, dy = event.clientY - d.y;\n    d.samples.push({ x: event.clientX, y: event.clientY, t: performance.now() });\n    if (d.samples.length > 6) d.samples.shift();\n    // Pulling down or away both tear. The paper never heals, so progress only grows.\n    const pull = Math.max(0, dy * .85 + dx * .55);\n    // The tip of the tear tracks the pointer directly, and paper gives a little faster than the hand moves.\n    const next = Math.max(progress.get(), Math.min(1, d.t0 + pull / (H * .7)));\n    progress.set(next);\n    feel(next * H);\n    if (!reduced) bend.set(next > 0 ? Math.max(0, Math.min(18, 3 + next * 8 + Math.max(0, dx) * .06 + Math.max(0, dy) * .016)) : 0);\n    if (next >= 1) { drag.current = null; drop(Math.max(0, dx) * 4 + 300); }\n  };\n\n  const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    if (!d || d.id !== event.pointerId) return;\n    drag.current = null;\n    const first = d.samples[0], lastSample = d.samples[d.samples.length - 1];\n    const dt = Math.max(1, lastSample.t - first.t) / 1000;\n    const vx = (lastSample.x - first.x) / dt, vy = (lastSample.y - first.y) / dt;\n    const moved = Math.hypot(lastSample.x - d.x, lastSample.y - d.y);\n    // A flick along the pull finishes the tear.\n    if ((vy * .85 + vx * .55) > 500 && progress.get() > .12) { tearAll(vx, true); return; }\n    if (moved < 4 && event.pointerType !== \"mouse\") return;\n    // A partial tear stays torn; the flap springs most of the way back and the ticket settles.\n    bend.set(reduced ? 0 : progress.get() * 3);\n  };\n\n  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {\n    if (event.key === \"Enter\" || event.key === \" \") { event.preventDefault(); tearAll(); }\n  };\n\n  const ready = height > 0;\n\n  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} style={{ ...style, [\"--stub\" as string]: `${stubWidth}px`, [\"--pad\" as string]: `${PAD}px`, [\"--notch\" as string]: `${NOTCH}px`, [\"--hole\" as string]: `${HOLE}px` }} data-phase={phase}>\n    <div className={styles.bodyWrap}>\n      {!reduced && <motion.div className={`${styles.body} ${styles.rim}`} aria-hidden=\"true\" style={{ clipPath: ready ? bodyRimClip : \"polygon(0 0, 0 0, 0 0)\" }} />}\n      <motion.div className={styles.body} style={{ clipPath: ready ? bodyClip : undefined }}>{children}</motion.div>\n    </div>\n\n    {phase === \"attached\" && <motion.div className={styles.stubWrap} style={{ opacity: enterOpacity, x: enterX }}\n      role=\"button\" tabIndex={0} aria-label={label} onKeyDown={onKeyDown}\n      onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>\n      <motion.div className={styles.stub} style={{ clipPath: ready ? bottomClip : undefined }}>{stub}</motion.div>\n      {!reduced && <motion.div className={`${styles.stub} ${styles.rim} ${styles.flap}`} aria-hidden=\"true\" style={{ clipPath: ready ? topRimClip : \"polygon(0 0, 0 0, 0 0)\", rotate: skew, transformOrigin: topOrigin }} />}\n      <motion.div className={`${styles.stub} ${styles.flap}`} aria-hidden=\"true\" style={{ clipPath: ready ? topClip : \"polygon(0 0, 0 0, 0 0)\", rotate: skew, transformOrigin: topOrigin }}>{stub}</motion.div>\n    </motion.div>}\n\n    <span className={styles.status} role=\"status\">{phase === \"attached\" ? \"\" : \"Stub torn off\"}</span>\n\n    {phase === \"falling\" && <motion.div className={styles.stubWrap} aria-hidden=\"true\" style={{ x: fallX, y: fallY, rotate: fallRotate, opacity: fallOpacity, transformOrigin: `${PAD}px ${H}px`, pointerEvents: \"none\" }}>\n      {!reduced && <div className={`${styles.stub} ${styles.rim}`} style={{ clipPath: fullRimClip }} />}\n      <div className={styles.stub} style={{ clipPath: fullClip }}>{stub}</div>\n    </motion.div>}\n  </div>;\n}\n"
+    },
+    {
+      "path": "registry/components/ticket-tear/ticket-tear.module.css",
+      "content": ".root { --paper: var(--ticket-paper, var(--surface-raised)); position: relative; display: flex; width: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }\n\n:global(:root[data-theme=\"dark\"]) .root { --paper: var(--ticket-paper, color-mix(in oklab, var(--surface-raised) 94%, white)); }\n\n/* Shadows sit on wrappers: a masked element would clip its own shadow away. */\n.bodyWrap, .stubWrap { filter: drop-shadow(0 1px 1px oklch(0% 0 0 / .06)) drop-shadow(0 8px 18px oklch(0% 0 0 / .08)); }\n:global(:root[data-theme=\"dark\"]) .bodyWrap, :global(:root[data-theme=\"dark\"]) .stubWrap { filter: drop-shadow(0 0 0 oklch(100% 0 0 / 0)) drop-shadow(0 10px 22px oklch(0% 0 0 / .4)); }\n\n.bodyWrap { position: relative; flex: 1; min-width: 0; margin-right: calc(var(--stub) - var(--pad)); }\n.body { position: relative; }\n\n.body, .stub {\n  height: 100%;\n  background: var(--paper);\n  -webkit-mask-composite: source-in;\n  mask-composite: intersect;\n}\n.body {\n  -webkit-mask:\n    radial-gradient(circle var(--notch) at calc(100% - var(--pad)) 0, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle var(--notch) at calc(100% - var(--pad)) 100%, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle 1.9px at calc(100% - var(--pad)) 50%, #0000 calc(100% - .5px), #000 100%) 0 0 / 100% var(--hole) repeat-y;\n  mask:\n    radial-gradient(circle var(--notch) at calc(100% - var(--pad)) 0, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle var(--notch) at calc(100% - var(--pad)) 100%, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle 1.9px at calc(100% - var(--pad)) 50%, #0000 calc(100% - .5px), #000 100%) 0 0 / 100% var(--hole) repeat-y;\n  -webkit-mask-composite: source-in;\n  mask-composite: intersect;\n}\n\n.stubWrap { position: absolute; top: 0; right: 0; bottom: 0; width: calc(var(--stub) + var(--pad)); cursor: grab; touch-action: none; will-change: transform; }\n.stubWrap:active { cursor: grabbing; }\n.stub {\n  position: absolute;\n  inset: 0;\n  -webkit-mask:\n    radial-gradient(circle var(--notch) at var(--pad) 0, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle var(--notch) at var(--pad) 100%, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle 1.9px at var(--pad) 50%, #0000 calc(100% - .5px), #000 100%) 0 0 / 100% var(--hole) repeat-y;\n  mask:\n    radial-gradient(circle var(--notch) at var(--pad) 0, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle var(--notch) at var(--pad) 100%, #0000 calc(100% - .5px), #000 100%),\n    radial-gradient(circle 1.9px at var(--pad) 50%, #0000 calc(100% - .5px), #000 100%) 0 0 / 100% var(--hole) repeat-y;\n  -webkit-mask-composite: source-in;\n  mask-composite: intersect;\n  padding-left: var(--pad);\n}\n.flap { will-change: transform, clip-path; }\n\n/* Paper fibers: a rougher layer one or two pixels past each torn edge, in the paper's raw core color. */\n.rim { position: absolute; inset: 0; background: var(--ticket-fiber, color-mix(in oklab, var(--paper) 84%, var(--foreground))); }\n\n.status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n"
+    }
+  ],
+  "whenToUse": [
+    "Event tickets, boarding passes, and coupons that are used once.",
+    "A playful confirmation step where tearing means committing."
+  ],
+  "whenNotToUse": [
+    "Use hold-to-confirm or a dialog for destructive actions that need clear wording.",
+    "Use a plain card for tickets that are only displayed, not redeemed."
+  ],
+  "responsive": [
+    "The ticket fills its width; the stub keeps a fixed width and the body shrinks, down to 320px screens.",
+    "Pointer capture keeps the tear tracking outside the stub, and touch-action is disabled on the stub only."
+  ],
+  "performance": [
+    "The tear is clip-path polygons driven by motion values; React does not re-render while dragging.",
+    "Notches and holes are CSS masks, so the paper stays one element per piece."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TicketTear",
+        "description": "An event ticket with a perforated stub. Pulling the stub rips it along the dotted line from the top with ragged, fibrous edges; torn through or flicked, the rip races to the bottom and the stub peels away with a spin.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The main ticket body."
+          },
+          {
+            "name": "stub",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The stub right of the perforation."
+          },
+          {
+            "name": "torn",
+            "type": "boolean",
+            "description": "Controlled torn state. Setting it back to false puts a fresh stub on; setting it to true tears it off."
+          },
+          {
+            "name": "defaultTorn",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial state when uncontrolled."
+          },
+          {
+            "name": "onTornChange",
+            "type": "(torn: boolean) => void",
+            "description": "Called once the stub comes off."
+          },
+          {
+            "name": "stubWidth",
+            "type": "number",
+            "default": "104",
+            "description": "Stub width in px."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Tear off stub\"",
+            "description": "Accessible name of the stub control."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root. Set --ticket-paper to change the paper color."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TicketTear } from \"@/components/arc/ticket-tear/ticket-tear\";\n\nexport function Ticket() {\n  const [torn, setTorn] = useState(false);\n  return (\n    <TicketTear torn={torn} onTornChange={setTorn} label=\"Tear off stub to check in\"\n      stub={<div className=\"stub\">Row F, seat 12</div>}>\n      <div className=\"ticket\">\n        <p>Arc Conf</p>\n        <p>Teatro Tivoli, Lisbon</p>\n      </div>\n    </TicketTear>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the stub."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Tears the stub all the way and drops it."
+      }
+    ],
+    "accessibility": [
+      "The stub is role=\"button\" with the label as its name.",
+      "The flap copy of the stub used for the bend is aria-hidden, so the stub is read once.",
+      "A polite status announces \"Stub torn off\"."
+    ],
+    "motion": [
+      "Pulling down or away tears the perforation from the top, tracking the pointer directly; the tear only grows, like real paper.",
+      "The edge passes through the center of each hole and wanders between them, coarse and fine, with loose paper fibers just past it on both sides.",
+      "The loose flap follows the pull on a spring, so it has weight, and springs most of the way back when released mid-tear.",
+      "Enter, Space or the torn prop rip the rest on their own, accelerating like a perforation that has started to give; a flick finishes it even faster.",
+      "Freed, the stub pops up a hair, falls with gravity, drifts with the release speed, spins on a spring, and fades in about half a second.",
+      "Touch devices get a tiny vibration as the tear crosses each hole, where supported.",
+      "Reduced motion removes the bend, the fibers and the fall; the stub fades out."
+    ],
+    "aiNotes": [
+      "Choose it for check-in, redeeming a pass, or any one-time confirmation that should feel final.",
+      "Keep the stub content short: a seat, a gate, a code.",
+      "Control torn to reset it (a New ticket button) or to tear it from a server event."
+    ],
+    "related": [
+      "hold-to-confirm",
+      "swipe-actions",
+      "sticker-peel"
+    ],
+    "whenToUse": [
+      "Event tickets, boarding passes, and coupons that are used once.",
+      "A playful confirmation step where tearing means committing."
+    ],
+    "whenNotToUse": [
+      "Use hold-to-confirm or a dialog for destructive actions that need clear wording.",
+      "Use a plain card for tickets that are only displayed, not redeemed."
+    ],
+    "responsive": [
+      "The ticket fills its width; the stub keeps a fixed width and the body shrinks, down to 320px screens.",
+      "Pointer capture keeps the tear tracking outside the stub, and touch-action is disabled on the stub only."
+    ],
+    "performance": [
+      "The tear is clip-path polygons driven by motion values; React does not re-render while dragging.",
+      "Notches and holes are CSS masks, so the paper stays one element per piece."
+    ],
+    "keywords": [
+      "ticket tear",
+      "tear off stub",
+      "perforated ticket",
+      "event ticket",
+      "boarding pass",
+      "coupon tear",
+      "react ticket",
+      "tear animation"
+    ]
+  }
+}

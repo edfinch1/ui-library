@@ -1,0 +1,25 @@
+{
+  "id": "tree-view",
+  "kind": "component",
+  "name": "Tree view",
+  "description": "Navigate nested folders and structured content.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "navigation"
+  ],
+  "keywords": [
+    "react tree view",
+    "file tree",
+    "file explorer component",
+    "nested tree",
+    "folder tree",
+    "treeview keyboard navigation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tree-view",
+  "markdown": "https://uiarc.dev/components/tree-view/markdown",
+  "registry": "https://uiarc.dev/r/tree-view.json"
+}

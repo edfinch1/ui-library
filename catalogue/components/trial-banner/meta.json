@@ -1,0 +1,31 @@
+{
+  "id": "trial-banner",
+  "kind": "component",
+  "name": "Trial banner",
+  "description": "A trial status banner where a ring counts down the days left, the copy names what the workspace loses, and the upgrade path is one click away. It comes as a slim banner, a sidebar card or a header pill. It shifts to a warning tone in the last days, has expired and upgraded states, and folds into the pill when dismissed or snoozed.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "trial banner",
+    "free trial",
+    "trial countdown",
+    "upgrade banner",
+    "billing nudge",
+    "trial expired",
+    "SaaS trial",
+    "paywall",
+    "add payment method",
+    "snooze banner"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/trial-banner",
+  "markdown": "https://uiarc.dev/components/trial-banner/markdown",
+  "registry": "https://uiarc.dev/r/pro/trial-banner.json",
+  "install": "npx shadcn@latest add @uiarc-pro/trial-banner"
+}

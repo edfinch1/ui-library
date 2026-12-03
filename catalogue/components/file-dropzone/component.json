@@ -1,0 +1,261 @@
+{
+  "id": "file-dropzone",
+  "kind": "component",
+  "name": "File dropzone",
+  "description": "A generous target for dropping one or more files.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "files"
+  ],
+  "keywords": [
+    "react file upload",
+    "file dropzone",
+    "drag and drop upload",
+    "upload with progress",
+    "file uploader",
+    "dropzone component",
+    "multi file upload"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/file-dropzone",
+  "markdown": "https://uiarc.dev/components/file-dropzone/markdown",
+  "registry": "https://uiarc.dev/r/file-dropzone.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/file-dropzone.json",
+  "installNote": null,
+  "whenToUse": [
+    "Attachments and uploads with drag and drop plus a file picker.",
+    "Uploads that need per-file progress, retry, and cancel through onUpload."
+  ],
+  "whenNotToUse": [
+    "Use input with type file only when a native picker with no list is enough.",
+    "Use empty-state when the drop area is the only thing on an empty page and needs a larger call to action."
+  ],
+  "responsive": [
+    "The file list is a container query: below 440px retry becomes icon-only, and below 300px the file icon hides.",
+    "File names and failure reasons ellipsize instead of wrapping.",
+    "The whole target is one tap area that opens the native picker, so it works without drag and drop on touch."
+  ],
+  "performance": [
+    "The dashed edge is refitted by a ResizeObserver, plus a rAF loop only while the corner radius is transitioning.",
+    "Rows are not virtualized and maxFiles defaults to 5; row entrances stagger up to eight steps."
+  ],
+  "examples": [
+    {
+      "title": "Folding prompt with a size limit",
+      "code": "<FileDropzone\n  label=\"Add receipts\"\n  accept=\"image/*,.pdf\"\n  maxFiles={10}\n  maxSize={5 * 1024 * 1024}\n  compactAt={2}\n  listPlacement=\"inside\"\n  onFilesChange={setFiles}\n/>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "FileDropzone",
+        "description": "A drop target and file picker with a file list that can run uploads with progress, retry, and removal.",
+        "props": [
+          {
+            "name": "accept",
+            "type": "string",
+            "description": "Accepted types, as in the native accept attribute (\".pdf\", \"image/*\"). Others are rejected with an error."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "default": "true",
+            "description": "Allow several files."
+          },
+          {
+            "name": "maxFiles",
+            "type": "number",
+            "default": "5",
+            "description": "Most files the list holds."
+          },
+          {
+            "name": "onFilesChange",
+            "type": "(files: File[]) => void",
+            "description": "Called with the selected File objects whenever the list changes."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Add files\"",
+            "description": "Main prompt on the drop target."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "default": "\"Drop files here or choose from your device\"",
+            "description": "Secondary prompt."
+          },
+          {
+            "name": "defaultItems",
+            "type": "FileDropzoneItem[]",
+            "description": "Rows present at mount, such as earlier uploads. They render without an entrance."
+          },
+          {
+            "name": "onUpload",
+            "type": "(item: FileDropzoneItem, options: { onProgress: (percent: number) => void; signal: AbortSignal }) => Promise<void>",
+            "description": "Uploads each added file. Report progress, resolve on success, reject with an Error whose message becomes the row's reason. Removing a row aborts the signal."
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "description": "Bytes. Larger files fail with a size reason and never upload."
+          },
+          {
+            "name": "listPlacement",
+            "type": "\"below\" | \"inside\"",
+            "default": "\"below\"",
+            "description": "Render the list under the target or inside its edge."
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "description": "Replaces the small line under the description (defaults to accepted types or the file limit)."
+          },
+          {
+            "name": "dropLabel",
+            "type": "string",
+            "description": "Label while files hover over the target."
+          },
+          {
+            "name": "compactAt",
+            "type": "number",
+            "description": "Once the list holds this many files, the prompt folds to a slim bar."
+          }
+        ]
+      },
+      {
+        "name": "FileDropzoneItem",
+        "description": "One row in the list, used by defaultItems and onUpload.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "File name; its extension picks the type icon."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "required": true,
+            "description": "Bytes."
+          },
+          {
+            "name": "status",
+            "type": "FileDropzoneStatus",
+            "description": "Upload state of the row."
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "description": "Upload percent."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Failure reason shown on the row."
+          },
+          {
+            "name": "retryable",
+            "type": "boolean",
+            "description": "Shows a retry button when failed."
+          },
+          {
+            "name": "file",
+            "type": "File",
+            "description": "The File, for items the visitor added."
+          },
+          {
+            "name": "preview",
+            "type": "string",
+            "description": "Thumbnail URL shown instead of the type icon. Image files added by the visitor get an object URL automatically, revoked when the row is removed or the component unmounts. Falls back to the icon if the image fails."
+          }
+        ]
+      }
+    ],
+    "usage": "import { FileDropzone } from \"@/components/arc/file-dropzone/file-dropzone\";\n\nexport function AttachmentUpload() {\n  return (\n    <FileDropzone\n      accept=\".pdf,image/*\"\n      maxFiles={3}\n      maxSize={10 * 1024 * 1024}\n      onUpload={async (item, { onProgress, signal }) => {\n        await uploadFile(item.file!, { onProgress, signal });\n      }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "On the drop target, opens the native file picker."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "In the file list, moves focus to the same action (remove or retry) on the adjacent row."
+      },
+      {
+        "keys": "Delete / Backspace",
+        "description": "In the file list, removes the focused row."
+      },
+      {
+        "keys": "\u2318 + V / Ctrl + V",
+        "description": "Pastes files from the clipboard, such as a screenshot, while the pointer is over the dropzone or focus is inside it. Ignored inside text fields."
+      }
+    ],
+    "accessibility": [
+      "The target is a native button; the hidden file input is removed from the tab order.",
+      "Uploading rows expose role=\"progressbar\" with aria-valuenow; remove and retry buttons are labelled with the file name.",
+      "Additions, completions, and failures are announced through a polite role=\"status\" region; rejection errors use role=\"alert\".",
+      "Removing a row moves focus to a neighbouring row so keyboard users are not dropped."
+    ],
+    "motion": [
+      "The icon lifts while files hover, the edge animates, rows enter and collapse on a smooth spring, and progress bars ease toward their target.",
+      "Reduced motion replaces height and lift animations with short fades and keeps progress changes instant."
+    ],
+    "aiNotes": [
+      "Use for file attachments and uploads. Without onUpload the list shows plain selections; read them from onFilesChange and submit yourself.",
+      "Files can be dropped, picked, or pasted. Pass preview on defaultItems (for example a stored thumbnail URL) to show earlier image uploads as thumbnails.",
+      "With onUpload, the component manages per-file status, retry, and abort; wire it to fetch or XHR and pass signal through.",
+      "Also exports formatFileSize(bytes) and the FileDropzoneItem, FileDropzoneStatus, and FileDropzoneUpload types."
+    ],
+    "related": [
+      "progress",
+      "input",
+      "empty-state"
+    ],
+    "whenToUse": [
+      "Attachments and uploads with drag and drop plus a file picker.",
+      "Uploads that need per-file progress, retry, and cancel through onUpload."
+    ],
+    "whenNotToUse": [
+      "Use input with type file only when a native picker with no list is enough.",
+      "Use empty-state when the drop area is the only thing on an empty page and needs a larger call to action."
+    ],
+    "responsive": [
+      "The file list is a container query: below 440px retry becomes icon-only, and below 300px the file icon hides.",
+      "File names and failure reasons ellipsize instead of wrapping.",
+      "The whole target is one tap area that opens the native picker, so it works without drag and drop on touch."
+    ],
+    "performance": [
+      "The dashed edge is refitted by a ResizeObserver, plus a rAF loop only while the corner radius is transitioning.",
+      "Rows are not virtualized and maxFiles defaults to 5; row entrances stagger up to eight steps."
+    ],
+    "keywords": [
+      "react file upload",
+      "file dropzone",
+      "drag and drop upload",
+      "upload with progress",
+      "file uploader",
+      "dropzone component",
+      "multi file upload"
+    ],
+    "examples": [
+      {
+        "title": "Folding prompt with a size limit",
+        "code": "<FileDropzone\n  label=\"Add receipts\"\n  accept=\"image/*,.pdf\"\n  maxFiles={10}\n  maxSize={5 * 1024 * 1024}\n  compactAt={2}\n  listPlacement=\"inside\"\n  onFilesChange={setFiles}\n/>"
+      }
+    ]
+  }
+}

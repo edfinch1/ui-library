@@ -1,0 +1,29 @@
+{
+  "id": "spotlight-grid",
+  "kind": "block",
+  "name": "Spotlight grid",
+  "description": "A feature grid where light follows the pointer, cards play live demos, and a click morphs a card into its detail.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react spotlight grid",
+    "feature grid",
+    "bento grid",
+    "interactive feature section",
+    "landing page features",
+    "card spotlight hover",
+    "expanding feature cards",
+    "shared layout card morph"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/spotlight-grid",
+  "markdown": "https://uiarc.dev/components/blocks/spotlight-grid/markdown",
+  "registry": "https://uiarc.dev/r/pro/spotlight-grid.json",
+  "install": "npx shadcn@latest add @uiarc-pro/spotlight-grid"
+}

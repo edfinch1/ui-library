@@ -1,0 +1,27 @@
+{
+  "id": "color-picker",
+  "kind": "component",
+  "name": "Color picker",
+  "description": "A swatch that grows into a picker with format morphing, eyedropper, saved swatches, and contrast readout.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react color picker",
+    "hex color input",
+    "oklch color picker",
+    "hsl picker",
+    "eyedropper",
+    "color contrast checker",
+    "color swatches",
+    "alpha color picker"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/color-picker",
+  "markdown": "https://uiarc.dev/components/color-picker/markdown",
+  "registry": "https://uiarc.dev/r/color-picker.json"
+}

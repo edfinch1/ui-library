@@ -1,0 +1,37 @@
+{
+  "id": "agent-loop",
+  "kind": "component",
+  "name": "Agent loop",
+  "description": "An illustration of the agent loop: gather context, take action, verify, repeat, with a bright head circling three stations around the model.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "agent loop",
+    "ai agent",
+    "tool use",
+    "tool calling",
+    "gather context",
+    "take action",
+    "verify",
+    "agentic loop",
+    "react loop",
+    "observe act",
+    "context window",
+    "claude",
+    "illustration",
+    "explainer",
+    "ai diagram"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/agent-loop",
+  "markdown": "https://uiarc.dev/components/agent-loop/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-loop.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-loop"
+}

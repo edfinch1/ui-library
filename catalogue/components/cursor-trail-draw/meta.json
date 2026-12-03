@@ -1,0 +1,36 @@
+{
+  "id": "cursor-trail-draw",
+  "kind": "component",
+  "name": "Cursor trail draw",
+  "description": "A whiteboard where ink is smoothed and shaped by pressure, a laser pointer leaves a fading trail, and rough circles, boxes, triangles and lines snap to clean shapes on a small spring when the pen lifts.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "drawing",
+    "whiteboard",
+    "new"
+  ],
+  "keywords": [
+    "whiteboard",
+    "draw",
+    "sketch",
+    "pen",
+    "ink",
+    "pressure",
+    "laser pointer",
+    "trail",
+    "shape recognition",
+    "snap",
+    "canvas",
+    "freehand",
+    "diagram"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/cursor-trail-draw",
+  "markdown": "https://uiarc.dev/components/cursor-trail-draw/markdown",
+  "registry": "https://uiarc.dev/r/pro/cursor-trail-draw.json",
+  "install": "npx shadcn@latest add @uiarc-pro/cursor-trail-draw"
+}

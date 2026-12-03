@@ -1,0 +1,208 @@
+{
+  "id": "action-swap",
+  "kind": "component",
+  "name": "Action swap",
+  "description": "Swap an action label while preserving its place and intent.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "motion"
+  ],
+  "keywords": [
+    "react toggle button",
+    "follow button",
+    "state cycling button",
+    "action swap",
+    "morphing button",
+    "send button animation",
+    "async toggle button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/action-swap",
+  "markdown": "https://uiarc.dev/components/action-swap/markdown",
+  "registry": "https://uiarc.dev/r/action-swap.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/action-swap.json",
+  "installNote": null,
+  "whenToUse": [
+    "One control that cycles through related states, like Follow and Following or Send and Sent.",
+    "Toggles that run async work on press and should show a working phase and a failure message in place.",
+    "Short confirmations that should revert on their own after a moment, via holdFor."
+  ],
+  "whenNotToUse": [
+    "Use action-button for a single save or publish that ends in a success tick.",
+    "Use button when the label never changes state.",
+    "Use theme-switch for a light and dark toggle, since it reports the theme change for a page transition."
+  ],
+  "responsive": [
+    "Width follows the current label, so keep labels similar in length to avoid shifting neighbours on narrow rows.",
+    "Hover styles apply only on hover-capable fine pointers; on touch the press scale is the only feedback."
+  ],
+  "performance": [
+    "Each letter is its own motion span with layout position animation; keep labels short and avoid many swaps on one screen.",
+    "A ResizeObserver tracks the label width for the morph spring."
+  ],
+  "examples": [
+    {
+      "title": "Follow toggle",
+      "code": "<ActionSwap\n  states={[\n    { id: \"follow\", label: \"Follow\", tone: \"accent\" },\n    { id: \"following\", label: \"Following\", tone: \"quiet\", pendingLabel: \"Following\" },\n  ]}\n  onAction={next => setFollowing(next.id === \"following\")}\n/>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "ActionSwap",
+        "description": "A compact pill that steps through a list of states on each press, morphing icon, tone, and letters together.",
+        "props": [
+          {
+            "name": "states",
+            "type": "ActionSwapState[]",
+            "required": true,
+            "description": "Ordered states. Each press moves to the next and wraps around. Needs at least two to be enabled."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled state id."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "description": "Initial state id when uncontrolled. Defaults to the first state."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string, state: ActionSwapState) => void",
+            "description": "Called when the control commits to a new state."
+          },
+          {
+            "name": "onAction",
+            "type": "(next: ActionSwapState, current: ActionSwapState) => void | PromiseLike<unknown>",
+            "description": "Runs on press. Return a promise to show a working phase; a rejection shows failureLabel and stays put."
+          },
+          {
+            "name": "failureLabel",
+            "type": "string",
+            "default": "\"Try again\"",
+            "description": "Label shown for 1.8s after onAction rejects or throws."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "\"md\"",
+            "description": "Height and padding."
+          },
+          {
+            "name": "...props",
+            "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+            "description": "Forwarded to the button, except children, onClick, onChange, and value."
+          }
+        ]
+      },
+      {
+        "name": "ActionSwapState",
+        "description": "One state in the states array.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id used by value and onValueChange."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label and accessible name."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "Leading icon, sized at 16px."
+          },
+          {
+            "name": "tone",
+            "type": "\"neutral\" | \"accent\" | \"success\" | \"warning\" | \"quiet\"",
+            "default": "\"neutral\"",
+            "description": "Fill color. Success draws its icon in with a stroke wipe."
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "description": "Shown while onAction runs on the way into this state. Without it the pill folds into a round spinner."
+          },
+          {
+            "name": "holdFor",
+            "type": "number",
+            "description": "Milliseconds to hold this state before advancing on its own, for brief confirmations."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ActionSwap } from \"@/components/arc/action-swap/action-swap\";\nimport { Send, Check } from \"lucide-react\";\n\nexport function SendInvite() {\n  return (\n    <ActionSwap\n      states={[\n        { id: \"idle\", label: \"Send invite\", icon: <Send size={16} /> },\n        { id: \"sent\", label: \"Sent\", icon: <Check size={16} />, tone: \"success\", pendingLabel: \"Sending\", holdFor: 2000 },\n      ]}\n      onAction={next => (next.id === \"sent\" ? sendInvite() : undefined)}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Advances to the next state."
+      }
+    ],
+    "accessibility": [
+      "Native button whose aria-label always matches the visible label, since the letters themselves are aria-hidden.",
+      "The working phase sets aria-busy and aria-disabled, so focus stays on the button.",
+      "A polite role=\"status\" region announces each new label, pending label, and failure."
+    ],
+    "motion": [
+      "Width, padding, tone, and icon move on one morph spring; only the changed run of letters rises in from a soft blur.",
+      "A working state without pendingLabel folds the pill into a circle; the working shape shows for at least 450ms.",
+      "Reduced motion jumps width and fold and swaps icons and letters with an instant fade."
+    ],
+    "aiNotes": [
+      "Pick this for one control that cycles through related states (Follow \u2192 Following, Send \u2192 Sent \u2192 Send). Use action-button for a single save with a success tick.",
+      "Keep states few and labels short; the morph reads best between similar lengths.",
+      "Do the work in onAction and return its promise; control value only when the state lives elsewhere."
+    ],
+    "related": [
+      "action-button",
+      "button",
+      "copy-button"
+    ],
+    "whenToUse": [
+      "One control that cycles through related states, like Follow and Following or Send and Sent.",
+      "Toggles that run async work on press and should show a working phase and a failure message in place.",
+      "Short confirmations that should revert on their own after a moment, via holdFor."
+    ],
+    "whenNotToUse": [
+      "Use action-button for a single save or publish that ends in a success tick.",
+      "Use button when the label never changes state.",
+      "Use theme-switch for a light and dark toggle, since it reports the theme change for a page transition."
+    ],
+    "responsive": [
+      "Width follows the current label, so keep labels similar in length to avoid shifting neighbours on narrow rows.",
+      "Hover styles apply only on hover-capable fine pointers; on touch the press scale is the only feedback."
+    ],
+    "performance": [
+      "Each letter is its own motion span with layout position animation; keep labels short and avoid many swaps on one screen.",
+      "A ResizeObserver tracks the label width for the morph spring."
+    ],
+    "keywords": [
+      "react toggle button",
+      "follow button",
+      "state cycling button",
+      "action swap",
+      "morphing button",
+      "send button animation",
+      "async toggle button"
+    ],
+    "examples": [
+      {
+        "title": "Follow toggle",
+        "code": "<ActionSwap\n  states={[\n    { id: \"follow\", label: \"Follow\", tone: \"accent\" },\n    { id: \"following\", label: \"Following\", tone: \"quiet\", pendingLabel: \"Following\" },\n  ]}\n  onAction={next => setFollowing(next.id === \"following\")}\n/>"
+      }
+    ]
+  }
+}

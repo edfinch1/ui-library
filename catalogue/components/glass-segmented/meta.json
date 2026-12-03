@@ -1,0 +1,30 @@
+{
+  "id": "glass-segmented",
+  "kind": "component",
+  "name": "Glass segmented",
+  "description": "A glass segmented control whose liquid indicator stretches between segments and can be dragged and flung.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "glass",
+    "input",
+    "new"
+  ],
+  "keywords": [
+    "segmented control",
+    "liquid glass",
+    "toggle group",
+    "tabs",
+    "gooey indicator",
+    "stretch",
+    "frosted",
+    "drag"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/glass-segmented",
+  "markdown": "https://uiarc.dev/components/glass-segmented/markdown",
+  "registry": "https://uiarc.dev/r/pro/glass-segmented.json",
+  "install": "npx shadcn@latest add @uiarc-pro/glass-segmented"
+}

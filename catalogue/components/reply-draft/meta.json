@@ -1,0 +1,34 @@
+{
+  "id": "reply-draft",
+  "kind": "component",
+  "name": "Reply draft",
+  "description": "An AI email reply drafter where Claude streams a reply under a received Gmail message. Quick replies steer a fresh draft, tone and length rewrite it with a single crossfade, and you can edit the finished draft before you insert it.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "ai reply",
+    "email reply",
+    "smart reply",
+    "draft reply",
+    "help me write",
+    "gmail ai",
+    "tone",
+    "rewrite",
+    "quick replies",
+    "streaming text",
+    "claude",
+    "inbox ai",
+    "support reply"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/reply-draft",
+  "markdown": "https://uiarc.dev/components/reply-draft/markdown",
+  "registry": "https://uiarc.dev/r/pro/reply-draft.json",
+  "install": "npx shadcn@latest add @uiarc-pro/reply-draft"
+}

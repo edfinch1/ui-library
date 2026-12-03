@@ -1,0 +1,128 @@
+{
+  "id": "search-field",
+  "kind": "component",
+  "name": "Search field",
+  "description": "A recognizable search entry point with clear affordances.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "search"
+  ],
+  "keywords": [
+    "react search input",
+    "search field",
+    "search bar with clear button",
+    "filter input",
+    "list filter search"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/search-field",
+  "markdown": "https://uiarc.dev/components/search-field/markdown",
+  "registry": "https://uiarc.dev/r/search-field.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/search-field.json",
+  "installNote": null,
+  "whenToUse": [
+    "Filtering a visible list or table in place.",
+    "Toolbar search where the query should be clearable with one click."
+  ],
+  "whenNotToUse": [
+    "Use expanding-search for compact header search with results.",
+    "Use combobox when the search sets a form value.",
+    "Use filter-toolbar when search sits with other filters and sort."
+  ],
+  "responsive": [
+    "The clear button has a reserved slot, so the field width never shifts when it appears.",
+    "It fills its column with min-width 0 and shrinks inside narrow toolbars."
+  ],
+  "performance": [
+    "onValueChange fires on every keystroke; debounce expensive filtering or fetching yourself."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SearchField",
+        "description": "A controlled search input with a clear button that scales in inside a reserved slot.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label tied to the input."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "Current query."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": "Called on every keystroke and with an empty string when cleared."
+          },
+          {
+            "name": "...props",
+            "type": "Omit<InputHTMLAttributes<HTMLInputElement>, \"type\">",
+            "description": "Forwarded to the input, including ref, placeholder, and name."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SearchField } from \"@/components/arc/search-field/search-field\";\n\nexport function MemberFilter() {\n  const [query, setQuery] = useState(\"\");\n  return (\n    <SearchField\n      label=\"Search members\"\n      placeholder=\"Name or email\"\n      value={query}\n      onValueChange={setQuery}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Escape",
+        "description": "Clears the field (native type=\"search\" behavior in most browsers)."
+      }
+    ],
+    "accessibility": [
+      "Native input type=\"search\" with a real label.",
+      "Clear button is labelled \"Clear search\" and returns focus to the input.",
+      "The search icon is aria-hidden."
+    ],
+    "motion": [
+      "The clear button scales in from 0.8 with a slight blur on a snappy spring and presses to 0.96.",
+      "Reduced motion fades it in and out without scale or blur; the reserved slot keeps the field width fixed either way."
+    ],
+    "aiNotes": [
+      "Use to filter a visible list in place. Use expanding-search for a compact header search with results, and combobox to choose a value.",
+      "Always controlled: pass value and onValueChange, and debounce expensive filtering yourself."
+    ],
+    "related": [
+      "expanding-search",
+      "combobox",
+      "filter-toolbar"
+    ],
+    "whenToUse": [
+      "Filtering a visible list or table in place.",
+      "Toolbar search where the query should be clearable with one click."
+    ],
+    "whenNotToUse": [
+      "Use expanding-search for compact header search with results.",
+      "Use combobox when the search sets a form value.",
+      "Use filter-toolbar when search sits with other filters and sort."
+    ],
+    "responsive": [
+      "The clear button has a reserved slot, so the field width never shifts when it appears.",
+      "It fills its column with min-width 0 and shrinks inside narrow toolbars."
+    ],
+    "performance": [
+      "onValueChange fires on every keystroke; debounce expensive filtering or fetching yourself."
+    ],
+    "keywords": [
+      "react search input",
+      "search field",
+      "search bar with clear button",
+      "filter input",
+      "list filter search"
+    ]
+  }
+}

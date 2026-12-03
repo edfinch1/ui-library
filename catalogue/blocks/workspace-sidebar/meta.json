@@ -1,0 +1,32 @@
+{
+  "id": "workspace-sidebar",
+  "kind": "block",
+  "name": "Workspace sidebar",
+  "description": "A product sidebar with a workspace switcher, live search, draggable favorites, and inline projects.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "search field",
+    "avatar",
+    "animated counter",
+    "text morph",
+    "button"
+  ],
+  "keywords": [
+    "react sidebar",
+    "workspace switcher",
+    "collapsible sidebar",
+    "app sidebar navigation",
+    "icon rail sidebar",
+    "linear style sidebar",
+    "draggable favorites"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/workspace-sidebar",
+  "markdown": "https://uiarc.dev/components/blocks/workspace-sidebar/markdown",
+  "registry": "https://uiarc.dev/r/pro/workspace-sidebar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/workspace-sidebar"
+}

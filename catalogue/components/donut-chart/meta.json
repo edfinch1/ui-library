@@ -1,0 +1,27 @@
+{
+  "id": "donut-chart",
+  "kind": "component",
+  "name": "Donut chart",
+  "description": "A donut whose arcs morph between datasets, with the active value rolling into the center.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react donut chart",
+    "pie chart",
+    "ring chart",
+    "share of total chart",
+    "animated donut",
+    "chart with legend",
+    "category breakdown",
+    "accessible pie chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/donut-chart",
+  "markdown": "https://uiarc.dev/components/donut-chart/markdown",
+  "registry": "https://uiarc.dev/r/donut-chart.json"
+}

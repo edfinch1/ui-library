@@ -1,0 +1,182 @@
+{
+  "id": "glass-segmented",
+  "kind": "component",
+  "name": "Glass segmented",
+  "description": "A glass segmented control whose liquid indicator stretches between segments and can be dragged and flung.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "glass",
+    "input",
+    "new"
+  ],
+  "keywords": [
+    "segmented control",
+    "liquid glass",
+    "toggle group",
+    "tabs",
+    "gooey indicator",
+    "stretch",
+    "frosted",
+    "drag"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/glass-segmented",
+  "markdown": "https://uiarc.dev/components/glass-segmented/markdown",
+  "registry": "https://uiarc.dev/r/pro/glass-segmented.json",
+  "install": "npx shadcn@latest add @uiarc-pro/glass-segmented",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/glass-segmented/glass-segmented.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useLayoutEffect, useRef, useState } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from \"react\";\nimport { animate, motion, useMotionValue, useReducedMotion, useTransform } from \"motion/react\";\nimport type { AnimationPlaybackControls } from \"motion/react\";\nimport styles from \"./glass-segmented.module.css\";\n\nexport interface GlassSegmentedOption {\n  value: string;\n  label: string;\n  icon?: ReactNode;\n  /** A small count or tag in the accent color, such as unread items. */\n  badge?: string | number;\n  disabled?: boolean;\n}\n\n/**\n * A glass segmented control. The indicator is a drop of liquid: its leading edge races ahead to the new segment and\n * the trailing edge catches up, so it stretches and thins as it travels. Grab the selected segment to drag the drop,\n * and fling it; release velocity decides where it lands.\n */\nexport interface GlassSegmentedProps {\n  options: GlassSegmentedOption[];\n  /** Controlled value. */\n  value?: string;\n  /** Initial value when uncontrolled. Defaults to the first enabled option. */\n  defaultValue?: string;\n  onValueChange?: (value: string) => void;\n  /** Accessible name of the group. */\n  label: string;\n  /** Control height. \"md\" is 44px, \"sm\" is 36px. */\n  size?: \"sm\" | \"md\";\n  /** Stretch to the container width with equal segments. */\n  fullWidth?: boolean;\n  className?: string;\n  style?: CSSProperties;\n}\n\ntype Seg = { left: number; width: number };\nconst PAD = 4;\nconst clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));\nconst band = (over: number, dim = 40) => over * dim * .5 / (dim + .5 * Math.abs(over));\n// motion: the liquid drop is the effect; its two edges run on deliberately different springs so it stretches and catches up.\nconst lead = { type: \"spring\" as const, visualDuration: .26, bounce: 0 };\nconst trail = { type: \"spring\" as const, visualDuration: .5, bounce: 0 };\n\nexport function GlassSegmented({ options, value: valueProp, defaultValue, onValueChange, label, size = \"md\", fullWidth = false, className, style }: GlassSegmentedProps) {\n  const reduced = !!useReducedMotion();\n  const trackRef = useRef<HTMLDivElement>(null);\n  const segRefs = useRef(new Map<string, HTMLButtonElement>());\n  const segs = useRef(new Map<string, Seg>());\n  const [innerValue, setInnerValue] = useState(defaultValue ?? options.find(option => !option.disabled)?.value ?? \"\");\n  const value = valueProp ?? innerValue;\n  const [over, setOver] = useState<string | null>(null);\n  const [trackH, setTrackH] = useState(size === \"sm\" ? 36 : 44);\n  const left = useMotionValue(0), right = useMotionValue(0), rest = useMotionValue(0);\n  const controls = useRef<AnimationPlaybackControls[]>([]);\n  const ready = useRef(false);\n  const drag = useRef<null | { id: number; x0: number; grab: number; active: boolean; width: number; history: { x: number; t: number }[] }>(null);\n  const live = useRef({ value, reduced, options });\n  useEffect(() => { live.current = { value, reduced, options }; });\n  // Options often arrive as a fresh array every render; only a change in what they hold should re-measure.\n  const optionsKey = options.map(option => `${option.value}\\u0000${option.label}\\u0000${option.badge ?? \"\"}\\u0000${option.disabled ? 1 : 0}`).join(\"\\u0001\");\n\n  const setValue = useCallback((next: string) => {\n    if (valueProp === undefined) setInnerValue(next);\n    if (next !== live.current.value) onValueChange?.(next);\n  }, [valueProp, onValueChange]);\n\n  const stop = () => { controls.current.forEach(c => c.stop()); controls.current = []; };\n\n  /** Moves the drop to a segment: the edge facing the travel leads, the other trails, so the drop stretches. */\n  const glide = useCallback((seg: Seg, instant = false) => {\n    stop();\n    const toL = seg.left, toR = seg.left + seg.width;\n    rest.set(seg.width);\n    if (instant || live.current.reduced) { left.set(toL); right.set(toR); return; }\n    const forward = toL > left.get();\n    controls.current = [animate(left, toL, forward ? trail : lead), animate(right, toR, forward ? lead : trail)];\n  }, [left, right, rest]);\n\n  const measure = useCallback(() => {\n    const track = trackRef.current;\n    if (!track) return;\n    setTrackH(track.clientHeight);\n    segs.current.clear();\n    for (const option of live.current.options) {\n      const node = segRefs.current.get(option.value);\n      if (node) segs.current.set(option.value, { left: node.offsetLeft, width: node.offsetWidth });\n    }\n  }, []);\n\n  useLayoutEffect(() => {\n    const track = trackRef.current;\n    if (!track) return;\n    const place = () => {\n      measure();\n      const seg = segs.current.get(live.current.value);\n      if (seg && !drag.current) glide(seg, true);\n      ready.current = true;\n    };\n    live.current.options = options;\n    place();\n    const ro = new ResizeObserver(place);\n    ro.observe(track);\n    return () => { ro.disconnect(); stop(); };\n    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-measure when the options' content changes, not their identity\n  }, [measure, glide, optionsKey]);\n\n  // Follow value changes from clicks, keys and the parent.\n  useEffect(() => {\n    if (!ready.current || drag.current?.active) return;\n    const seg = segs.current.get(value);\n    if (seg) glide(seg);\n  }, [value, glide]);\n\n  const nearest = (center: number) => {\n    let best: string | null = null, bestD = Infinity;\n    for (const option of options) {\n      if (option.disabled) continue;\n      const seg = segs.current.get(option.value);\n      if (!seg) continue;\n      const d = Math.abs(seg.left + seg.width / 2 - center);\n      if (d < bestD) { bestD = d; best = option.value; }\n    }\n    return best;\n  };\n\n  /* Dragging starts on the selected segment only, so a tap anywhere else is a plain click. */\n  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {\n    if (event.button !== 0 || drag.current) return;\n    const target = (event.target as HTMLElement).closest(\"button\");\n    if (!target || target.dataset.value !== value) return;\n    const track = trackRef.current!.getBoundingClientRect();\n    const x = event.clientX - track.left;\n    const seg = segs.current.get(value);\n    if (!seg) return;\n    drag.current = { id: event.pointerId, x0: x, grab: x - (left.get() + right.get()) / 2, active: false, width: seg.width, history: [{ x, t: performance.now() }] };\n  };\n  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    if (!d || d.id !== event.pointerId) return;\n    const track = trackRef.current!;\n    const x = event.clientX - track.getBoundingClientRect().left;\n    if (!d.active) {\n      if (Math.abs(x - d.x0) < 4) return;\n      d.active = true;\n      track.setPointerCapture(event.pointerId);\n    }\n    d.history.push({ x, t: performance.now() });\n    if (d.history.length > 6) d.history.shift();\n    const min = PAD + d.width / 2, max = track.clientWidth - PAD - d.width / 2;\n    const raw = x - d.grab;\n    const center = raw < min ? min + band(raw - min) : raw > max ? max + band(raw - max) : raw;\n    const next = nearest(center);\n    if (next !== over) setOver(next);\n    const seg = next ? segs.current.get(next) : null;\n    const width = seg ? seg.width : d.width;\n    d.width += (width - d.width) * .35;\n    const toL = center - d.width / 2, toR = center + d.width / 2;\n    rest.set(d.width);\n    if (live.current.reduced) { left.set(toL); right.set(toR); return; }\n    const forward = toL > left.get();\n    stop();\n    controls.current = [animate(left, toL, forward ? { ...trail, visualDuration: .22 } : { ...lead, visualDuration: .12 }), animate(right, toR, forward ? { ...lead, visualDuration: .12 } : { ...trail, visualDuration: .22 })];\n  };\n  const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    if (!d || d.id !== event.pointerId) return;\n    drag.current = null;\n    setOver(null);\n    if (!d.active) return;\n    const now = performance.now(), past = d.history.find(p => now - p.t < 100) ?? d.history[0], last = d.history.at(-1)!;\n    const velocity = (last.x - past.x) / Math.max(.016, (last.t - past.t) / 1000);\n    const center = (left.get() + right.get()) / 2 + clamp(velocity * .12, -160, 160);\n    const next = nearest(center) ?? value;\n    const seg = segs.current.get(next);\n    if (seg) glide(seg);\n    setValue(next);\n    // A drag ends with a click on the segment under the pointer; swallow it so the fling decides.\n    const swallow = (click: MouseEvent) => { click.stopPropagation(); click.preventDefault(); };\n    window.addEventListener(\"click\", swallow, { capture: true, once: true });\n    window.setTimeout(() => window.removeEventListener(\"click\", swallow, { capture: true }), 0);\n  };\n\n  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {\n    const enabled = options.filter(option => !option.disabled);\n    const index = enabled.findIndex(option => option.value === value);\n    const next = event.key === \"ArrowRight\" || event.key === \"ArrowDown\" ? (index + 1) % enabled.length\n      : event.key === \"ArrowLeft\" || event.key === \"ArrowUp\" ? (index - 1 + enabled.length) % enabled.length\n      : event.key === \"Home\" ? 0 : event.key === \"End\" ? enabled.length - 1 : null;\n    if (next === null || !enabled.length) return;\n    event.preventDefault();\n    const option = enabled[next];\n    setValue(option.value);\n    segRefs.current.get(option.value)?.focus();\n  };\n\n  // The drop thins as it stretches, like liquid conserving its volume.\n  const pillH = trackH - PAD * 2;\n  const squash = useTransform(() => clamp((right.get() - left.get() - rest.get()) * .03, -1.5, pillH * .16));\n  const x = useTransform(() => left.get());\n  const width = useTransform(() => Math.max(pillH * .6, right.get() - left.get()));\n  const y = useTransform(() => PAD + squash.get());\n  const height = useTransform(() => pillH - squash.get() * 2);\n  const rx = useTransform(() => (pillH - squash.get() * 2) / 2);\n  const shown = over ?? value;\n\n  return <div\n    ref={trackRef}\n    role=\"radiogroup\"\n    aria-label={label}\n    className={[styles.root, className].filter(Boolean).join(\" \")}\n    style={style}\n    data-size={size}\n    data-full={fullWidth ? \"\" : undefined}\n    data-dragging={over ? \"\" : undefined}\n    onKeyDown={onKeyDown}\n    onPointerDown={onPointerDown}\n    onPointerMove={onPointerMove}\n    onPointerUp={onPointerUp}\n    onPointerCancel={onPointerUp}\n  >\n    <svg className={styles.drop} aria-hidden>\n      <motion.rect className={styles.dropFill} x={x} y={y} width={width} height={height} rx={rx} />\n      <motion.rect className={styles.dropEdge} x={x} y={y} width={width} height={height} rx={rx} />\n    </svg>\n    {options.map(option => {\n      const selected = option.value === value;\n      return <button\n        key={option.value}\n        ref={node => { if (node) segRefs.current.set(option.value, node); else segRefs.current.delete(option.value); }}\n        type=\"button\"\n        role=\"radio\"\n        aria-checked={selected}\n        tabIndex={selected ? 0 : -1}\n        disabled={option.disabled}\n        data-value={option.value}\n        data-on={shown === option.value ? \"\" : undefined}\n        className={styles.segment}\n        onClick={() => setValue(option.value)}\n      >\n        {option.icon && <span className={styles.icon} aria-hidden>{option.icon}</span>}\n        <span className={styles.label}>{option.label}</span>\n        {option.badge !== undefined && <span className={styles.badge}>{option.badge}</span>}\n      </button>;\n    })}\n  </div>;\n}\n\nexport default GlassSegmented;\n"
+    },
+    {
+      "path": "registry/components/glass-segmented/glass-segmented.module.css",
+      "content": ".root {\n  --glass-fill: color-mix(in oklab, var(--surface) 58%, transparent);\n  --glass-edge: color-mix(in oklab, var(--foreground) 10%, transparent);\n  --glass-shine: rgb(255 255 255 / .5);\n  --glass-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 10px 28px -10px rgb(0 0 0 / .24);\n  --drop-fill: color-mix(in oklab, var(--accent) 14%, rgb(255 255 255 / .82));\n  --drop-edge: rgb(255 255 255 / .9);\n  --drop-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .08)) drop-shadow(0 4px 10px rgb(0 0 0 / .12));\n  --segment-h: 44px;\n  position: relative; isolation: isolate; display: inline-flex; height: var(--segment-h); max-width: 100%; align-items: stretch; padding: 4px;\n  border: 1px solid var(--glass-edge); border-radius: var(--radius-pill); background: var(--glass-fill);\n  box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);\n  -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7);\n  font-family: var(--font-body); letter-spacing: var(--tracking-body); touch-action: pan-y; user-select: none; -webkit-user-select: none;\n}\n.root[data-size=\"sm\"] { --segment-h: 36px; }\n.root[data-full] { display: flex; width: 100%; }\n:global(:root[data-theme=\"dark\"]) .root {\n  --glass-fill: color-mix(in oklab, var(--surface) 52%, transparent);\n  --glass-edge: rgb(255 255 255 / .1);\n  --glass-shine: rgb(255 255 255 / .12);\n  --glass-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -10px rgb(0 0 0 / .55);\n  --drop-fill: color-mix(in oklab, var(--accent) 30%, rgb(255 255 255 / .1));\n  --drop-edge: rgb(255 255 255 / .2);\n  --drop-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / .3)) drop-shadow(0 4px 12px rgb(0 0 0 / .35));\n}\n\n/* The drop is drawn in SVG so its stretch is a paint, never a layout. */\n.drop { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: var(--drop-shadow); }\n.dropFill { fill: var(--drop-fill); }\n.dropEdge { fill: none; stroke: var(--drop-edge); stroke-width: 1; transform: translate(0, .5px); opacity: .9; }\n\n.segment {\n  position: relative; z-index: 1; display: inline-flex; min-width: 0; align-items: center; justify-content: center; gap: 6px; padding: 0 16px;\n  border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: 500;\n  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;\n  transition: color var(--duration-fast) var(--ease-standard);\n}\n.root[data-full] .segment { flex: 1 1 0; padding: 0 8px; }\n.root[data-size=\"sm\"] .segment { padding: 0 12px; font-size: var(--text-xs); }\n.segment[data-on] { color: color-mix(in oklab, var(--accent) 70%, var(--foreground)); }\n.segment:disabled { cursor: not-allowed; opacity: .4; }\n.root[data-dragging] .segment { cursor: grabbing; }\n.segment[aria-checked=\"true\"] { cursor: grab; }\n@media (hover: hover) and (pointer: fine) { .segment:not([data-on]):not(:disabled):hover { color: var(--foreground); } }\n.icon { display: grid; place-items: center; }\n.icon svg { width: 16px; height: 16px; }\n.label { overflow: hidden; text-overflow: ellipsis; }\n.badge {\n  display: inline-grid; min-width: 18px; height: 18px; place-items: center; padding: 0 5px; border-radius: var(--radius-pill);\n  background: var(--accent); color: var(--accent-foreground); font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: 1;\n}\n\n@media (prefers-reduced-motion: reduce) { .segment { transition: none; } }\n"
+    }
+  ],
+  "whenToUse": [
+    "Switching the view of a photo, map, or media surface.",
+    "A compact filter over imagery, such as day, week, month on a hero chart."
+  ],
+  "whenNotToUse": [
+    "Plain forms on neutral surfaces. Use segmented-control.",
+    "More than five options or long labels. Use tabs or a select."
+  ],
+  "responsive": [
+    "`fullWidth` gives equal segments that fill the container at 320px.",
+    "Touch drag uses `touch-action: pan-y`, so vertical scroll still works over the control."
+  ],
+  "performance": [
+    "The indicator is an SVG rect whose attributes update from motion values, so the stretch is paint only with no layout.",
+    "Segment positions are measured once and on resize."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "GlassSegmented",
+        "description": "A glass segmented control with a liquid indicator: the leading edge races ahead and the trailing edge catches up, so the drop stretches and thins between segments. Drag the selected segment to slide it.",
+        "props": [
+          {
+            "name": "options",
+            "type": "GlassSegmentedOption[]",
+            "required": true,
+            "description": "Segments: `{ value, label, icon?, badge?, disabled? }`. `badge` shows a small count in the accent color."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the group."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled value."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "description": "Initial value when uncontrolled. Defaults to the first enabled option."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "description": "Called when a segment is chosen by click, keys, or a drag."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "default": "\"md\"",
+            "description": "36px or 44px tall."
+          },
+          {
+            "name": "fullWidth",
+            "type": "boolean",
+            "default": "false",
+            "description": "Stretches to the container width with equal segments."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { GlassSegmented } from \"@/components/arc/glass-segmented/glass-segmented\";\n\nexport function MapMode() {\n  const [mode, setMode] = useState(\"explore\");\n  return (\n    <GlassSegmented\n      label=\"Map mode\"\n      value={mode}\n      onValueChange={setMode}\n      options={[\n        { value: \"explore\", label: \"Explore\" },\n        { value: \"drive\", label: \"Drive\" },\n        { value: \"transit\", label: \"Transit\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focus the selected segment."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Select the previous or next segment, wrapping at the ends."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Select the first or last segment."
+      }
+    ],
+    "accessibility": [
+      "The control is a `radiogroup` with a roving tab stop; each segment is a `radio` with `aria-checked`.",
+      "The indicator is decorative SVG and hidden from assistive tech.",
+      "Selection is also shown by label color, not only by the indicator."
+    ],
+    "motion": [
+      "Each edge of the indicator has its own spring: the edge facing the travel is quick, the other lags, so the drop stretches and then settles.",
+      "The drop thins as it stretches, like liquid keeping its volume.",
+      "Drag the selected segment and the drop follows with the same liquid lag; on release, velocity is projected to pick where it lands.",
+      "With reduced motion the indicator jumps and dragging tracks directly."
+    ],
+    "aiNotes": [
+      "Use for two to five short, mutually exclusive views on top of imagery or maps, where the glass reads against the content.",
+      "Use `fullWidth` on mobile or inside a card; keep labels to one or two words.",
+      "Drag only starts on the selected segment, so taps elsewhere stay plain clicks."
+    ],
+    "related": [
+      "segmented-control",
+      "liquid-tab-bar",
+      "billing-toggle"
+    ],
+    "whenToUse": [
+      "Switching the view of a photo, map, or media surface.",
+      "A compact filter over imagery, such as day, week, month on a hero chart."
+    ],
+    "whenNotToUse": [
+      "Plain forms on neutral surfaces. Use segmented-control.",
+      "More than five options or long labels. Use tabs or a select."
+    ],
+    "responsive": [
+      "`fullWidth` gives equal segments that fill the container at 320px.",
+      "Touch drag uses `touch-action: pan-y`, so vertical scroll still works over the control."
+    ],
+    "performance": [
+      "The indicator is an SVG rect whose attributes update from motion values, so the stretch is paint only with no layout.",
+      "Segment positions are measured once and on resize."
+    ],
+    "keywords": [
+      "segmented control",
+      "liquid glass",
+      "toggle group",
+      "tabs",
+      "gooey indicator",
+      "stretch",
+      "frosted",
+      "drag"
+    ]
+  }
+}

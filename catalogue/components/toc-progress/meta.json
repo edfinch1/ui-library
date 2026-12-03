@@ -1,0 +1,35 @@
+{
+  "id": "toc-progress",
+  "kind": "component",
+  "name": "Table of contents progress",
+  "description": "A table of contents that reads along with you: a line bends through the nested headings, fills as you scroll, and carries a marker to the current section, with smooth jumps and a time-left countdown.",
+  "category": "Disclosure",
+  "tags": [
+    "navigation",
+    "scroll",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "table of contents",
+    "toc",
+    "on this page",
+    "scroll spy",
+    "reading progress",
+    "scrollspy",
+    "article navigation",
+    "docs navigation",
+    "anchor links",
+    "section indicator",
+    "progress line",
+    "time left",
+    "reading time"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/toc-progress",
+  "markdown": "https://uiarc.dev/components/toc-progress/markdown",
+  "registry": "https://uiarc.dev/r/pro/toc-progress.json",
+  "install": "npx shadcn@latest add @uiarc-pro/toc-progress"
+}

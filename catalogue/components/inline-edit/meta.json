@@ -1,0 +1,26 @@
+{
+  "id": "inline-edit",
+  "kind": "component",
+  "name": "Inline edit",
+  "description": "Rename in place: the text becomes a field without moving.",
+  "category": "Inputs",
+  "tags": [
+    "inline edit",
+    "rename",
+    "click to edit"
+  ],
+  "keywords": [
+    "react inline edit",
+    "click to edit",
+    "editable text",
+    "inline editing",
+    "rename in place",
+    "optimistic save field"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/inline-edit",
+  "markdown": "https://uiarc.dev/components/inline-edit/markdown",
+  "registry": "https://uiarc.dev/r/inline-edit.json"
+}

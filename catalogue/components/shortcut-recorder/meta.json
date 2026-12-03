@@ -1,0 +1,26 @@
+{
+  "id": "shortcut-recorder",
+  "kind": "component",
+  "name": "Shortcut recorder",
+  "description": "Record key combinations into key caps, with conflict warnings, Kbd, and a searchable cheatsheet.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react shortcut recorder",
+    "keyboard shortcut input",
+    "hotkey recorder",
+    "keybinding editor",
+    "kbd component",
+    "keyboard shortcuts cheatsheet",
+    "record hotkey"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/shortcut-recorder",
+  "markdown": "https://uiarc.dev/components/shortcut-recorder/markdown",
+  "registry": "https://uiarc.dev/r/shortcut-recorder.json"
+}

@@ -1,0 +1,178 @@
+{
+  "id": "carousel",
+  "kind": "component",
+  "name": "Carousel",
+  "description": "Browse a row of slides by dragging, flicking, or arrowing through them.",
+  "category": "Data",
+  "tags": [
+    "carousel",
+    "slider",
+    "gallery"
+  ],
+  "keywords": [
+    "react carousel",
+    "image slider",
+    "swipe carousel",
+    "autoplay carousel",
+    "accessible carousel",
+    "slideshow component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/carousel",
+  "markdown": "https://uiarc.dev/components/carousel/markdown",
+  "registry": "https://uiarc.dev/r/carousel.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/carousel.json",
+  "installNote": null,
+  "whenToUse": [
+    "A short set of peer items where neighbouring slides hint at more.",
+    "Galleries browsed by drag, flick, trackpad swipe, or keys.",
+    "Rotating highlights with a visible pause control, via interval."
+  ],
+  "whenNotToUse": [
+    "Use cover-flow for a showpiece gallery and photo-grid to show everything at once.",
+    "Use card-stack for deciding on items one at a time."
+  ],
+  "responsive": [
+    "Slides default to min(80cqw, 340px), so they size to the carousel's container rather than the viewport.",
+    "Controls tighten when the container is under 340px."
+  ],
+  "performance": [
+    "All slides stay mounted; inactive ones are inert, so keep the set short.",
+    "Rotation pauses offscreen via IntersectionObserver and in hidden tabs via visibilitychange."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Carousel",
+        "description": "A centered slide row browsed by drag, flick, trackpad swipe, arrow keys, or pill indicators, with optional rotation.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Names the carousel for assistive technology."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "One child per slide."
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "description": "Controlled active slide. Pair with onIndexChange."
+          },
+          {
+            "name": "defaultIndex",
+            "type": "number",
+            "default": "0",
+            "description": "Initial slide when uncontrolled."
+          },
+          {
+            "name": "onIndexChange",
+            "type": "(index: number) => void",
+            "description": "Called when the active slide changes."
+          },
+          {
+            "name": "slideSize",
+            "type": "string",
+            "default": "\"min(80cqw, 340px)\"",
+            "description": "Width of one slide as a CSS length."
+          },
+          {
+            "name": "slideLabel",
+            "type": "(index: number, count: number) => string",
+            "default": "\"2 of 5\"",
+            "description": "Names each slide and its indicator."
+          },
+          {
+            "name": "interval",
+            "type": "number",
+            "description": "Milliseconds per slide. Adds a play control for rotation."
+          },
+          {
+            "name": "autoplay",
+            "type": "boolean",
+            "default": "false",
+            "description": "Starts rotating on mount."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class for the root section."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Carousel } from \"@/components/arc/carousel/carousel\";\n\nexport function Suites() {\n  return (\n    <Carousel label=\"Harbour suites\" interval={5000}>\n      <img src=\"/suite-1.jpg\" alt=\"Sea view suite\" />\n      <img src=\"/suite-2.jpg\" alt=\"Garden suite\" />\n      <img src=\"/suite-3.jpg\" alt=\"Loft suite\" />\n    </Carousel>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves to the previous or next slide."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last slide."
+      },
+      {
+        "keys": "Tab",
+        "description": "Moves between the slide area, play control, active indicator, and arrows."
+      }
+    ],
+    "accessibility": [
+      "The root is a section with aria-roledescription=\"carousel\"; slides are labelled tabpanels and the indicators a role=\"tablist\".",
+      "Inactive slides are inert, so their links are not focusable.",
+      "Slide changes are announced in a polite live region.",
+      "Rotation pauses on hover, keyboard focus, and drag, and has a visible pause control."
+    ],
+    "motion": [
+      "Slides follow the finger and settle with momentum; neighbors shrink and dim with distance.",
+      "The indicator stretches into a pill that tracks the slides, and drains to show rotation time.",
+      "Reduced motion jumps between slides and disables rotation."
+    ],
+    "aiNotes": [
+      "Use for a short set of peer items where neighbors should hint at more. Use cover-flow for a showpiece gallery and photo-grid to show everything at once.",
+      "Give each slide a stable key if the list can change, and write a specific label.",
+      "Keep autoplay off unless rotation is essential."
+    ],
+    "related": [
+      "cover-flow",
+      "photo-grid",
+      "card-stack",
+      "image-compare"
+    ],
+    "whenToUse": [
+      "A short set of peer items where neighbouring slides hint at more.",
+      "Galleries browsed by drag, flick, trackpad swipe, or keys.",
+      "Rotating highlights with a visible pause control, via interval."
+    ],
+    "whenNotToUse": [
+      "Use cover-flow for a showpiece gallery and photo-grid to show everything at once.",
+      "Use card-stack for deciding on items one at a time."
+    ],
+    "responsive": [
+      "Slides default to min(80cqw, 340px), so they size to the carousel's container rather than the viewport.",
+      "Controls tighten when the container is under 340px."
+    ],
+    "performance": [
+      "All slides stay mounted; inactive ones are inert, so keep the set short.",
+      "Rotation pauses offscreen via IntersectionObserver and in hidden tabs via visibilitychange."
+    ],
+    "keywords": [
+      "react carousel",
+      "image slider",
+      "swipe carousel",
+      "autoplay carousel",
+      "accessible carousel",
+      "slideshow component"
+    ]
+  }
+}

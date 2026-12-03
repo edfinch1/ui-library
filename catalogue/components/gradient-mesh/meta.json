@@ -1,0 +1,38 @@
+{
+  "id": "gradient-mesh",
+  "kind": "component",
+  "name": "Gradient mesh",
+  "description": "A mesh gradient editor. You drag colour points around a live WebGL canvas and they blend smoothly. You can add points with a double click or remove them, recolour a point or the base from a floating glass inspector, add grain, and switch on a drift animation that loops without a seam. It exports as CSS that renders the same image, or as a 2400px PNG.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "gradient",
+    "webgl",
+    "new"
+  ],
+  "keywords": [
+    "gradient",
+    "mesh gradient",
+    "background",
+    "editor",
+    "color",
+    "grain",
+    "noise",
+    "webgl",
+    "css export",
+    "png export",
+    "wallpaper",
+    "hero",
+    "theme",
+    "blend",
+    "aurora"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/gradient-mesh",
+  "markdown": "https://uiarc.dev/components/gradient-mesh/markdown",
+  "registry": "https://uiarc.dev/r/pro/gradient-mesh.json",
+  "install": "npx shadcn@latest add @uiarc-pro/gradient-mesh"
+}

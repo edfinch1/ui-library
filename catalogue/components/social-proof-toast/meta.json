@@ -1,0 +1,31 @@
+{
+  "id": "social-proof-toast",
+  "kind": "component",
+  "name": "Social proof toast",
+  "description": "A stack of social proof notifications for landing and pricing pages, where recent trials, upgrades and verified purchases from people and companies arrive every few seconds. The stack pauses and fans out on hover, and visitors can dismiss any toast.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "social proof",
+    "fomo notification",
+    "recent purchase popup",
+    "sales notification",
+    "live activity toast",
+    "trial signup toast",
+    "conversion",
+    "landing page",
+    "verified badge",
+    "toast stack"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/social-proof-toast",
+  "markdown": "https://uiarc.dev/components/social-proof-toast/markdown",
+  "registry": "https://uiarc.dev/r/pro/social-proof-toast.json",
+  "install": "npx shadcn@latest add @uiarc-pro/social-proof-toast"
+}

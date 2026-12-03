@@ -1,0 +1,32 @@
+{
+  "id": "research-run",
+  "kind": "block",
+  "name": "Research run",
+  "description": "Deep research that plans searches, reads sources with their marks, and streams a cited answer where every chip lights up the sentence it supports.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button"
+  ],
+  "keywords": [
+    "deep research",
+    "answer engine",
+    "citations",
+    "sources",
+    "streaming",
+    "perplexity",
+    "search",
+    "llm",
+    "ai answer",
+    "follow up",
+    "research agent"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/research-run",
+  "markdown": "https://uiarc.dev/components/blocks/research-run/markdown",
+  "registry": "https://uiarc.dev/r/pro/research-run.json",
+  "install": "npx shadcn@latest add @uiarc-pro/research-run"
+}

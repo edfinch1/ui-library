@@ -1,0 +1,36 @@
+{
+  "id": "help-center",
+  "kind": "block",
+  "name": "Help center",
+  "description": "A help center workspace with an article library grouped by collection that you can drag to reorder, a reader that edits and publishes in place, and a panel showing views, votes and the searches that land on each article. It also has a live preview of the help site with instant search, search insights that turn missed searches into drafts, and a reader feedback inbox.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "search field",
+    "command palette",
+    "card",
+    "button"
+  ],
+  "keywords": [
+    "help center",
+    "knowledge base",
+    "help desk",
+    "support",
+    "articles",
+    "cms",
+    "docs admin",
+    "search insights",
+    "feedback",
+    "was this helpful",
+    "drag to reorder",
+    "faq"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/help-center",
+  "markdown": "https://uiarc.dev/components/screens/help-center/markdown",
+  "registry": "https://uiarc.dev/r/pro/help-center.json",
+  "install": "npx shadcn@latest add @uiarc-pro/help-center"
+}

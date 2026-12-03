@@ -1,0 +1,136 @@
+{
+  "id": "skeleton",
+  "kind": "component",
+  "name": "Skeleton",
+  "description": "Reserve space while content is still loading.",
+  "category": "Feedback",
+  "tags": [
+    "loading",
+    "status"
+  ],
+  "keywords": [
+    "react skeleton",
+    "skeleton loader",
+    "loading placeholder",
+    "content placeholder",
+    "shimmer loading",
+    "skeleton screen"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/skeleton",
+  "markdown": "https://uiarc.dev/components/skeleton/markdown",
+  "registry": "https://uiarc.dev/r/skeleton.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/skeleton.json",
+  "installNote": null,
+  "whenToUse": [
+    "Loading states for content whose shape is known, like a profile or comment.",
+    "Swapping a placeholder into real content with a crossfade and height spring."
+  ],
+  "whenNotToUse": [
+    "Use progress when you can report a percentage.",
+    "Use empty-state when loading finished and there is nothing to show.",
+    "Use text-shimmer for an AI thinking or status line."
+  ],
+  "responsive": [
+    "Lines are percentages of the container width, so the placeholder scales with its slot.",
+    "It only draws text lines and an avatar; build custom shapes for grids or media."
+  ],
+  "performance": [
+    "The pulse is a CSS animation that stops under reduced motion.",
+    "A ResizeObserver springs the height from placeholder to content; avoid hundreds of skeletons at once."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Skeleton",
+        "description": "A pulsing placeholder of text lines and an optional avatar that can crossfade into the loaded content.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Loading content\"",
+            "description": "aria-label of the loading status."
+          },
+          {
+            "name": "lines",
+            "type": "number",
+            "default": "3",
+            "description": "Number of text lines, clamped to 1-6."
+          },
+          {
+            "name": "avatar",
+            "type": "boolean",
+            "default": "false",
+            "description": "Adds a round avatar placeholder."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Content to reveal once loading finishes. With children the placeholder crossfades into them."
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "default": "true",
+            "description": "Keeps the placeholder visible while true. Only used with children."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the outer element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Skeleton } from \"@/components/arc/skeleton/skeleton\";\n\nexport function Profile({ user }: { user?: User }) {\n  return (\n    <Skeleton avatar lines={2} loading={!user}>\n      {user && <ProfileCard user={user} />}\n    </Skeleton>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "The placeholder is role=\"status\" with aria-busy and an aria-label; its shapes are aria-hidden.",
+      "With children, the wrapper sets aria-busy while loading."
+    ],
+    "motion": [
+      "Blocks pulse in a staggered wave, each a beat after the one above.",
+      "On load the placeholder fades out, content rises 4px into place, and the height springs from placeholder to content.",
+      "Reduced motion stops the pulse and swaps with short fades and no height animation."
+    ],
+    "aiNotes": [
+      "Use while fetching content whose shape is known. Use progress when you can report a percentage, and empty-state when there is nothing to show.",
+      "Wrap the real content as children and drive loading to get the crossfade; without children it renders only the placeholder."
+    ],
+    "related": [
+      "progress",
+      "empty-state",
+      "card"
+    ],
+    "whenToUse": [
+      "Loading states for content whose shape is known, like a profile or comment.",
+      "Swapping a placeholder into real content with a crossfade and height spring."
+    ],
+    "whenNotToUse": [
+      "Use progress when you can report a percentage.",
+      "Use empty-state when loading finished and there is nothing to show.",
+      "Use text-shimmer for an AI thinking or status line."
+    ],
+    "responsive": [
+      "Lines are percentages of the container width, so the placeholder scales with its slot.",
+      "It only draws text lines and an avatar; build custom shapes for grids or media."
+    ],
+    "performance": [
+      "The pulse is a CSS animation that stops under reduced motion.",
+      "A ResizeObserver springs the height from placeholder to content; avoid hundreds of skeletons at once."
+    ],
+    "keywords": [
+      "react skeleton",
+      "skeleton loader",
+      "loading placeholder",
+      "content placeholder",
+      "shimmer loading",
+      "skeleton screen"
+    ]
+  }
+}

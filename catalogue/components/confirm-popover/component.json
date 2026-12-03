@@ -1,0 +1,316 @@
+{
+  "id": "confirm-popover",
+  "kind": "component",
+  "name": "Confirm popover",
+  "description": "A destructive button that grows into a small confirmation card, with the consequence, optional type-to-confirm, progress on the Confirm button, and a check or error before folding back.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "confirm",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "confirm",
+    "confirmation",
+    "popover",
+    "delete",
+    "destructive",
+    "danger zone",
+    "are you sure",
+    "type to confirm",
+    "progress",
+    "inline confirm",
+    "morph",
+    "revoke",
+    "remove",
+    "alertdialog"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/confirm-popover",
+  "markdown": "https://uiarc.dev/components/confirm-popover/markdown",
+  "registry": "https://uiarc.dev/r/pro/confirm-popover.json",
+  "install": "npx shadcn@latest add @uiarc-pro/confirm-popover",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/confirm-popover/confirm-popover.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from \"react\";\nimport type { CSSProperties, FormEvent, KeyboardEvent as ReactKeyboardEvent, ReactNode } from \"react\";\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from \"motion/react\";\nimport type { Transition } from \"motion/react\";\nimport { Check, CircleAlert } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./confirm-popover.module.css\";\n\n/** Where the control is: resting, asking, running the action, finished, or failed. */\nexport type ConfirmPopoverPhase = \"idle\" | \"confirming\" | \"working\" | \"success\" | \"error\";\n\n/** Passed to onConfirm so a long action can report progress and notice when it is abandoned. */\nexport interface ConfirmPopoverContext {\n  /** Reports progress from 0 to 1. Without it the bar runs an indeterminate sweep. */\n  setProgress: (value: number) => void;\n  /** Aborted if the component unmounts while the action runs. */\n  signal: AbortSignal;\n}\n\n/**\n * A destructive button that asks in place. Pressing it grows the button itself into a small confirmation surface that states the\n * consequence, with Cancel and Confirm, and an optional phrase to type first. Confirming turns the Confirm button into the progress\n * bar, then the surface folds back into the button with a check, or stays open with the error and Try again. It is not a modal:\n * Escape and a press outside cancel, focus moves into the surface and back to the button.\n */\nexport interface ConfirmPopoverProps {\n  /** The trigger label, such as \"Delete project\". */\n  children: ReactNode;\n  /** A plain icon before the trigger label. */\n  icon?: ReactNode;\n  /** The question, such as \"Delete Atlas?\". */\n  title: ReactNode;\n  /** The consequence, in one or two short sentences. */\n  description?: ReactNode;\n  /** A phrase to type before Confirm unlocks, such as the project name. Matching ignores case and outer spaces. */\n  confirmText?: string;\n  confirmLabel?: string;\n  cancelLabel?: string;\n  /** Shown on the progress bar while onConfirm runs. */\n  pendingLabel?: string;\n  /** Shown with a check in the button's shape once onConfirm resolves. */\n  successLabel?: string;\n  /** Heading of the failure. The rejection's message is shown under it. */\n  errorTitle?: ReactNode;\n  retryLabel?: string;\n  /** danger tints the trigger and fills Confirm in red. neutral uses the foreground for serious but reversible actions. */\n  tone?: \"danger\" | \"neutral\";\n  /** Runs the action. Return a promise to show progress; a rejection shows the failure with Try again. */\n  onConfirm?: (ctx: ConfirmPopoverContext) => void | Promise<unknown>;\n  onCancel?: () => void;\n  /** Called once the success state has been shown and the button is back at rest. */\n  onDone?: () => void;\n  onError?: (error: unknown) => void;\n  /** Controlled open state of the question. Pair with onOpenChange. */\n  open?: boolean;\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  onPhaseChange?: (phase: ConfirmPopoverPhase) => void;\n  /** Which edge of the button the surface keeps. It shifts to stay inside the window either way. */\n  align?: \"start\" | \"center\" | \"end\";\n  /** Grow downward, upward, or toward the side with more room. */\n  side?: \"bottom\" | \"top\" | \"auto\";\n  /** Width of the open surface in px. It never exceeds the window less 16px each side. */\n  width?: number;\n  /** Milliseconds the success state holds before the button returns to rest. */\n  resultDuration?: number;\n  disabled?: boolean;\n  className?: string;\n  style?: CSSProperties;\n}\n\n/** The surface keeps one edge of the button still while it grows: right when it opens toward the start, otherwise left, shifted by x. */\ninterface Geometry { tw: number; th: number; radius: number; w: number; x: number; up: boolean; right: boolean }\n\nconst PANEL_RADIUS = 22;\nconst REDUCED: Transition = { duration: 0 };\n/** Opening grows from the button in under 300ms; folding back is quicker still, so dismissing never feels like waiting. No overshoot either way. */\nconst OPEN: Transition = { ...motionTokens.spring.smooth };\nconst CLOSE: Transition = { ...motionTokens.spring.snappy };\nconst enterEase = [...motionTokens.ease.enter] as [number, number, number, number];\nconst normalize = (s: string) => s.trim().toLowerCase();\n\nexport function ConfirmPopover({\n  children,\n  icon,\n  title,\n  description,\n  confirmText,\n  confirmLabel = \"Delete\",\n  cancelLabel = \"Cancel\",\n  pendingLabel = \"Deleting\",\n  successLabel = \"Deleted\",\n  errorTitle = \"That didn't work\",\n  retryLabel = \"Try again\",\n  tone = \"danger\",\n  onConfirm,\n  onCancel,\n  onDone,\n  onError,\n  open: openProp,\n  defaultOpen = false,\n  onOpenChange,\n  onPhaseChange,\n  align = \"start\",\n  side = \"auto\",\n  width = 320,\n  resultDuration = 1600,\n  disabled,\n  className,\n  style,\n}: ConfirmPopoverProps) {\n  const reduced = useReducedMotion() ?? false;\n  const uid = useId();\n  const titleId = `${uid}-title`;\n  const descId = `${uid}-desc`;\n  const inputId = `${uid}-input`;\n\n  const [phase, setPhaseState] = useState<ConfirmPopoverPhase>(defaultOpen ? \"confirming\" : \"idle\");\n  /** The surface stays mounted while it folds back into the button. */\n  const [mounted, setMounted] = useState(defaultOpen);\n  const [geo, setGeo] = useState<Geometry | null>(null);\n  const [panelHeight, setPanelHeight] = useState(0);\n  const [typed, setTyped] = useState(\"\");\n  const [progress, setProgressState] = useState<number | null>(null);\n  const [error, setError] = useState<string>(\"\");\n\n  const rootRef = useRef<HTMLDivElement>(null);\n  const triggerRef = useRef<HTMLButtonElement>(null);\n  const surfaceRef = useRef<HTMLDivElement>(null);\n  const panelRef = useRef<HTMLDivElement>(null);\n  const inputRef = useRef<HTMLInputElement>(null);\n  const cancelRef = useRef<HTMLButtonElement>(null);\n  const abortRef = useRef<AbortController | null>(null);\n  const runRef = useRef(0);\n  const resultTimer = useRef<number | undefined>(undefined);\n  const returnFocusRef = useRef(false);\n  const confirmRef = useRef<HTMLButtonElement>(null);\n\n  const fill = useMotionValue(0);\n  /** A short, damped head shake for a refused phrase or a failure. */\n  const shakeX = useMotionValue(0);\n  const shake = useCallback(() => {\n    if (reduced) return;\n    // motion: shake keyframes are a physical cue and keep their own duration.\n    animate(shakeX, [0, -6, 5, -3, 2, 0], { duration: .32, ease: motionTokens.ease.standard });\n  }, [reduced, shakeX]);\n  const fillClip = useTransform(fill, v => `inset(0 ${(1 - Math.min(1, Math.max(0, v))) * 100}% 0 0)`);\n  /* The surface slides by x while it grows when it has to shift to stay on screen. The faces counter that slide, so the button face\n     stays over the button and the panel stays where it will settle, and nothing travels with the moving edge. */\n  const surfaceX = useMotionValue(0);\n  const panelX = useMotionValue(0);\n  const faceX = useTransform(surfaceX, v => -v);\n  const panelOffset = useTransform(() => panelX.get() - surfaceX.get());\n\n  const setPhase = useCallback((next: ConfirmPopoverPhase) => {\n    setPhaseState(next);\n    onPhaseChange?.(next);\n  }, [onPhaseChange]);\n\n  const measure = useCallback((): Geometry | null => {\n    const trigger = triggerRef.current;\n    if (!trigger) return null;\n    const rect = trigger.getBoundingClientRect();\n    const vw = document.documentElement.clientWidth;\n    const vh = window.innerHeight;\n    const w = Math.max(rect.width, Math.min(width, vw - 32));\n    const wanted = align === \"end\" ? rect.width - w : align === \"center\" ? (rect.width - w) / 2 : 0;\n    const x = Math.min(Math.max(wanted, 16 - rect.left), vw - 16 - w - rect.left);\n    const right = Math.abs(x - (rect.width - w)) < .5 && x < 0;\n    const up = side === \"top\" || (side === \"auto\" && vh - rect.bottom < 280 && rect.top > vh - rect.bottom);\n    return { tw: rect.width, th: rect.height, radius: parseFloat(getComputedStyle(trigger).borderTopLeftRadius) || 14, w, x: right ? 0 : x, up, right };\n  }, [align, side, width]);\n\n  const isOpen = phase === \"confirming\" || phase === \"working\" || phase === \"error\";\n\n  const openNow = useCallback(() => {\n    const g = measure();\n    if (!g) return;\n    window.clearTimeout(resultTimer.current);\n    setGeo(g);\n    panelX.set(g.x);\n    setTyped(\"\");\n    setError(\"\");\n    setProgressState(null);\n    setMounted(true);\n    setPhase(\"confirming\");\n    fill.set(confirmText ? 0 : 1);\n  }, [confirmText, fill, measure, panelX, setPhase]);\n\n  const close = useCallback((focusTrigger = true) => {\n    returnFocusRef.current = focusTrigger;\n    if (focusTrigger && rootRef.current?.contains(document.activeElement)) surfaceRef.current?.focus({ preventScroll: true });\n    setPhase(\"idle\");\n  }, [setPhase]);\n\n  /* The trigger only takes focus back once the surface has folded into it and unmounted; a hidden button cannot hold focus. */\n  useEffect(() => {\n    if (mounted || !returnFocusRef.current) return;\n    returnFocusRef.current = false;\n    triggerRef.current?.focus({ preventScroll: true });\n  }, [mounted]);\n\n  /* Unmount the surface once it is back at rest, even if an animation never reports completion. */\n  useEffect(() => {\n    if (phase !== \"idle\" || !mounted) return;\n    const id = window.setTimeout(() => setMounted(false), 900);\n    return () => window.clearTimeout(id);\n  }, [phase, mounted]);\n\n  /* Controlled open: follow the prop when it changes. */\n  const openRef = useRef(openProp);\n  useEffect(() => {\n    if (openProp === undefined || openProp === openRef.current) return;\n    openRef.current = openProp;\n    const id = requestAnimationFrame(() => {\n      if (openProp && !isOpen) openNow();\n      else if (!openProp && (phase === \"confirming\" || phase === \"error\")) close(false);\n    });\n    return () => cancelAnimationFrame(id);\n  }, [openProp, isOpen, phase, openNow, close]);\n\n  const requestOpen = () => {\n    if (disabled || isOpen) return;\n    openRef.current = true;\n    openNow();\n    onOpenChange?.(true);\n  };\n\n  const cancel = useCallback(() => {\n    if (phase !== \"confirming\" && phase !== \"error\") return;\n    openRef.current = false;\n    onCancel?.();\n    onOpenChange?.(false);\n    close();\n  }, [close, onCancel, onOpenChange, phase]);\n\n  /* Measure the open face before paint so the surface knows how tall to grow. */\n  useLayoutEffect(() => {\n    const panel = panelRef.current;\n    if (!panel || !isOpen) return;\n    setPanelHeight(panel.offsetHeight);\n    const ro = new ResizeObserver(() => setPanelHeight(panel.offsetHeight));\n    ro.observe(panel);\n    return () => ro.disconnect();\n  }, [isOpen, mounted]);\n\n  /* Keep the geometry right if the window changes size while open. */\n  useEffect(() => {\n    if (!isOpen) return;\n    const onResize = () => { const g = measure(); if (g) { setGeo(g); panelX.set(g.x); } };\n    window.addEventListener(\"resize\", onResize);\n    return () => window.removeEventListener(\"resize\", onResize);\n  }, [isOpen, measure, panelX]);\n\n  /* Focus: the phrase field when there is one, otherwise Cancel, the safe choice. */\n  useEffect(() => {\n    if (phase !== \"confirming\") return;\n    const id = requestAnimationFrame(() => (inputRef.current ?? cancelRef.current)?.focus({ preventScroll: true }));\n    return () => cancelAnimationFrame(id);\n  }, [phase]);\n\n  /* A press outside cancels an open question; it never interrupts the running action. */\n  useEffect(() => {\n    if (phase !== \"confirming\" && phase !== \"error\") return;\n    const onDown = (event: PointerEvent) => {\n      const root = rootRef.current;\n      if (root && event.target instanceof Node && !root.contains(event.target)) cancel();\n    };\n    document.addEventListener(\"pointerdown\", onDown, true);\n    return () => document.removeEventListener(\"pointerdown\", onDown, true);\n  }, [phase, cancel]);\n\n  useEffect(() => () => { abortRef.current?.abort(); window.clearTimeout(resultTimer.current); }, []);\n\n  const matched = !confirmText || normalize(typed) === normalize(confirmText);\n\n  const onType = (value: string) => {\n    setTyped(value);\n    if (!confirmText) return;\n    const target = normalize(confirmText);\n    const typedNorm = value.trimStart().toLowerCase();\n    let n = 0;\n    while (n < typedNorm.length && n < target.length && typedNorm[n] === target[n]) n++;\n    const ratio = n === typedNorm.length || normalize(value) === target ? n / target.length : 0;\n    animate(fill, ratio, reduced ? REDUCED : motionTokens.spring.snappy);\n  };\n\n  const run = async (event?: FormEvent) => {\n    event?.preventDefault();\n    if (phase === \"working\") return;\n    if (!matched) {\n      shake();\n      inputRef.current?.focus();\n      return;\n    }\n    const id = ++runRef.current;\n    abortRef.current?.abort();\n    const controller = new AbortController();\n    abortRef.current = controller;\n    setError(\"\");\n    setProgressState(null);\n    animate(fill, 0, reduced ? REDUCED : motionTokens.spring.snappy);\n    setPhase(\"working\");\n    surfaceRef.current?.focus({ preventScroll: true });\n    const setProgress = (value: number) => {\n      if (runRef.current !== id) return;\n      const v = Math.min(1, Math.max(0, value));\n      setProgressState(v);\n      animate(fill, v, reduced ? REDUCED : motionTokens.spring.smooth);\n    };\n    try {\n      await onConfirm?.({ setProgress, signal: controller.signal });\n      if (runRef.current !== id) return;\n      await animate(fill, 1, reduced ? REDUCED : motionTokens.spring.snappy);\n      setPhase(\"success\");\n      onOpenChange?.(false);\n      openRef.current = false;\n      resultTimer.current = window.setTimeout(() => {\n        const active = document.activeElement;\n        returnFocusRef.current = active === document.body || !!rootRef.current?.contains(active);\n        setPhase(\"idle\");\n        onDone?.();\n      }, resultDuration);\n    } catch (err) {\n      if (runRef.current !== id || controller.signal.aborted) return;\n      onError?.(err);\n      setError(err instanceof Error ? err.message : typeof err === \"string\" ? err : \"\");\n      animate(fill, 1, reduced ? REDUCED : motionTokens.spring.smooth);\n      setPhase(\"error\");\n      shake();\n      requestAnimationFrame(() => confirmRef.current?.focus({ preventScroll: true }));\n    }\n  };\n\n  const onSurfaceKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {\n    if (event.key === \"Escape\") { event.stopPropagation(); event.preventDefault(); cancel(); return; }\n    if (event.key !== \"Tab\") return;\n    const focusables = [...event.currentTarget.querySelectorAll<HTMLElement>(\"button:not([disabled]), input:not([disabled])\")].filter(el => !el.closest(\"[inert]\"));\n    if (!focusables.length) { event.preventDefault(); return; }\n    const first = focusables[0], last = focusables[focusables.length - 1];\n    if (event.shiftKey && (document.activeElement === first || document.activeElement === event.currentTarget)) { event.preventDefault(); last.focus(); }\n    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }\n  };\n\n  const shapeOpen = isOpen;\n  const g = geo;\n  const target = !g ? undefined : shapeOpen\n    ? { width: g.w, height: panelHeight || g.th, x: g.x, borderRadius: PANEL_RADIUS }\n    : { width: g.tw, height: g.th, x: 0, borderRadius: g.radius };\n  const sizeTransition: Transition = reduced ? REDUCED : shapeOpen ? OPEN : CLOSE;\n  const face = shapeOpen ? \"panel\" : phase === \"success\" ? \"success\" : \"trigger\";\n  /* Faces crossfade on short tweens (a spring on opacity just drags its tail); anything that travels uses a short critically damped spring. */\n  const faceIn = (delay = 0): Transition => reduced ? { duration: motionTokens.duration.instant } : {\n    ...motionTokens.spring.snappy, delay,\n    opacity: { duration: motionTokens.duration.fast, ease: enterEase, delay },\n    filter: { duration: motionTokens.duration.fast, ease: enterEase, delay },\n  };\n\n  const status = phase === \"confirming\" ? \"\" : phase === \"working\" ? `${pendingLabel}${progress !== null ? `, ${Math.round(progress * 100)} percent` : \"\"}` : phase === \"success\" ? successLabel : phase === \"error\" ? `${typeof errorTitle === \"string\" ? errorTitle : \"Failed\"}. ${error}` : \"\";\n  const barLabel = phase === \"working\" ? `${pendingLabel}\u2026` : phase === \"error\" ? retryLabel : confirmLabel;\n\n  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} style={style} data-tone={tone} data-phase={phase}>\n    <button\n      ref={triggerRef}\n      type=\"button\"\n      className={styles.trigger}\n      onClick={requestOpen}\n      disabled={disabled}\n      aria-haspopup=\"dialog\"\n      aria-expanded={isOpen}\n      data-hidden={mounted || undefined}\n      tabIndex={mounted ? -1 : undefined}\n    >\n      {icon ? <span className={styles.icon} aria-hidden>{icon}</span> : null}\n      <span>{children}</span>\n    </button>\n\n    {mounted && g ? <motion.div\n      ref={surfaceRef}\n      className={styles.surface}\n      data-shape={face}\n      data-up={g.up || undefined}\n      data-right={g.right || undefined}\n      role={shapeOpen ? \"alertdialog\" : undefined}\n      aria-modal={shapeOpen ? false : undefined}\n      aria-labelledby={shapeOpen ? titleId : undefined}\n      aria-describedby={shapeOpen ? descId : undefined}\n      aria-busy={phase === \"working\" || undefined}\n      tabIndex={-1}\n      style={{ x: surfaceX }}\n      initial={{ width: g.tw, height: g.th, x: 0, borderRadius: g.radius }}\n      animate={target}\n      transition={sizeTransition}\n      onAnimationComplete={() => { if (phase === \"idle\") setMounted(false); }}\n      onKeyDown={onSurfaceKeyDown}\n    >\n      <AnimatePresence initial={false}>\n        {face === \"trigger\" ? <motion.span\n          key=\"trigger\"\n          className={styles.faceTrigger}\n          style={{ width: g.tw, height: g.th, x: faceX }}\n          initial={{ opacity: 0 }}\n          animate={{ opacity: 1 }}\n          exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}\n          transition={faceIn(.04)}\n          aria-hidden\n        >\n          {icon ? <span className={styles.icon}>{icon}</span> : null}\n          <span>{children}</span>\n        </motion.span> : null}\n\n        {face === \"success\" ? <motion.span\n          key=\"success\"\n          className={styles.faceSuccess}\n          style={{ width: g.tw, height: g.th, x: faceX }}\n          initial={reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)` }}\n          animate={{ opacity: 1, filter: \"blur(0px)\" }}\n          exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant } }}\n          transition={faceIn(.04)}\n        >\n          <motion.span\n            className={styles.check}\n            initial={reduced ? false : { scale: .7, opacity: 0 }}\n            animate={{ scale: 1, opacity: 1 }}\n            transition={reduced ? REDUCED : { ...motionTokens.spring.snappy, delay: .06, opacity: { duration: motionTokens.duration.instant, delay: .06 } }}\n          ><Check size={16} strokeWidth={2.25} aria-hidden /></motion.span>\n          <span>{successLabel}</span>\n        </motion.span> : null}\n\n        {face === \"panel\" ? <motion.div\n          key=\"panel\"\n          ref={panelRef}\n          className={styles.panel}\n          data-up={g.up || undefined}\n          style={{ width: g.w, x: panelOffset }}\n          initial={reduced ? { opacity: 0 } : { opacity: 0, y: g.up ? 4 : -4, filter: `blur(${motionTokens.blur.subtle}px)` }}\n          animate={{ opacity: 1, y: 0, filter: \"blur(0px)\" }}\n          exit={reduced ? { opacity: 0 } : { opacity: 0, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.instant } }}\n          transition={faceIn(.03)}\n        >\n          <motion.form className={styles.form} onSubmit={run} style={{ x: shakeX }} noValidate>\n            <div className={styles.copy}>\n              <h2 id={titleId} className={styles.title}>{title}</h2>\n              {description ? <p id={descId} className={styles.description}>{description}</p> : null}\n            </div>\n\n            {confirmText ? <div className={styles.field}>\n              <label htmlFor={inputId} className={styles.fieldLabel}>Type <span className={styles.phrase}>{confirmText}</span> to confirm</label>\n              <input\n                ref={inputRef}\n                id={inputId}\n                className={styles.input}\n                value={typed}\n                onChange={event => onType(event.target.value)}\n                placeholder={confirmText}\n                autoComplete=\"off\"\n                autoCapitalize=\"off\"\n                autoCorrect=\"off\"\n                spellCheck={false}\n                disabled={phase === \"working\"}\n                aria-invalid={typed.length > 0 && !matched ? true : undefined}\n              />\n            </div> : null}\n\n            <AnimatePresence initial={false}>\n              {phase === \"error\" ? <motion.div\n                key=\"error\"\n                className={styles.errorWrap}\n                initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}\n                animate={{ opacity: 1, height: \"auto\" }}\n                exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}\n                transition={reduced ? REDUCED : { ...motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast } }}\n              >\n                <p className={styles.error} role=\"alert\">\n                  <CircleAlert size={16} strokeWidth={1.75} aria-hidden />\n                  <span><span className={styles.errorTitle}>{errorTitle}</span>{error ? <span className={styles.errorText}>{error}</span> : null}</span>\n                </p>\n              </motion.div> : null}\n            </AnimatePresence>\n\n            <div className={styles.actions}>\n              <motion.span\n                className={styles.cancelSlot}\n                initial={false}\n                animate={phase === \"working\" ? { flexGrow: 0, opacity: 0, marginRight: 0 } : { flexGrow: 1, opacity: 1, marginRight: 8 }}\n                transition={reduced ? REDUCED : { ...motionTokens.spring.morph, opacity: { duration: motionTokens.duration.instant } }}\n                inert={phase === \"working\"}\n              >\n                <button ref={cancelRef} type=\"button\" className={styles.cancel} onClick={cancel}>{cancelLabel}</button>\n              </motion.span>\n              <button\n                ref={confirmRef}\n                type=\"submit\"\n                className={styles.confirm}\n                data-locked={!matched || undefined}\n                data-working={phase === \"working\" || undefined}\n                data-indeterminate={phase === \"working\" && progress === null || undefined}\n                aria-disabled={!matched || phase === \"working\" || undefined}\n              >\n                <span className={styles.confirmLabel}>\n                  <span>{barLabel}</span>\n                  {phase === \"working\" && progress !== null ? <span className={styles.percent}>{Math.round(progress * 100)}%</span> : null}\n                </span>\n                <motion.span className={styles.fill} style={{ clipPath: fillClip }} aria-hidden>\n                  <span className={styles.confirmLabel}>\n                    <span>{barLabel}</span>\n                    {phase === \"working\" && progress !== null ? <span className={styles.percent}>{Math.round(progress * 100)}%</span> : null}\n                  </span>\n                </motion.span>\n                {phase === \"working\" && progress === null ? <span className={styles.sweep} aria-hidden /> : null}\n              </button>\n            </div>\n          </motion.form>\n        </motion.div> : null}\n      </AnimatePresence>\n    </motion.div> : null}\n\n    <span className={styles.srOnly} role=\"status\" aria-live=\"polite\">{status}</span>\n  </div>;\n}\n"
+    },
+    {
+      "path": "registry/components/confirm-popover/confirm-popover.module.css",
+      "content": "/* The trigger keeps its place in the flow; the surface is drawn over it and grows out of it, so nothing around it moves. */\n.root {\n  --cp-tone: var(--danger);\n  --cp-tone-ink: oklch(99% 0 0);\n  position: relative;\n  display: inline-flex;\n  min-width: 0;\n  max-width: 100%;\n  vertical-align: middle;\n  color: var(--foreground);\n  font-family: var(--font-body);\n  font-size: var(--text-sm);\n  letter-spacing: var(--tracking-body);\n  line-height: var(--leading-body);\n  -webkit-tap-highlight-color: transparent;\n}\n.root[data-tone=\"neutral\"] { --cp-tone: var(--foreground); --cp-tone-ink: var(--background); }\n:root[data-theme=\"dark\"] .root[data-tone=\"danger\"] { --cp-tone-ink: oklch(18% 0 0); }\n\n.trigger, .faceTrigger {\n  display: inline-flex;\n  height: 40px;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  padding: 0 16px;\n  white-space: nowrap;\n  font: inherit;\n  font-weight: 500;\n}\n.trigger {\n  border: 1px solid color-mix(in oklab, var(--cp-tone) 22%, var(--border));\n  border-radius: 14px;\n  background: color-mix(in oklab, var(--cp-tone) 6%, var(--surface-raised));\n  color: var(--cp-tone);\n  cursor: pointer;\n  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);\n}\n.root[data-tone=\"neutral\"] .trigger { border-color: var(--border); background: var(--surface-raised); }\n.trigger:hover, .trigger:focus-visible { background: color-mix(in oklab, var(--cp-tone) 11%, var(--surface-raised)); border-color: color-mix(in oklab, var(--cp-tone) 34%, var(--border)); }\n.trigger:active { background: color-mix(in oklab, var(--cp-tone) 15%, var(--surface-raised)); }\n.trigger:disabled { border-color: var(--border-subtle); background: var(--surface-raised); color: var(--text-muted); cursor: not-allowed; }\n/* While the surface covers it the trigger only holds the space. */\n.trigger[data-hidden] { visibility: hidden; }\n\n.icon { display: inline-grid; place-items: center; }\n\n/* One surface for every state. Its size and corners spring between the button and the open card; the look crossfades with it. */\n.surface {\n  position: absolute;\n  z-index: 40;\n  top: 0;\n  left: 0;\n  overflow: clip;\n  border: 1px solid color-mix(in oklab, var(--cp-tone) 22%, var(--border));\n  background: color-mix(in oklab, var(--cp-tone) 6%, var(--surface-raised));\n  color: var(--cp-tone);\n  transform-origin: 0 0;\n  transition: background-color var(--duration-standard) var(--ease-standard), border-color var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard);\n  will-change: transform, width, height;\n}\n.root[data-tone=\"neutral\"] .surface { border-color: var(--border); background: var(--surface-raised); }\n.surface[data-shape=\"panel\"] {\n  z-index: 50;\n  border-color: var(--border);\n  background: var(--surface-raised);\n  box-shadow: var(--shadow-floating);\n  color: var(--foreground);\n}\n.surface[data-shape=\"success\"] {\n  border-color: color-mix(in oklab, var(--success) 26%, var(--border));\n  background: color-mix(in oklab, var(--success) 7%, var(--surface-raised));\n  color: var(--success);\n}\n\n.surface[data-right] { right: 0; left: auto; transform-origin: 100% 0; }\n.surface[data-up] { top: auto; bottom: 0; }\n\n/* Faces sit on top of each other and pin to the edges that stay still, so content is revealed in place instead of sliding with the\n   growing edge, and an entering face never stacks under the one leaving. */\n.faceTrigger, .faceSuccess, .panel { position: absolute; top: -1px; left: -1px; }\n.surface[data-right] :is(.faceTrigger, .faceSuccess, .panel) { right: -1px; left: auto; }\n.surface[data-up] :is(.faceTrigger, .faceSuccess, .panel) { top: auto; bottom: -1px; }\n.faceSuccess { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 500; white-space: nowrap; }\n.check { display: inline-grid; place-items: center; }\n\n.form { display: grid; gap: 14px; margin: 0; padding: 16px; }\n\n.copy { display: grid; gap: 4px; }\n.title { margin: 0; font-size: var(--text-base); font-weight: 500; line-height: var(--leading-body); }\n.description { margin: 0; color: var(--text-secondary); text-wrap: pretty; }\n\n.field { display: grid; gap: 6px; }\n.fieldLabel { color: var(--text-secondary); font-size: var(--text-xs); }\n.phrase { color: var(--foreground); font-family: ui-monospace, \"SF Mono\", Menlo, monospace; font-size: .95em; font-weight: 500; }\n.input {\n  width: 100%;\n  height: 40px;\n  padding: 0 12px;\n  border: 1px solid var(--border);\n  border-radius: 12px;\n  background: var(--surface);\n  color: var(--foreground);\n  font: inherit;\n  font-family: ui-monospace, \"SF Mono\", Menlo, monospace;\n  font-size: var(--text-sm);\n  transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);\n}\n.input::placeholder { color: var(--text-muted); opacity: .6; }\n.input:focus { border-color: var(--border-strong); }\n.input[aria-invalid] { border-color: color-mix(in oklab, var(--danger) 45%, var(--border)); }\n\n.errorWrap { overflow: clip; }\n.error { display: flex; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in oklab, var(--danger) 8%, transparent); color: var(--danger); }\n.error svg { flex: none; margin-top: 1px; }\n.errorTitle { display: block; font-weight: 500; }\n.errorText { display: block; color: var(--text-secondary); }\n\n.actions { display: flex; min-width: 0; }\n.cancelSlot { display: flex; min-width: 0; flex: 1 1 0; overflow: clip; }\n.cancel, .confirm {\n  position: relative;\n  display: grid;\n  width: 100%;\n  height: 40px;\n  place-items: center;\n  overflow: clip;\n  border: 0;\n  border-radius: 12px;\n  cursor: pointer;\n  font: inherit;\n  font-weight: 500;\n  white-space: nowrap;\n}\n.cancel {\n  background: var(--surface-muted);\n  color: var(--foreground);\n  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);\n}\n.cancel:hover, .cancel:focus-visible { background: color-mix(in oklab, var(--foreground) 9%, var(--surface-muted)); }\n\n/* Confirm is also the progress bar: a tinted track with a solid fill clipped to the value, and a second copy of the label in\n   the fill's ink, so the text inverts exactly where the fill ends. */\n.confirm {\n  flex: 1 1 0;\n  min-width: 0;\n  background: color-mix(in oklab, var(--cp-tone) 12%, var(--surface-raised));\n  color: var(--cp-tone);\n  transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);\n}\n.confirm[data-locked] { cursor: not-allowed; }\n.confirm[data-working] { cursor: progress; }\n.confirmLabel { display: inline-flex; grid-area: 1 / 1; align-items: center; gap: 8px; padding: 0 12px; }\n.percent { font-variant-numeric: tabular-nums; opacity: .8; }\n.fill {\n  position: absolute;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  background: var(--cp-tone);\n  color: var(--cp-tone-ink);\n  pointer-events: none;\n}\n.confirm:not([data-locked], [data-working]):hover .fill,\n.confirm:not([data-locked], [data-working]):focus-visible .fill { background: color-mix(in oklab, var(--cp-tone) 88%, var(--foreground)); }\n\n.sweep {\n  position: absolute;\n  inset: 0;\n  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--cp-tone) 22%, transparent), transparent);\n  transform: translateX(-100%);\n  animation: confirm-popover-sweep 1.2s var(--ease-in-out) infinite; /* motion: continuous working sweep */\n  pointer-events: none;\n}\n@keyframes confirm-popover-sweep { to { transform: translateX(100%); } }\n\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n@media (prefers-reduced-motion: no-preference) {\n  .cancel:active, .confirm:not([data-working]):active { transform: scale(.97); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .surface { transition-duration: var(--duration-fast); }\n  .sweep { animation: none; background: color-mix(in oklab, var(--cp-tone) 10%, transparent); transform: none; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "A danger zone in settings: delete project, transfer ownership, revoke a member.",
+    "A row action in a table where a modal would lose the row's context.",
+    "Any destructive action that needs a sentence of consequence and a visible result without leaving the page."
+  ],
+  "whenNotToUse": [
+    "Reversible removals such as archiving; use undo-toast so the action is instant and recoverable.",
+    "A one word inline confirmation in a toolbar; use confirm-morph, which morphs horizontally inside the button's row.",
+    "Long forms or several decisions; use dialog."
+  ],
+  "responsive": [
+    "The card is 320px wide by default and never wider than the window less 32px; it shifts horizontally to stay 16px from either edge, so it works from a 320px phone upward.",
+    "It grows downward unless there is not enough room below the button, then upward, keeping the button's edge still.",
+    "The phrase field disables autocorrect, autocapitalise and spellcheck, so phones do not change what is typed."
+  ],
+  "performance": [
+    "Only one surface is mounted while the question is open, and nothing is mounted at rest besides the button.",
+    "The fill and its inverted label use a clip-path driven by a motion value, so typing and progress updates do not re-render the component.",
+    "Width and height animate on a single absolutely positioned layer, which does not reflow the page around it."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ConfirmPopover",
+        "description": "A destructive button that asks in place. Pressing it grows the button itself, as one surface, into a small floating card that states the consequence, with Cancel and Confirm and an optional phrase to type first. Confirm is also the progress bar: it widens as Cancel folds away and fills with the action's progress, its label inverting exactly at the fill edge. On success the card folds back into the button's shape with a check; on failure it stays open, shakes once and shows the error with Try again. Escape and a press outside cancel; focus moves into the card and back to the button.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The trigger label, such as Delete project."
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The question, such as Delete Atlas?. It names the dialog."
+          },
+          {
+            "name": "description",
+            "type": "ReactNode",
+            "description": "The consequence in one or two short sentences. It describes the dialog."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "A plain 16px icon before the trigger label."
+          },
+          {
+            "name": "confirmText",
+            "type": "string",
+            "description": "A phrase to type before Confirm unlocks, such as the project name. Matching ignores case and outer spaces. Confirm fills in the tone color as the typed prefix matches, and a wrong submit shakes the card."
+          },
+          {
+            "name": "confirmLabel",
+            "type": "string",
+            "default": "\"Delete\"",
+            "description": "Label of the confirm button."
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string",
+            "default": "\"Cancel\"",
+            "description": "Label of the cancel button."
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "default": "\"Deleting\"",
+            "description": "Label on the progress bar while onConfirm runs, followed by the percentage when progress is reported."
+          },
+          {
+            "name": "successLabel",
+            "type": "string",
+            "default": "\"Deleted\"",
+            "description": "Shown with a check in the button's shape once onConfirm resolves. Keep it no longer than the trigger label so the width holds."
+          },
+          {
+            "name": "errorTitle",
+            "type": "ReactNode",
+            "default": "\"That didn't work\"",
+            "description": "Heading of the failure. The rejection's message is shown under it."
+          },
+          {
+            "name": "retryLabel",
+            "type": "string",
+            "default": "\"Try again\"",
+            "description": "Label of the confirm button after a failure."
+          },
+          {
+            "name": "tone",
+            "type": "\"danger\" | \"neutral\"",
+            "default": "\"danger\"",
+            "description": "danger tints the trigger and fills Confirm in the danger color. neutral uses the foreground, for serious but reversible actions."
+          },
+          {
+            "name": "onConfirm",
+            "type": "(ctx: ConfirmPopoverContext) => void | Promise<unknown>",
+            "description": "Runs the action. ctx.setProgress(0 to 1) drives the bar; without it the bar sweeps. ctx.signal aborts if the component unmounts. A rejection shows the failure."
+          },
+          {
+            "name": "onCancel",
+            "type": "() => void",
+            "description": "Called when the question is dismissed by Cancel, Escape or a press outside."
+          },
+          {
+            "name": "onDone",
+            "type": "() => void",
+            "description": "Called once the success state has been shown and the button is back at rest."
+          },
+          {
+            "name": "onError",
+            "type": "(error: unknown) => void",
+            "description": "Called with the rejection when onConfirm fails."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state of the question. Pair with onOpenChange."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Opens on mount when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the question opens, is dismissed, or closes after success."
+          },
+          {
+            "name": "onPhaseChange",
+            "type": "(phase: ConfirmPopoverPhase) => void",
+            "description": "Called with idle, confirming, working, success or error."
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "default": "\"start\"",
+            "description": "Which edge of the button the card keeps. end grows toward the start, for buttons at the end of a row. The card shifts to stay 16px inside the window either way."
+          },
+          {
+            "name": "side",
+            "type": "\"bottom\" | \"top\" | \"auto\"",
+            "default": "\"auto\"",
+            "description": "Grow downward, upward, or upward only when there is not room below."
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "default": "320",
+            "description": "Width of the open card in px, never wider than the window less 32px."
+          },
+          {
+            "name": "resultDuration",
+            "type": "number",
+            "default": "1600",
+            "description": "Milliseconds the success state holds before the button returns to rest."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables the trigger."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root element."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Trash2 } from \"lucide-react\";\nimport { ConfirmPopover } from \"@/components/arc/confirm-popover/confirm-popover\";\n\nexport function DeleteProject({ project }: { project: Project }) {\n  return (\n    <ConfirmPopover\n      icon={<Trash2 size={16} />}\n      align=\"end\"\n      title={`Delete ${project.name}?`}\n      description={`This permanently deletes ${project.deployments} deployments and every log. It can't be undone.`}\n      confirmText={project.slug}\n      confirmLabel=\"Delete project\"\n      errorTitle={`Couldn't delete ${project.name}`}\n      onConfirm={async ({ setProgress, signal }) => {\n        for await (const step of api.deleteProject(project.id, { signal })) setProgress(step.done / step.total);\n      }}\n      onDone={() => router.push(\"/projects\")}\n    >\n      Delete\n    </ConfirmPopover>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "On the button, opens the question. Focus moves to the phrase field when there is one, otherwise to Cancel."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "description": "Cycles through the field, Cancel and Confirm while the card is open."
+      },
+      {
+        "keys": "Enter",
+        "description": "In the phrase field, confirms once the phrase matches; otherwise the card shakes and focus stays in the field."
+      },
+      {
+        "keys": "Escape",
+        "description": "Cancels the question or dismisses a failure, and returns focus to the button once the card has folded back."
+      }
+    ],
+    "accessibility": [
+      "The trigger has aria-haspopup=\"dialog\" and aria-expanded. The open card is a non modal alertdialog named by the title and described by the consequence.",
+      "The phrase field has a visible label that includes the phrase; it is marked aria-invalid while the typed text does not match.",
+      "While the action runs the card is aria-busy and holds focus; a polite live region reads the pending label and the percentage, then the success label or the failure. The failure is also a role=\"alert\" paragraph and focus moves to Try again.",
+      "Confirm stays in the tab order while locked and says so with aria-disabled, so people can reach it and hear why it does nothing yet.",
+      "The trigger is kept in place, invisible, while the card covers it, and takes focus back only after the card has folded into it, so focus is never lost to the page."
+    ],
+    "motion": [
+      "One surface: at rest it is drawn exactly over the button, then its width, height and corner radius spring to the card on the morph spring (a hint of bounce) and back on the smooth spring. The edge nearest the button stays still, and the content is pinned to that edge, so the card is revealed in place rather than sliding.",
+      "The button face fades out in 100ms as the card content fades up 6px from a 4px blur, 60ms later. Tint, border and floating shadow crossfade from the button's look to the card's.",
+      "Typing the phrase fills Confirm on the snappy spring to the share of the phrase matched so far; a second copy of the label in the fill's ink is clipped to the fill, so the text inverts exactly at its edge.",
+      "Confirming folds Cancel away on the smooth spring while Confirm widens to the full row; the fill drops to zero and then follows reported progress, or a soft sweep runs when there is none.",
+      "Success fills the bar, then the card folds back to the button's size with the check rotating in. Failure refills the bar as Try again, opens the error on a height spring and shakes the card once with a damped keyframe.",
+      "With reduced motion the size changes are instant and only the faces crossfade; there is no shake and the sweep becomes a static tint."
+    ],
+    "aiNotes": [
+      "Use it for irreversible or serious actions where the consequence should be read before confirming: deleting a project, revoking access, rotating keys, cancelling a subscription.",
+      "Write the description as the consequence, with numbers when you have them: This deletes 14 deployments and every log. It can't be undone.",
+      "Add confirmText only for the most destructive actions; typing the resource name is friction by design.",
+      "Report progress from onConfirm with ctx.setProgress when the action has steps; otherwise the bar sweeps until the promise settles. Throw an Error with a human message to show it under the error title.",
+      "Keep successLabel short, such as Deleted or Removed, so the button does not change width at rest.",
+      "The card floats over the page with position absolute inside the component. Do not place it in an ancestor with overflow hidden that is smaller than the card."
+    ],
+    "related": [
+      "confirm-morph",
+      "hold-to-confirm",
+      "slide-to-confirm",
+      "dialog",
+      "undo-toast"
+    ],
+    "whenToUse": [
+      "A danger zone in settings: delete project, transfer ownership, revoke a member.",
+      "A row action in a table where a modal would lose the row's context.",
+      "Any destructive action that needs a sentence of consequence and a visible result without leaving the page."
+    ],
+    "whenNotToUse": [
+      "Reversible removals such as archiving; use undo-toast so the action is instant and recoverable.",
+      "A one word inline confirmation in a toolbar; use confirm-morph, which morphs horizontally inside the button's row.",
+      "Long forms or several decisions; use dialog."
+    ],
+    "responsive": [
+      "The card is 320px wide by default and never wider than the window less 32px; it shifts horizontally to stay 16px from either edge, so it works from a 320px phone upward.",
+      "It grows downward unless there is not enough room below the button, then upward, keeping the button's edge still.",
+      "The phrase field disables autocorrect, autocapitalise and spellcheck, so phones do not change what is typed."
+    ],
+    "performance": [
+      "Only one surface is mounted while the question is open, and nothing is mounted at rest besides the button.",
+      "The fill and its inverted label use a clip-path driven by a motion value, so typing and progress updates do not re-render the component.",
+      "Width and height animate on a single absolutely positioned layer, which does not reflow the page around it."
+    ],
+    "keywords": [
+      "confirm",
+      "confirmation",
+      "popover",
+      "delete",
+      "destructive",
+      "danger zone",
+      "are you sure",
+      "type to confirm",
+      "progress",
+      "inline confirm",
+      "morph",
+      "revoke",
+      "remove",
+      "alertdialog"
+    ]
+  }
+}

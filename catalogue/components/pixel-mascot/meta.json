@@ -1,0 +1,36 @@
+{
+  "id": "pixel-mascot",
+  "kind": "component",
+  "name": "Pixel mascot",
+  "description": "A pixel-art robot that shows what an AI assistant is doing. It idles, thinks, types, celebrates and errors in frame-stepped sprite animations, and stays crisp at every integer size from 24px to 192px.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "pixel art",
+    "8-bit",
+    "16-bit",
+    "sprite",
+    "mascot",
+    "robot",
+    "ai loading",
+    "thinking indicator",
+    "typing indicator",
+    "generating",
+    "assistant avatar",
+    "retro",
+    "loader",
+    "empty state"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/pixel-mascot",
+  "markdown": "https://uiarc.dev/components/pixel-mascot/markdown",
+  "registry": "https://uiarc.dev/r/pro/pixel-mascot.json",
+  "install": "npx shadcn@latest add @uiarc-pro/pixel-mascot"
+}

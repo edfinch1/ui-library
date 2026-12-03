@@ -1,0 +1,26 @@
+{
+  "id": "hold-to-confirm",
+  "kind": "component",
+  "name": "Hold to confirm",
+  "description": "Confirm a destructive action by holding, not tapping.",
+  "category": "Actions",
+  "tags": [
+    "hold",
+    "long press",
+    "confirm"
+  ],
+  "keywords": [
+    "react hold to confirm",
+    "press and hold button",
+    "long press delete",
+    "hold to delete",
+    "destructive action button",
+    "confirm without dialog"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/hold-to-confirm",
+  "markdown": "https://uiarc.dev/components/hold-to-confirm/markdown",
+  "registry": "https://uiarc.dev/r/hold-to-confirm.json"
+}

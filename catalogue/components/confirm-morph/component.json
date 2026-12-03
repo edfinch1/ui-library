@@ -1,0 +1,294 @@
+{
+  "id": "confirm-morph",
+  "kind": "component",
+  "name": "Confirm morph",
+  "description": "A destructive button that morphs into an inline confirmation, a spinner, and a result with undo.",
+  "category": "Actions",
+  "tags": [
+    "actions",
+    "new"
+  ],
+  "keywords": [
+    "react confirm button",
+    "inline confirmation",
+    "delete confirmation button",
+    "confirm delete without modal",
+    "undo button",
+    "two step button",
+    "destructive action button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/confirm-morph",
+  "markdown": "https://uiarc.dev/components/confirm-morph/markdown",
+  "registry": "https://uiarc.dev/r/confirm-morph.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/confirm-morph.json",
+  "installNote": null,
+  "whenToUse": [
+    "Deleting a selection in a table or file list, right where the button sits.",
+    "Revoking access, removing a member, or discarding a draft.",
+    "Actions that should offer Undo in place after they finish."
+  ],
+  "whenNotToUse": [
+    "Use dialog when the consequence needs more than one line, or when typing a name to confirm is required.",
+    "Use action-button for safe async actions that need no question.",
+    "Use hold-to-confirm when an accidental tap must be nearly impossible."
+  ],
+  "responsive": [
+    "The control is as wide as its current face; leave room beside it for the question face, which is wider than the resting button.",
+    "Hover styles apply only on hover-capable fine pointers; the control keeps the small control height, so give Cancel and Confirm some space from nearby targets on touch layouts."
+  ],
+  "performance": [
+    "Only the current face and the one leaving render; a ResizeObserver per face measures width for the spring.",
+    "The timeout is a single linear motion value animation that pauses and resumes, not a timer per frame."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ConfirmMorph",
+        "description": "A button for destructive or important actions that morphs in place into an inline question, then a spinner, then a result with Undo. Answer it with a click, a press and hold, or a click and a short countdown.",
+        "props": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The resting label, such as \"Delete project\"."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "A plain icon before the resting label."
+          },
+          {
+            "name": "prompt",
+            "type": "ReactNode",
+            "description": "The question while confirming, such as \"Delete 3 files?\". Defaults to the label with a question mark."
+          },
+          {
+            "name": "confirmLabel",
+            "type": "string",
+            "default": "\"Delete\"",
+            "description": "Confirm button label."
+          },
+          {
+            "name": "cancelLabel",
+            "type": "string",
+            "default": "\"Cancel\"",
+            "description": "Cancel button label."
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "default": "\"Deleting\"",
+            "description": "Shown beside the spinner while onConfirm resolves."
+          },
+          {
+            "name": "doneLabel",
+            "type": "string",
+            "default": "\"Deleted\"",
+            "description": "Result label."
+          },
+          {
+            "name": "errorLabel",
+            "type": "string",
+            "default": "\"Couldn\u2019t finish\"",
+            "description": "Error label."
+          },
+          {
+            "name": "retryLabel",
+            "type": "string",
+            "default": "\"Retry\"",
+            "description": "Retry button label on the error face."
+          },
+          {
+            "name": "undoLabel",
+            "type": "string",
+            "default": "\"Undo\"",
+            "description": "Undo button label."
+          },
+          {
+            "name": "undoingLabel",
+            "type": "string",
+            "default": "\"Restoring\"",
+            "description": "Shown beside the spinner while onUndo resolves."
+          },
+          {
+            "name": "tone",
+            "type": "\"danger\" | \"neutral\"",
+            "default": "\"danger\"",
+            "description": "danger gives the confirm button the danger colour, for actions that destroy something; neutral gives it the accent, for important actions that can be reversed. The resting button is neutral either way."
+          },
+          {
+            "name": "confirmMode",
+            "type": "\"press\" | \"hold\" | \"countdown\"",
+            "default": "\"press\"",
+            "description": "press confirms on a press. hold asks for the confirm button to be held for holdDuration while it fills. countdown confirms, then counts down countdown seconds that Cancel or Escape can still stop."
+          },
+          {
+            "name": "holdDuration",
+            "type": "number",
+            "default": "1000",
+            "description": "Milliseconds the confirm button must be held in hold mode."
+          },
+          {
+            "name": "countdown",
+            "type": "number",
+            "default": "3",
+            "description": "Seconds counted down before the action runs in countdown mode."
+          },
+          {
+            "name": "countdownLabel",
+            "type": "string",
+            "description": "Text before the seconds in countdown mode, such as \"Deleting in\". Defaults to pendingLabel followed by \"in\"."
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void | Promise<unknown>",
+            "description": "Runs on confirm. Return a promise to show the pending face; a rejection shows the error face with Retry."
+          },
+          {
+            "name": "onUndo",
+            "type": "() => void | Promise<unknown>",
+            "description": "Adds Undo to the result. Return a promise to show a pending face while it runs."
+          },
+          {
+            "name": "onCancel",
+            "type": "() => void",
+            "description": "Called when the question is cancelled, including by Escape, outside press, or timeout."
+          },
+          {
+            "name": "state",
+            "type": "\"idle\" | \"confirming\" | \"pending\" | \"done\" | \"error\"",
+            "description": "Controlled state. Pair it with onStateChange."
+          },
+          {
+            "name": "defaultState",
+            "type": "\"idle\" | \"confirming\" | \"pending\" | \"done\" | \"error\"",
+            "default": "\"idle\"",
+            "description": "Starting state when uncontrolled."
+          },
+          {
+            "name": "onStateChange",
+            "type": "(state: ConfirmMorphState) => void",
+            "description": "Called on every state change."
+          },
+          {
+            "name": "confirmTimeout",
+            "type": "number",
+            "default": "6000",
+            "description": "Milliseconds before an unanswered question returns to rest. Hovering pauses it; 0 turns it off."
+          },
+          {
+            "name": "resultTimeout",
+            "type": "number",
+            "default": "5000",
+            "description": "Milliseconds a result stays before returning to rest. Hovering pauses it; 0 turns it off."
+          },
+          {
+            "name": "cancelOnOutsidePress",
+            "type": "boolean",
+            "default": "true",
+            "description": "A press outside the control cancels an open question."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the resting button."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "description": "The root element, which also takes focus while the action is pending."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Trash2 } from \"lucide-react\";\nimport { ConfirmMorph } from \"@/components/arc/confirm-morph/confirm-morph\";\n\nexport function DeleteSelection({ ids }: { ids: string[] }) {\n  return (\n    <ConfirmMorph\n      label=\"Delete files\"\n      icon={<Trash2 size={16} strokeWidth={1.75} />}\n      prompt={`Delete ${ids.length} files?`}\n      confirmMode=\"hold\"\n      onConfirm={() => deleteFiles(ids)}\n      onUndo={() => restoreFiles(ids)}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Presses the focused face button: start, Confirm, Cancel, Undo, or Retry. In hold mode, holding Enter or Space on Confirm fills it."
+      },
+      {
+        "keys": "Enter",
+        "description": "While asking, confirms from the question (Confirm takes focus when it opens); during a countdown, runs the action now."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "description": "Moves between Cancel and Confirm while asking."
+      },
+      {
+        "keys": "Escape",
+        "description": "Cancels the question or the countdown, or dismisses a result back to rest."
+      }
+    ],
+    "accessibility": [
+      "The question face is a group labelled by the prompt. Confirm takes focus so Enter answers yes, but a press within 280ms of opening and auto-repeated keys are ignored, so a double click or a held Enter never confirms by accident.",
+      "Focus follows the morph: Confirm while asking, the root during a countdown or while pending (with aria-busy), Undo or Retry on a result, and the trigger back at rest.",
+      "In hold mode the confirm button is described as \"Press and hold\", and letting go early announces that it needs a longer hold.",
+      "Prompts, pending labels, results, and \"Undo is available\" are announced through a polite live region.",
+      "Timeouts pause while the pointer rests on the control and while the tab is hidden."
+    ],
+    "motion": [
+      "Only the pill's width moves, on the morph spring growing and the smooth spring shrinking, so corners and text never scale or wobble and nothing around it jumps.",
+      "Every face sits at its natural width against the pill's leading edge: the question starts where the label was and the springing edge reveals the rest, so text never squashes, slides, or leaves its baseline.",
+      "The new face's parts arrive in reading order, each clearing a small blur; the old face fades out where it stood. The done check pops and draws itself, and countdown digits swap on tabular figures.",
+      "In hold mode a solid danger copy of the button is revealed from the left as the hold fills and drains back on a spring if released early.",
+      "Reduced motion removes the width spring, blur, and draw; faces crossfade and the spinner slows. The hold fill and countdown ring still show progress."
+    ],
+    "aiNotes": [
+      "Use for destructive or important actions that deserve a second press but not a modal: delete, revoke, discard.",
+      "Return the real promise from onConfirm; rejections show the error face with Retry, which reruns the same handler.",
+      "Offer onUndo when the action can be reversed; then consider a short confirmTimeout or skipping the question in your own flow.",
+      "Use confirmMode=\"hold\" for the riskiest deletes and \"countdown\" when there is no Undo; use dialog when the consequence needs a full explanation.",
+      "Keep the resting button neutral; tone=\"danger\" only colours the confirm answer, and tone=\"neutral\" moves it to the accent for reversible actions."
+    ],
+    "related": [
+      "hold-to-confirm",
+      "action-button",
+      "action-morph",
+      "dialog",
+      "feedback-morph",
+      "toast"
+    ],
+    "whenToUse": [
+      "Deleting a selection in a table or file list, right where the button sits.",
+      "Revoking access, removing a member, or discarding a draft.",
+      "Actions that should offer Undo in place after they finish."
+    ],
+    "whenNotToUse": [
+      "Use dialog when the consequence needs more than one line, or when typing a name to confirm is required.",
+      "Use action-button for safe async actions that need no question.",
+      "Use hold-to-confirm when an accidental tap must be nearly impossible."
+    ],
+    "responsive": [
+      "The control is as wide as its current face; leave room beside it for the question face, which is wider than the resting button.",
+      "Hover styles apply only on hover-capable fine pointers; the control keeps the small control height, so give Cancel and Confirm some space from nearby targets on touch layouts."
+    ],
+    "performance": [
+      "Only the current face and the one leaving render; a ResizeObserver per face measures width for the spring.",
+      "The timeout is a single linear motion value animation that pauses and resumes, not a timer per frame."
+    ],
+    "keywords": [
+      "react confirm button",
+      "inline confirmation",
+      "delete confirmation button",
+      "confirm delete without modal",
+      "undo button",
+      "two step button",
+      "destructive action button"
+    ]
+  }
+}

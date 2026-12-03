@@ -1,0 +1,26 @@
+{
+  "id": "contact-section",
+  "kind": "block",
+  "name": "Contact section",
+  "description": "A validated contact form that morphs into a confirmation, support channels, and office cards with local times.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react contact form",
+    "contact section",
+    "contact page",
+    "office hours time zones",
+    "support channels",
+    "validated contact form"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/contact-section",
+  "markdown": "https://uiarc.dev/components/blocks/contact-section/markdown",
+  "registry": "https://uiarc.dev/r/contact-section.json"
+}

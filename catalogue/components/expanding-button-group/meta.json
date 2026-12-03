@@ -1,0 +1,33 @@
+{
+  "id": "expanding-button-group",
+  "kind": "component",
+  "name": "Expanding button group",
+  "description": "Icon buttons in a compact group: the one you point at or focus grows to reveal its label while its neighbours slide aside, and an action confirms in place.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "group",
+    "toolbar",
+    "new"
+  ],
+  "keywords": [
+    "button group",
+    "toolbar",
+    "icon buttons",
+    "expanding",
+    "reveal label",
+    "hover label",
+    "action bar",
+    "message actions",
+    "file actions",
+    "confirm in place",
+    "morph",
+    "pill"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/expanding-button-group",
+  "markdown": "https://uiarc.dev/components/expanding-button-group/markdown",
+  "registry": "https://uiarc.dev/r/expanding-button-group.json"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "money-input",
+  "kind": "component",
+  "name": "Money input",
+  "description": "A currency field with live grouping, stable width, rolling digits, and minor-unit output.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react money input",
+    "currency input",
+    "amount field",
+    "price input",
+    "cents input",
+    "currency selector",
+    "formatted number input",
+    "payment amount"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/money-input",
+  "markdown": "https://uiarc.dev/components/money-input/markdown",
+  "registry": "https://uiarc.dev/r/money-input.json"
+}

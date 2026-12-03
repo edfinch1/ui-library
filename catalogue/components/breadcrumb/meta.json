@@ -1,0 +1,25 @@
+{
+  "id": "breadcrumb",
+  "kind": "component",
+  "name": "Breadcrumb",
+  "description": "Show where a page sits in a hierarchy.",
+  "category": "Disclosure",
+  "tags": [
+    "navigation",
+    "wayfinding"
+  ],
+  "keywords": [
+    "react breadcrumb",
+    "breadcrumb navigation",
+    "animated breadcrumb",
+    "page path",
+    "nextjs breadcrumb",
+    "hierarchy navigation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/breadcrumb",
+  "markdown": "https://uiarc.dev/components/breadcrumb/markdown",
+  "registry": "https://uiarc.dev/r/breadcrumb.json"
+}

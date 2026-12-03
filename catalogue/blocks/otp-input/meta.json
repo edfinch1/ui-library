@@ -1,0 +1,28 @@
+{
+  "id": "otp-input",
+  "kind": "block",
+  "name": "OTP input",
+  "description": "A six digit verification flow with paste support and keyboard navigation.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "input",
+    "keyboard navigation",
+    "validation"
+  ],
+  "keywords": [
+    "react otp input",
+    "verification code input",
+    "2fa code input",
+    "pin input",
+    "one time code",
+    "sms code input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/otp-input",
+  "markdown": "https://uiarc.dev/components/blocks/otp-input/markdown",
+  "registry": "https://uiarc.dev/r/otp-input.json"
+}

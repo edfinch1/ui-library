@@ -1,0 +1,25 @@
+{
+  "id": "image-compare",
+  "kind": "component",
+  "name": "Image compare",
+  "description": "Drag a divider across two images to see what changed.",
+  "category": "Data",
+  "tags": [
+    "before after",
+    "comparison",
+    "image"
+  ],
+  "keywords": [
+    "react image compare",
+    "before after slider",
+    "image comparison slider",
+    "compare images",
+    "photo diff slider"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/image-compare",
+  "markdown": "https://uiarc.dev/components/image-compare/markdown",
+  "registry": "https://uiarc.dev/r/image-compare.json"
+}

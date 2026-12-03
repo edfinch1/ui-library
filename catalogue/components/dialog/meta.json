@@ -1,0 +1,26 @@
+{
+  "id": "dialog",
+  "kind": "component",
+  "name": "Dialog",
+  "description": "A focused surface for decisions that need attention.",
+  "category": "Disclosure",
+  "tags": [
+    "modal",
+    "overlay"
+  ],
+  "keywords": [
+    "react dialog",
+    "modal",
+    "animated modal",
+    "radix dialog",
+    "confirm dialog",
+    "modal window",
+    "popup dialog"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dialog",
+  "markdown": "https://uiarc.dev/components/dialog/markdown",
+  "registry": "https://uiarc.dev/r/dialog.json"
+}

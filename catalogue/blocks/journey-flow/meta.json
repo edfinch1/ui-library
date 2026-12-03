@@ -1,0 +1,26 @@
+{
+  "id": "journey-flow",
+  "kind": "block",
+  "name": "Journey flow",
+  "description": "A Sankey of user journeys whose flows morph by channel and trace a cohort on hover.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "react sankey diagram",
+    "user journey flow",
+    "funnel flow chart",
+    "sankey chart",
+    "conversion paths",
+    "user flow visualization"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/journey-flow",
+  "markdown": "https://uiarc.dev/components/blocks/journey-flow/markdown",
+  "registry": "https://uiarc.dev/r/pro/journey-flow.json",
+  "install": "npx shadcn@latest add @uiarc-pro/journey-flow"
+}

@@ -1,0 +1,179 @@
+{
+  "id": "calendar",
+  "kind": "component",
+  "name": "Calendar",
+  "description": "Browse dates in a clear, compact month view.",
+  "category": "Inputs",
+  "tags": [
+    "date",
+    "field"
+  ],
+  "keywords": [
+    "react calendar",
+    "date calendar",
+    "month calendar",
+    "inline date picker",
+    "booking calendar",
+    "animated calendar"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/calendar",
+  "markdown": "https://uiarc.dev/components/calendar/markdown",
+  "registry": "https://uiarc.dev/r/calendar.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/calendar.json",
+  "installNote": null,
+  "whenToUse": [
+    "Inline date picking where the month should stay visible, such as booking pages.",
+    "Picking one date with blocked days via minDate, maxDate, and disabledDates."
+  ],
+  "whenNotToUse": [
+    "Use date-picker for a form field that opens a calendar popover.",
+    "Use time-picker for times of day.",
+    "Use booking-pill for a full compact booking flow."
+  ],
+  "responsive": [
+    "The calendar is min(100%, 328px) wide and days are square cells that scale with it.",
+    "The header is a container query: below 260px the title takes its own row and the controls move under it."
+  ],
+  "performance": [
+    "Only the incoming month is observed with a ResizeObserver, to morph between four, five, and six rows.",
+    "Each day is a button, so a month is about 42 cells; render one calendar rather than many side by side."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Calendar",
+        "description": "A month grid for picking one date, with sliding month changes and a gliding selection.",
+        "props": [
+          {
+            "name": "value",
+            "type": "Date",
+            "description": "Selected date."
+          },
+          {
+            "name": "onChange",
+            "type": "(date: Date) => void",
+            "description": "Called when a day is picked."
+          },
+          {
+            "name": "month",
+            "type": "Date",
+            "description": "Controlled visible month."
+          },
+          {
+            "name": "onMonthChange",
+            "type": "(month: Date) => void",
+            "description": "Called with the first of the new month when navigating."
+          },
+          {
+            "name": "minDate",
+            "type": "Date",
+            "description": "Earliest selectable day."
+          },
+          {
+            "name": "maxDate",
+            "type": "Date",
+            "description": "Latest selectable day."
+          },
+          {
+            "name": "disabledDates",
+            "type": "(date: Date) => boolean",
+            "description": "Return true to block a day, such as weekends."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Month, weekday, and day names."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the root section."
+          },
+          {
+            "name": "showToday",
+            "type": "boolean",
+            "default": "false",
+            "description": "Adds a Today button that returns to the current month and selects today when allowed."
+          }
+        ]
+      },
+      {
+        "name": "useToday",
+        "description": "Hook returning the viewer's local date, undefined during SSR and hydration, and updating across midnight.",
+        "props": []
+      }
+    ],
+    "usage": "import { Calendar } from \"@/components/arc/calendar/calendar\";\n\nexport function DeliveryDate() {\n  const [date, setDate] = useState<Date>();\n  return (\n    <Calendar\n      value={date}\n      onChange={setDate}\n      minDate={new Date()}\n      disabledDates={(day) => day.getDay() === 0}\n      showToday\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Arrow keys",
+        "description": "Move by one day or one week, skipping blocked days and crossing months."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Move to the start or end of the week."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "Move by one month; with Shift, by one year."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Selects the focused day."
+      }
+    ],
+    "accessibility": [
+      "Days sit in a role=\"grid\" with role=\"row\" and role=\"gridcell\" buttons carrying full date aria-labels, aria-selected, and aria-current=\"date\" for today.",
+      "Roving tabindex keeps one day in the tab order; month changes are announced through a polite live region.",
+      "Previous and next buttons are labelled and use aria-disabled at the min or max month."
+    ],
+    "motion": [
+      "Months slide in the direction of travel while the title letters and year digits roll; the selection highlight glides between days on the morph spring.",
+      "Reduced motion, applied after hydration, swaps months and moves the highlight instantly."
+    ],
+    "aiNotes": [
+      "Use inline where the calendar is always visible, such as booking pages. Use date-picker for a form field that opens a calendar popover.",
+      "value is controlled only; month can be controlled or left internal.",
+      "Also exports date helpers addDays, addMonths, sameDay, and startOfDay, and the CalendarDateMatcher type."
+    ],
+    "related": [
+      "date-picker",
+      "time-picker",
+      "booking-pill"
+    ],
+    "whenToUse": [
+      "Inline date picking where the month should stay visible, such as booking pages.",
+      "Picking one date with blocked days via minDate, maxDate, and disabledDates."
+    ],
+    "whenNotToUse": [
+      "Use date-picker for a form field that opens a calendar popover.",
+      "Use time-picker for times of day.",
+      "Use booking-pill for a full compact booking flow."
+    ],
+    "responsive": [
+      "The calendar is min(100%, 328px) wide and days are square cells that scale with it.",
+      "The header is a container query: below 260px the title takes its own row and the controls move under it."
+    ],
+    "performance": [
+      "Only the incoming month is observed with a ResizeObserver, to morph between four, five, and six rows.",
+      "Each day is a button, so a month is about 42 cells; render one calendar rather than many side by side."
+    ],
+    "keywords": [
+      "react calendar",
+      "date calendar",
+      "month calendar",
+      "inline date picker",
+      "booking calendar",
+      "animated calendar"
+    ]
+  }
+}

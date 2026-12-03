@@ -1,0 +1,29 @@
+{
+  "id": "blog-grid",
+  "kind": "block",
+  "name": "Blog grid",
+  "description": "A blog index with a featured post, category filter, post cards, pagination and an in-place reader.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "pagination"
+  ],
+  "keywords": [
+    "blog grid",
+    "blog index",
+    "article list",
+    "news page",
+    "blog cards",
+    "featured post",
+    "category filter",
+    "react blog template"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/blog-grid",
+  "markdown": "https://uiarc.dev/components/blocks/blog-grid/markdown",
+  "registry": "https://uiarc.dev/r/blog-grid.json"
+}

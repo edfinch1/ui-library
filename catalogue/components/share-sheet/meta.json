@@ -1,0 +1,28 @@
+{
+  "id": "share-sheet",
+  "kind": "component",
+  "name": "Share sheet",
+  "description": "A Share button that opens into a panel with copy link, access level, channels, and people to send to.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "new"
+  ],
+  "keywords": [
+    "react share sheet",
+    "share button",
+    "share dialog",
+    "copy link",
+    "share with people",
+    "link access level",
+    "morphing share panel",
+    "share to slack"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/share-sheet",
+  "markdown": "https://uiarc.dev/components/share-sheet/markdown",
+  "registry": "https://uiarc.dev/r/pro/share-sheet.json",
+  "install": "npx shadcn@latest add @uiarc-pro/share-sheet"
+}

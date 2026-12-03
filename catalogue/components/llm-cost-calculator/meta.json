@@ -1,0 +1,36 @@
+{
+  "id": "llm-cost-calculator",
+  "kind": "component",
+  "name": "LLM cost calculator",
+  "description": "A pricing calculator for LLM workloads. Set tokens per request, requests per day and prompt caching, and eight current models re-rank by monthly cost. Bars glide and prices roll as you drag.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "llm cost calculator",
+    "token pricing",
+    "ai pricing",
+    "model cost",
+    "api cost estimate",
+    "prompt caching",
+    "cached input",
+    "price comparison",
+    "claude",
+    "gpt",
+    "gemini",
+    "deepseek",
+    "monthly cost",
+    "budget",
+    "slider"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/llm-cost-calculator",
+  "markdown": "https://uiarc.dev/components/llm-cost-calculator/markdown",
+  "registry": "https://uiarc.dev/r/pro/llm-cost-calculator.json",
+  "install": "npx shadcn@latest add @uiarc-pro/llm-cost-calculator"
+}

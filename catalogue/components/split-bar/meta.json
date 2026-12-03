@@ -1,0 +1,36 @@
+{
+  "id": "split-bar",
+  "kind": "component",
+  "name": "Split bar",
+  "description": "A single 100% bar split into shares: rest on a segment to widen it and read its exact figures, toggle segments from the legend and the rest reflow, with labels inside when they fit and on leader lines when they don't.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "split bar",
+    "stacked bar",
+    "100% bar",
+    "part to whole",
+    "share",
+    "proportion",
+    "percent",
+    "traffic sources",
+    "budget",
+    "storage bar",
+    "legend toggle",
+    "leader lines",
+    "segment",
+    "breakdown"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/split-bar",
+  "markdown": "https://uiarc.dev/components/split-bar/markdown",
+  "registry": "https://uiarc.dev/r/pro/split-bar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/split-bar"
+}

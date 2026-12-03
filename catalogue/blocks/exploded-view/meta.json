@@ -1,0 +1,34 @@
+{
+  "id": "exploded-view",
+  "kind": "block",
+  "name": "Exploded view",
+  "description": "A scroll driven exploded view where a live phone screen built from five CSS 3D layers lies back, separates in depth with labels that follow each layer, takes each layer into focus, and then reassembles.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "exploded view",
+    "layers",
+    "3d",
+    "css 3d",
+    "perspective",
+    "isometric",
+    "scroll driven",
+    "scrollytelling",
+    "product screen",
+    "phone mockup",
+    "design system",
+    "showpiece",
+    "sticky section",
+    "depth"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/exploded-view",
+  "markdown": "https://uiarc.dev/components/blocks/exploded-view/markdown",
+  "registry": "https://uiarc.dev/r/pro/exploded-view.json",
+  "install": "npx shadcn@latest add @uiarc-pro/exploded-view"
+}

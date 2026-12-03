@@ -1,0 +1,153 @@
+{
+  "id": "segmented-control",
+  "kind": "component",
+  "name": "Segmented control",
+  "description": "Switch between a small set of related views.",
+  "category": "Inputs",
+  "tags": [
+    "control",
+    "choice"
+  ],
+  "keywords": [
+    "react segmented control",
+    "segmented button",
+    "toggle group",
+    "ios segmented control",
+    "view switcher",
+    "sliding pill toggle"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/segmented-control",
+  "markdown": "https://uiarc.dev/components/segmented-control/markdown",
+  "registry": "https://uiarc.dev/r/segmented-control.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/segmented-control.json",
+  "installNote": null,
+  "whenToUse": [
+    "Two to five short view options like Day, Week, and Month.",
+    "Toolbar toggles between layouts or modes that apply immediately."
+  ],
+  "whenNotToUse": [
+    "Use tabs when each option swaps a panel of content.",
+    "Use radio-group in forms or when options need descriptions.",
+    "Use switch for a single on and off setting."
+  ],
+  "responsive": [
+    "The row is inline with max-width 100% and scrolls horizontally with a hidden scrollbar when segments do not fit.",
+    "Segments never shrink or wrap, so keep labels short on mobile."
+  ],
+  "performance": [
+    "One shared layoutId pill per instance, scoped by a LayoutGroup; no observers."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SegmentedControl",
+        "description": "A row of toggle buttons with one selection pill that slides between them. Default export.",
+        "props": [
+          {
+            "name": "options",
+            "type": "{ value: string; label: string; accessory?: ReactNode }[]",
+            "required": true,
+            "description": "Segments in order. An accessory, such as a badge, renders after the label."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "Selected value."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": "Called with the chosen segment's value, from a click or the arrow, Home and End keys."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "aria-label for the group."
+          },
+          {
+            "name": "onOptionIntent",
+            "type": "(value: string) => void",
+            "description": "Called when the pointer or focus reaches a segment before it is chosen, to start loading what it shows."
+          },
+          {
+            "name": "fullWidth",
+            "type": "boolean",
+            "default": "false",
+            "description": "Stretch to the container's width and split it equally between the segments. Use on phones and in narrow panels."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import SegmentedControl from \"@/components/arc/segmented-control/segmented-control\";\n\nexport function RangeToggle() {\n  const [range, setRange] = useState(\"week\");\n  return (\n    <SegmentedControl\n      label=\"Range\"\n      value={range}\n      onValueChange={setRange}\n      options={[\n        { value: \"day\", label: \"Day\" },\n        { value: \"week\", label: \"Week\" },\n        { value: \"month\", label: \"Month\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves focus into the control, onto the selected segment, and out again."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Select and focus the previous or next segment, wrapping at the ends."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Select the first or last segment."
+      }
+    ],
+    "accessibility": [
+      "Renders role=\"group\" labelled by label, with native buttons using aria-pressed for the selected segment. Only the selected segment is a tab stop.",
+      "The sliding pill is aria-hidden."
+    ],
+    "motion": [
+      "A shared layoutId pill slides to the selected segment on the morph spring, scoped per instance by a LayoutGroup.",
+      "Reduced motion moves the pill instantly and disables button transitions."
+    ],
+    "aiNotes": [
+      "Use for two to five short, mutually exclusive view options like time ranges or layouts. Use tabs when each option swaps a panel, and radio-group in forms.",
+      "Always controlled. Import it as a default export."
+    ],
+    "related": [
+      "tabs",
+      "radio-group",
+      "switch",
+      "liquid-tab-bar"
+    ],
+    "whenToUse": [
+      "Two to five short view options like Day, Week, and Month.",
+      "Toolbar toggles between layouts or modes that apply immediately."
+    ],
+    "whenNotToUse": [
+      "Use tabs when each option swaps a panel of content.",
+      "Use radio-group in forms or when options need descriptions.",
+      "Use switch for a single on and off setting."
+    ],
+    "responsive": [
+      "The row is inline with max-width 100% and scrolls horizontally with a hidden scrollbar when segments do not fit.",
+      "Segments never shrink or wrap, so keep labels short on mobile."
+    ],
+    "performance": [
+      "One shared layoutId pill per instance, scoped by a LayoutGroup; no observers."
+    ],
+    "keywords": [
+      "react segmented control",
+      "segmented button",
+      "toggle group",
+      "ios segmented control",
+      "view switcher",
+      "sliding pill toggle"
+    ]
+  }
+}

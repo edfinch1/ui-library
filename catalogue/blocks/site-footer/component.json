@@ -1,0 +1,202 @@
+{
+  "id": "site-footer",
+  "kind": "block",
+  "name": "Site footer",
+  "description": "A website footer with link columns and newsletter, a minimal layout, and a large fading Arc mark.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react footer",
+    "site footer",
+    "footer with newsletter",
+    "footer link columns",
+    "minimal footer",
+    "marketing footer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/site-footer",
+  "markdown": "https://uiarc.dev/components/blocks/site-footer/markdown",
+  "registry": "https://uiarc.dev/r/site-footer.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/site-footer.json",
+  "installNote": null,
+  "whenToUse": [
+    "The closing section of a marketing, docs, or product site.",
+    "Footers that need a newsletter signup and a status link.",
+    "Minimal one-row footers for app shells and docs."
+  ],
+  "whenNotToUse": [
+    "Use a plain row with breadcrumb or links inside signed-in app screens.",
+    "Use contact-section when the main goal is to start a conversation."
+  ],
+  "responsive": [
+    "Container queries: below 760px the newsletter stacks above the columns; below 520px columns become two per row and the bottom row stacks.",
+    "Link rows wrap rather than truncate."
+  ],
+  "performance": [
+    "Static markup apart from the newsletter form; no observers or timers."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SiteFooter",
+        "description": "A site footer in three variants: link columns with a newsletter, one minimal row, or a closing large brand mark.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"columns\" | \"minimal\" | \"logo\"",
+            "default": "\"columns\"",
+            "description": "`columns` pairs a newsletter with link columns, `minimal` is one quiet row, `logo` ends in a large fading mark."
+          },
+          {
+            "name": "brand",
+            "type": "{ name: string; href?: string; mark?: ReactNode }",
+            "default": "{ name: \"Arc\" }",
+            "description": "Brand shown with the tagline."
+          },
+          {
+            "name": "tagline",
+            "type": "string",
+            "description": "One short line under the brand."
+          },
+          {
+            "name": "columns",
+            "type": "{ title: string; links: SiteFooterLink[] }[]",
+            "default": "siteFooterExampleColumns",
+            "description": "Link columns."
+          },
+          {
+            "name": "links",
+            "type": "SiteFooterLink[]",
+            "description": "Links for the minimal variant. Defaults to the first link of each column."
+          },
+          {
+            "name": "legal",
+            "type": "SiteFooterLink[]",
+            "description": "Small links beside the copyright, such as Privacy and Terms."
+          },
+          {
+            "name": "socials",
+            "type": "SiteFooterLink[]",
+            "description": "Social links."
+          },
+          {
+            "name": "newsletter",
+            "type": "{ title?; description?; placeholder?; onSubscribe?: (email: string) => void | Promise<void> } | null",
+            "description": "Newsletter signup. Throw or reject in onSubscribe to show an error. Pass null to hide it."
+          },
+          {
+            "name": "status",
+            "type": "{ label: string; tone?: \"success\" | \"warning\" | \"danger\"; href?: string } | null",
+            "description": "A system status link. Pass null to hide it."
+          },
+          {
+            "name": "year",
+            "type": "number",
+            "description": "Year in the copyright line."
+          },
+          {
+            "name": "onNavigate",
+            "type": "(link: SiteFooterLink) => void",
+            "description": "Called for every pressed link. Links without an href render as buttons and only call this."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the footer."
+          }
+        ]
+      },
+      {
+        "name": "SiteFooterLink",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Link text."
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "description": "Destination."
+          },
+          {
+            "name": "external",
+            "type": "boolean",
+            "description": "Opens in a new tab and shows an outward arrow."
+          }
+        ]
+      },
+      {
+        "name": "SiteFooterBlock",
+        "description": "Default export: a preview with a layout switcher.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "SiteFooterVariant",
+            "default": "\"columns\"",
+            "description": "Initial variant."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SiteFooter } from \"@/components/arc/blocks/site-footer/site-footer\";\n\nexport function Footer() {\n  return (\n    <SiteFooter\n      brand={{ name: \"Acme\", href: \"/\" }}\n      tagline=\"Scheduling for small clinics.\"\n      columns={[\n        { title: \"Product\", links: [{ label: \"Pricing\", href: \"/pricing\" }, { label: \"Changelog\", href: \"/changelog\" }] },\n        { title: \"Company\", links: [{ label: \"About\", href: \"/about\" }, { label: \"Careers\", href: \"/careers\" }] },\n      ]}\n      legal={[{ label: \"Privacy\", href: \"/privacy\" }, { label: \"Terms\", href: \"/terms\" }]}\n      newsletter={{ onSubscribe: email => subscribe(email) }}\n      status={{ label: \"All systems normal\", tone: \"success\", href: \"https://status.example.com\" }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "accessibility": [
+      "Renders a footer landmark with labelled link groups.",
+      "The newsletter validates in place with a message tied to the field, and confirms without a toast.",
+      "External links show an outward arrow and open in a new tab.",
+      "Status tone is paired with its label, not shown by color alone."
+    ],
+    "motion": [
+      "The subscribe button morphs to its confirmed state while the form keeps its width.",
+      "The logo variant's large mark fades toward the bottom edge.",
+      "Reduced motion swaps states without travel."
+    ],
+    "aiNotes": [
+      "Defaults are Arc sample content; pass brand, columns, legal, socials, and newsletter for real sites.",
+      "Pass newsletter={null} and status={null} when you have no backend for them.",
+      "Composes Arc Button and SegmentedControl."
+    ],
+    "related": [
+      "site-header",
+      "hero-section",
+      "faq-section",
+      "contact-section"
+    ],
+    "whenToUse": [
+      "The closing section of a marketing, docs, or product site.",
+      "Footers that need a newsletter signup and a status link.",
+      "Minimal one-row footers for app shells and docs."
+    ],
+    "whenNotToUse": [
+      "Use a plain row with breadcrumb or links inside signed-in app screens.",
+      "Use contact-section when the main goal is to start a conversation."
+    ],
+    "responsive": [
+      "Container queries: below 760px the newsletter stacks above the columns; below 520px columns become two per row and the bottom row stacks.",
+      "Link rows wrap rather than truncate."
+    ],
+    "performance": [
+      "Static markup apart from the newsletter form; no observers or timers."
+    ],
+    "keywords": [
+      "react footer",
+      "site footer",
+      "footer with newsletter",
+      "footer link columns",
+      "minimal footer",
+      "marketing footer"
+    ]
+  }
+}

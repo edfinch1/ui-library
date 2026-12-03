@@ -1,0 +1,182 @@
+{
+  "id": "sparkline",
+  "kind": "component",
+  "name": "Sparkline",
+  "description": "Show a compact trend beside a value.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart"
+  ],
+  "keywords": [
+    "react sparkline",
+    "mini line chart",
+    "trend line",
+    "inline chart",
+    "scrubbable chart",
+    "svg sparkline"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sparkline",
+  "markdown": "https://uiarc.dev/components/sparkline/markdown",
+  "registry": "https://uiarc.dev/r/sparkline.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/sparkline.json",
+  "installNote": null,
+  "whenToUse": [
+    "A compact trend inside a card, table row, or KPI tile.",
+    "Small charts people can scrub by pointer or keyboard to read past values."
+  ],
+  "whenNotToUse": [
+    "Use bar-chart for comparing discrete periods with axes.",
+    "Use stat-card or metric-card when only the latest value matters."
+  ],
+  "responsive": [
+    "The plot measures its width with a ResizeObserver and redraws to fill its container.",
+    "Scrubbing uses touch-action pan-y, so a horizontal drag scrubs while vertical swipes still scroll the page.",
+    "On touch the readout returns to the latest value when the finger lifts."
+  ],
+  "performance": [
+    "Each chart has its own ResizeObservers and an in-view draw; set interactive to false in dense tables to drop tab stops and handlers."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Sparkline",
+        "description": "A small line chart with a headline value that can be scrubbed by pointer or keyboard.",
+        "props": [
+          {
+            "name": "data",
+            "type": "number[]",
+            "required": true,
+            "description": "Points in order, oldest first."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What is measured. Names the chart."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Headline value at rest. While scrubbing it shows the point under the cursor."
+          },
+          {
+            "name": "change",
+            "type": "string",
+            "description": "Aside text at rest, such as \"+4.1%\"."
+          },
+          {
+            "name": "tone",
+            "type": "\"accent\" | \"success\" | \"warning\" | \"danger\"",
+            "default": "\"accent\"",
+            "description": "Line and change color."
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "default": "160",
+            "description": "Drawing width in SVG units."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "52",
+            "description": "Drawing height in SVG units."
+          },
+          {
+            "name": "labels",
+            "type": "string[]",
+            "description": "One label per point, such as a date, shown while scrubbing."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number, index: number) => string",
+            "description": "Formats a scrubbed point. Defaults to a grouped number."
+          },
+          {
+            "name": "area",
+            "type": "boolean",
+            "default": "true",
+            "description": "Quiet fill under the line."
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "default": "true",
+            "description": "Enables pointer and keyboard scrubbing."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Sparkline } from \"@/components/arc/sparkline/sparkline\";\n\nexport function Signups() {\n  return (\n    <Sparkline\n      label=\"Signups\"\n      data={[12, 18, 15, 22, 30, 27, 34]}\n      labels={[\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]}\n      value=\"34\"\n      change=\"+26%\"\n      tone=\"success\"\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves the cursor one point back or forward (ArrowDown and ArrowUp too)."
+      },
+      {
+        "keys": "PageDown / PageUp",
+        "description": "Moves about a sixth of the series."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last point."
+      },
+      {
+        "keys": "Escape",
+        "description": "Stops scrubbing and returns to the latest value."
+      }
+    ],
+    "accessibility": [
+      "The figure has an aria-label describing the series; the SVG is hidden.",
+      "When interactive, the plot is a focusable role=\"slider\" whose aria-valuetext reads the point label and value.",
+      "Pass labels so scrubbed points read as dates rather than positions."
+    ],
+    "motion": [
+      "The line draws in on first view and the end dot appears as it lands.",
+      "While scrubbing, the cursor springs between points, later points dim, and headline copy rolls.",
+      "Reduced motion shows the full line at once and moves the cursor without springing."
+    ],
+    "aiNotes": [
+      "Use for a compact trend inside a card or table row. Use bar-chart for comparing discrete periods with axes.",
+      "Pass value as the formatted latest reading; formatValue should match it so scrubbed values look consistent.",
+      "Set interactive to false in dense tables to avoid many tab stops."
+    ],
+    "related": [
+      "bar-chart",
+      "metric-card",
+      "gauge"
+    ],
+    "whenToUse": [
+      "A compact trend inside a card, table row, or KPI tile.",
+      "Small charts people can scrub by pointer or keyboard to read past values."
+    ],
+    "whenNotToUse": [
+      "Use bar-chart for comparing discrete periods with axes.",
+      "Use stat-card or metric-card when only the latest value matters."
+    ],
+    "responsive": [
+      "The plot measures its width with a ResizeObserver and redraws to fill its container.",
+      "Scrubbing uses touch-action pan-y, so a horizontal drag scrubs while vertical swipes still scroll the page.",
+      "On touch the readout returns to the latest value when the finger lifts."
+    ],
+    "performance": [
+      "Each chart has its own ResizeObservers and an in-view draw; set interactive to false in dense tables to drop tab stops and handlers."
+    ],
+    "keywords": [
+      "react sparkline",
+      "mini line chart",
+      "trend line",
+      "inline chart",
+      "scrubbable chart",
+      "svg sparkline"
+    ]
+  }
+}

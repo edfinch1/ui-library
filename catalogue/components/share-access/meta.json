@@ -1,0 +1,36 @@
+{
+  "id": "share-access",
+  "kind": "component",
+  "name": "Share access",
+  "description": "A share panel: invite people as validated email chips with suggestions, change roles from a compact menu, remove with undo, switch link access and copy the link, with every change landing in place.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "sharing",
+    "permissions",
+    "new"
+  ],
+  "keywords": [
+    "share",
+    "sharing",
+    "permissions",
+    "access",
+    "invite",
+    "email chips",
+    "roles",
+    "can edit",
+    "can view",
+    "link sharing",
+    "copy link",
+    "collaborators",
+    "google docs share",
+    "popover"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/share-access",
+  "markdown": "https://uiarc.dev/components/share-access/markdown",
+  "registry": "https://uiarc.dev/r/pro/share-access.json",
+  "install": "npx shadcn@latest add @uiarc-pro/share-access"
+}

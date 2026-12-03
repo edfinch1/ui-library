@@ -1,0 +1,298 @@
+{
+  "id": "account-health",
+  "kind": "block",
+  "name": "Account health",
+  "description": "A customer success card where a health score gauge, a renewal countdown and five sourced signals with sparklines lead into an AI risk summary and one recommended next step, like scheduling a QBR before usage slips further.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmentedcontrol",
+    "textshimmer"
+  ],
+  "keywords": [
+    "account health",
+    "customer health score",
+    "customer success",
+    "churn risk",
+    "renewal",
+    "QBR",
+    "NPS",
+    "seat utilization",
+    "health gauge",
+    "AI summary",
+    "CSM",
+    "sparkline"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/account-health",
+  "markdown": "https://uiarc.dev/components/blocks/account-health/markdown",
+  "registry": "https://uiarc.dev/r/pro/account-health.json",
+  "install": "npx shadcn@latest add @uiarc-pro/account-health",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/blocks/account-health/account-health.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { ReactNode } from \"react\";\nimport { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from \"motion/react\";\nimport { ArrowDownRight, ArrowUpRight, Check, CircleAlert, CircleCheck, Minus, RotateCw, TriangleAlert } from \"lucide-react\";\nimport { motionTokens } from \"../../lib/motion-tokens\";\nimport { Button } from \"../../button/button\";\nimport SegmentedControl from \"../../segmented-control/segmented-control\";\nimport { TextShimmer } from \"../../text-shimmer/text-shimmer\";\nimport { demoAccount, demoAsOf, demoPeriods } from \"./account-health-data\";\nimport type { AccountHealthAccount, AccountHealthAction, AccountHealthPeriod, AccountHealthSignal, AccountSignalStatus } from \"./account-health-data\";\nimport { ClaudeMark } from \"./account-health-marks\";\nimport styles from \"./account-health.module.css\";\n\nexport type { AccountHealthAccount, AccountHealthAction, AccountHealthPeriod, AccountHealthSignal, AccountSignalStatus } from \"./account-health-data\";\nexport { demoAccount, demoPeriods } from \"./account-health-data\";\n\nexport interface AccountHealthModel {\n  /** \"Claude Sonnet 5.5\". */\n  name: string;\n  /** The model's mark, 14px. Defaults to the Claude mark. */\n  mark?: ReactNode;\n}\n\nexport interface AccountHealthSummaryInput {\n  account: AccountHealthAccount;\n  period: AccountHealthPeriod;\n}\n\nexport interface AccountHealthProps {\n  /** The customer. Defaults to the Linear sample account. */\n  account?: AccountHealthAccount;\n  /** One entry per time range, each with its own score, signals, summary and recommended action. Defaults to 30 and 90 day samples. */\n  periods?: AccountHealthPeriod[];\n  /** Controls the selected period id. Pair with onPeriodChange. */\n  period?: string;\n  defaultPeriod?: string;\n  onPeriodChange?: (period: string) => void;\n  /** Writes the risk summary. Return the full text; the card streams it in. Leave it out to use each period's summary, simulated. */\n  summarize?: (input: AccountHealthSummaryInput, signal: AbortSignal) => Promise<string>;\n  /** Runs the recommended action, such as booking a QBR. Reject to show the error state. Leave it out to simulate it. */\n  onAction?: (action: AccountHealthAction, input: AccountHealthSummaryInput, signal: AbortSignal) => Promise<void> | void;\n  /** The model credited on the summary. Defaults to Claude Sonnet 5.5. */\n  model?: AccountHealthModel;\n  /** \"Today\" for the renewal countdown. Defaults to the current date (the sample account uses Oct 27, 2026). */\n  asOf?: Date | string;\n  className?: string;\n}\n\ntype SummaryStatus = \"idle\" | \"thinking\" | \"streaming\" | \"done\" | \"error\";\ntype ActionStatus = \"idle\" | \"running\" | \"done\" | \"error\";\n\nconst DAY = 86_400_000;\nconst ease = [...motionTokens.ease.standard] as [number, number, number, number];\nconst fade = { duration: motionTokens.duration.fast, ease };\nconst defaultModel: AccountHealthModel = { name: \"Claude Sonnet 5.5\" };\n\nconst toDate = (value: Date | string) => typeof value === \"string\" ? new Date(`${value.length === 10 ? `${value}T00:00:00` : value}`) : value;\nconst dayStart = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();\nconst formatDate = (date: Date) => date.toLocaleDateString(\"en-US\", { month: \"short\", day: \"numeric\", year: \"numeric\" });\nconst noopSubscribe = () => () => {};\nconst readToday = () => dayStart(new Date());\nconst readNoDay = (): number | null => null;\n\nconst signalMeta: Record<AccountSignalStatus, { label: string; Icon: typeof CircleCheck }> = {\n  good: { label: \"Good\", Icon: CircleCheck },\n  watch: { label: \"Watch\", Icon: CircleAlert },\n  risk: { label: \"At risk\", Icon: TriangleAlert },\n};\n\nfunction scoreBand(score: number): { status: AccountSignalStatus; label: string } {\n  if (score >= 75) return { status: \"good\", label: \"Healthy\" };\n  if (score >= 50) return { status: \"watch\", label: \"Needs attention\" };\n  return { status: \"risk\", label: \"At risk\" };\n}\n\n/** Splits text into chunks of 3 to 6 words, so it streams like a chat model. */\nfunction chunkText(text: string) {\n  const words = text.split(/(\\s+)/).filter(Boolean);\n  const sizes = [4, 6, 3, 5];\n  const chunks: string[] = [];\n  let index = 0;\n  while (index < words.length) {\n    const take = sizes[chunks.length % sizes.length];\n    let chunk = \"\";\n    for (let count = 0; index < words.length && count < take; index++) {\n      chunk += words[index];\n      if (/\\S/.test(words[index])) count++;\n    }\n    while (index < words.length && !/\\S/.test(words[index])) chunk += words[index++];\n    chunks.push(chunk);\n  }\n  return chunks;\n}\n\nfunction wait(ms: number, signal: AbortSignal) {\n  return new Promise<void>((resolve, reject) => {\n    const id = window.setTimeout(resolve, ms);\n    signal.addEventListener(\"abort\", () => { window.clearTimeout(id); reject(new DOMException(\"Aborted\", \"AbortError\")); }, { once: true });\n  });\n}\n\n/** Sparkline geometry: the same number of points always gives the same path commands, so periods morph point to point. */\nconst SPARK_W = 64, SPARK_H = 20, SPARK_PAD = 2;\nfunction sparkPoints(trend: number[]) {\n  const values = trend.length > 1 ? trend : [trend[0] ?? 0, trend[0] ?? 0];\n  const min = Math.min(...values), max = Math.max(...values), range = max - min || 1;\n  return values.map((value, index) => [\n    +(SPARK_PAD + (index / (values.length - 1)) * (SPARK_W - SPARK_PAD * 2)).toFixed(2),\n    +(SPARK_PAD + (1 - (value - min) / range) * (SPARK_H - SPARK_PAD * 2)).toFixed(2),\n  ] as const);\n}\n\n/**\n * A customer success account health card: the customer and plan, a health score gauge with its trend, a renewal countdown,\n * five signal rows with sparklines and status, and an AI risk summary that ends in one recommended next step.\n * With no props it plays a sample Linear Enterprise account and simulates the summary and the action.\n */\nexport function AccountHealth({\n  account = demoAccount, periods = demoPeriods, period: periodProp, defaultPeriod, onPeriodChange,\n  summarize, onAction, model = defaultModel, asOf, className,\n}: AccountHealthProps) {\n  const reduced = useReducedMotion() ?? false;\n  const rootRef = useRef<HTMLElement>(null);\n  const isDemo = account === demoAccount;\n\n  const [ownPeriod, setOwnPeriod] = useState(defaultPeriod ?? periods[0]?.id ?? \"\");\n  const periodId = periodProp ?? ownPeriod;\n  const current = periods.find(item => item.id === periodId) ?? periods[0];\n  const setPeriod = useCallback((next: string) => {\n    if (periodProp === undefined) setOwnPeriod(next);\n    onPeriodChange?.(next);\n  }, [periodProp, onPeriodChange]);\n\n  // Start the entrance when the card first scrolls into view, so a clip or screenshot always opens on it.\n  const [started, setStarted] = useState(false);\n  useEffect(() => {\n    const node = rootRef.current;\n    if (!node || started) return;\n    if (typeof IntersectionObserver === \"undefined\") { const id = requestAnimationFrame(() => setStarted(true)); return () => cancelAnimationFrame(id); }\n    const observer = new IntersectionObserver(entries => {\n      if (entries.some(entry => entry.isIntersecting)) { setStarted(true); observer.disconnect(); }\n    }, { threshold: .35 });\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, [started]);\n\n  // The renewal countdown needs \"today\". Without asOf it is read after mount, so server and client markup agree.\n  const clientToday = useSyncExternalStore(noopSubscribe, readToday, readNoDay);\n  const today = asOf ? dayStart(toDate(asOf)) : isDemo ? dayStart(toDate(demoAsOf)) : clientToday;\n  const renewal = toDate(account.renewalDate);\n  const daysLeft = today === null ? null : Math.round((dayStart(renewal) - today) / DAY);\n  const termStart = account.termStart ? toDate(account.termStart) : new Date(renewal.getFullYear() - 1, renewal.getMonth(), renewal.getDate());\n  const termTotal = Math.max(1, dayStart(renewal) - dayStart(termStart));\n  const termDone = today === null ? 0 : Math.min(1, Math.max(0, (today - dayStart(termStart)) / termTotal));\n\n  // Score: one motion value drives the number and the arc, so they can never drift apart.\n  const score = useMotionValue(0);\n  const scoreText = useTransform(score, value => String(Math.round(value)));\n  const arc = useTransform(score, value => Math.max(0, Math.min(1, value / 100)));\n  const arcOpacity = useTransform(score, value => value < .5 ? 0 : 1);\n  const firstScore = useRef(true);\n  const target = current?.score ?? 0;\n  useEffect(() => {\n    if (!started) return;\n    if (reduced) { score.jump(target); firstScore.current = false; return; }\n    // motion: the score counts up on first reveal (number drawing in); later changes use the standard token.\n    const controls = animate(score, target, firstScore.current ? { duration: .56, ease } : { duration: motionTokens.duration.standard, ease });\n    firstScore.current = false;\n    return () => controls.stop();\n  }, [started, target, reduced, score]);\n\n  // Summary: thinking, then fast chunked streaming. A new period or a regenerate aborts the run in flight.\n  const [summary, setSummary] = useState<{ status: SummaryStatus; chunks: string[]; shown: number }>({ status: \"idle\", chunks: [], shown: 0 });\n  const [runKey, setRunKey] = useState(0);\n  const [hasSummary, setHasSummary] = useState(false);\n  const [notice, setNotice] = useState(\"\");\n  const latest = useRef({ summarize, account, current, reduced });\n  useEffect(() => { latest.current = { summarize, account, current, reduced }; });\n  useEffect(() => {\n    const { current: period } = latest.current;\n    if (!started || !period) return;\n    const controller = new AbortController();\n    let timer = 0;\n    setSummary({ status: \"thinking\", chunks: [], shown: 0 });\n    (async () => {\n      try {\n        const { summarize: write, account: who, reduced: still } = latest.current;\n        const text = write ? await write({ account: who, period }, controller.signal) : (await wait(900, controller.signal), period.summary ?? \"\");\n        if (controller.signal.aborted) return;\n        const chunks = chunkText(text.trim());\n        if (still || !chunks.length) {\n          setSummary({ status: \"done\", chunks, shown: chunks.length });\n          setHasSummary(true);\n          return;\n        }\n        let shown = 1;\n        setSummary({ status: \"streaming\", chunks, shown });\n        timer = window.setInterval(() => {\n          shown += 1;\n          const done = shown >= chunks.length;\n          setSummary({ status: done ? \"done\" : \"streaming\", chunks, shown });\n          if (done) { window.clearInterval(timer); setHasSummary(true); }\n        }, 34);\n      } catch {\n        if (controller.signal.aborted) return;\n        setSummary({ status: \"error\", chunks: [], shown: 0 });\n        setNotice(\"The summary could not be written. Try again.\");\n      }\n    })();\n    return () => { controller.abort(); window.clearInterval(timer); };\n  }, [started, periodId, runKey]);\n\n  // Recommended action.\n  const [action, setAction] = useState<ActionStatus>(\"idle\");\n  const actionAbort = useRef<AbortController | null>(null);\n  useEffect(() => () => actionAbort.current?.abort(), []);\n  const runAction = useCallback(async () => {\n    if (!current?.action || action === \"running\" || action === \"done\") return;\n    const controller = new AbortController();\n    actionAbort.current?.abort();\n    actionAbort.current = controller;\n    setAction(\"running\");\n    setNotice(\"\");\n    try {\n      if (onAction) await onAction(current.action, { account, period: current }, controller.signal);\n      else await wait(900, controller.signal);\n      if (controller.signal.aborted) return;\n      setAction(\"done\");\n      setNotice(onAction ? `${current.action.label} done.` : `${current.action.label} done. Simulated, no invite was sent.`);\n    } catch {\n      if (controller.signal.aborted) return;\n      setAction(\"error\");\n      setNotice(`${current.action.label} failed. Try again.`);\n    }\n  }, [action, current, onAction, account]);\n\n  if (!current) {\n    return (\n      <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} aria-label={`${account.name} account health`}>\n        <p className={styles.empty}>No health data for {account.name} yet. Signals appear after the first sync.</p>\n      </section>\n    );\n  }\n\n  const band = scoreBand(current.score);\n  const delta = current.score - current.previousScore;\n  const DeltaIcon = delta < 0 ? ArrowDownRight : delta > 0 ? ArrowUpRight : Minus;\n  const span = current.spanLabel ?? current.label;\n  const deltaText = delta === 0 ? `No change in ${span}` : `${delta > 0 ? \"Up\" : \"Down\"} ${Math.abs(delta)} pts in ${span}`;\n  const thinking = summary.status === \"thinking\" || summary.status === \"idle\";\n  const busy = thinking || summary.status === \"streaming\";\n  const headLabel = summary.status === \"error\" ? \"Summary unavailable\" : thinking ? `Reading ${current.signals.length} signals` : \"Risk summary\";\n  const ghostTexts = periods.map(item => item.summary).filter((text): text is string => Boolean(text));\n  const streamed = summary.chunks.join(\"\");\n  if (streamed && !ghostTexts.includes(streamed)) ghostTexts.push(streamed);\n  const actionInfo = current.action;\n  const actionVisible = hasSummary && Boolean(actionInfo);\n  const actionMeta = action === \"done\" ? actionInfo?.doneLabel ?? \"Done\" : action === \"error\" ? \"Could not complete. Try again.\" : actionInfo?.reason ?? \"\";\n  const actionMetaKey = action === \"done\" || action === \"error\" ? action : `reason:${current.id}`;\n\n  return (\n    <section ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} aria-label={`${account.name} account health`}>\n      <div className={styles.top}>\n        <header className={styles.header}>\n          {account.logo ? <span className={styles.logo} aria-hidden=\"true\">{account.logo}</span> : null}\n          <div className={styles.identity}>\n            <h3 className={styles.name}>{account.name}</h3>\n            <p className={styles.meta}>{[account.plan, account.arr].filter(Boolean).join(\" \u00b7 \")}</p>\n          </div>\n          {periods.length > 1 ? (\n            <SegmentedControl className={styles.periods} label=\"Time range\" value={current.id} onValueChange={setPeriod}\n              options={periods.map(item => ({ value: item.id, label: item.label }))} />\n          ) : null}\n        </header>\n\n        <div className={styles.overview}>\n          <div className={styles.scoreCell}>\n            <div className={styles.gauge} role=\"img\" aria-label={`Health score ${current.score} out of 100, ${band.label.toLowerCase()}`}>\n              <svg viewBox=\"0 0 112 60\" width=\"112\" height=\"60\" aria-hidden=\"true\">\n                <path className={styles.gaugeTrack} d=\"M8 56a48 48 0 0 1 96 0\" />\n                <motion.path className={styles.gaugeValue} data-status={band.status} d=\"M8 56a48 48 0 0 1 96 0\" style={{ pathLength: arc, opacity: arcOpacity }} />\n              </svg>\n              <motion.span className={styles.scoreNumber} aria-hidden=\"true\">{scoreText}</motion.span>\n            </div>\n            <div className={styles.scoreText}>\n              <span className={styles.band} data-status={band.status}>\n                <StatusIcon status={band.status} />\n                <span className={styles.truncate}>{band.label}</span>\n              </span>\n              <Swap swapKey={`${current.id}:${delta}`} className={styles.trend} reduced={reduced}>\n                <DeltaIcon size={14} strokeWidth={2} aria-hidden=\"true\" />\n                <span className={styles.truncate}>{deltaText}</span>\n              </Swap>\n            </div>\n          </div>\n\n          <div className={styles.renewalCell}>\n            <p className={styles.renewalLabel}>\n              <span className={styles.truncate}>Renews {formatDate(renewal)}</span>\n            </p>\n            <span className={styles.term} aria-hidden=\"true\">\n              <motion.span className={styles.termFill} initial={{ scaleX: 0 }} animate={{ scaleX: started ? termDone : 0 }}\n                transition={/* motion: term bar draws in with the score count-up */ reduced ? { duration: 0 } : { duration: .56, ease }} />\n            </span>\n            <p className={styles.renewalDays} aria-label={daysLeft === null ? undefined : `${daysLeft} days until renewal`}>\n              {daysLeft === null ? <span className={styles.placeholder}>&nbsp;</span>\n                : daysLeft > 0 ? <><span className={styles.bigNumber}>{daysLeft}</span><span className={styles.unit}>{daysLeft === 1 ? \"day left\" : \"days left\"}</span></>\n                  : <span className={styles.unit}>{daysLeft === 0 ? \"Renews today\" : `Overdue by ${-daysLeft} days`}</span>}\n            </p>\n          </div>\n        </div>\n      </div>\n\n      {current.signals.length ? (\n        <ul className={styles.signals} aria-label=\"Signals\">\n          {current.signals.map((signal, index) => <SignalRow key={signal.id} signal={signal} index={index} started={started} reduced={reduced} />)}\n        </ul>\n      ) : (\n        <p className={styles.noSignals}>No signals synced for this period yet.</p>\n      )}\n\n      <div className={styles.ai}>\n        <div className={styles.aiHead}>\n          <span className={styles.modelMark} aria-hidden=\"true\">{model.mark ?? <ClaudeMark />}</span>\n          <Swap swapKey={headLabel} className={styles.aiLabel} reduced={reduced}>\n            {thinking ? <TextShimmer>{headLabel}</TextShimmer> : <span className={styles.truncate}>{headLabel}</span>}\n          </Swap>\n          <span className={styles.modelName}>{model.name}</span>\n          <Button variant=\"ghost\" size=\"sm\" className={styles.regenerate} aria-label=\"Regenerate summary\" disabled={busy}\n            onClick={() => { setNotice(\"\"); setRunKey(key => key + 1); }}>\n            <RotateCw size={14} strokeWidth={2} aria-hidden=\"true\" />\n          </Button>\n        </div>\n\n        <div className={styles.summary} aria-busy={busy || undefined}>\n          {ghostTexts.map((text, index) => <p key={index} className={styles.ghost} aria-hidden=\"true\">{text}</p>)}\n          {summary.status === \"error\" ? (\n            <p className={styles.summaryError}>\n              <CircleAlert size={14} strokeWidth={2} aria-hidden=\"true\" />\n              <span>Claude did not respond. Your signals are unchanged, so try again in a moment.</span>\n            </p>\n          ) : (\n            <p className={styles.summaryText}>\n              {summary.chunks.slice(0, summary.shown).map((chunk, index) => (\n                <motion.span key={`${runKey}:${periodId}:${index}`} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionTokens.duration.fast, ease: \"linear\" }}>{chunk}</motion.span>\n              ))}\n            </p>\n          )}\n        </div>\n\n        {actionInfo ? (\n          <motion.div className={styles.action} initial={false} animate={{ opacity: actionVisible ? 1 : 0, y: actionVisible || reduced ? 0 : 2 }}\n            transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, ease }} aria-hidden={!actionVisible || undefined} inert={!actionVisible || undefined}>\n            <div className={styles.actionText}>\n              <p className={styles.actionTitle}>{actionInfo.title}</p>\n              <Swap swapKey={actionMetaKey} className={styles.actionMeta} reduced={reduced} data-tone={action === \"error\" || action === \"done\" ? action : undefined}>\n                {action === \"done\" ? <Check size={14} strokeWidth={2} aria-hidden=\"true\" /> : action === \"error\" ? <CircleAlert size={14} strokeWidth={2} aria-hidden=\"true\" /> : null}\n                <span className={styles.truncate}>{actionMeta}</span>\n              </Swap>\n            </div>\n            <Button size=\"sm\" variant={action === \"done\" ? \"secondary\" : \"primary\"} className={styles.actionButton} loading={action === \"running\"}\n              aria-disabled={action === \"done\" || undefined} onClick={runAction}>\n              {action === \"done\" ? <><Check size={14} strokeWidth={2} aria-hidden=\"true\" />Scheduled</> : action === \"error\" ? \"Try again\" : actionInfo.label}\n            </Button>\n          </motion.div>\n        ) : null}\n      </div>\n\n      <p className={styles.srOnly} role=\"status\" aria-live=\"polite\">{notice}</p>\n    </section>\n  );\n}\n\nfunction StatusIcon({ status }: { status: AccountSignalStatus }) {\n  const { Icon } = signalMeta[status];\n  return <Icon className={styles.statusIcon} data-status={status} size={14} strokeWidth={2} aria-hidden=\"true\" />;\n}\n\n/** One clean crossfade for a text swap: old out in 100ms, new in over 160ms with a 2px rise. */\nfunction Swap({ swapKey, className, reduced, children, ...rest }: { swapKey: string; className?: string; reduced: boolean; children: ReactNode; \"data-tone\"?: string }) {\n  return (\n    <span className={[styles.swap, className].filter(Boolean).join(\" \")} {...rest}>\n      <AnimatePresence initial={false}>\n        <motion.span key={swapKey} className={styles.swapItem}\n          initial={reduced ? { opacity: 0 } : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0, transition: reduced ? { duration: motionTokens.duration.instant } : fade }}\n          exit={{ opacity: 0, transition: { duration: motionTokens.duration.instant, ease } }}>\n          {children}\n        </motion.span>\n      </AnimatePresence>\n    </span>\n  );\n}\n\nfunction SignalRow({ signal, index, started, reduced }: { signal: AccountHealthSignal; index: number; started: boolean; reduced: boolean }) {\n  const meta = signalMeta[signal.status];\n  const points = useMemo(() => sparkPoints(signal.trend ?? []), [signal.trend]);\n  const d = points.map(([x, y], i) => `${i ? \"L\" : \"M\"}${x} ${y}`).join(\" \");\n  const last = points[points.length - 1];\n  const morph = reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, ease };\n  // motion: sparklines draw in on first reveal (chart); the end dot lands once its line has drawn.\n  const draw = reduced ? { duration: 0 } : { duration: .4, ease, delay: index * motionTokens.stagger.word };\n  return (\n    <li className={styles.signal}>\n      <span className={styles.source} aria-hidden=\"true\">{signal.source}</span>\n      <span className={styles.signalText}>\n        <span className={styles.signalLabel}>\n          {signal.label}\n          {signal.sourceLabel ? <span className={styles.srOnly}>, {signal.sourceLabel.toLowerCase()}</span> : null}\n        </span>\n        {signal.detail ? <span className={styles.signalDetail}>{signal.detail}</span> : null}\n      </span>\n      <span className={styles.spark} data-status={signal.status} aria-hidden=\"true\">\n        {signal.trend?.length ? (\n          <svg viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} width={SPARK_W} height={SPARK_H}>\n            <motion.path d={d} initial={{ d, pathLength: 0 }} animate={{ d, pathLength: started ? 1 : 0 }}\n              transition={{ d: morph, pathLength: draw }} />\n            {last ? <motion.circle r={2.25} initial={{ cx: last[0], cy: last[1], opacity: 0 }} animate={{ cx: last[0], cy: last[1], opacity: started ? 1 : 0 }}\n              transition={{ cx: morph, cy: morph, opacity: reduced ? { duration: 0 } : { duration: motionTokens.duration.fast, delay: .32 + index * motionTokens.stagger.word } }} /> : null}\n          </svg>\n        ) : null}\n      </span>\n      <span className={styles.value}>{signal.value}</span>\n      <span className={styles.status} data-status={signal.status}>\n        <StatusIcon status={signal.status} />\n        <span>{meta.label}</span>\n      </span>\n    </li>\n  );\n}\n\nexport default AccountHealth;\n"
+    },
+    {
+      "path": "registry/blocks/account-health/account-health-data.tsx",
+      "content": "import type { ReactNode } from \"react\";\nimport { IntercomMark, LinearMark, OktaMark, PostHogMark, StripeMark, ZendeskMark } from \"./account-health-marks\";\n\n/** good reads as Good, watch as Watch, risk as At risk. Each pairs an icon with its label, never color alone. */\nexport type AccountSignalStatus = \"good\" | \"watch\" | \"risk\";\n\nexport interface AccountHealthSignal {\n  id: string;\n  /** \"Product usage\", \"Seat utilization\", \"Support tickets\". */\n  label: string;\n  /** One short line of evidence under the label: \"Analytics down 18%\". */\n  detail?: string;\n  /** The headline value, right aligned in tabular numerals: \"61%\", \"14 open\", \"Paid\". */\n  value: string;\n  status: AccountSignalStatus;\n  /** Points for the sparkline, oldest first. Keep the same count across periods so the line morphs instead of redrawing. */\n  trend?: number[];\n  /** The source's mark, 14px, such as the PostHog or Zendesk logo. */\n  source?: ReactNode;\n  /** Names the source for screen readers: \"From Zendesk\". */\n  sourceLabel?: string;\n}\n\nexport interface AccountHealthAction {\n  /** What the button does: \"Schedule QBR\". */\n  label: string;\n  /** The recommendation as a sentence: \"Schedule a QBR with Linear\". */\n  title: string;\n  /** Why, in a few words: \"Usage dropped 18% in Analytics\". */\n  reason: string;\n  /** Shown under the title once the action has run: \"Invite drafted for Tue, Nov 3, 10:00\". */\n  doneLabel?: string;\n}\n\nexport interface AccountHealthPeriod {\n  /** Stable key, such as \"30d\". */\n  id: string;\n  /** The segment label: \"30d\". */\n  label: string;\n  /** The period in words for the trend line: \"30 days\". Defaults to the label. */\n  spanLabel?: string;\n  /** Health score now, 0 to 100. */\n  score: number;\n  /** Score at the start of the period, for the trend line. */\n  previousScore: number;\n  signals: AccountHealthSignal[];\n  /** The written risk summary for this period. Used when no summarize function is passed. */\n  summary?: string;\n  /** The recommended next step. */\n  action?: AccountHealthAction;\n}\n\nexport interface AccountHealthAccount {\n  name: string;\n  /** \"Enterprise\". */\n  plan: string;\n  /** Annual recurring revenue, formatted: \"$184,000 ARR\". */\n  arr?: string;\n  /** The customer's logo, about 24px. Mono marks inherit the foreground color. */\n  logo?: ReactNode;\n  /** Contract start and renewal, as Date or ISO date strings. */\n  termStart?: Date | string;\n  renewalDate: Date | string;\n}\n\nexport const demoAccount: AccountHealthAccount = {\n  name: \"Linear\",\n  plan: \"Enterprise\",\n  arr: \"$184,000 ARR\",\n  logo: <LinearMark />,\n  termStart: \"2025-12-13\",\n  renewalDate: \"2026-12-13\",\n};\n\n/** The demo's \"today\", so the sample countdown always reads 47 days. */\nexport const demoAsOf = \"2026-10-27\";\n\nconst src = {\n  posthog: { source: <PostHogMark />, sourceLabel: \"From PostHog\" },\n  okta: { source: <OktaMark />, sourceLabel: \"From Okta\" },\n  zendesk: { source: <ZendeskMark />, sourceLabel: \"From Zendesk\" },\n  intercom: { source: <IntercomMark />, sourceLabel: \"From Intercom\" },\n  stripe: { source: <StripeMark />, sourceLabel: \"From Stripe\" },\n};\n\nexport const demoPeriods: AccountHealthPeriod[] = [\n  {\n    id: \"30d\",\n    label: \"30d\",\n    spanLabel: \"30 days\",\n    score: 62,\n    previousScore: 71,\n    signals: [\n      { id: \"usage\", label: \"Product usage\", detail: \"Analytics down 18%\", value: \"61%\", status: \"risk\", trend: [78, 77, 79, 76, 75, 74, 72, 70, 68, 66, 63, 61], ...src.posthog },\n      { id: \"seats\", label: \"Seat utilization\", detail: \"188 of 212 seats active\", value: \"89%\", status: \"good\", trend: [84, 85, 85, 86, 87, 86, 88, 88, 89, 88, 89, 89], ...src.okta },\n      { id: \"support\", label: \"Support tickets\", detail: \"3 P1 on CSV exports\", value: \"14 open\", status: \"risk\", trend: [5, 6, 5, 7, 6, 8, 9, 8, 10, 11, 13, 14], ...src.zendesk },\n      { id: \"nps\", label: \"NPS\", detail: \"Was +41 last quarter\", value: \"+32\", status: \"watch\", trend: [44, 43, 41, 42, 40, 39, 38, 37, 36, 34, 33, 32], ...src.intercom },\n      { id: \"invoice\", label: \"Invoice status\", detail: \"Paid Oct 1, net 30\", value: \"Paid\", status: \"good\", trend: [12, 11, 13, 12, 10, 11, 9, 10, 9, 8, 9, 8], ...src.stripe },\n    ],\n    summary: \"Analytics usage fell 18% after their data team moved weekly reporting to Looker, and 3 P1 tickets about CSV export timeouts are still open. Seats and billing are healthy, so this reads as a product gap, not a budget cut.\",\n    action: { label: \"Schedule QBR\", title: \"Schedule a QBR with Linear\", reason: \"Usage dropped 18% in Analytics\", doneLabel: \"Invite drafted for Tue, Nov 3, 10:00\" },\n  },\n  {\n    id: \"90d\",\n    label: \"90d\",\n    spanLabel: \"90 days\",\n    score: 62,\n    previousScore: 76,\n    signals: [\n      { id: \"usage\", label: \"Product usage\", detail: \"Analytics down 31% since July\", value: \"61%\", status: \"risk\", trend: [84, 85, 83, 82, 80, 79, 77, 75, 72, 68, 64, 61], ...src.posthog },\n      { id: \"seats\", label: \"Seat utilization\", detail: \"Up from 171 seats in July\", value: \"89%\", status: \"good\", trend: [78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89], ...src.okta },\n      { id: \"support\", label: \"Support tickets\", detail: \"Tripled since July\", value: \"14 open\", status: \"risk\", trend: [4, 4, 5, 4, 5, 6, 6, 7, 9, 10, 12, 14], ...src.zendesk },\n      { id: \"nps\", label: \"NPS\", detail: \"Was +48 in July\", value: \"+32\", status: \"watch\", trend: [48, 48, 47, 46, 45, 43, 42, 40, 38, 36, 34, 32], ...src.intercom },\n      { id: \"invoice\", label: \"Invoice status\", detail: \"3 of 3 paid on time\", value: \"Paid\", status: \"good\", trend: [10, 11, 10, 9, 10, 9, 9, 8, 9, 8, 8, 8], ...src.stripe },\n    ],\n    summary: \"Health has slid for a full quarter. Analytics usage is down 31% since July while tickets tripled, mostly CSV export timeouts. Seat growth and on time payments show the budget is there, so fix exports before the December renewal.\",\n    action: { label: \"Schedule QBR\", title: \"Schedule a QBR with Linear\", reason: \"Usage down 31% in Analytics since July\", doneLabel: \"Invite drafted for Tue, Nov 3, 10:00\" },\n  },\n];\n"
+    },
+    {
+      "path": "registry/blocks/account-health/account-health-marks.tsx",
+      "content": "import type { SVGProps } from \"react\";\n\ntype MarkProps = SVGProps<SVGSVGElement> & { title?: string };\n\n/** Linear \u00b7 mono \u00b7 Simple Icons (CC0) */\nexport function LinearMark({ title = \"Linear\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" role=\"img\" aria-label={title} {...props}><path d=\"M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z\" /></svg>;\n}\n\n/** Claude \u00b7 mono \u00b7 brand #D97757 \u00b7 Simple Icons (CC0) */\nexport function ClaudeMark({ title = \"Claude\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" role=\"img\" aria-label={title} {...props}><path d=\"m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z\" /></svg>;\n}\n\n/** PostHog \u00b7 mono \u00b7 Simple Icons (CC0) */\nexport function PostHogMark({ title = \"PostHog\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" role=\"img\" aria-label={title} {...props}><path d=\"M9.854 14.5 5 9.647.854 5.5A.5.5 0 0 0 0 5.854V8.44a.5.5 0 0 0 .146.353L5 13.647l.147.146L9.854 18.5l.146.147v-.049c.065.03.134.049.207.049h2.586a.5.5 0 0 0 .353-.854L9.854 14.5zm0-5-4-4a.487.487 0 0 0-.409-.144.515.515 0 0 0-.356.21.493.493 0 0 0-.089.288V8.44a.5.5 0 0 0 .147.353l9 9a.5.5 0 0 0 .853-.354v-2.585a.5.5 0 0 0-.146-.354l-5-5zm1-4a.5.5 0 0 0-.854.354V8.44a.5.5 0 0 0 .147.353l4 4a.5.5 0 0 0 .853-.354V9.854a.5.5 0 0 0-.146-.354l-4-4zm12.647 11.515a3.863 3.863 0 0 1-2.232-1.1l-4.708-4.707a.5.5 0 0 0-.854.354v6.585a.5.5 0 0 0 .5.5H23.5a.5.5 0 0 0 .5-.5v-.6c0-.276-.225-.497-.499-.532zm-5.394.032a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6zM.854 15.5a.5.5 0 0 0-.854.354v2.293a.5.5 0 0 0 .5.5h2.293c.222 0 .39-.135.462-.309a.493.493 0 0 0-.109-.545L.854 15.501zM5 14.647.854 10.5a.5.5 0 0 0-.854.353v2.586a.5.5 0 0 0 .146.353L4.854 18.5l.146.147h2.793a.5.5 0 0 0 .353-.854L5 14.647z\" /></svg>;\n}\n\n/** Okta \u00b7 mono \u00b7 Simple Icons (CC0) */\nexport function OktaMark({ title = \"Okta\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" role=\"img\" aria-label={title} {...props}><path d=\"M12 0C5.389 0 0 5.35 0 12s5.35 12 12 12 12-5.35 12-12S18.611 0 12 0zm0 18c-3.325 0-6-2.675-6-6s2.675-6 6-6 6 2.675 6 6-2.675 6-6 6z\" /></svg>;\n}\n\n/** Zendesk \u00b7 mono \u00b7 Simple Icons (CC0) */\nexport function ZendeskMark({ title = \"Zendesk\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" role=\"img\" aria-label={title} {...props}><path d=\"M12.914 2.904V16.29L24 2.905H12.914zM0 2.906C0 5.966 2.483 8.45 5.543 8.45s5.542-2.484 5.543-5.544H0zm11.086 4.807L0 21.096h11.086V7.713zm7.37 7.84c-3.063 0-5.542 2.48-5.542 5.543H24c0-3.06-2.48-5.543-5.543-5.543z\" /></svg>;\n}\n\n/** Intercom \u00b7 mono \u00b7 Simple Icons (CC0) */\nexport function IntercomMark({ title = \"Intercom\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" role=\"img\" aria-label={title} {...props}><path d=\"M21 0H3C1.343 0 0 1.343 0 3v18c0 1.658 1.343 3 3 3h18c1.658 0 3-1.342 3-3V3c0-1.657-1.342-3-3-3zm-5.801 4.399c0-.44.36-.8.802-.8.44 0 .8.36.8.8v10.688c0 .442-.36.801-.8.801-.443 0-.802-.359-.802-.801V4.399zM11.2 3.994c0-.44.357-.799.8-.799s.8.359.8.799v11.602c0 .44-.357.8-.8.8s-.8-.36-.8-.8V3.994zm-4 .405c0-.44.359-.8.799-.8.443 0 .802.36.802.8v10.688c0 .442-.36.801-.802.801-.44 0-.799-.359-.799-.801V4.399zM3.199 6c0-.442.36-.8.802-.8.44 0 .799.358.799.8v7.195c0 .441-.359.8-.799.8-.443 0-.802-.36-.802-.8V6zM20.52 18.202c-.123.105-3.086 2.593-8.52 2.593-5.433 0-8.397-2.486-8.521-2.593-.335-.288-.375-.792-.086-1.128.285-.334.79-.375 1.125-.09.047.041 2.693 2.211 7.481 2.211 4.848 0 7.456-2.186 7.479-2.207.334-.289.839-.25 1.128.086.289.336.25.84-.086 1.128zm.281-5.007c0 .441-.36.8-.801.8-.441 0-.801-.36-.801-.8V6c0-.442.361-.8.801-.8.441 0 .801.357.801.8v7.195z\" /></svg>;\n}\n\n/** Stripe \u00b7 mono \u00b7 brand #635BFF \u00b7 Simple Icons (CC0) */\nexport function StripeMark({ title = \"Stripe\", ...props }: MarkProps) {\n  return <svg viewBox=\"0 0 24 24\" fill=\"currentColor\" role=\"img\" aria-label={title} {...props}><path d=\"M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z\" /></svg>;\n}\n"
+    },
+    {
+      "path": "registry/blocks/account-health/account-health.module.css",
+      "content": "/* One card. Spacing steps 4/8/12/16/24; three text sizes: 13px meta, 14px body, 28px figures. */\n.root {\n  --ah-pad: 24px;\n  --ah-claude: #d97757;\n  --ah-track: color-mix(in oklab, var(--foreground) 9%, transparent);\n  --shimmer-base: color-mix(in oklab, var(--foreground) 50%, var(--surface));\n  container-type: inline-size;\n  position: relative; box-sizing: border-box; width: 100%; max-width: 600px; margin-inline: auto; overflow: hidden;\n  border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground);\n  font-family: var(--font-body); font-size: var(--text-sm); line-height: 20px; letter-spacing: var(--tracking-body);\n}\n.root :where(p, h3, ul) { margin: 0; padding: 0; }\n.truncate { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n/* Status colors: icon carries the hue, the label stays readable. */\n.root [data-status=\"good\"] { --ah-tone: var(--success); }\n.root [data-status=\"watch\"] { --ah-tone: var(--warning); }\n.root [data-status=\"risk\"] { --ah-tone: var(--danger); }\n.statusIcon { flex: none; color: var(--ah-tone); }\n\n/* Header and overview. */\n.top { display: flex; flex-direction: column; gap: 24px; padding: var(--ah-pad) var(--ah-pad) var(--ah-pad); }\n.header { display: flex; align-items: center; gap: 12px; min-width: 0; }\n.logo { display: grid; flex: none; width: 24px; height: 24px; place-items: center; color: var(--foreground); }\n.logo > svg { width: 24px; height: 24px; }\n.identity { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }\n.name { overflow: hidden; font-size: var(--text-sm); font-weight: 500; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }\n.meta { overflow: hidden; color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; text-overflow: ellipsis; white-space: nowrap; }\n.periods { flex: none; }\n\n.overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }\n.scoreCell { display: flex; align-items: stretch; gap: 16px; min-width: 0; padding-right: 24px; }\n.renewalCell { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; height: 60px; padding-left: 24px; border-left: 1px solid var(--border-subtle); }\n\n/* Gauge: the number sits on the arc's baseline, so it lines up with the renewal figure beside it. */\n.gauge { position: relative; flex: none; width: 112px; height: 60px; }\n.gauge > svg { display: block; overflow: visible; }\n.gaugeTrack, .gaugeValue { fill: none; stroke-width: 8; stroke-linecap: round; }\n.gaugeTrack { stroke: var(--ah-track); }\n.gaugeValue { stroke: var(--ah-tone); }\n.scoreNumber, .bigNumber { font-size: 28px; font-weight: 400; line-height: 28px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }\n.scoreNumber { position: absolute; bottom: 0; left: 0; width: 100%; text-align: center; }\n.scoreText { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding-block: 2px 4px; }\n.band { display: flex; align-items: center; gap: 6px; min-width: 0; height: 20px; }\n.trend { color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; }\n.trend svg { flex: none; }\n\n.renewalLabel { display: flex; min-width: 0; height: 18px; padding-top: 2px; color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; }\n.term { position: relative; display: block; height: 4px; overflow: hidden; border-radius: 2px; background: var(--ah-track); }\n.termFill { position: absolute; inset: 0; border-radius: inherit; background: var(--text-secondary); transform-origin: left center; }\n.renewalDays { display: flex; align-items: baseline; gap: 6px; min-width: 0; height: 28px; white-space: nowrap; }\n.unit { color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; }\n.placeholder { display: block; width: 3ch; height: 28px; }\n\n/* Text swaps stack in one grid cell: old fades out while new fades in, with no size change. */\n.swap { display: grid; min-width: 0; }\n.swapItem { display: flex; grid-area: 1 / 1; align-items: center; gap: 6px; min-width: 0; }\n\n/* Signals: one 56px row each, hairlines between, never doubled. */\n.signals { list-style: none; padding: 0 var(--ah-pad); border-top: 1px solid var(--border-subtle); }\n.signal {\n  display: grid; grid-template-columns: 14px minmax(0, 1fr) 64px 56px 72px; column-gap: 12px; align-items: center; height: 56px;\n}\n.signal + .signal { border-top: 1px solid var(--border-subtle); }\n.source { display: grid; width: 14px; height: 14px; place-items: center; color: var(--text-muted); }\n.source > svg { width: 14px; height: 14px; }\n.signalText { display: flex; flex-direction: column; min-width: 0; }\n.signalLabel, .signalDetail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.signalDetail { color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; }\n.spark { display: block; width: 64px; height: 20px; color: var(--text-muted); }\n.spark[data-status=\"watch\"], .spark[data-status=\"risk\"] { color: var(--ah-tone); }\n.spark svg { display: block; overflow: visible; }\n.spark path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }\n.spark circle { fill: currentColor; }\n.value { overflow: hidden; font-variant-numeric: tabular-nums; text-align: right; text-overflow: ellipsis; white-space: nowrap; }\n.status { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--text-secondary); font-size: calc(var(--text-sm) - 1px); line-height: 18px; white-space: nowrap; }\n.noSignals, .empty { padding: 24px var(--ah-pad); border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; text-align: center; }\n.empty { border-top: 0; }\n\n/* AI summary and the recommended action. */\n.ai { display: flex; flex-direction: column; gap: 8px; padding: 16px var(--ah-pad) var(--ah-pad); border-top: 1px solid var(--border-subtle); }\n.aiHead { display: flex; align-items: center; gap: 8px; height: 28px; margin-right: -6px; }\n.modelMark { display: grid; flex: none; width: 14px; height: 14px; place-items: center; color: var(--ah-claude); }\n.modelMark > svg { width: 14px; height: 14px; }\n.aiLabel { flex: 1 1 auto; font-size: calc(var(--text-sm) - 1px); line-height: 18px; }\n.modelName { flex: none; color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; white-space: nowrap; }\n.regenerate { flex: none; color: var(--text-secondary); }\n\n.summary { display: grid; min-width: 0; }\n.ghost, .summaryText, .summaryError { grid-area: 1 / 1; }\n.ghost { visibility: hidden; }\n.summaryText { color: var(--text-secondary); text-wrap: pretty; }\n.summaryError { display: flex; align-items: flex-start; gap: 8px; color: var(--text-secondary); }\n.summaryError svg { flex: none; margin-top: 3px; color: var(--danger); }\n\n.action { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border-subtle); }\n.actionText { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }\n.actionTitle { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }\n.actionMeta { color: var(--text-muted); font-size: calc(var(--text-sm) - 1px); line-height: 18px; }\n.actionMeta svg { flex: none; }\n.actionMeta[data-tone=\"error\"] svg { color: var(--danger); }\n.actionMeta[data-tone=\"done\"] svg { color: var(--success); }\n.actionButton { flex: none; min-width: 128px; }\n\n/* Narrow cards: the overview stacks and sparklines step aside so labels keep their room. */\n@container (max-width: 520px) {\n  .top, .signals, .ai, .noSignals { --ah-pad: 16px; }\n  .signal { grid-template-columns: 14px minmax(0, 1fr) 64px 72px; }\n  .spark { display: none; }\n}\n@container (max-width: 440px) {\n  .overview { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }\n  .scoreCell { padding-right: 0; }\n  .renewalCell { padding: 16px 0 0; border-top: 1px solid var(--border-subtle); border-left: 0; height: auto; gap: 8px; }\n  .modelName { display: none; }\n  .action { flex-wrap: wrap; row-gap: 12px; }\n  .actionText { flex-basis: 100%; }\n  .actionButton { width: 100%; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "A customer success or account page that needs a score, the signals behind it and a next step.",
+    "Renewal prep views where the countdown and risk drivers matter more than raw metrics.",
+    "Showing an AI written risk summary next to the evidence it was written from."
+  ],
+  "whenNotToUse": [
+    "Portfolio views across many accounts; use a table with a score column instead.",
+    "Deep metric exploration with axes and ranges; use a full chart.",
+    "Single KPI tiles with no recommendation; use a stat card."
+  ],
+  "responsive": [
+    "Holds 600px at most and fills narrower containers.",
+    "Below 520px card width the sparklines step aside and padding drops to 16px; below 440px the score and renewal stack.",
+    "Labels and details truncate with an ellipsis; values and status keep fixed columns."
+  ],
+  "performance": [
+    "Pure SVG and CSS; one motion value drives the gauge and number.",
+    "The entrance starts on first intersection and runs once; no loops besides the label shimmer while thinking.",
+    "Summary runs are aborted on period change, regenerate and unmount."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "AccountHealth",
+        "description": "A customer success card: customer and plan, a health score gauge with trend, a renewal countdown, signal rows with sparklines and status, and an AI risk summary that ends in one recommended next step. With no props it plays a sample Linear Enterprise account.",
+        "props": [
+          {
+            "name": "account",
+            "type": "AccountHealthAccount",
+            "default": "Linear sample",
+            "description": "The customer: name, plan, arr (formatted string), logo (ReactNode, about 24px), termStart and renewalDate (Date or ISO date)."
+          },
+          {
+            "name": "periods",
+            "type": "AccountHealthPeriod[]",
+            "default": "30d and 90d samples",
+            "description": "One entry per time range: id, label, spanLabel, score, previousScore, signals, summary and action. Keep the same number of trend points across periods so sparklines morph."
+          },
+          {
+            "name": "period",
+            "type": "string",
+            "description": "Controls the selected period id. Pair with onPeriodChange."
+          },
+          {
+            "name": "defaultPeriod",
+            "type": "string",
+            "default": "first period",
+            "description": "The period selected on mount when uncontrolled."
+          },
+          {
+            "name": "onPeriodChange",
+            "type": "(period: string) => void",
+            "description": "Called when someone picks another time range."
+          },
+          {
+            "name": "summarize",
+            "type": "(input: { account, period }, signal: AbortSignal) => Promise<string>",
+            "description": "Writes the risk summary. Return the full text and the card streams it in. Aborted when the period changes or the summary is regenerated. Leave it out to use each period's summary, simulated."
+          },
+          {
+            "name": "onAction",
+            "type": "(action, input: { account, period }, signal: AbortSignal) => Promise<void> | void",
+            "description": "Runs the recommended action, such as booking a QBR. Reject to show the error state with a retry. Leave it out to simulate it."
+          },
+          {
+            "name": "model",
+            "type": "{ name: string; mark?: ReactNode }",
+            "default": "{ name: \"Claude Sonnet 5.5\" }",
+            "description": "The model credited on the summary, with its 14px mark. Defaults to the Claude mark."
+          },
+          {
+            "name": "asOf",
+            "type": "Date | string",
+            "default": "today",
+            "description": "The date the renewal countdown counts from. The sample account uses Oct 27, 2026."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the card."
+          }
+        ]
+      },
+      {
+        "name": "AccountHealthSignal",
+        "description": "One signal row.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable key, shared across periods."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "\"Product usage\", \"Seat utilization\", \"Support tickets\", \"NPS\", \"Invoice status\"."
+          },
+          {
+            "name": "detail",
+            "type": "string",
+            "description": "One short line of evidence: \"Analytics down 18%\"."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "The headline value, right aligned in tabular numerals."
+          },
+          {
+            "name": "status",
+            "type": "\"good\" | \"watch\" | \"risk\"",
+            "required": true,
+            "description": "Shown as an icon plus Good, Watch or At risk, and colors the sparkline when not good."
+          },
+          {
+            "name": "trend",
+            "type": "number[]",
+            "description": "Sparkline points, oldest first."
+          },
+          {
+            "name": "source",
+            "type": "ReactNode",
+            "description": "The source's 14px mark, such as PostHog, Okta, Zendesk, Intercom or Stripe."
+          },
+          {
+            "name": "sourceLabel",
+            "type": "string",
+            "description": "Names the source for screen readers: \"From Zendesk\"."
+          }
+        ]
+      },
+      {
+        "name": "AccountHealthAction",
+        "description": "The recommended next step under the summary.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Button label: \"Schedule QBR\"."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "The recommendation as a sentence: \"Schedule a QBR with Linear\"."
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "required": true,
+            "description": "Why, in a few words: \"Usage dropped 18% in Analytics\"."
+          },
+          {
+            "name": "doneLabel",
+            "type": "string",
+            "description": "Shown once the action has run: \"Invite drafted for Tue, Nov 3, 10:00\"."
+          }
+        ]
+      }
+    ],
+    "usage": "import { AccountHealth } from \"@/components/arc/blocks/account-health/account-health\";\n\nexport function CustomerPanel({ account, periods }) {\n  return (\n    <AccountHealth\n      account={account}\n      periods={periods}\n      summarize={async ({ account, period }, signal) => {\n        const res = await fetch(\"/api/health-summary\", { method: \"POST\", body: JSON.stringify({ id: account.name, period: period.id }), signal });\n        return (await res.json()).text;\n      }}\n      onAction={async (action, { account }, signal) => {\n        await fetch(\"/api/qbr\", { method: \"POST\", body: JSON.stringify({ account: account.name }), signal });\n      }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves through the time range, regenerate and action buttons."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Switches the time range inside the segmented control."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Regenerates the summary or runs the recommended action."
+      }
+    ],
+    "accessibility": [
+      "The card is a labelled section; the gauge is one image with the score and band in its label.",
+      "Every status pairs an icon with a word (Good, Watch, At risk, Needs attention), never color alone.",
+      "Signal sources are named for screen readers; sparklines are decorative and hidden.",
+      "A polite live region reports the action result and says when it was simulated (\"Simulated, no invite was sent\").",
+      "The summary is aria-busy while it is written; the action row stays inert until it appears."
+    ],
+    "motion": [
+      "On first view the gauge sweeps and the score counts up from one motion value (560ms ease-out), sparklines draw in with a 40ms stagger, and the term bar fills.",
+      "The summary thinks for about 0.9s with a shimmer on the label, then streams 3 to 6 words every 34ms, each chunk fading in over 140ms.",
+      "Switching the time range morphs each sparkline point to point and crossfades the trend line; no element changes size.",
+      "Reduced motion jumps to end states, shows the summary at once and keeps all feedback."
+    ],
+    "aiNotes": [
+      "Pick this for a customer success, account management or renewal view about one customer.",
+      "Pass real signals per period; keep 5 signals or fewer so the card stays one glance.",
+      "Return plain text from summarize; the card handles thinking, streaming, abort and error states.",
+      "The action button uses the accent; keep destructive actions out of this slot."
+    ],
+    "related": [
+      "agent-status",
+      "ai-insight-card",
+      "call-insights",
+      "goal-tracker",
+      "generation-stats"
+    ],
+    "whenToUse": [
+      "A customer success or account page that needs a score, the signals behind it and a next step.",
+      "Renewal prep views where the countdown and risk drivers matter more than raw metrics.",
+      "Showing an AI written risk summary next to the evidence it was written from."
+    ],
+    "whenNotToUse": [
+      "Portfolio views across many accounts; use a table with a score column instead.",
+      "Deep metric exploration with axes and ranges; use a full chart.",
+      "Single KPI tiles with no recommendation; use a stat card."
+    ],
+    "responsive": [
+      "Holds 600px at most and fills narrower containers.",
+      "Below 520px card width the sparklines step aside and padding drops to 16px; below 440px the score and renewal stack.",
+      "Labels and details truncate with an ellipsis; values and status keep fixed columns."
+    ],
+    "performance": [
+      "Pure SVG and CSS; one motion value drives the gauge and number.",
+      "The entrance starts on first intersection and runs once; no loops besides the label shimmer while thinking.",
+      "Summary runs are aborted on period change, regenerate and unmount."
+    ],
+    "keywords": [
+      "account health",
+      "customer health score",
+      "customer success",
+      "churn risk",
+      "renewal",
+      "QBR",
+      "NPS",
+      "seat utilization",
+      "health gauge",
+      "AI summary",
+      "CSM",
+      "sparkline"
+    ]
+  }
+}

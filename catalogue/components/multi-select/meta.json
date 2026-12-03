@@ -1,0 +1,25 @@
+{
+  "id": "multi-select",
+  "kind": "component",
+  "name": "Multi-select",
+  "description": "Select several values while keeping the field readable.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "choice"
+  ],
+  "keywords": [
+    "react multi select",
+    "multiselect dropdown",
+    "select multiple options",
+    "multi select chips",
+    "tag select",
+    "checkbox dropdown"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/multi-select",
+  "markdown": "https://uiarc.dev/components/multi-select/markdown",
+  "registry": "https://uiarc.dev/r/multi-select.json"
+}

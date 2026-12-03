@@ -1,0 +1,32 @@
+{
+  "id": "provider-keys",
+  "kind": "component",
+  "name": "Provider keys",
+  "description": "A settings card for bring-your-own-key AI products. Each provider row shows its real mark, the masked key, a status and when the key was last used. You can reveal a key for five seconds, copy, rotate or remove it with undo. Adding or rotating a key opens an inline form that checks the format as you type, then tests the connection before saving.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "api keys",
+    "provider keys",
+    "byok",
+    "bring your own key",
+    "anthropic api key",
+    "openai api key",
+    "secret",
+    "settings",
+    "rotate key",
+    "masked key",
+    "connection test"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/provider-keys",
+  "markdown": "https://uiarc.dev/components/provider-keys/markdown",
+  "registry": "https://uiarc.dev/r/pro/provider-keys.json",
+  "install": "npx shadcn@latest add @uiarc-pro/provider-keys"
+}

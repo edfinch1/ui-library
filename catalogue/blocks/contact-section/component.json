@@ -1,0 +1,180 @@
+{
+  "id": "contact-section",
+  "kind": "block",
+  "name": "Contact section",
+  "description": "A validated contact form that morphs into a confirmation, support channels, and office cards with local times.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react contact form",
+    "contact section",
+    "contact page",
+    "office hours time zones",
+    "support channels",
+    "validated contact form"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/contact-section",
+  "markdown": "https://uiarc.dev/components/blocks/contact-section/markdown",
+  "registry": "https://uiarc.dev/r/contact-section.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/contact-section.json",
+  "installNote": null,
+  "whenToUse": [
+    "Contact pages and sections on marketing sites.",
+    "Sales or support pages that list several channels with response times.",
+    "Companies with offices in several time zones."
+  ],
+  "whenNotToUse": [
+    "Use support-widget for an in-app help launcher.",
+    "Use signup-form or login blocks for account flows."
+  ],
+  "responsive": [
+    "Container queries: below 820px the form layout stacks and the channel list becomes a horizontal scrolling row; below 520px field rows stack and the submit button fills the width."
+  ],
+  "performance": [
+    "The offices variant re-renders every 15 seconds to keep local times live; other variants have no timers."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ContactSection",
+        "description": "A contact section in three layouts: a validated form that springs into a confirmation, a list of channels with detail, or offices with live local times and open status.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"form\" | \"channels\" | \"offices\"",
+            "default": "\"form\"",
+            "description": "Layout."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "description": "Section heading."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "One line under the heading."
+          },
+          {
+            "name": "topics",
+            "type": "string[]",
+            "default": "[\"Sales\", \"Support\", \"Partnerships\", \"Press\"]",
+            "description": "Topics offered in the form as a radio group of chips."
+          },
+          {
+            "name": "onSubmit",
+            "type": "(message: { name; email; topic; message }) => void | Promise<void>",
+            "description": "Called with a valid message. Reject to keep the form and show an error; resolve to show the confirmation."
+          },
+          {
+            "name": "channels",
+            "type": "{ value; label; meta; icon?; detail: ReactNode }[]",
+            "default": "contactExampleChannels",
+            "description": "Ways to reach you for the channels variant."
+          },
+          {
+            "name": "channel",
+            "type": "string",
+            "description": "Selected channel (controlled)."
+          },
+          {
+            "name": "defaultChannel",
+            "type": "string",
+            "description": "Initial channel when uncontrolled."
+          },
+          {
+            "name": "onChannelChange",
+            "type": "(value: string) => void",
+            "description": "Called when the channel changes."
+          },
+          {
+            "name": "offices",
+            "type": "{ city; timeZone; address: string[]; email?; hours?: [number, number] }[]",
+            "default": "contactExampleOffices",
+            "description": "Offices. timeZone is an IANA zone; hours default to 9 to 18 local time."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the section."
+          }
+        ]
+      },
+      {
+        "name": "ContactSectionBlock",
+        "description": "Default export: a preview with a layout switcher. Messages are simulated and never sent.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "ContactSectionVariant",
+            "default": "\"form\"",
+            "description": "Initial variant."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ContactSection } from \"@/components/arc/blocks/contact-section/contact-section\";\n\nexport function Contact() {\n  return (\n    <ContactSection\n      title=\"Talk to us\"\n      topics={[\"Sales\", \"Support\"]}\n      onSubmit={async message => {\n        const response = await fetch(\"/api/contact\", { method: \"POST\", body: JSON.stringify(message) });\n        if (!response.ok) throw new Error(\"Could not send\");\n      }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Arrow keys",
+        "description": "Move between topic chips, which form a radio group."
+      }
+    ],
+    "accessibility": [
+      "Fields use labelled Arc Input and Textarea; errors appear after the first submit and update as you type.",
+      "A failed send shows a role=\"alert\" message and keeps the form.",
+      "Office open status is written out, not shown by color alone."
+    ],
+    "motion": [
+      "The form card springs into the confirmation; faces slide along one axis in the direction of travel out of a soft blur.",
+      "The topic highlight glides between chips.",
+      "Reduced motion swaps faces without travel."
+    ],
+    "aiNotes": [
+      "Without onSubmit the form only simulates sending; always wire it in production.",
+      "Offices compute local time and open status with Intl.DateTimeFormat in each timeZone.",
+      "Composes Arc Input, Textarea, Button, CopyButton, SegmentedControl, and Avatar."
+    ],
+    "related": [
+      "signup-form",
+      "support-widget",
+      "faq-section",
+      "site-footer"
+    ],
+    "whenToUse": [
+      "Contact pages and sections on marketing sites.",
+      "Sales or support pages that list several channels with response times.",
+      "Companies with offices in several time zones."
+    ],
+    "whenNotToUse": [
+      "Use support-widget for an in-app help launcher.",
+      "Use signup-form or login blocks for account flows."
+    ],
+    "responsive": [
+      "Container queries: below 820px the form layout stacks and the channel list becomes a horizontal scrolling row; below 520px field rows stack and the submit button fills the width."
+    ],
+    "performance": [
+      "The offices variant re-renders every 15 seconds to keep local times live; other variants have no timers."
+    ],
+    "keywords": [
+      "react contact form",
+      "contact section",
+      "contact page",
+      "office hours time zones",
+      "support channels",
+      "validated contact form"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "skeleton-morph",
+  "kind": "component",
+  "name": "Skeleton morph",
+  "description": "Loading skeletons that grow into the real content, block by block, instead of swapping.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "loading",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "skeleton loader",
+    "loading skeleton",
+    "skeleton morph",
+    "shared layout loading",
+    "content placeholder",
+    "shimmer loading",
+    "react skeleton animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/skeleton-morph",
+  "markdown": "https://uiarc.dev/components/skeleton-morph/markdown",
+  "registry": "https://uiarc.dev/r/pro/skeleton-morph.json",
+  "install": "npx shadcn@latest add @uiarc-pro/skeleton-morph"
+}

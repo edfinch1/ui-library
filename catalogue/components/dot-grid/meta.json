@@ -1,0 +1,29 @@
+{
+  "id": "dot-grid",
+  "kind": "component",
+  "name": "Dot grid",
+  "description": "A dot field that bulges around the cursor like a lens and ripples from every click.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "dot grid",
+    "interactive dot background",
+    "dot field",
+    "magnetic dots",
+    "ripple background",
+    "hero background",
+    "canvas dots",
+    "lens effect"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dot-grid",
+  "markdown": "https://uiarc.dev/components/dot-grid/markdown",
+  "registry": "https://uiarc.dev/r/pro/dot-grid.json",
+  "install": "npx shadcn@latest add @uiarc-pro/dot-grid"
+}

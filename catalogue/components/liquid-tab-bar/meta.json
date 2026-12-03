@@ -1,0 +1,28 @@
+{
+  "id": "liquid-tab-bar",
+  "kind": "component",
+  "name": "Liquid tab bar",
+  "description": "Tabs with a lens selection that slides between them, swaps labels cleanly, and fills in icons as it passes.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "tabs",
+    "navigation"
+  ],
+  "keywords": [
+    "react tab bar",
+    "liquid glass tabs",
+    "animated tab bar",
+    "ios tab bar",
+    "bottom navigation",
+    "tab bar with badges",
+    "gooey tabs"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/liquid-tab-bar",
+  "markdown": "https://uiarc.dev/components/liquid-tab-bar/markdown",
+  "registry": "https://uiarc.dev/r/pro/liquid-tab-bar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/liquid-tab-bar"
+}

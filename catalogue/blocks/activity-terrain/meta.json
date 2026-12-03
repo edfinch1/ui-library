@@ -1,0 +1,26 @@
+{
+  "id": "activity-terrain",
+  "kind": "block",
+  "name": "Activity terrain",
+  "description": "A 3D terrain of hourly activity you can orbit, zoom, fly into and flatten into a heatmap.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "react 3d heatmap",
+    "activity terrain",
+    "3d bar chart canvas",
+    "hourly activity chart",
+    "week by hour heatmap",
+    "canvas data visualization"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/activity-terrain",
+  "markdown": "https://uiarc.dev/components/blocks/activity-terrain/markdown",
+  "registry": "https://uiarc.dev/r/pro/activity-terrain.json",
+  "install": "npx shadcn@latest add @uiarc-pro/activity-terrain"
+}

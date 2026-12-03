@@ -1,0 +1,40 @@
+{
+  "id": "market-terminal",
+  "kind": "block",
+  "name": "Market terminal",
+  "description": "A brokerage app screen where the sidebar switches accounts, pages and watchlists. The trade page has a live candlestick chart, a positions, orders and activity panel, an order ticket and a watchlist you can reorder, and positions, orders and activity also open as full pages with an account summary and a position detail drawer.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "animated counter",
+    "button",
+    "number field",
+    "segmented control"
+  ],
+  "keywords": [
+    "trading",
+    "brokerage",
+    "stocks",
+    "portfolio",
+    "positions",
+    "watchlist",
+    "order ticket",
+    "candlestick",
+    "ohlc",
+    "moving average",
+    "limit order",
+    "paper trading",
+    "account",
+    "app screen",
+    "finance",
+    "terminal"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/market-terminal",
+  "markdown": "https://uiarc.dev/components/screens/market-terminal/markdown",
+  "registry": "https://uiarc.dev/r/pro/market-terminal.json",
+  "install": "npx shadcn@latest add @uiarc-pro/market-terminal"
+}

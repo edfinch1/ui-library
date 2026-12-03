@@ -1,0 +1,33 @@
+{
+  "id": "vector-search",
+  "kind": "component",
+  "name": "Vector search",
+  "description": "Documents drop onto a tilted embedding plane and fold into points that cluster by topic; the index links neighbours, a query is typed, embedded and lowered onto the plane, a signal hops along the graph toward it, and a widening ring lights the nearest documents with connecting lines, similarity scores and a ranked list.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "vector search",
+    "embeddings",
+    "semantic search",
+    "nearest neighbours",
+    "similarity",
+    "RAG",
+    "retrieval",
+    "vector database",
+    "HNSW",
+    "animated diagram",
+    "illustration"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/vector-search",
+  "markdown": "https://uiarc.dev/components/vector-search/markdown",
+  "registry": "https://uiarc.dev/r/pro/vector-search.json",
+  "install": "npx shadcn@latest add @uiarc-pro/vector-search"
+}

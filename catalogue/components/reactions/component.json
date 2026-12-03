@@ -1,0 +1,160 @@
+{
+  "id": "reactions",
+  "kind": "component",
+  "name": "Reactions",
+  "description": "Acknowledge a post in one tap, with counts that roll.",
+  "category": "Actions",
+  "tags": [
+    "reactions",
+    "social",
+    "comments"
+  ],
+  "keywords": [
+    "react reactions",
+    "emoji reactions",
+    "reaction picker",
+    "like button with count",
+    "slack reactions",
+    "comment reactions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/reactions",
+  "markdown": "https://uiarc.dev/components/reactions/markdown",
+  "registry": "https://uiarc.dev/r/reactions.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/reactions.json",
+  "installNote": null,
+  "whenToUse": [
+    "Lightweight acknowledgement on comments, posts, or release notes.",
+    "Slack-style reaction pills with counts and a picker for new reactions."
+  ],
+  "whenNotToUse": [
+    "Use a reply field such as ai-composer when people need to say something specific.",
+    "Use action-swap for a single like or follow toggle without counts.",
+    "Use badge for static counts that people cannot change."
+  ],
+  "responsive": [
+    "The bar wraps onto new lines as pills are added, and its height springs to fit.",
+    "The picker opens in a Radix popover, so it repositions near viewport edges.",
+    "Hover highlights in the picker follow the mouse only; touch taps select directly."
+  ],
+  "performance": [
+    "Pills use layout position animation and count digits roll individually; fine for a handful of reactions per item.",
+    "In long comment threads each bar runs its own ResizeObserver, so avoid rendering hundreds at once."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Reactions",
+        "description": "A bar of reaction pills with counts and an add button that opens a picker tray.",
+        "props": [
+          {
+            "name": "options",
+            "type": "ReactionOption[]",
+            "required": true,
+            "description": "Every reaction the picker offers: { id, label, icon: LucideIcon }."
+          },
+          {
+            "name": "value",
+            "type": "Reaction[]",
+            "description": "Controlled reactions: { id, count, reacted }. Pills keep this order; a count of zero leaves the bar."
+          },
+          {
+            "name": "defaultValue",
+            "type": "Reaction[]",
+            "default": "[]",
+            "description": "Initial reactions when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(next: Reaction[], change: { id: string; reacted: boolean }) => void",
+            "description": "Called with the next list and the change that produced it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Reactions\"",
+            "description": "Accessible name for the bar."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Reactions } from \"@/components/arc/reactions/reactions\";\nimport { Heart, PartyPopper, ThumbsUp } from \"lucide-react\";\n\nconst options = [\n  { id: \"like\", label: \"Like\", icon: ThumbsUp },\n  { id: \"love\", label: \"Love\", icon: Heart },\n  { id: \"party\", label: \"Celebrate\", icon: PartyPopper },\n];\n\nexport function CommentReactions() {\n  return <Reactions options={options} defaultValue={[{ id: \"like\", count: 3, reacted: false }]} onValueChange={(_, change) => save(change)} />;\n}",
+    "dependencies": [
+      "@radix-ui/react-popover",
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Toggles your reaction on a pill, or opens the picker from the add button."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight / ArrowUp / ArrowDown",
+        "description": "Moves between options in the picker, wrapping at the ends."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last option."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the picker and returns focus to the add button."
+      }
+    ],
+    "accessibility": [
+      "The bar is role=\"group\"; each pill is a button with aria-pressed and a label like \"Love, 4 reactions, including yours\".",
+      "The picker is a role=\"toolbar\" with roving tabindex and labelled options; the add button is labelled \"Add reaction\".",
+      "A role=\"status\" region announces each change; a pill that leaves while focused hands focus to its neighbour or the add button."
+    ],
+    "motion": [
+      "Pills scale in from a blur and reflow on a morph spring; the icon gets a velocity kick that stacks on quick taps, and digits roll in the direction of the count.",
+      "The picker grows out of the add button while a shared highlight glides between options.",
+      "Reduced motion, read only after hydration, swaps everything with short fades and no layout springs."
+    ],
+    "aiNotes": [
+      "Use for lightweight acknowledgement on comments, posts, or release notes. When people need to say something specific, add a reply field instead.",
+      "Icons must be Lucide component types, not elements. Persist the change from onValueChange and control value when counts come from the server."
+    ],
+    "related": [
+      "badge",
+      "popover",
+      "avatar-group",
+      "animated-counter"
+    ],
+    "whenToUse": [
+      "Lightweight acknowledgement on comments, posts, or release notes.",
+      "Slack-style reaction pills with counts and a picker for new reactions."
+    ],
+    "whenNotToUse": [
+      "Use a reply field such as ai-composer when people need to say something specific.",
+      "Use action-swap for a single like or follow toggle without counts.",
+      "Use badge for static counts that people cannot change."
+    ],
+    "responsive": [
+      "The bar wraps onto new lines as pills are added, and its height springs to fit.",
+      "The picker opens in a Radix popover, so it repositions near viewport edges.",
+      "Hover highlights in the picker follow the mouse only; touch taps select directly."
+    ],
+    "performance": [
+      "Pills use layout position animation and count digits roll individually; fine for a handful of reactions per item.",
+      "In long comment threads each bar runs its own ResizeObserver, so avoid rendering hundreds at once."
+    ],
+    "keywords": [
+      "react reactions",
+      "emoji reactions",
+      "reaction picker",
+      "like button with count",
+      "slack reactions",
+      "comment reactions"
+    ]
+  }
+}

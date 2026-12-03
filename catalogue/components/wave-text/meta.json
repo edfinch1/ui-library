@@ -1,0 +1,28 @@
+{
+  "id": "wave-text",
+  "kind": "component",
+  "name": "Wave text",
+  "description": "Letters ride a springy travelling wave on hover or in view, with wave, bounce, and scatter variants.",
+  "category": "Text",
+  "tags": [
+    "text",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "wave text",
+    "hover text animation",
+    "bouncing letters",
+    "letter wave",
+    "springy text",
+    "text hover effect react",
+    "animated heading",
+    "wavy text"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/wave-text",
+  "markdown": "https://uiarc.dev/components/wave-text/markdown",
+  "registry": "https://uiarc.dev/r/wave-text.json"
+}

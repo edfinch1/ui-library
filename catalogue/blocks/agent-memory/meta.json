@@ -1,0 +1,42 @@
+{
+  "id": "agent-memory",
+  "kind": "block",
+  "name": "Agent memory",
+  "description": "One card for what an assistant remembers about you: filter and search memories, edit or forget one in place, and turn saved memories and chat history on or off.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "button",
+    "switch",
+    "text shimmer",
+    "tooltip"
+  ],
+  "keywords": [
+    "memory",
+    "assistant memory",
+    "agent memory",
+    "saved memories",
+    "chat history",
+    "personalization",
+    "memory updated",
+    "remember",
+    "forget",
+    "undo",
+    "filter",
+    "settings",
+    "preferences",
+    "llm",
+    "ai",
+    "privacy",
+    "user profile"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-memory",
+  "markdown": "https://uiarc.dev/components/blocks/agent-memory/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-memory.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-memory"
+}

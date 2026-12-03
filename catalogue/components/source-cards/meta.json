@@ -1,0 +1,31 @@
+{
+  "id": "source-cards",
+  "kind": "component",
+  "name": "Source cards",
+  "description": "A row of cited sources under an AI answer where cards stream in with real site marks while the model searches, the overflow collapses into a stack of favicons, hovering lifts a preview with the passage, and an inline [n] citation highlights its card.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "sources",
+    "citations",
+    "ai search",
+    "perplexity",
+    "references",
+    "web search",
+    "favicon",
+    "cited answer",
+    "rag",
+    "search progress"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/source-cards",
+  "markdown": "https://uiarc.dev/components/source-cards/markdown",
+  "registry": "https://uiarc.dev/r/pro/source-cards.json",
+  "install": "npx shadcn@latest add @uiarc-pro/source-cards"
+}

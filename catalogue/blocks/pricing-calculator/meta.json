@@ -1,0 +1,29 @@
+{
+  "id": "pricing-calculator",
+  "kind": "block",
+  "name": "Pricing calculator",
+  "description": "A seat slider and billing toggle drive plan cards with rolling prices and a moving recommended badge.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react pricing calculator",
+    "seat pricing slider",
+    "per seat pricing",
+    "pricing page",
+    "monthly yearly toggle",
+    "saas pricing plans",
+    "team size pricing",
+    "volume discount pricing"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/pricing-calculator",
+  "markdown": "https://uiarc.dev/components/blocks/pricing-calculator/markdown",
+  "registry": "https://uiarc.dev/r/pro/pricing-calculator.json",
+  "install": "npx shadcn@latest add @uiarc-pro/pricing-calculator"
+}

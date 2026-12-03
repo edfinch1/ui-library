@@ -1,0 +1,236 @@
+{
+  "id": "number-field",
+  "kind": "component",
+  "name": "Number field",
+  "description": "Enter a bounded number with clear increment controls.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "numeric"
+  ],
+  "keywords": [
+    "react number input",
+    "number field",
+    "stepper input",
+    "quantity selector",
+    "numeric input with buttons",
+    "scrub input",
+    "odometer number input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/number-field",
+  "markdown": "https://uiarc.dev/components/number-field/markdown",
+  "registry": "https://uiarc.dev/r/number-field.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/number-field.json",
+  "installNote": null,
+  "whenToUse": [
+    "Bounded quantities like seats, items, or prices where the exact number matters.",
+    "Values people nudge with steppers, arrow keys, or by dragging the label with scrub.",
+    "Numbers with units, using a prefix or a pluralizing suffix function."
+  ],
+  "whenNotToUse": [
+    "Use slider when the approximate position matters more than the exact number.",
+    "Use input for numeric strings like phone numbers or codes."
+  ],
+  "responsive": [
+    "The control is min(100%, 196px) wide at md (164px at sm, 228px at lg), overridable with --number-field-width. The label row, with its limit note, follows the same width.",
+    "Stepper buttons are 28, 34, or 40px by size with touch-action manipulation, so fast taps do not zoom.",
+    "Scrubbing the label uses pointer capture with touch-action pan-y, so vertical scrolling still works on touch."
+  ],
+  "performance": [
+    "Holding a stepper repeats on timeouts that speed up, not a per-frame loop.",
+    "Two ResizeObservers handle digit layout and the helper row; fine for forms, not for large grids."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "NumberField",
+        "description": "A numeric spinbutton with stepper buttons, rolling digits, hold-to-repeat, and optional label scrubbing.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label; also names the stepper buttons."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Controlled value."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "default": "0",
+            "description": "Initial value when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number) => void",
+            "description": "Called on every committed step, scrub, or valid typed draft."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Lower bound."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "Number.MAX_SAFE_INTEGER",
+            "description": "Upper bound."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "1",
+            "description": "Increment; its precision also sets default fraction digits."
+          },
+          {
+            "name": "largeStep",
+            "type": "number",
+            "default": "step * 10",
+            "description": "Distance for PageUp, PageDown, and Shift with an arrow."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables the input and buttons."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Input id. Generated when omitted."
+          },
+          {
+            "name": "prefix",
+            "type": "string | ((value: number) => string)",
+            "description": "Text before the number, such as \"$\"."
+          },
+          {
+            "name": "suffix",
+            "type": "string | ((value: number) => string)",
+            "description": "Text after the number; a function can pluralize, e.g. n => n === 1 ? \" seat\" : \" seats\"."
+          },
+          {
+            "name": "scrub",
+            "type": "boolean",
+            "default": "false",
+            "description": "Drag the label sideways to change the value."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Formatting locale, fixed so server and client match."
+          },
+          {
+            "name": "formatOptions",
+            "type": "{ minimumFractionDigits?: number; maximumFractionDigits?: number; useGrouping?: boolean }",
+            "description": "Fraction digits and grouping."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "\"md\"",
+            "description": "Control height, type size, and default width (164, 196, or 228px)."
+          },
+          {
+            "name": "limitHint",
+            "type": "boolean | ((edge: \"min\" | \"max\", limit: number) => string)",
+            "default": "true",
+            "description": "Note beside the label when a press meets a limit (about 1.5s) or a typed value passes one. Defaults to \"Max 10 seats\" using the prefix and suffix; false hides it."
+          }
+        ]
+      }
+    ],
+    "usage": "import { NumberField } from \"@/components/arc/number-field/number-field\";\n\nexport function SeatsField() {\n  const [seats, setSeats] = useState(5);\n  return (\n    <NumberField\n      label=\"Seats\"\n      value={seats}\n      onValueChange={setSeats}\n      min={1}\n      max={500}\n      suffix={(n) => (n === 1 ? \" seat\" : \" seats\")}\n      scrub\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Steps by step; holding repeats and speeds up, and keeps pushing at a limit."
+      },
+      {
+        "keys": "Shift + Arrow / PageUp / PageDown",
+        "description": "Steps by largeStep."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to min or max when not typing."
+      },
+      {
+        "keys": "Enter",
+        "description": "Commits a typed draft, clamped to min and max, or selects the value."
+      },
+      {
+        "keys": "Escape",
+        "description": "Reverts a typed draft to the value before editing."
+      }
+    ],
+    "accessibility": [
+      "The input has role=\"spinbutton\" with aria-valuenow, aria-valuemin, aria-valuemax, and aria-valuetext including prefix and suffix.",
+      "Stepper buttons are labelled \"Increase <label>\" and \"Decrease <label>\" and marked aria-disabled at a limit.",
+      "Changes are announced through a polite aria-live region, and a clamp says which limit it met (\"10 seats, maximum\"); rolling digits are aria-hidden.",
+      "A typed value past a limit sets aria-invalid and adds the limit note to aria-describedby until it commits. The warning also uses copy, never color alone.",
+      "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. Focus darkens the shell border, and a focused stepper button takes its hover fill."
+    ],
+    "motion": [
+      "Digits roll on wheels in the direction of change (up rolls up, down rolls down) with tabular numerals, and affixes reword in place.",
+      "Holding a stepper repeats after 400ms and ramps from 150ms to 40ms per step.",
+      "At a limit the value strains a few pixels toward the press and springs home; pushes in a row strain a little further, capped like overscroll. The refused button shakes once and the limit note rises in beside the label.",
+      "A typed value past a limit tints the shell with the warning role; on Enter or blur it springs back to the limit with a digit roll.",
+      "Reduced motion changes the value at once and answers a press at a limit with a brief warning tint on the number instead of the strain and shake."
+    ],
+    "aiNotes": [
+      "Use for bounded integers or decimals like quantities, seats, and prices. Use slider when the approximate position matters more than the exact number.",
+      "Controlled with value and onValueChange or uncontrolled with defaultValue. There is no name prop; add a hidden input for plain forms.",
+      "Set min below zero to allow negatives; the input then accepts a minus sign.",
+      "The limit note sits at the end of the label row, so keep labels short enough to share the control's width with it, or set limitHint={false}."
+    ],
+    "related": [
+      "slider",
+      "input",
+      "animated-counter"
+    ],
+    "whenToUse": [
+      "Bounded quantities like seats, items, or prices where the exact number matters.",
+      "Values people nudge with steppers, arrow keys, or by dragging the label with scrub.",
+      "Numbers with units, using a prefix or a pluralizing suffix function."
+    ],
+    "whenNotToUse": [
+      "Use slider when the approximate position matters more than the exact number.",
+      "Use input for numeric strings like phone numbers or codes."
+    ],
+    "responsive": [
+      "The control is min(100%, 196px) wide at md (164px at sm, 228px at lg), overridable with --number-field-width. The label row, with its limit note, follows the same width.",
+      "Stepper buttons are 28, 34, or 40px by size with touch-action manipulation, so fast taps do not zoom.",
+      "Scrubbing the label uses pointer capture with touch-action pan-y, so vertical scrolling still works on touch."
+    ],
+    "performance": [
+      "Holding a stepper repeats on timeouts that speed up, not a per-frame loop.",
+      "Two ResizeObservers handle digit layout and the helper row; fine for forms, not for large grids."
+    ],
+    "keywords": [
+      "react number input",
+      "number field",
+      "stepper input",
+      "quantity selector",
+      "numeric input with buttons",
+      "scrub input",
+      "odometer number input"
+    ]
+  }
+}

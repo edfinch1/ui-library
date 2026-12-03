@@ -1,0 +1,38 @@
+{
+  "id": "webhook-tester",
+  "kind": "block",
+  "name": "Webhook tester",
+  "description": "A developer webhook tester where you pick an event, edit its JSON payload and send a signed test event. You watch it go from signed to sent to 200 OK in 184 ms, then read the response body, headers and exact request, and retry failed deliveries from a recent list.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "copybutton",
+    "kbd",
+    "textshimmer"
+  ],
+  "keywords": [
+    "webhook tester",
+    "test webhook",
+    "send test event",
+    "webhook endpoint",
+    "signing secret",
+    "hmac signature",
+    "stripe webhook",
+    "json editor",
+    "request timeline",
+    "delivery log",
+    "retry webhook",
+    "developer settings",
+    "api",
+    "event payload"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/webhook-tester",
+  "markdown": "https://uiarc.dev/components/blocks/webhook-tester/markdown",
+  "registry": "https://uiarc.dev/r/pro/webhook-tester.json",
+  "install": "npx shadcn@latest add @uiarc-pro/webhook-tester"
+}

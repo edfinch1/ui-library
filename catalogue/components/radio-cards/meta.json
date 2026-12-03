@@ -1,0 +1,26 @@
+{
+  "id": "radio-cards",
+  "kind": "component",
+  "name": "Radio cards",
+  "description": "Selectable option cards with a sliding selection ring, price and description slots, and radio keyboard behavior.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react radio cards",
+    "selectable cards",
+    "radio card group",
+    "plan selector",
+    "shipping options",
+    "option cards",
+    "card radio buttons"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/radio-cards",
+  "markdown": "https://uiarc.dev/components/radio-cards/markdown",
+  "registry": "https://uiarc.dev/r/radio-cards.json"
+}

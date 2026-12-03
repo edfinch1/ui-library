@@ -1,0 +1,28 @@
+{
+  "id": "slot-text",
+  "kind": "component",
+  "name": "Slot text",
+  "description": "Text and numbers that spin into their new value on staggered slot machine reels.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "text",
+    "numbers",
+    "new"
+  ],
+  "keywords": [
+    "slot machine text",
+    "rolling number",
+    "number ticker",
+    "odometer react",
+    "slot text animation",
+    "price animation",
+    "animated digits"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/slot-text",
+  "markdown": "https://uiarc.dev/components/slot-text/markdown",
+  "registry": "https://uiarc.dev/r/slot-text.json"
+}

@@ -1,0 +1,226 @@
+{
+  "id": "ruler-slider",
+  "kind": "component",
+  "name": "Ruler slider",
+  "description": "A tape of ticks that slides under a fixed needle, with momentum, snapping, and a rolling readout.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "ruler slider",
+    "tape measure input",
+    "height picker",
+    "weight picker",
+    "scrollable ruler",
+    "momentum slider",
+    "measurement input",
+    "react ruler picker"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ruler-slider",
+  "markdown": "https://uiarc.dev/components/ruler-slider/markdown",
+  "registry": "https://uiarc.dev/r/ruler-slider.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/ruler-slider.json",
+  "installNote": null,
+  "whenToUse": [
+    "Onboarding and profile flows that ask for body measurements or goals.",
+    "Mobile-first inputs where dragging a scale is easier than typing.",
+    "Wide ranges with fine steps that a short slider track cannot resolve."
+  ],
+  "whenNotToUse": [
+    "Use number-field when people know the exact number and prefer to type it.",
+    "Use slider or elastic-slider when the value is relative, like volume.",
+    "Use range-histogram-slider to pick a range."
+  ],
+  "responsive": [
+    "The viewport fills its container and fades the tape at both edges; the needle stays centered at any width.",
+    "Touch drags, flicks, and taps work the same as mouse; small moves under 4px count as a tap.",
+    "Horizontal trackpad scrolling moves the tape without capturing vertical page scroll."
+  ],
+  "performance": [
+    "Ticks are drawn with CSS gradients, not one element per tick, so long ranges stay cheap.",
+    "Only labelled ticks are elements; keep (max - min) / (step \u00d7 majorEvery) to a few hundred.",
+    "Tape position is a motion value, so dragging and coasting do not re-render per frame."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "RulerSlider",
+        "description": "A precise value input shaped like a tape measure. A ruler of ticks slides under a fixed needle; drag it, flick it to coast onto a tick, tap to glide there, or scroll horizontally. The readout rolls each digit.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label. It also names the control."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Controlled value. Leave it out for uncontrolled use."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "default": "min",
+            "description": "Initial value when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number) => void",
+            "description": "Called whenever a tick passes the needle, including while coasting."
+          },
+          {
+            "name": "onValueCommit",
+            "type": "(value: number) => void",
+            "description": "Called once the tape comes to rest after a drag, flick, tap, scroll, or key."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Lowest value."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Highest value."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "1",
+            "description": "Value of one small tick. The tape always rests on a tick."
+          },
+          {
+            "name": "largeStep",
+            "type": "number",
+            "description": "Distance for PageUp, PageDown, and Shift with an arrow. Defaults to one labelled tick (step \u00d7 majorEvery)."
+          },
+          {
+            "name": "majorEvery",
+            "type": "number",
+            "default": "10",
+            "description": "Small ticks between labelled ticks."
+          },
+          {
+            "name": "spacing",
+            "type": "number",
+            "default": "10",
+            "description": "Pixels between small ticks. Wider spacing gives finer control."
+          },
+          {
+            "name": "format",
+            "type": "(value: number) => string",
+            "description": "Formats the readout, the tick labels, and aria-valuetext."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "description": "Unit shown after the readout and spoken with the value, such as \"cm\"."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Submits the value with a form through a hidden input."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Blocks input and removes the control from the tab order."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { RulerSlider } from \"@/components/arc/ruler-slider/ruler-slider\";\n\nexport function HeightField() {\n  const [height, setHeight] = useState(172);\n  return (\n    <RulerSlider\n      label=\"Height\"\n      unit=\"cm\"\n      min={120}\n      max={220}\n      value={height}\n      onValueChange={setHeight}\n      onValueCommit={saveHeight}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowRight / ArrowUp",
+        "description": "Moves one tick up."
+      },
+      {
+        "keys": "ArrowLeft / ArrowDown",
+        "description": "Moves one tick down."
+      },
+      {
+        "keys": "Shift + Arrow / PageUp / PageDown",
+        "description": "Moves one labelled tick (largeStep)."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Goes to min or max."
+      }
+    ],
+    "accessibility": [
+      "The tape viewport is role=\"slider\" with aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext that includes the unit.",
+      "It is labelled by the visible label through aria-labelledby.",
+      "The rolling readout and needle are aria-hidden; the slider announces the value.",
+      "Horizontal trackpad scrolling moves the tape; vertical scrolling is left to the page."
+    ],
+    "motion": [
+      "Dragging moves the tape 1:1; a flick coasts with scroll-like deceleration and lands on a tick.",
+      "Pulling past either end rubber-bands, and releasing pulls the tape home with the throw's speed.",
+      "Taps and keys glide on a spring that keeps any speed already in the tape; grabbing a coasting tape catches it in place.",
+      "Each digit of the readout rolls on its own column as ticks pass the needle.",
+      "Reduced motion removes coasting, rubber-banding, and glides; the tape jumps to the nearest tick."
+    ],
+    "aiNotes": [
+      "Choose it for measurements and precise values on touch: height, weight, temperature, tip amount, zoom level.",
+      "Set step to the precision you store and majorEvery so labelled ticks land on round numbers (10 for cm, 5 or 10 for kg).",
+      "Increase spacing when people need finer control on small screens.",
+      "Use onValueCommit for saves: onValueChange fires on every tick while the tape coasts."
+    ],
+    "related": [
+      "elastic-slider",
+      "slider",
+      "scrub-input",
+      "number-field",
+      "time-dial"
+    ],
+    "whenToUse": [
+      "Onboarding and profile flows that ask for body measurements or goals.",
+      "Mobile-first inputs where dragging a scale is easier than typing.",
+      "Wide ranges with fine steps that a short slider track cannot resolve."
+    ],
+    "whenNotToUse": [
+      "Use number-field when people know the exact number and prefer to type it.",
+      "Use slider or elastic-slider when the value is relative, like volume.",
+      "Use range-histogram-slider to pick a range."
+    ],
+    "responsive": [
+      "The viewport fills its container and fades the tape at both edges; the needle stays centered at any width.",
+      "Touch drags, flicks, and taps work the same as mouse; small moves under 4px count as a tap.",
+      "Horizontal trackpad scrolling moves the tape without capturing vertical page scroll."
+    ],
+    "performance": [
+      "Ticks are drawn with CSS gradients, not one element per tick, so long ranges stay cheap.",
+      "Only labelled ticks are elements; keep (max - min) / (step \u00d7 majorEvery) to a few hundred.",
+      "Tape position is a motion value, so dragging and coasting do not re-render per frame."
+    ],
+    "keywords": [
+      "ruler slider",
+      "tape measure input",
+      "height picker",
+      "weight picker",
+      "scrollable ruler",
+      "momentum slider",
+      "measurement input",
+      "react ruler picker"
+    ]
+  }
+}

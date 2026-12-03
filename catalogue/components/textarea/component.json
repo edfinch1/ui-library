@@ -1,0 +1,123 @@
+{
+  "id": "textarea",
+  "kind": "component",
+  "name": "Textarea",
+  "description": "A multiline field for notes, descriptions, and longer text.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react textarea",
+    "multi-line input",
+    "textarea with character count",
+    "animated textarea",
+    "comment field",
+    "form textarea"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/textarea",
+  "markdown": "https://uiarc.dev/components/textarea/markdown",
+  "registry": "https://uiarc.dev/r/textarea.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/textarea.json",
+  "installNote": null,
+  "whenToUse": [
+    "Free-form multi-line text like bios, comments, or feedback.",
+    "Fields with a live character count, which rolls its digits in the helper row."
+  ],
+  "whenNotToUse": [
+    "Use input for single-line values.",
+    "Use inline-edit with multiline for a description edited in place on a page.",
+    "Use tag-input when the text is really a list of short values."
+  ],
+  "responsive": [
+    "It fills its column with a 110px minimum height and a vertical resize handle; it does not auto-grow with content.",
+    "Hover border styles apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "One ResizeObserver per field measures the helper row for its height spring; cheap for a form, but avoid hundreds in a table.",
+    "Recomputing a character count on each keystroke only re-renders the helper row words that changed."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Textarea",
+        "description": "A labelled multi-line field with the same animated helper and error rows as Input.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label, tied to the textarea with htmlFor."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field, linked through aria-describedby. Counts such as \"120 characters\" roll their digits."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error copy. Sets aria-invalid and renders in a role=\"alert\" row."
+          },
+          {
+            "name": "...props",
+            "type": "TextareaHTMLAttributes<HTMLTextAreaElement>",
+            "description": "Forwarded to the native textarea, including ref, rows, value, onChange, and maxLength."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Textarea } from \"@/components/arc/textarea/textarea\";\n\nexport function BioField() {\n  const [bio, setBio] = useState(\"\");\n  return (\n    <Textarea\n      label=\"Bio\"\n      rows={4}\n      value={bio}\n      onChange={(event) => setBio(event.target.value)}\n      description={`${280 - bio.length} characters left`}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "Native textarea with a real label.",
+      "Description and error ids are merged into aria-describedby; errors set aria-invalid and use role=\"alert\".",
+      "Animated copy is aria-hidden and mirrored in a visually hidden plain-text span."
+    ],
+    "motion": [
+      "Message rows open their height on a smooth spring; changed words rise in with a soft blur and counts roll only the digits that changed.",
+      "Reduced motion drops the roll, blur, and height spring for instant changes."
+    ],
+    "aiNotes": [
+      "Use for free-form, multi-line text. Use input for single lines and inline-edit for text edited in place on a page.",
+      "A live character count in description gets the rolling-digit treatment for free."
+    ],
+    "related": [
+      "input",
+      "inline-edit",
+      "tag-input"
+    ],
+    "whenToUse": [
+      "Free-form multi-line text like bios, comments, or feedback.",
+      "Fields with a live character count, which rolls its digits in the helper row."
+    ],
+    "whenNotToUse": [
+      "Use input for single-line values.",
+      "Use inline-edit with multiline for a description edited in place on a page.",
+      "Use tag-input when the text is really a list of short values."
+    ],
+    "responsive": [
+      "It fills its column with a 110px minimum height and a vertical resize handle; it does not auto-grow with content.",
+      "Hover border styles apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "One ResizeObserver per field measures the helper row for its height spring; cheap for a form, but avoid hundreds in a table.",
+      "Recomputing a character count on each keystroke only re-renders the helper row words that changed."
+    ],
+    "keywords": [
+      "react textarea",
+      "multi-line input",
+      "textarea with character count",
+      "animated textarea",
+      "comment field",
+      "form textarea"
+    ]
+  }
+}

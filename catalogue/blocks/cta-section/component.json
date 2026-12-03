@@ -1,0 +1,186 @@
+{
+  "id": "cta-section",
+  "kind": "block",
+  "name": "CTA section",
+  "description": "A call to action as a centered closing section, a split beside a setup card that completes itself, or a dismissible banner.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmented control"
+  ],
+  "keywords": [
+    "cta",
+    "call to action",
+    "cta section",
+    "banner",
+    "closing section",
+    "signup prompt",
+    "conversion",
+    "landing page"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/cta-section",
+  "markdown": "https://uiarc.dev/components/blocks/cta-section/markdown",
+  "registry": "https://uiarc.dev/r/cta-section.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/cta-section.json",
+  "installNote": null,
+  "whenToUse": [
+    "The last section of a landing page, asking for a trial or demo.",
+    "An in-page prompt beside a product visual that shows the outcome.",
+    "A slim promotional banner above content."
+  ],
+  "whenNotToUse": [
+    "The first screen of a page. Use Hero section.",
+    "Collecting an email. Use Newsletter signup.",
+    "A persistent site-wide notice. Use Announcement bar."
+  ],
+  "responsive": [
+    "Split stacks copy above the visual below 860px container width.",
+    "Below 560px actions go full width and stack, and the banner puts its text above the action and dismiss button.",
+    "Headings scale with the container between 30px and 52px."
+  ],
+  "performance": [
+    "The setup card runs three timers once after it enters view; everything else is CSS transitions.",
+    "No images except up to four small avatars."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "CtaSection",
+        "description": "A call to action in three shapes chosen by variant: a centered closing section, a split layout beside a product visual, and a compact dismissible banner.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"centered\" | \"split\" | \"banner\"",
+            "default": "\"centered\"",
+            "description": "centered closes a page, split sits beside a setup card that completes itself, banner is one line with an action."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "description": "Heading. Each variant has sample copy."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "One sentence under the heading."
+          },
+          {
+            "name": "primaryAction",
+            "type": "CtaAction",
+            "description": "{ label, href?, onClick?, confirmedLabel? }. With href it renders a link; with neither href nor onClick it confirms in place."
+          },
+          {
+            "name": "secondaryAction",
+            "type": "CtaAction | null",
+            "description": "Second action in centered and split. Pass null to hide it."
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "default": "\"No credit card required\"",
+            "description": "Small print under the actions in centered."
+          },
+          {
+            "name": "faces",
+            "type": "string[]",
+            "description": "Up to four avatar URLs beside the note in centered. Pass [] to hide them."
+          },
+          {
+            "name": "points",
+            "type": "string[]",
+            "description": "Benefit lines with checks in split."
+          },
+          {
+            "name": "visual",
+            "type": "ReactNode",
+            "description": "Replaces the split variant's setup card, for your own screenshot or component."
+          },
+          {
+            "name": "onDismiss",
+            "type": "() => void",
+            "description": "Banner only. Shows the dismiss button and is called after the banner has closed."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the section."
+          }
+        ]
+      }
+    ],
+    "usage": "import { CtaSection } from \"@/components/arc/blocks/cta-section/cta-section\";\n\nexport function Closing() {\n  return (\n    <CtaSection\n      variant=\"split\"\n      title=\"Your team, set up before lunch\"\n      primaryAction={{ label: \"Create a workspace\", href: \"/signup\" }}\n      secondaryAction={{ label: \"Book a demo\", href: \"/demo\" }}\n      points={[\"Import from any tracker\", \"SSO included\", \"Cancel anytime\"]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves through the actions, then the dismiss button in the banner."
+      },
+      {
+        "keys": "Enter or Space",
+        "description": "Runs an action or dismisses the banner."
+      }
+    ],
+    "accessibility": [
+      "Each variant is a section labelled by its heading.",
+      "Actions with href are real links; others are buttons. Simulated confirmations announce politely.",
+      "The dismiss button has the name \"Dismiss\"; the banner closes its gap so focus order stays clean.",
+      "The setup card is aria-hidden: the copy beside it carries the message."
+    ],
+    "motion": [
+      "Primary actions lean their arrow forward on hover; buttons press to .97 and morph their width when the label changes.",
+      "Split: the stage rises into view once, then the setup card ticks its three steps, fills its progress line, and slides in teammates' faces.",
+      "Banner: dismissing fades it, scales it to .98, and springs its height closed so the page below moves up smoothly.",
+      "Reduced motion shows the finished setup card and removes travel."
+    ],
+    "aiNotes": [
+      "Use centered at the end of a landing page, split mid page next to a relevant product state, and banner at the top of an app or docs page.",
+      "Pass href for real navigation. Leave both href and onClick out only for previews.",
+      "One primary and at most one secondary action. Keep labels to two or three words with a verb.",
+      "Edit cta-section-data.ts for the sample copy and the setup card content."
+    ],
+    "related": [
+      "hero-section",
+      "newsletter-signup",
+      "announcement-bar",
+      "pricing-calculator"
+    ],
+    "whenToUse": [
+      "The last section of a landing page, asking for a trial or demo.",
+      "An in-page prompt beside a product visual that shows the outcome.",
+      "A slim promotional banner above content."
+    ],
+    "whenNotToUse": [
+      "The first screen of a page. Use Hero section.",
+      "Collecting an email. Use Newsletter signup.",
+      "A persistent site-wide notice. Use Announcement bar."
+    ],
+    "responsive": [
+      "Split stacks copy above the visual below 860px container width.",
+      "Below 560px actions go full width and stack, and the banner puts its text above the action and dismiss button.",
+      "Headings scale with the container between 30px and 52px."
+    ],
+    "performance": [
+      "The setup card runs three timers once after it enters view; everything else is CSS transitions.",
+      "No images except up to four small avatars."
+    ],
+    "keywords": [
+      "cta",
+      "call to action",
+      "cta section",
+      "banner",
+      "closing section",
+      "signup prompt",
+      "conversion",
+      "landing page"
+    ]
+  }
+}

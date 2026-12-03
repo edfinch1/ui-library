@@ -1,0 +1,31 @@
+{
+  "id": "referral-card",
+  "kind": "component",
+  "name": "Referral card",
+  "description": "A give-and-get referral card where people copy or share their invite link, invite friends by email as chips, and watch invites move from invited to signed up to earned, with the credit total counting up and a milestone reward unlocking.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "referral",
+    "refer a friend",
+    "invite",
+    "give get",
+    "affiliate",
+    "credits",
+    "share link",
+    "growth",
+    "milestone",
+    "reward"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/referral-card",
+  "markdown": "https://uiarc.dev/components/referral-card/markdown",
+  "registry": "https://uiarc.dev/r/pro/referral-card.json",
+  "install": "npx shadcn@latest add @uiarc-pro/referral-card"
+}

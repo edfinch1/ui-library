@@ -1,0 +1,161 @@
+{
+  "id": "tag-input",
+  "kind": "component",
+  "name": "Tag input",
+  "description": "Turn short text values into removable tags.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "tags"
+  ],
+  "keywords": [
+    "react tag input",
+    "tags input",
+    "chip input",
+    "multi value input",
+    "email chips input",
+    "keyword input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tag-input",
+  "markdown": "https://uiarc.dev/components/tag-input/markdown",
+  "registry": "https://uiarc.dev/r/tag-input.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/tag-input.json",
+  "installNote": null,
+  "whenToUse": [
+    "Free-form lists of short values like tags, keywords, or emails.",
+    "Fields where people add values by pressing Enter or comma."
+  ],
+  "whenNotToUse": [
+    "Use multi-select or chip-group when values come from a fixed list.",
+    "Use input for a single value."
+  ],
+  "responsive": [
+    "Tags wrap onto new rows and the shell height follows on a spring, so the field never scrolls horizontally.",
+    "The text input keeps an 80px minimum, dropping to its own row when the last row is full."
+  ],
+  "performance": [
+    "Every tag is a motion element with layout position animation; fine for dozens of tags, not hundreds.",
+    "Two ResizeObservers track the content and message heights."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TagInput",
+        "description": "A field that turns typed text into removable tags, with keyboard picking and a gliding selection ring.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label tied to the text input."
+          },
+          {
+            "name": "value",
+            "type": "string[]",
+            "description": "Controlled tags."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Initial tags when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string[]) => void",
+            "description": "Called with the full list after each add or remove."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Add a tag\"",
+            "description": "Shown while there are no tags."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Input id. Generated when omitted."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TagInput } from \"@/components/arc/tag-input/tag-input\";\n\nexport function TopicsField() {\n  const [topics, setTopics] = useState([\"design\", \"motion\"]);\n  return (\n    <TagInput\n      label=\"Topics\"\n      value={topics}\n      onValueChange={setTopics}\n      description=\"Press Enter or comma to add.\"\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / ,",
+        "description": "Adds the typed text as a tag. Duplicates (case-insensitive) pulse the existing tag instead."
+      },
+      {
+        "keys": "Backspace",
+        "description": "At the start of the input, picks the last tag; pressed again, removes the picked tag."
+      },
+      {
+        "keys": "Delete",
+        "description": "Removes the picked tag."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves the pick between tags and back to the input."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the pick."
+      }
+    ],
+    "accessibility": [
+      "Each tag has a remove button labelled \"Remove <tag>\".",
+      "Adds, removals, picks, and duplicates are announced in a polite aria-live region.",
+      "Blurring the input commits any typed draft as a tag."
+    ],
+    "motion": [
+      "New tags blur and scale in where the text was typed; removed tags leave and the rest glide on the morph spring. The shell follows wrapped rows on a smooth spring.",
+      "A ring glides between picked tags. Reduced motion removes layout travel, scale, and blur, keeping fades."
+    ],
+    "aiNotes": [
+      "Use for free-form values like tags, emails, or keywords. Use multi-select or chip-group when values come from a fixed list.",
+      "Controlled or uncontrolled. Tags are plain strings; validate or normalize in onValueChange."
+    ],
+    "related": [
+      "multi-select",
+      "chip-group",
+      "input"
+    ],
+    "whenToUse": [
+      "Free-form lists of short values like tags, keywords, or emails.",
+      "Fields where people add values by pressing Enter or comma."
+    ],
+    "whenNotToUse": [
+      "Use multi-select or chip-group when values come from a fixed list.",
+      "Use input for a single value."
+    ],
+    "responsive": [
+      "Tags wrap onto new rows and the shell height follows on a spring, so the field never scrolls horizontally.",
+      "The text input keeps an 80px minimum, dropping to its own row when the last row is full."
+    ],
+    "performance": [
+      "Every tag is a motion element with layout position animation; fine for dozens of tags, not hundreds.",
+      "Two ResizeObservers track the content and message heights."
+    ],
+    "keywords": [
+      "react tag input",
+      "tags input",
+      "chip input",
+      "multi value input",
+      "email chips input",
+      "keyword input"
+    ]
+  }
+}

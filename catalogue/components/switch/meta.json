@@ -1,0 +1,25 @@
+{
+  "id": "switch",
+  "kind": "component",
+  "name": "Switch",
+  "description": "A tactile toggle for settings that take effect immediately.",
+  "category": "Inputs",
+  "tags": [
+    "toggle",
+    "settings"
+  ],
+  "keywords": [
+    "react switch",
+    "toggle switch",
+    "ios toggle",
+    "radix switch",
+    "settings toggle",
+    "animated switch"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/switch",
+  "markdown": "https://uiarc.dev/components/switch/markdown",
+  "registry": "https://uiarc.dev/r/switch.json"
+}

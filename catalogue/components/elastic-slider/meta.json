@@ -1,0 +1,27 @@
+{
+  "id": "elastic-slider",
+  "kind": "component",
+  "name": "Elastic slider",
+  "description": "A slider that stretches like rubber past its ends, with a swaying value tag and detents the thumb clicks into.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "elastic slider",
+    "rubber band slider",
+    "react slider",
+    "volume slider",
+    "slider with detents",
+    "stretchy slider",
+    "ios slider",
+    "animated range input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/elastic-slider",
+  "markdown": "https://uiarc.dev/components/elastic-slider/markdown",
+  "registry": "https://uiarc.dev/r/elastic-slider.json"
+}

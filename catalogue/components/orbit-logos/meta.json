@@ -1,0 +1,33 @@
+{
+  "id": "orbit-logos",
+  "kind": "component",
+  "name": "Orbit logos",
+  "description": "An integrations showcase with brand logos orbiting your product mark on tilted rings. Hover or focus one to rest the orbit, draw a connection, and see what it does.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "integrations",
+    "logos",
+    "new"
+  ],
+  "keywords": [
+    "orbit logos",
+    "integrations",
+    "integration hero",
+    "logo orbit",
+    "orbiting logos",
+    "integrations page",
+    "connect apps",
+    "ecosystem",
+    "partners",
+    "tech stack"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/orbit-logos",
+  "markdown": "https://uiarc.dev/components/orbit-logos/markdown",
+  "registry": "https://uiarc.dev/r/pro/orbit-logos.json",
+  "install": "npx shadcn@latest add @uiarc-pro/orbit-logos"
+}

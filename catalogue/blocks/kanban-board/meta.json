@@ -1,0 +1,34 @@
+{
+  "id": "kanban-board",
+  "kind": "block",
+  "name": "Kanban board",
+  "description": "A complete project board inside the Arc app shell, with projects, saved views and live cycle progress in the sidebar, filters for priority, labels and assignee, and cards you can drag between columns or swimlanes. A details panel slides over the board to edit status, priority, assignee, labels, estimate and due date, with sub-issues, linked pull requests, activity and comments.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "checkbox",
+    "segmented control",
+    "animated counter"
+  ],
+  "keywords": [
+    "kanban",
+    "board",
+    "drag and drop",
+    "swimlanes",
+    "wip limit",
+    "issue tracker",
+    "project management",
+    "sprint",
+    "cycle",
+    "app screen"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/kanban-board",
+  "markdown": "https://uiarc.dev/components/screens/kanban-board/markdown",
+  "registry": "https://uiarc.dev/r/pro/kanban-board.json",
+  "install": "npx shadcn@latest add @uiarc-pro/kanban-board"
+}

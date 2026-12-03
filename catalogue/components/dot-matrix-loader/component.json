@@ -1,0 +1,215 @@
+{
+  "id": "dot-matrix-loader",
+  "kind": "component",
+  "name": "Dot matrix loader",
+  "description": "Six dot grid loaders that play a pattern while waiting, fill in their own order as progress arrives and resolve into a check or cross drawn in dots.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "loading",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "loader",
+    "spinner",
+    "dot matrix",
+    "dots",
+    "grid",
+    "progress",
+    "determinate",
+    "indeterminate",
+    "upload",
+    "led",
+    "pixel",
+    "success",
+    "error",
+    "check",
+    "cross",
+    "wave",
+    "spiral",
+    "rain",
+    "ripple",
+    "snake",
+    "scan"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dot-matrix-loader",
+  "markdown": "https://uiarc.dev/components/dot-matrix-loader/markdown",
+  "registry": "https://uiarc.dev/r/pro/dot-matrix-loader.json",
+  "install": "npx shadcn@latest add @uiarc-pro/dot-matrix-loader",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/dot-matrix-loader/dot-matrix-loader.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useRef } from \"react\";\nimport type { CSSProperties } from \"react\";\nimport { useInView, useReducedMotion } from \"motion/react\";\nimport styles from \"./dot-matrix-loader.module.css\";\n\nexport type DotMatrixLoaderVariant = \"wave\" | \"spiral\" | \"rain\" | \"ripple\" | \"snake\" | \"scan\";\nexport type DotMatrixLoaderState = \"loading\" | \"success\" | \"error\";\n\nexport interface DotMatrixLoaderProps {\n  /** Pattern the dots play while loading, and the order they fill in once progress arrives. */\n  variant?: DotMatrixLoaderVariant;\n  /** \"success\" resolves the grid into a check drawn in dots, \"error\" into a cross. \"loading\" plays the pattern again. */\n  state?: DotMatrixLoaderState;\n  /** Progress from 0 to 1. Leave undefined while the amount of work is unknown; the pattern hands off into a fill as soon as a number arrives. */\n  progress?: number;\n  /** Rendered width and height in px. The grid is 7 by 7 dots. */\n  size?: number;\n  /** Any CSS color for the dots while loading. Defaults to the accent. Success and error use --success and --danger. */\n  accent?: string;\n  /** Accessible name while loading. */\n  label?: string;\n  /** Announced when the state becomes success. */\n  successLabel?: string;\n  /** Announced when the state becomes error. */\n  errorLabel?: string;\n  /** Hides the loader from assistive technology, for loaders inside a control that already announces its state. */\n  decorative?: boolean;\n  className?: string;\n  style?: CSSProperties;\n}\n\nconst N = 7;\nconst COUNT = N * N;\nconst PITCH = 10;\nconst R_MIN = 1.35;\nconst R_MAX = 3.3;\nconst FLOOR = .11;\nconst C = (N - 1) / 2;\n\nconst cells = Array.from({ length: COUNT }, (_, i) => {\n  const x = i % N, y = Math.floor(i / N);\n  const dx = x - C, dy = y - C;\n  return { x, y, rho: Math.hypot(dx, dy), theta: Math.atan2(dy, dx) };\n});\n\n/** A stable pseudo random number from 0 to 1 per integer seed. */\nconst hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };\nconst mod = (a: number, n: number) => ((a % n) + n) % n;\nconst clamp01 = (v: number) => v < 0 ? 0 : v > 1 ? 1 : v;\nconst smooth = (v: number) => { const c = clamp01(v); return c * c * (3 - 2 * c); };\n\n/** Sort keys into ranks from 0 to COUNT - 1: the order dots light in as progress arrives. */\nfunction ranksFrom(key: (i: number) => number) {\n  const order = cells.map((_, i) => i).sort((a, b) => key(a) - key(b));\n  const ranks = new Array<number>(COUNT);\n  order.forEach((cell, rank) => { ranks[cell] = rank; });\n  return ranks;\n}\n\n/** Concentric square rings, outermost first, each walked clockwise from its top left corner. */\nconst rings: number[][] = (() => {\n  const out: number[][] = [];\n  for (let k = 0; k <= C; k++) {\n    const lo = k, hi = N - 1 - k, ring: number[] = [];\n    if (lo === hi) { out.push([lo * N + lo]); break; }\n    for (let x = lo; x < hi; x++) ring.push(lo * N + x);\n    for (let y = lo; y < hi; y++) ring.push(y * N + hi);\n    for (let x = hi; x > lo; x--) ring.push(hi * N + x);\n    for (let y = hi; y > lo; y--) ring.push(y * N + lo);\n    out.push(ring);\n  }\n  return out;\n})();\nconst ringOf = new Array<[number, number]>(COUNT);\nrings.forEach((ring, k) => ring.forEach((cell, j) => { ringOf[cell] = [k, j]; }));\nconst snakeOrder = rings.flat();\n\n/** Clockwise angle from twelve o'clock, 0 to 1. */\nconst clockAngle = (i: number) => mod(cells[i].theta + Math.PI / 2, Math.PI * 2) / (Math.PI * 2);\n\nconst RANKS: Record<DotMatrixLoaderVariant, number[]> = {\n  // A slanted front sweeping left to right.\n  wave: ranksFrom(i => cells[i].x + cells[i].y * .42),\n  // A clock hand sweeping round from twelve, center first.\n  spiral: ranksFrom(i => cells[i].rho === 0 ? -1 : clockAngle(i) + cells[i].rho * .001),\n  // A tank filling from the bottom, each row settling in a scattered order.\n  rain: ranksFrom(i => (N - 1 - cells[i].y) + hash(i * 3.1) * .92),\n  // A disc growing from the center.\n  ripple: ranksFrom(i => cells[i].rho + clockAngle(i) * .02),\n  // Rings walked from the outside in.\n  snake: ranksFrom(i => snakeOrder.indexOf(i)),\n  // A printer raster, row by row, alternating direction.\n  scan: ranksFrom(i => cells[i].y * N + (cells[i].y % 2 ? N - 1 - cells[i].x : cells[i].x)),\n};\n\n/** Indeterminate brightness of one dot at time t, from 0 to 1. */\nfunction pattern(variant: DotMatrixLoaderVariant, i: number, t: number): number {\n  const { x, y, rho, theta } = cells[i];\n  switch (variant) {\n    case \"wave\": {\n      const phase = t * 3.1 - (x * .66 + y * .4);\n      const s = (Math.sin(phase) + 1) / 2;\n      return s * s * s;\n    }\n    case \"spiral\": {\n      // Two spiral arms turning around the center, tightening toward the middle.\n      const arm = Math.cos(2 * theta - rho * 1.25 - t * 3.6);\n      const s = (arm + 1) / 2;\n      return rho === 0 ? .45 + .35 * Math.sin(t * 3.6) : Math.pow(s, 3.2);\n    }\n    case \"rain\": {\n      const speed = 7 + hash(x + 1) * 5, tail = 3.4, gap = 2 + hash(x + 9) * 5;\n      const head = mod(t * speed + hash(x + 21) * 20, N + tail + gap) - 1;\n      const d = head - y;\n      if (d < -.5 || d > tail) return 0;\n      return d < 0 ? 1 + d * 2 : Math.pow(1 - d / tail, 1.6);\n    }\n    case \"ripple\": {\n      let v = 0;\n      for (let k = 0; k < 2; k++) {\n        const front = mod(t * 3.1 - k * 2.6, 5.2) - .35;\n        const fade = 1 - clamp01(front / 5.2);\n        v = Math.max(v, Math.exp(-((rho - front) ** 2) / .36) * fade);\n      }\n      return v;\n    }\n    case \"snake\": {\n      const [k, j] = ringOf[i];\n      const ring = rings[k];\n      if (ring.length === 1) return .3 + .3 * (Math.sin(t * 4) + 1) / 2;\n      const speed = [11, 8, 6][k], length = [7, 5, 3][k], dir = k % 2 ? -1 : 1;\n      const head = mod(dir * t * speed, ring.length);\n      const d = Math.floor(mod(dir * (head - j), ring.length));\n      return d < length ? Math.pow(1 - d / length, .9) : 0;\n    }\n    case \"scan\": {\n      // A sweeping line, eased at the ends; the phosphor afterglow is added by the loop.\n      const line = C + (C + .6) * Math.sin(t * 2.3);\n      return Math.pow(clamp01(1 - Math.abs(y - line) / 1.05), 1.4) * (.82 + .18 * hash(x * 7 + Math.floor(t * 12)));\n    }\n  }\n}\n\nconst mask = (rows: string[]) => rows.join(\"\").split(\"\").map(c => c === \"#\");\nconst CHECK = mask([\".......\", \"......#\", \".....#.\", \"#...#..\", \".#.#...\", \"..#....\", \".......\"]);\nconst CROSS = mask([\".......\", \".#...#.\", \"..#.#..\", \"...#...\", \"..#.#..\", \".#...#.\", \".......\"]);\n/** Stroke order of each glyph, so the check and the cross are drawn rather than switched on. */\nconst CHECK_ORDER = [3 * N, 4 * N + 1, 5 * N + 2, 4 * N + 3, 3 * N + 4, 2 * N + 5, N + 6];\nconst CROSS_ORDER = [N + 1, 2 * N + 2, 3 * N + 3, 4 * N + 4, 5 * N + 5, N + 5, 2 * N + 4, 4 * N + 2, 5 * N + 1];\n\n/** Springs a value toward a target with semi implicit Euler, in two substeps so a long frame stays stable. */\nfunction spring(x: number, v: number, target: number, dt: number, omega: number, zeta: number): [number, number] {\n  const h = dt / 2;\n  for (let s = 0; s < 2; s++) {\n    v += (-omega * omega * (x - target) - 2 * zeta * omega * v) * h;\n    x += v * h;\n  }\n  return [x, v];\n}\n\nexport function DotMatrixLoader({\n  variant = \"wave\",\n  state = \"loading\",\n  progress,\n  size = 48,\n  accent,\n  label = \"Loading\",\n  successLabel = \"Done\",\n  errorLabel = \"Failed\",\n  decorative = false,\n  className,\n  style,\n}: DotMatrixLoaderProps) {\n  const root = useRef<HTMLSpanElement>(null);\n  const group = useRef<SVGGElement>(null);\n  const dots = useRef<(SVGCircleElement | null)[]>([]);\n  const reduced = useReducedMotion() ?? false;\n  const inView = useInView(root, { margin: \"80px\" });\n  const determinate = typeof progress === \"number\" && Number.isFinite(progress);\n  const value = determinate ? clamp01(progress) : 0;\n\n  const input = useRef({ variant, state, value, determinate, reduced });\n  useLayoutEffect(() => { input.current = { variant, state, value, determinate, reduced }; });\n  const wake = useRef<() => void>(() => {});\n\n  /** Everything the loop animates. It lives across renders so every change continues from where the dots are. */\n  const sim = useRef({\n    t: 0, d: 0, dv: 0, p: 0, pv: 0,\n    w: new Float32Array(COUNT), wv: new Float32Array(COUNT),\n    g: new Float32Array(COUNT), gv: new Float32Array(COUNT),\n    wTarget: new Float32Array(COUNT), gTarget: new Float32Array(COUNT),\n    switchAt: new Float32Array(COUNT), pendingW: new Float32Array(COUNT), pendingG: new Float32Array(COUNT),\n    glow: new Float32Array(COUNT),\n    clock: 0, shakeAt: -1, lastState: null as DotMatrixLoaderState | null, written: new Float32Array(COUNT * 2).fill(-1), shake: 0,\n  });\n\n  // Schedule the per dot hand off whenever the state changes.\n  useEffect(() => {\n    const s = sim.current;\n    if (s.lastState === state) return;\n    const first = s.lastState === null;\n    s.lastState = state;\n    const now = s.clock;\n    const glyph = state === \"success\" ? CHECK : state === \"error\" ? CROSS : null;\n    const order = state === \"success\" ? CHECK_ORDER : CROSS_ORDER;\n    for (let i = 0; i < COUNT; i++) {\n      // A loader that mounts already resolved shows its glyph at once.\n      if (first) { s.w[i] = s.wTarget[i] = s.pendingW[i] = glyph ? 1 : 0; s.g[i] = s.gTarget[i] = s.pendingG[i] = glyph?.[i] ? 1 : 0; continue; }\n      let delay = 0;\n      if (glyph && !reduced) delay = glyph[i] ? .1 + order.indexOf(i) * .045 : cells[i].rho * .028;\n      s.switchAt[i] = now + delay;\n      s.pendingW[i] = glyph ? 1 : 0;\n      s.pendingG[i] = glyph ? (glyph[i] ? 1 : 0) : s.gTarget[i];\n    }\n    if (state === \"error\" && !reduced && !first) s.shakeAt = now + .12;\n    wake.current();\n  }, [state, reduced]);\n\n  useEffect(() => { wake.current(); }, [variant, value, determinate, reduced]);\n\n  useEffect(() => {\n    if (!inView) return;\n    let frame = 0, last = 0, running = false;\n    const s = sim.current;\n\n    const tick = (now: number) => {\n      const dt = Math.min(last ? (now - last) / 1000 : 1 / 60, 1 / 30);\n      last = now;\n      const { variant: v, state: st, value: target, determinate: det, reduced: rm } = input.current;\n      s.clock += dt;\n      if (!rm) s.t += dt;\n      const loading = st === \"loading\";\n\n      [s.d, s.dv] = spring(s.d, s.dv, det ? 1 : 0, dt, rm ? 30 : 9, 1);\n      [s.p, s.pv] = spring(s.p, s.pv, det ? target : s.p, dt, rm ? 30 : 11, 1);\n\n      const ranks = RANKS[v];\n      const breathe = rm && loading ? .62 + .38 * (.5 + .5 * Math.cos(s.clock * Math.PI * 2 / 2.4)) : 1;\n      const fillFront = s.p * COUNT;\n      const decay = Math.exp(-dt * 4.2);\n      let busy = loading || Math.abs(s.d - (det ? 1 : 0)) > .002 || Math.abs(s.p - target) > .002 && det;\n\n      for (let i = 0; i < COUNT; i++) {\n        if (s.clock >= s.switchAt[i]) { s.wTarget[i] = s.pendingW[i]; s.gTarget[i] = s.pendingG[i]; }\n        [s.w[i], s.wv[i]] = spring(s.w[i], s.wv[i], s.wTarget[i], dt, rm ? 40 : 20, rm ? 1 : .52);\n        [s.g[i], s.gv[i]] = spring(s.g[i], s.gv[i], s.gTarget[i], dt, rm ? 40 : 22, rm ? 1 : .6);\n        if (Math.abs(s.w[i] - s.wTarget[i]) > .002 || Math.abs(s.wv[i]) > .01 || Math.abs(s.g[i] - s.gTarget[i]) > .002 || Math.abs(s.gv[i]) > .01 || s.clock < s.switchAt[i]) busy = true;\n\n        // Skip the pattern entirely once a dot shows the result, so a settled check costs nothing.\n        let lit = 0;\n        if (s.w[i] < .999 || Math.abs(s.wv[i]) > .01) {\n          let ind = pattern(v, i, rm ? 1.35 : s.t);\n          if (v === \"scan\") { s.glow[i] = Math.max(ind, s.glow[i] * decay); ind = s.glow[i]; }\n          // Filled dots rest a step below full so the leading dot, and later the glyph, stand out from the body.\n          const ahead = fillFront - ranks[i];\n          const fill = smooth(ahead + .5);\n          const front = s.p < .999 ? Math.max(0, 1 - Math.abs(ahead - .4) / 1.6) * .24 : 0;\n          const detLit = fill * .74 + front + (1 - fill) * ind * .3;\n          lit = (ind + (detLit - ind) * s.d) * breathe;\n        }\n        lit += (s.g[i] - lit) * s.w[i];\n\n        const r = R_MIN + (R_MAX - R_MIN) * Math.max(0, lit);\n        const o = FLOOR + (1 - FLOOR) * clamp01(lit);\n        const el = dots.current[i];\n        if (el) {\n          const rr = Math.round(r * 100) / 100, oo = Math.round(o * 1000) / 1000;\n          if (s.written[i * 2] !== rr) { el.setAttribute(\"r\", String(rr)); s.written[i * 2] = rr; }\n          if (s.written[i * 2 + 1] !== oo) { el.setAttribute(\"fill-opacity\", String(oo)); s.written[i * 2 + 1] = oo; }\n        }\n      }\n\n      // A short damped shake when the cross lands.\n      let shake = 0;\n      if (s.shakeAt >= 0 && !rm) {\n        const tau = s.clock - s.shakeAt;\n        if (tau > 0 && tau < .7) { shake = 2.4 * Math.exp(-tau * 7.5) * Math.sin(tau * 44); busy = true; }\n        else if (tau >= .7) s.shakeAt = -1;\n        else busy = true;\n      }\n      if (shake !== s.shake && group.current) { group.current.setAttribute(\"transform\", `translate(${shake.toFixed(2)} 0)`); s.shake = shake; }\n\n      if (busy || (rm && loading)) frame = requestAnimationFrame(tick);\n      else { running = false; last = 0; }\n    };\n\n    const start = () => {\n      if (running || document.hidden) return;\n      running = true; last = 0;\n      frame = requestAnimationFrame(tick);\n    };\n    const onVisibility = () => {\n      if (document.hidden) { cancelAnimationFrame(frame); running = false; } else start();\n    };\n    wake.current = start;\n    start();\n    document.addEventListener(\"visibilitychange\", onVisibility);\n    return () => {\n      cancelAnimationFrame(frame);\n      document.removeEventListener(\"visibilitychange\", onVisibility);\n      wake.current = () => {};\n    };\n  }, [inView]);\n\n  const loading = state === \"loading\";\n  const announcement = state === \"success\" ? successLabel : state === \"error\" ? errorLabel : \"\";\n  const view = N * PITCH;\n\n  return <span\n    ref={root}\n    className={[styles.root, className].filter(Boolean).join(\" \")}\n    data-state={state}\n    data-variant={variant}\n    style={{ ...(accent ? { \"--dot-matrix-accent\": accent } : null), width: size, height: size, ...style } as CSSProperties}\n  >\n    <svg className={styles.svg} viewBox={`0 0 ${view} ${view}`} width={size} height={size} focusable=\"false\"\n      role={decorative ? undefined : loading ? \"progressbar\" : \"img\"} aria-hidden={decorative || undefined} aria-label={decorative ? undefined : loading ? label : announcement} aria-busy={decorative ? undefined : loading} aria-valuemin={!decorative && loading && determinate ? 0 : undefined} aria-valuemax={!decorative && loading && determinate ? 100 : undefined} aria-valuenow={!decorative && loading && determinate ? Math.round(value * 100) : undefined}\n    >\n      <g ref={group}>\n        {cells.map((cell, i) => <circle\n          key={i}\n          ref={el => { dots.current[i] = el; }}\n          cx={(cell.x + .5) * PITCH}\n          cy={(cell.y + .5) * PITCH}\n          r={R_MIN}\n          fillOpacity={FLOOR}\n        />)}\n      </g>\n    </svg>\n    {!decorative && <span className={styles.srOnly} role=\"status\" aria-live=\"polite\">{announcement}</span>}\n  </span>;\n}\n\nexport default DotMatrixLoader;\n"
+    },
+    {
+      "path": "registry/components/dot-matrix-loader/dot-matrix-loader.module.css",
+      "content": "/* Dots fill with currentColor. Override --dot-matrix-accent, --dot-matrix-success and --dot-matrix-error to recolor. */\n.root {\n  --dot-matrix-accent: var(--accent);\n  --dot-matrix-success: var(--success);\n  --dot-matrix-error: var(--danger);\n  position: relative;\n  display: inline-grid;\n  flex: none;\n  place-items: center;\n  vertical-align: middle;\n  color: var(--dot-matrix-accent);\n  transition: color var(--duration-considered) var(--ease-standard);\n}\n.root[data-state=\"success\"] { color: var(--dot-matrix-success); }\n.root[data-state=\"error\"] { color: var(--dot-matrix-error); transition-duration: var(--duration-standard); }\n\n.svg { display: block; overflow: visible; fill: currentColor; }\n\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n@media (prefers-reduced-motion: reduce) {\n  .root, .root[data-state=\"error\"] { transition-duration: var(--duration-instant); }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "An upload, export or sync tile that starts without a size and later reports progress.",
+    "A small status mark on a device, job or pipeline card where a spinner would feel generic.",
+    "A loading state that should end in a clear, in place success or failure."
+  ],
+  "whenNotToUse": [
+    "Inside a button or next to text at 16 to 24 px: use morph-loader, which is drawn for that size.",
+    "When the step name and elapsed time matter more than the animation: use status-loader.",
+    "For page level progress across the width of a layout: use progress."
+  ],
+  "responsive": [
+    "The loader is a fixed size square; it never changes size between states, so surrounding layout never shifts.",
+    "Dots are drawn in a 70 unit viewBox and scale crisply to any size; below 32 px the grid gets dense, so prefer morph-loader there."
+  ],
+  "performance": [
+    "49 SVG circles, updated only when their rounded value changes. Six loaders on one page cost well under a millisecond a frame.",
+    "The loop stops when resolved and settled, pauses offscreen with an IntersectionObserver and in hidden tabs."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "DotMatrixLoader",
+        "description": "A 7 by 7 grid of dots that plays a pattern while the amount of work is unknown, fills in the pattern's own order as soon as progress arrives and resolves into a check or a cross drawn in dots. Six variants: wave sends a diagonal swell across the grid and fills left to right; spiral turns two arms around the center and fills like a clock hand sweeping from twelve; rain drops a column of light down each column at its own pace and fills from the bottom like a tank; ripple sends rings out from the center and fills as a growing disc; snake runs three snakes around the nested rings in alternating directions and fills ring by ring from the outside in; scan sweeps a line up and down with a phosphor afterglow and fills like a printer, row by row. Every change continues from where each dot is: the pattern hands off into the fill, the fill hands off into the glyph and back.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"wave\" | \"spiral\" | \"rain\" | \"ripple\" | \"snake\" | \"scan\"",
+            "default": "\"wave\"",
+            "description": "Pattern the dots play while loading, and the order they fill in once progress arrives. Changing it while loading continues from the current dots."
+          },
+          {
+            "name": "state",
+            "type": "\"loading\" | \"success\" | \"error\"",
+            "default": "\"loading\"",
+            "description": "\"success\" fades the grid out from the center and draws a check in dots along its stroke, \"error\" draws a cross and gives the grid a short damped shake. Setting \"loading\" again releases the glyph back into the pattern."
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "description": "Progress from 0 to 1. Leave undefined while the amount of work is unknown. Filled dots rest a step below full and the leading dot is brightest; unfilled dots keep a faint trace of the pattern so the grid never looks stalled."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "default": "48",
+            "description": "Rendered width and height in px. Dots scale with it; 32 to 96 reads best."
+          },
+          {
+            "name": "accent",
+            "type": "string",
+            "description": "Any CSS color for the dots while loading. Defaults to the accent. Success and error use --success and --danger; override --dot-matrix-success and --dot-matrix-error to change them."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Loading\"",
+            "description": "Accessible name of the progress bar while loading."
+          },
+          {
+            "name": "successLabel",
+            "type": "string",
+            "default": "\"Done\"",
+            "description": "Announced politely, and the accessible name, when the state becomes success."
+          },
+          {
+            "name": "errorLabel",
+            "type": "string",
+            "default": "\"Failed\"",
+            "description": "Announced politely, and the accessible name, when the state becomes error."
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "default": "false",
+            "description": "Hides the loader from assistive technology, for loaders inside a button or a region that already announces its state."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root element."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { DotMatrixLoader } from \"@/components/arc/dot-matrix-loader/dot-matrix-loader\";\n\nexport function UploadStatus({ upload }: { upload: Upload }) {\n  return (\n    <DotMatrixLoader\n      variant=\"rain\"\n      state={upload.error ? \"error\" : upload.done ? \"success\" : \"loading\"}\n      progress={upload.total ? upload.sent / upload.total : undefined}\n      label={`Uploading ${upload.name}`}\n      successLabel=\"Upload complete\"\n      errorLabel=\"Upload failed\"\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "While loading the drawing is a role=\"progressbar\" named by label. With progress it carries aria-valuemin, aria-valuemax and a rounded aria-valuenow; without it it is an indeterminate progress bar.",
+      "Once resolved it becomes role=\"img\" named by successLabel or errorLabel, and a polite live region announces the same text once. Nothing is announced while loading, so a page of loaders stays quiet.",
+      "The result never relies on color alone: success and failure are a check and a cross, not just green and red dots.",
+      "decorative hides the whole loader and its live region, for use inside a control that has its own label and status."
+    ],
+    "motion": [
+      "One requestAnimationFrame loop per loader writes each dot's radius and opacity straight to the SVG. React renders only when props change. Writes are skipped when a value has not changed, and a settled check or cross stops the loop completely.",
+      "Handing off from pattern to progress blends the two on a critically damped spring, and displayed progress follows the prop on its own spring, so a jump from 20 to 80 percent sweeps through the fill order instead of snapping.",
+      "Each dot has its own springs for showing the result and for which glyph it belongs to. The check is drawn along its stroke 45 ms a dot while the other dots fade out from the center; glyph dots overshoot slightly as they land. Changing state mid transition continues from the current dots.",
+      "The cross lands with a short damped horizontal shake. The dot color crossfades to --success or --danger in CSS.",
+      "The loop pauses offscreen and in background tabs, and resumes where it left off.",
+      "With reduced motion the pattern is frozen in one representative pose and the whole grid breathes its opacity slowly to show work is ongoing. Progress fills and glyphs appear quickly without stagger, overshoot or shake."
+    ],
+    "aiNotes": [
+      "Pick it for a compact, characterful loader in a card, an upload tile, a device or IoT screen, or a retro or technical product surface. For a plain button spinner use morph-loader; for ring shaped progress use halo-loader.",
+      "Pass progress as soon as you know it and keep passing undefined until then; the loader hands off without a jump. Set state to success or error when the job ends, even if progress never reached 1.",
+      "Match the variant to the job: rain and scan for uploads and scanning, ripple and pulse like work for network activity, snake and spiral for processing, wave as a neutral default.",
+      "In grids of many loaders set decorative on all but one so screen readers hear one announcement."
+    ],
+    "related": [
+      "morph-loader",
+      "progress",
+      "skeleton-morph"
+    ],
+    "whenToUse": [
+      "An upload, export or sync tile that starts without a size and later reports progress.",
+      "A small status mark on a device, job or pipeline card where a spinner would feel generic.",
+      "A loading state that should end in a clear, in place success or failure."
+    ],
+    "whenNotToUse": [
+      "Inside a button or next to text at 16 to 24 px: use morph-loader, which is drawn for that size.",
+      "When the step name and elapsed time matter more than the animation: use status-loader.",
+      "For page level progress across the width of a layout: use progress."
+    ],
+    "responsive": [
+      "The loader is a fixed size square; it never changes size between states, so surrounding layout never shifts.",
+      "Dots are drawn in a 70 unit viewBox and scale crisply to any size; below 32 px the grid gets dense, so prefer morph-loader there."
+    ],
+    "performance": [
+      "49 SVG circles, updated only when their rounded value changes. Six loaders on one page cost well under a millisecond a frame.",
+      "The loop stops when resolved and settled, pauses offscreen with an IntersectionObserver and in hidden tabs."
+    ],
+    "keywords": [
+      "loader",
+      "spinner",
+      "dot matrix",
+      "dots",
+      "grid",
+      "progress",
+      "determinate",
+      "indeterminate",
+      "upload",
+      "led",
+      "pixel",
+      "success",
+      "error",
+      "check",
+      "cross",
+      "wave",
+      "spiral",
+      "rain",
+      "ripple",
+      "snake",
+      "scan"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "morph-loader",
+  "kind": "component",
+  "name": "Morph loader",
+  "description": "Tiny loaders that morph between shapes and fold into a check or a cross when done.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "loading",
+    "new"
+  ],
+  "keywords": [
+    "loader",
+    "spinner",
+    "loading indicator",
+    "morphing loader",
+    "success check",
+    "error cross",
+    "loading to check",
+    "svg spinner"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/morph-loader",
+  "markdown": "https://uiarc.dev/components/morph-loader/markdown",
+  "registry": "https://uiarc.dev/r/pro/morph-loader.json",
+  "install": "npx shadcn@latest add @uiarc-pro/morph-loader"
+}

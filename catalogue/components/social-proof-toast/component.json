@@ -1,0 +1,294 @@
+{
+  "id": "social-proof-toast",
+  "kind": "component",
+  "name": "Social proof toast",
+  "description": "A stack of social proof notifications for landing and pricing pages, where recent trials, upgrades and verified purchases from people and companies arrive every few seconds. The stack pauses and fans out on hover, and visitors can dismiss any toast.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "social proof",
+    "fomo notification",
+    "recent purchase popup",
+    "sales notification",
+    "live activity toast",
+    "trial signup toast",
+    "conversion",
+    "landing page",
+    "verified badge",
+    "toast stack"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/social-proof-toast",
+  "markdown": "https://uiarc.dev/components/social-proof-toast/markdown",
+  "registry": "https://uiarc.dev/r/pro/social-proof-toast.json",
+  "install": "npx shadcn@latest add @uiarc-pro/social-proof-toast",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/social-proof-toast/social-proof-toast.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useRef, useState } from \"react\";\nimport type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { BadgeCheck, X } from \"lucide-react\";\nimport { sampleSocialProofEvents } from \"./social-proof-toast-data\";\nimport type { SocialProofEvent } from \"./social-proof-toast-data\";\nimport styles from \"./social-proof-toast.module.css\";\nimport { motionTokens } from \"../lib/motion-tokens\";\n\nexport type { SocialProofEvent } from \"./social-proof-toast-data\";\nexport { sampleSocialProofEvents } from \"./social-proof-toast-data\";\n\nexport type SocialProofPosition = \"inline\" | \"bottom-left\" | \"bottom-right\" | \"top-left\" | \"top-right\";\n\nexport interface SocialProofToastProps {\n  /** The feed to cycle through, oldest first. Defaults to a sample SaaS feed. */\n  events?: SocialProofEvent[];\n  /** Milliseconds between toasts. Defaults to 4000. */\n  interval?: number;\n  /** Milliseconds before the first toast. Defaults to 800. */\n  initialDelay?: number;\n  /** How many toasts stack at once. Older ones leave from the back. Defaults to 3. */\n  maxVisible?: number;\n  /** How many toasts are already showing on mount, without an entrance. Defaults to 0. */\n  prefill?: number;\n  /** Inline sits in the layout; the corners pin the stack to the viewport. Defaults to inline. */\n  position?: SocialProofPosition;\n  /** Fans the stack out while it is hovered or focused. Defaults to true. */\n  expandOnHover?: boolean;\n  /** Starts the feed over when it ends. Defaults to true. */\n  loop?: boolean;\n  /** Stops after this many toasts in a session, so the page stays calm. */\n  limit?: number;\n  /** Pauses the cycle from outside, for example while a modal is open. */\n  paused?: boolean;\n  /** Called each time a toast appears. */\n  onShow?: (event: SocialProofEvent) => void;\n  /** Called when a visitor dismisses a toast. */\n  onDismiss?: (event: SocialProofEvent) => void;\n  /** Makes each toast a button, for example to open pricing or a customer story. */\n  onSelect?: (event: SocialProofEvent) => void;\n  /** Accessible name of the region. Defaults to \"Recent activity\". */\n  label?: string;\n  className?: string;\n}\n\ntype Shown = { key: string; event: SocialProofEvent };\n\nconst HEIGHT = 64;\nconst GAP = 8;\nconst PEEK = 10;\nconst SCALE_STEP = .05;\nconst MIN_RESUME = 1200;\nconst spring = { ...motionTokens.spring.snappy } as const;\nconst exitEase = [.22, 1, .36, 1] as const;\n\nfunction formatTime(time: SocialProofEvent[\"time\"]) {\n  if (time === undefined || typeof time === \"string\") return time;\n  const seconds = Math.max(0, (Date.now() - (time instanceof Date ? time.getTime() : time)) / 1000);\n  if (seconds < 45) return \"Just now\";\n  const minutes = Math.round(seconds / 60);\n  if (minutes < 60) return `${minutes} min ago`;\n  const hours = Math.round(minutes / 60);\n  if (hours < 24) return `${hours} h ago`;\n  return `${Math.round(hours / 24)} d ago`;\n}\n\nconst initials = (name: string) => name.split(/\\s+/).map(part => part[0]).join(\"\").slice(0, 2).toUpperCase();\n\n/**\n * Social proof notifications for a landing or pricing page: small toasts in a corner (\"Sofia started a Pro trial \u00b7\n * 2 min ago\") with a portrait or company mark and an optional verified badge. They stack, cycle on an interval,\n * pause and fan out on hover or focus, and can be dismissed. With no props it plays a sample SaaS feed.\n */\nexport function SocialProofToast({\n  events = sampleSocialProofEvents, interval = 4000, initialDelay = 800, maxVisible = 3, prefill = 0, position = \"inline\",\n  expandOnHover = true, loop = true, limit, paused = false, onShow, onDismiss, onSelect, label = \"Recent activity\", className,\n}: SocialProofToastProps) {\n  const reduced = useReducedMotion() ?? false;\n  const depth = Math.max(1, Math.floor(maxVisible));\n  const rootRef = useRef<HTMLElement>(null);\n  const eventsRef = useRef(events);\n  const onShowRef = useRef(onShow);\n  useEffect(() => { eventsRef.current = events; onShowRef.current = onShow; });\n\n  const seeded = Math.min(Math.max(0, Math.floor(prefill)), events.length, depth, limit ?? Infinity);\n  const [shown, setShown] = useState<Shown[]>(() => events.slice(0, seeded).map((event, i) => ({ key: `${event.id}-p${i}`, event })).reverse());\n  const cursorRef = useRef(seeded);\n  const countRef = useRef(seeded);\n  const seqRef = useRef(0);\n  const [done, setDone] = useState(false);\n  const [tick, setTick] = useState(0);\n  const [hovered, setHovered] = useState(false);\n  const [focused, setFocused] = useState(false);\n  const [inView, setInView] = useState(true);\n  const [pageVisible, setPageVisible] = useState(true);\n  const [notice, setNotice] = useState(\"\");\n\n  const advance = useCallback(() => {\n    const list = eventsRef.current;\n    if (!list.length) return;\n    if ((!loop && cursorRef.current >= list.length) || (limit !== undefined && countRef.current >= limit)) {\n      setDone(true);\n      return;\n    }\n    const event = list[cursorRef.current % list.length];\n    cursorRef.current += 1;\n    countRef.current += 1;\n    const key = `${event.id}-${seqRef.current++}`;\n    // Keep one extra toast so the oldest can fade out from the back of the stack.\n    setShown(prev => [{ key, event }, ...prev].slice(0, depth + 1));\n    onShowRef.current?.(event);\n  }, [loop, limit, depth]);\n\n  // Pause off screen and in background tabs.\n  useEffect(() => {\n    const node = rootRef.current;\n    if (!node || typeof IntersectionObserver === \"undefined\") return;\n    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: \"120px\" });\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, []);\n  useEffect(() => {\n    const sync = () => setPageVisible(document.visibilityState !== \"hidden\");\n    sync();\n    document.addEventListener(\"visibilitychange\", sync);\n    return () => document.removeEventListener(\"visibilitychange\", sync);\n  }, []);\n\n  // The countdown keeps its remaining time across pauses, so hovering never skips or doubles a toast.\n  const remainingRef = useRef(seeded > 0 ? interval : initialDelay);\n  const hold = hovered || focused;\n  const running = !done && !paused && !hold && inView && pageVisible && events.length > 0;\n  useEffect(() => {\n    if (!running) return;\n    const started = performance.now();\n    let fired = false;\n    const id = window.setTimeout(() => {\n      fired = true;\n      remainingRef.current = interval;\n      advance();\n      setTick(t => t + 1);\n    }, remainingRef.current);\n    return () => {\n      window.clearTimeout(id);\n      if (!fired) remainingRef.current = Math.max(MIN_RESUME, remainingRef.current - (performance.now() - started));\n    };\n  }, [running, tick, interval, advance]);\n\n  const dismiss = useCallback((key: string) => {\n    const index = shown.findIndex(item => item.key === key);\n    if (index < 0) return;\n    const item = shown[index];\n    const root = rootRef.current;\n    const hadFocus = !!root?.querySelector(`[data-key=\"${CSS.escape(key)}\"]`)?.contains(document.activeElement);\n    setShown(prev => prev.filter(entry => entry.key !== key));\n    setNotice(`Dismissed: ${item.event.name} ${item.event.action}`);\n    onDismiss?.(item.event);\n    if (hadFocus && root) {\n      const next = shown.slice(0, depth).find(entry => entry.key !== key);\n      const target = next ? root.querySelector<HTMLElement>(`[data-key=\"${CSS.escape(next.key)}\"] [data-dismiss]`) : null;\n      (target ?? root).focus({ preventScroll: true });\n    }\n  }, [shown, depth, onDismiss]);\n\n  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {\n    if (event.key !== \"Escape\" || !shown.length) return;\n    const focusedItem = (event.target as HTMLElement).closest<HTMLElement>(\"[data-key]\")?.dataset.key;\n    event.preventDefault();\n    dismiss(focusedItem ?? shown[0].key);\n  };\n  const onPointerEnter = (event: PointerEvent<HTMLElement>) => { if (event.pointerType !== \"touch\") setHovered(true); };\n  const onPointerLeave = () => setHovered(false);\n  const onBlur = (event: FocusEvent<HTMLElement>) => {\n    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);\n  };\n\n  const expanded = expandOnHover && hold && shown.length > 1;\n  const top = position === \"top-left\" || position === \"top-right\";\n  const dir = top ? 1 : -1;\n  const rootStyle = { \"--toast-h\": `${HEIGHT}px`, \"--toast-gap\": `${GAP}px`, height: HEIGHT + PEEK * (depth - 1) } as CSSProperties;\n  const moveTransition = reduced ? { duration: motionTokens.duration.fast, y: { duration: 0 }, scale: { duration: 0 } } : { ...spring, opacity: { duration: motionTokens.duration.fast, ease: exitEase } };\n\n  return (\n    <section\n      ref={rootRef}\n      aria-label={label}\n      tabIndex={-1}\n      className={[styles.root, className].filter(Boolean).join(\" \")}\n      data-position={position}\n      data-anchor={top ? \"top\" : \"bottom\"}\n      data-expanded={expanded || undefined}\n      style={rootStyle}\n      onPointerEnter={onPointerEnter}\n      onPointerLeave={onPointerLeave}\n      onFocus={() => setFocused(true)}\n      onBlur={onBlur}\n      onKeyDown={onKeyDown}\n    >\n      <ol className={styles.list}>\n        <AnimatePresence initial={false}>\n          {shown.map((item, i) => {\n            const visible = i < depth;\n            const y = expanded ? dir * i * (HEIGHT + GAP) : dir * i * PEEK;\n            const scale = expanded ? 1 : 1 - Math.min(i, depth) * SCALE_STEP;\n            return (\n              <motion.li\n                key={item.key}\n                data-key={item.key}\n                className={styles.item}\n                data-front={i === 0 || undefined}\n                data-dim={(!expanded && i > 0) || undefined}\n                aria-hidden={!visible || undefined}\n                inert={!visible}\n                initial={{ opacity: 0, y: reduced ? 0 : -dir * 16, scale: 1 }}\n                animate={{ opacity: visible ? 1 : 0, y, scale }}\n                exit={{ opacity: 0, scale: reduced ? scale : scale - .04, transition: { duration: reduced ? motionTokens.duration.instant : motionTokens.duration.exit, ease: exitEase } }}\n                transition={moveTransition}\n                style={{ zIndex: 100 - i, transformOrigin: top ? \"50% 100%\" : \"50% 0%\" }}\n              >\n                <ToastCard event={item.event} onDismiss={() => dismiss(item.key)} onSelect={onSelect} />\n              </motion.li>\n            );\n          })}\n        </AnimatePresence>\n      </ol>\n      <span className={styles.srOnly} role=\"status\" aria-live=\"polite\">{notice}</span>\n    </section>\n  );\n}\n\nfunction ToastCard({ event, onDismiss, onSelect }: { event: SocialProofEvent; onDismiss: () => void; onSelect?: (event: SocialProofEvent) => void }) {\n  const time = formatTime(event.time);\n  const meta = [event.meta, time].filter(Boolean).join(\" \u00b7 \");\n  const verified = event.verified ? (typeof event.verified === \"string\" ? event.verified : \"Verified\") : null;\n  const sentence = `${event.name} ${event.action}`;\n  return (\n    <div className={styles.card} data-selectable={onSelect ? true : undefined}>\n      <div className={styles.content}>\n        <span className={styles.visual}>\n          {event.avatar\n            // eslint-disable-next-line @next/next/no-img-element\n            ? <img src={event.avatar} alt=\"\" width={36} height={36} draggable={false} />\n            : event.logo ?? <span className={styles.initials}>{initials(event.name)}</span>}\n        </span>\n        <span className={styles.text}>\n          <span className={styles.title}><span className={styles.name}>{event.name}</span> {event.action}</span>\n          <span className={styles.meta}>\n            {event.meta && <span className={styles.metaText}>{event.meta}</span>}\n            {event.meta && time && <span className={styles.dot} aria-hidden>\u00b7</span>}\n            {time && <span className={styles.time} suppressHydrationWarning>{time}</span>}\n            {meta && verified && <span className={styles.dot} aria-hidden>\u00b7</span>}\n            {verified && <span className={styles.verified}><BadgeCheck size={14} strokeWidth={1.75} aria-hidden />{verified}</span>}\n          </span>\n        </span>\n      </div>\n      {onSelect && <button type=\"button\" className={styles.hit} aria-label={`${sentence}${meta ? `, ${meta}` : \"\"}`} onClick={() => onSelect(event)} />}\n      <button type=\"button\" className={styles.dismiss} data-dismiss aria-label={`Dismiss: ${sentence}`} onClick={onDismiss}>\n        <X size={14} strokeWidth={1.75} aria-hidden />\n      </button>\n    </div>\n  );\n}\n\nexport default SocialProofToast;\n"
+    },
+    {
+      "path": "registry/components/social-proof-toast/social-proof-toast-data.tsx",
+      "content": "import type { ReactNode } from \"react\";\nimport { avatar } from \"../lib/media\";\nimport { LinearMark, RaycastMark, ResendMark, SupabaseMark, VercelMark } from \"./social-proof-toast-marks\";\n\nexport interface SocialProofEvent {\n  /** Stable id, used for keys and callbacks. */\n  id: string;\n  /** Who did it: a first name (\"Sofia\") or a company (\"Linear\"). Shown in medium weight. */\n  name: string;\n  /** What they did, read after the name: \"started a Pro trial\". */\n  action: string;\n  /** Short context before the time, such as a city or a seat count. */\n  meta?: string;\n  /** When it happened. A Date or timestamp renders as relative time; a string renders as is. */\n  time?: Date | number | string;\n  /** Portrait URL for a person. */\n  avatar?: string;\n  /** A 18px mark for a company, drawn in currentColor. Used when there is no avatar. */\n  logo?: ReactNode;\n  /** Shows a verified badge. Pass a string to change its label, such as \"Verified by Stripe\". */\n  verified?: boolean | string;\n}\n\n/** Sample feed for a SaaS landing page. Times are sample strings so the loop reads naturally. */\nexport const sampleSocialProofEvents: SocialProofEvent[] = [\n  { id: \"sofia\", name: \"Sofia\", action: \"started a Pro trial\", meta: \"Madrid\", time: \"2 min ago\", avatar: avatar(\"sofia-ramirez\") },\n  { id: \"linear\", name: \"Linear\", action: \"upgraded to Business\", meta: \"48 seats\", time: \"4 min ago\", logo: <LinearMark />, verified: true },\n  { id: \"daniel\", name: \"Daniel\", action: \"subscribed to Pro yearly\", meta: \"Seoul\", time: \"7 min ago\", avatar: avatar(\"daniel-kim\"), verified: true },\n  { id: \"vercel\", name: \"Vercel\", action: \"added 12 seats to Team\", meta: \"San Francisco\", time: \"11 min ago\", logo: <VercelMark />, verified: true },\n  { id: \"chloe\", name: \"Chloe\", action: \"booked a product demo\", meta: \"Melbourne\", time: \"14 min ago\", avatar: avatar(\"chloe-nguyen\") },\n  { id: \"supabase\", name: \"Supabase\", action: \"moved to annual billing\", meta: \"Enterprise\", time: \"18 min ago\", logo: <SupabaseMark />, verified: true },\n  { id: \"hannah\", name: \"Hannah\", action: \"started a Pro trial\", meta: \"Dublin\", time: \"21 min ago\", avatar: avatar(\"hannah-walsh\") },\n  { id: \"raycast\", name: \"Raycast\", action: \"upgraded to Business\", meta: \"32 seats\", time: \"26 min ago\", logo: <RaycastMark />, verified: true },\n  { id: \"mateo\", name: \"Mateo\", action: \"invited 6 teammates\", meta: \"Buenos Aires\", time: \"30 min ago\", avatar: avatar(\"mateo-alvarez\") },\n  { id: \"resend\", name: \"Resend\", action: \"renewed Enterprise\", meta: \"Annual plan\", time: \"34 min ago\", logo: <ResendMark />, verified: true },\n];\n"
+    },
+    {
+      "path": "registry/components/social-proof-toast/social-proof-toast-marks.tsx",
+      "content": "import type { SVGProps } from \"react\";\n\n/** Mono company marks (Simple Icons paths, 24px grid). They draw in currentColor so they follow the theme. */\ntype MarkProps = SVGProps<SVGSVGElement>;\n\nconst base = { viewBox: \"0 0 24 24\", fill: \"currentColor\", \"aria-hidden\": true, focusable: false } as const;\n\nexport function LinearMark(props: MarkProps) {\n  return <svg {...base} {...props}><path d=\"M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z\" /></svg>;\n}\n\nexport function VercelMark(props: MarkProps) {\n  return <svg {...base} {...props}><path d=\"m12 1.608 12 20.784H0Z\" transform=\"translate(12 13) scale(.86) translate(-12 -12)\" /></svg>;\n}\n\nexport function SupabaseMark(props: MarkProps) {\n  return <svg {...base} {...props}><path d=\"M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z\" /></svg>;\n}\n\nexport function RaycastMark(props: MarkProps) {\n  return <svg {...base} {...props}><path d=\"M6.004 15.492v2.504L0 11.992l1.258-1.249Zm2.504 2.504H6.004L12.008 24l1.253-1.253zm14.24-4.747L24 11.997 12.003 0 10.75 1.251 15.491 6h-2.865L9.317 2.692 8.065 3.944l2.06 2.06H8.691v9.31H18v-1.432l2.06 2.06 1.252-1.252-3.312-3.32V8.506ZM6.63 5.372 5.38 6.625l1.342 1.343 1.251-1.253Zm10.655 10.655-1.247 1.251 1.342 1.343 1.253-1.251zM3.944 8.059 2.692 9.31l3.312 3.314v-2.506zm9.936 9.937h-2.504l3.314 3.312 1.25-1.252z\" /></svg>;\n}\n\nexport function ResendMark(props: MarkProps) {\n  return <svg {...base} {...props}><path d=\"M14.679 0c4.648 0 7.413 2.765 7.413 6.434s-2.765 6.434-7.413 6.434H12.33L24 24h-8.245l-8.88-8.44c-.636-.588-.93-1.273-.93-1.86 0-.831.587-1.565 1.713-1.883l4.574-1.224c1.737-.465 2.936-1.81 2.936-3.572 0-2.153-1.761-3.4-3.939-3.4H0V0z\" transform=\"translate(12 12) scale(.88) translate(-12 -12)\" /></svg>;\n}\n"
+    },
+    {
+      "path": "lib/media.ts",
+      "content": "/**\n * Shared demo media. Files live in `public/media/`, credits in `public/media/CREDITS.md`.\n * People are seeded gradient avatars from `npm run avatars` (400 px squares);\n * photos are 1600 px on the long side.\n */\n\nexport interface MediaPerson {\n  id: string;\n  name: string;\n  role?: string;\n  src: string;\n}\n\nexport interface MediaPhoto {\n  id: string;\n  alt: string;\n  src: string;\n  width: number;\n  height: number;\n}\n\nexport const people = [\n  { id: \"emma-collins\", name: \"Emma Collins\", role: \"Product designer\", src: \"/media/people/emma-collins.svg\" },\n  { id: \"marcus-johnson\", name: \"Marcus Johnson\", role: \"Frontend engineer\", src: \"/media/people/marcus-johnson.svg\" },\n  { id: \"jasmine-brooks\", name: \"Jasmine Brooks\", role: \"Design lead\", src: \"/media/people/jasmine-brooks.svg\" },\n  { id: \"olivia-bennett\", name: \"Olivia Bennett\", role: \"Platform engineer\", src: \"/media/people/olivia-bennett.svg\" },\n  { id: \"sofia-ramirez\", name: \"Sofia Ramirez\", role: \"Operations lead\", src: \"/media/people/sofia-ramirez.svg\" },\n  { id: \"ryan-sullivan\", name: \"Ryan Sullivan\", role: \"Account executive\", src: \"/media/people/ryan-sullivan.svg\" },\n  { id: \"hannah-walsh\", name: \"Hannah Walsh\", role: \"Customer success\", src: \"/media/people/hannah-walsh.svg\" },\n  { id: \"chloe-nguyen\", name: \"Chloe Nguyen\", role: \"Data analyst\", src: \"/media/people/chloe-nguyen.svg\" },\n  { id: \"ava-mitchell\", name: \"Ava Mitchell\", role: \"Marketing manager\", src: \"/media/people/ava-mitchell.svg\" },\n  { id: \"daniel-kim\", name: \"Daniel Kim\", role: \"Backend engineer\", src: \"/media/people/daniel-kim.svg\" },\n  { id: \"jordan-reyes\", name: \"Jordan Reyes\", role: \"Support specialist\", src: \"/media/people/jordan-reyes.svg\" },\n  { id: \"mateo-alvarez\", name: \"Mateo Alvarez\", role: \"Mobile engineer\", src: \"/media/people/mateo-alvarez.svg\" },\n  { id: \"tyler-hayes\", name: \"Tyler Hayes\", role: \"Sales lead\", src: \"/media/people/tyler-hayes.svg\" },\n  { id: \"andre-williams\", name: \"Andre Williams\", role: \"Finance partner\", src: \"/media/people/andre-williams.svg\" },\n  { id: \"nathan-cole\", name: \"Nathan Cole\", role: \"Engineering manager\", src: \"/media/people/nathan-cole.svg\" },\n  { id: \"diane-foster\", name: \"Diane Foster\", role: \"Chief operating officer\", src: \"/media/people/diane-foster.svg\" },\n] as const satisfies readonly MediaPerson[];\n\nexport const photos = [\n  { id: \"lounge-chair\", alt: \"A woven oak lounge chair with a sheepskin and linen cushion on a concrete floor\", src: \"/media/photos/lounge-chair.jpg\", width: 1280, height: 1600 },\n  { id: \"table-lamp\", alt: \"A white mushroom table lamp glowing beside books and a small vase\", src: \"/media/photos/table-lamp.jpg\", width: 1600, height: 900 },\n  { id: \"linen-throw\", alt: \"Folded natural linen throws with fringed edges in soft window light\", src: \"/media/photos/linen-throw.jpg\", width: 1067, height: 1600 },\n  { id: \"glass-carafe\", alt: \"A hand pouring water from a ribbed glass carafe into tumblers\", src: \"/media/photos/glass-carafe.jpg\", width: 1280, height: 1600 },\n  { id: \"stoneware-cups\", alt: \"Two speckled stoneware cups with a lid on a pale table\", src: \"/media/photos/stoneware-cups.jpg\", width: 1067, height: 1600 },\n  { id: \"stacked-bowls\", alt: \"Two stacked speckled ceramic bowls against a dark wall\", src: \"/media/photos/stacked-bowls.jpg\", width: 1600, height: 1067 },\n  { id: \"ceramic-lamp\", alt: \"A sculptural ceramic lamp with a linen shade on a walnut sideboard\", src: \"/media/photos/ceramic-lamp.jpg\", width: 1067, height: 1600 },\n  { id: \"living-room\", alt: \"A bright living room with timber beams, arched windows, and cream sofas\", src: \"/media/photos/living-room.jpg\", width: 1200, height: 1600 },\n  { id: \"sunroom\", alt: \"A sunroom with a round dining table, plants, and windows on three sides\", src: \"/media/photos/sunroom.jpg\", width: 1600, height: 1067 },\n  { id: \"home-office\", alt: \"A home office with a wooden desk and deep green walls\", src: \"/media/photos/home-office.jpg\", width: 1600, height: 1200 },\n  { id: \"reading-chair\", alt: \"A grey armchair and ottoman with a knit throw in a dark green room\", src: \"/media/photos/reading-chair.jpg\", width: 1600, height: 900 },\n  { id: \"bedroom\", alt: \"A made bed with striped linen pillows against an oak headboard\", src: \"/media/photos/bedroom.jpg\", width: 1067, height: 1600 },\n  { id: \"restaurant\", alt: \"A warm restaurant dining room with woven pendant lights and a tree\", src: \"/media/photos/restaurant.jpg\", width: 1067, height: 1600 },\n  { id: \"wine-bar\", alt: \"A glass carafe of red wine on a bar table in low evening light\", src: \"/media/photos/wine-bar.jpg\", width: 1600, height: 1067 },\n  { id: \"concert-hall\", alt: \"Curved stainless steel panels of the Walt Disney Concert Hall against a blue sky\", src: \"/media/photos/concert-hall.jpg\", width: 1600, height: 1143 },\n  { id: \"curved-facade\", alt: \"A white tiled building facade with curved balconies\", src: \"/media/photos/curved-facade.jpg\", width: 1600, height: 1067 },\n  { id: \"pool-house\", alt: \"A modern glass house beside a long pool under a clear sky\", src: \"/media/photos/pool-house.jpg\", width: 1600, height: 900 },\n  { id: \"terracotta-waves\", alt: \"Wavy terracotta walls rising toward a blue sky\", src: \"/media/photos/terracotta-waves.jpg\", width: 1067, height: 1600 },\n  { id: \"mountain-ridges\", alt: \"Layered mountain ridges under a warm evening sky\", src: \"/media/photos/mountain-ridges.jpg\", width: 1600, height: 1068 },\n  { id: \"alpine-lake\", alt: \"A calm alpine lake reflecting a rocky peak at golden hour\", src: \"/media/photos/alpine-lake.jpg\", width: 1067, height: 1600 },\n  { id: \"coastline\", alt: \"A long coastline with waves rolling onto a beach below green cliffs\", src: \"/media/photos/coastline.jpg\", width: 1200, height: 1600 },\n  { id: \"sea-at-dusk\", alt: \"A calm sea at dusk with a low island on the horizon\", src: \"/media/photos/sea-at-dusk.jpg\", width: 1067, height: 1600 },\n  { id: \"lisbon-tram\", alt: \"A yellow tram on a street lined with historic buildings in Lisbon\", src: \"/media/photos/lisbon-tram.jpg\", width: 1600, height: 1064 },\n  { id: \"lisbon-bridge\", alt: \"The 25 de Abril Bridge crossing the Tagus in Lisbon\", src: \"/media/photos/lisbon-bridge.jpg\", width: 1600, height: 1166 },\n  { id: \"lisbon-rooftops\", alt: \"Terracotta rooftops of Lisbon running down to the river\", src: \"/media/photos/lisbon-rooftops.jpg\", width: 1280, height: 1600 },\n  { id: \"salmon-dinner\", alt: \"Seared salmon with a bright herb salsa and a glass of red wine\", src: \"/media/photos/salmon-dinner.jpg\", width: 1067, height: 1600 },\n  { id: \"chef-plating\", alt: \"A chef spooning sauce onto a plated dish in a dark kitchen\", src: \"/media/photos/chef-plating.jpg\", width: 1600, height: 1600 },\n] as const satisfies readonly MediaPhoto[];\n\nexport type PersonId = (typeof people)[number][\"id\"];\nexport type PhotoId = (typeof photos)[number][\"id\"];\n\n/** Looks up a person by id. */\nexport function person(id: PersonId): MediaPerson {\n  return people.find(entry => entry.id === id)!;\n}\n\n/** Looks up a photo by id. */\nexport function photo(id: PhotoId): MediaPhoto {\n  return photos.find(entry => entry.id === id)!;\n}\n\n/** Square 400 px avatar path for a person id, for `src` props. */\nexport const avatar = (id: PersonId) => person(id).src;\n\n/** 800 \u00d7 1000 portrait of the same avatar, for image-led layouts. */\nexport const portrait = (id: PersonId) => `/media/people/portrait/${id}.svg`;\n\n/** The first `count` people, for avatar stacks and lists. */\nexport const peopleSample = (count: number) => people.slice(0, count);\n"
+    },
+    {
+      "path": "registry/components/social-proof-toast/social-proof-toast.module.css",
+      "content": ".root {\n  position: relative;\n  width: min(360px, 100%);\n  flex: none;\n  font-family: var(--font-sans, Inter, system-ui, sans-serif);\n  -webkit-tap-highlight-color: transparent;\n}\n\n.root[data-position=\"bottom-left\"],\n.root[data-position=\"bottom-right\"],\n.root[data-position=\"top-left\"],\n.root[data-position=\"top-right\"] {\n  position: fixed;\n  z-index: 60;\n  width: min(360px, calc(100vw - 32px));\n}\n.root[data-position=\"bottom-left\"] { left: 24px; bottom: 24px; }\n.root[data-position=\"bottom-right\"] { right: 24px; bottom: 24px; }\n.root[data-position=\"top-left\"] { left: 24px; top: 24px; }\n.root[data-position=\"top-right\"] { right: 24px; top: 24px; }\n\n@media (max-width: 480px) {\n  .root[data-position=\"bottom-left\"],\n  .root[data-position=\"bottom-right\"] { left: 16px; right: 16px; bottom: 16px; width: auto; }\n  .root[data-position=\"top-left\"],\n  .root[data-position=\"top-right\"] { left: 16px; right: 16px; top: 16px; width: auto; }\n}\n\n.list {\n  position: absolute;\n  inset: 0;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.item {\n  position: absolute;\n  left: 0;\n  right: 0;\n  bottom: 0;\n  height: var(--toast-h);\n  will-change: transform, opacity;\n}\n.root[data-anchor=\"top\"] .item { top: 0; bottom: auto; }\n\n/* Bridges the gap between fanned out toasts so the pointer never leaves the stack between them. */\n.item::after {\n  content: \"\";\n  position: absolute;\n  left: 0;\n  right: 0;\n  top: 100%;\n  height: var(--toast-gap);\n}\n.root[data-anchor=\"top\"] .item::after { top: auto; bottom: 100%; }\n.root:not([data-expanded]) .item::after { display: none; }\n\n.card {\n  position: relative;\n  display: flex;\n  align-items: center;\n  height: 100%;\n  padding: 0 44px 0 13px;\n  border: 1px solid var(--border);\n  border-radius: var(--radius-control);\n  background: var(--surface-raised);\n  color: var(--foreground);\n  box-shadow: var(--shadow-raised);\n  transition: box-shadow var(--duration-fast) var(--ease-standard), background-color var(--duration-instant) var(--ease-standard);\n}\n.item[data-front] .card,\n.root[data-expanded] .card { box-shadow: var(--shadow-floating); }\n\n.card[data-selectable]:hover { background: color-mix(in oklab, var(--surface-raised), var(--foreground) 3%); }\n\n.content {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n  flex: 1;\n  transition: opacity var(--duration-fast) var(--ease-standard);\n}\n.item[data-dim] .content { opacity: 0; }\n\n.visual {\n  position: relative;\n  display: grid;\n  place-items: center;\n  flex: none;\n  width: 36px;\n  height: 36px;\n  overflow: hidden;\n  border-radius: 999px;\n  background: var(--surface-muted);\n  color: var(--foreground);\n}\n.visual::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  border-radius: inherit;\n  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent);\n  pointer-events: none;\n}\n.visual img { display: block; width: 100%; height: 100%; object-fit: cover; }\n.visual svg { width: 18px; height: 18px; }\n\n.initials { font-size: var(--text-xs); line-height: 16px; font-weight: 500; color: var(--text-secondary); }\n\n.text {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n\n.title {\n  overflow: hidden;\n  font-size: var(--text-sm);\n  line-height: 20px;\n  color: var(--text-secondary);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n.name { font-weight: 500; color: var(--foreground); }\n\n.meta {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  min-width: 0;\n  font-size: var(--text-xs);\n  line-height: 16px;\n  color: var(--text-muted);\n  white-space: nowrap;\n}\n.metaText { overflow: hidden; min-width: 0; text-overflow: ellipsis; }\n.time,\n.dot { flex: none; }\n\n.verified {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  flex: none;\n  color: var(--text-secondary);\n}\n.verified svg { flex: none; color: var(--accent); }\n\n.hit {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  padding: 0;\n  border: 0;\n  border-radius: inherit;\n  background: transparent;\n  cursor: pointer;\n}\n\n.dismiss {\n  position: absolute;\n  top: 50%;\n  right: 12px;\n  z-index: 2;\n  display: grid;\n  place-items: center;\n  width: 24px;\n  height: 24px;\n  margin-top: -12px;\n  padding: 0;\n  border: 0;\n  border-radius: 999px;\n  background: transparent;\n  color: var(--text-muted);\n  cursor: pointer;\n  opacity: 0;\n  transition: opacity var(--duration-instant) var(--ease-standard), background-color var(--duration-instant) var(--ease-standard), color var(--duration-instant) var(--ease-standard), scale var(--duration-instant) var(--ease-standard);\n}\n.item:hover .dismiss,\n.dismiss:focus-visible { opacity: 1; }\n.dismiss:hover { background: var(--surface-muted); color: var(--foreground); }\n.dismiss:active { scale: .96; }\n@media (hover: none) { .dismiss { opacity: 1; } }\n\n.srOnly {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card, .content, .dismiss { transition-duration: 0ms; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Showing recent trials, purchases or upgrades on a landing or pricing page.",
+    "A live activity feed for a launch or waitlist page (people joining, teams upgrading).",
+    "Highlighting verified purchases from known companies near a checkout CTA."
+  ],
+  "whenNotToUse": [
+    "System feedback after a user action (saved, copied, failed): use toast or undo-toast.",
+    "Inside a signed in product where activity is not marketing: use an activity feed list.",
+    "When you do not have real events to show; fabricated social proof erodes trust."
+  ],
+  "responsive": [
+    "360px wide in a corner, 24px from the edges. Below 480px the stack spans the width with 16px gutters.",
+    "Text truncates with an ellipsis on one line per row, so toast height never changes.",
+    "On touch screens the dismiss button is always visible; on pointer devices it appears on hover or keyboard focus."
+  ],
+  "performance": [
+    "At most maxVisible + 1 toasts are mounted. Animations are transform and opacity only.",
+    "One timer drives the cycle and stops while paused, off screen, or in a hidden tab."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SocialProofToast",
+        "description": "Stacked social proof notifications for a landing or pricing page. Toasts cycle on an interval, pause and fan out on hover or focus, and can be dismissed. With no props it plays a sample SaaS feed.",
+        "props": [
+          {
+            "name": "events",
+            "type": "SocialProofEvent[]",
+            "default": "sampleSocialProofEvents",
+            "description": "The feed, oldest first. Each event is { id, name, action, meta?, time?, avatar?, logo?, verified? }. A Date or timestamp time renders as relative time; a string renders as is."
+          },
+          {
+            "name": "interval",
+            "type": "number",
+            "default": "4000",
+            "description": "Milliseconds between toasts. The countdown keeps its remaining time across hover and focus pauses."
+          },
+          {
+            "name": "initialDelay",
+            "type": "number",
+            "default": "800",
+            "description": "Milliseconds before the first toast."
+          },
+          {
+            "name": "maxVisible",
+            "type": "number",
+            "default": "3",
+            "description": "How many toasts stack at once. Older ones fade out from the back."
+          },
+          {
+            "name": "prefill",
+            "type": "number",
+            "default": "0",
+            "description": "How many toasts already show on mount, without an entrance. Useful for previews and screenshots."
+          },
+          {
+            "name": "position",
+            "type": "\"inline\" | \"bottom-left\" | \"bottom-right\" | \"top-left\" | \"top-right\"",
+            "default": "\"inline\"",
+            "description": "Inline sits in the layout. The corners pin the stack to the viewport, 24px from the edges (16px and full width on phones). Top positions stack downward."
+          },
+          {
+            "name": "expandOnHover",
+            "type": "boolean",
+            "default": "true",
+            "description": "Fans the stack out while it is hovered or holds focus."
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "default": "true",
+            "description": "Starts the feed over when it ends. False stops after the last event."
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "description": "Stops after this many toasts in a session, so the page stays calm."
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "default": "false",
+            "description": "Pauses the cycle from outside, for example while a modal or cookie banner is open."
+          },
+          {
+            "name": "onShow",
+            "type": "(event: SocialProofEvent) => void",
+            "description": "Called each time a toast appears, for impression tracking."
+          },
+          {
+            "name": "onDismiss",
+            "type": "(event: SocialProofEvent) => void",
+            "description": "Called when a visitor dismisses a toast."
+          },
+          {
+            "name": "onSelect",
+            "type": "(event: SocialProofEvent) => void",
+            "description": "Makes each toast a button, for example to open pricing or a customer story."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Recent activity\"",
+            "description": "Accessible name of the region."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root region."
+          }
+        ]
+      },
+      {
+        "name": "SocialProofEvent",
+        "description": "One entry in the feed.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id, used for keys and callbacks."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "A first name or a company, shown in medium weight."
+          },
+          {
+            "name": "action",
+            "type": "string",
+            "required": true,
+            "description": "What they did, read after the name: \"started a Pro trial\"."
+          },
+          {
+            "name": "meta",
+            "type": "string",
+            "description": "Short context before the time, such as a city or a seat count."
+          },
+          {
+            "name": "time",
+            "type": "Date | number | string",
+            "description": "When it happened. Dates render as Just now, 4 min ago, 2 h ago."
+          },
+          {
+            "name": "avatar",
+            "type": "string",
+            "description": "Portrait URL for a person."
+          },
+          {
+            "name": "logo",
+            "type": "ReactNode",
+            "description": "A company mark drawn in currentColor, rendered at 18px in the round slot when there is no avatar. Initials show when neither is set."
+          },
+          {
+            "name": "verified",
+            "type": "boolean | string",
+            "description": "Shows a check badge with a label. True reads Verified; pass a string such as Verified by Stripe."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SocialProofToast } from \"@/components/arc/social-proof-toast/social-proof-toast\";\nimport type { SocialProofEvent } from \"@/components/arc/social-proof-toast/social-proof-toast\";\nimport { LinearMark } from \"@/components/arc/social-proof-toast/social-proof-toast-marks\";\n\nconst events: SocialProofEvent[] = [\n  { id: \"1\", name: \"Sofia\", action: \"started a Pro trial\", meta: \"Madrid\", time: new Date(Date.now() - 2 * 60_000), avatar: \"/people/sofia.jpg\" },\n  { id: \"2\", name: \"Linear\", action: \"upgraded to Business\", meta: \"48 seats\", time: Date.now() - 4 * 60_000, logo: <LinearMark />, verified: \"Verified by Stripe\" },\n];\n\nexport function Landing() {\n  return <SocialProofToast events={events} position=\"bottom-left\" limit={6} onShow={event => console.log(\"shown\", event.id)} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves to the dismiss button of each visible toast. Focus inside the stack pauses it and fans it out."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Dismisses the focused toast, or selects it when onSelect is set."
+      },
+      {
+        "keys": "Escape",
+        "description": "Dismisses the focused toast, or the front one. Focus moves to the next toast."
+      }
+    ],
+    "accessibility": [
+      "The stack is a labelled region (Recent activity). New toasts are not announced, so screen reader users are not interrupted every few seconds; dismissals are confirmed in a polite status.",
+      "Each dismiss button names the toast it closes, such as Dismiss: Sofia started a Pro trial.",
+      "Toasts behind the stack limit are aria-hidden and inert. Hover and keyboard focus both pause the cycle, so nothing moves while someone reads or acts.",
+      "The verified state is an icon plus a text label, never color alone. Portraits use empty alt text because the name is in the sentence."
+    ],
+    "motion": [
+      "A new toast rises 16px and fades in at the front while the others step back 10px and scale down 5% each. Every move uses a bounce free spring (visual duration 0.24s); content of covered toasts fades out in 160ms so text never overlaps.",
+      "Hover or focus fans the stack out with the same spring; dismissing fades and slightly shrinks the toast in 160ms and the rest close the gap.",
+      "Toasts have a fixed 64px height, so nothing resizes between states.",
+      "Reduced motion keeps the stack and the cycle but drops travel: toasts only fade.",
+      "The cycle pauses off screen (IntersectionObserver) and in background tabs."
+    ],
+    "aiNotes": [
+      "Use for social proof on marketing, pricing and checkout pages. Feed it real, recent events from your billing or analytics backend; do not invent activity.",
+      "Keep it calm: interval 4000 to 8000ms, limit around 5 to 8 per session, and pause it while modals or cookie banners are open via paused.",
+      "For one-off app notifications use toast or toast-stack instead. Marks should be mono and use currentColor so they follow the theme.",
+      "position=\"inline\" is for docs and previews; on a real page use a corner position."
+    ],
+    "related": [
+      "toast",
+      "toast-stack",
+      "undo-toast",
+      "avatar",
+      "avatar-group"
+    ],
+    "whenToUse": [
+      "Showing recent trials, purchases or upgrades on a landing or pricing page.",
+      "A live activity feed for a launch or waitlist page (people joining, teams upgrading).",
+      "Highlighting verified purchases from known companies near a checkout CTA."
+    ],
+    "whenNotToUse": [
+      "System feedback after a user action (saved, copied, failed): use toast or undo-toast.",
+      "Inside a signed in product where activity is not marketing: use an activity feed list.",
+      "When you do not have real events to show; fabricated social proof erodes trust."
+    ],
+    "responsive": [
+      "360px wide in a corner, 24px from the edges. Below 480px the stack spans the width with 16px gutters.",
+      "Text truncates with an ellipsis on one line per row, so toast height never changes.",
+      "On touch screens the dismiss button is always visible; on pointer devices it appears on hover or keyboard focus."
+    ],
+    "performance": [
+      "At most maxVisible + 1 toasts are mounted. Animations are transform and opacity only.",
+      "One timer drives the cycle and stops while paused, off screen, or in a hidden tab."
+    ],
+    "keywords": [
+      "social proof",
+      "fomo notification",
+      "recent purchase popup",
+      "sales notification",
+      "live activity toast",
+      "trial signup toast",
+      "conversion",
+      "landing page",
+      "verified badge",
+      "toast stack"
+    ]
+  }
+}

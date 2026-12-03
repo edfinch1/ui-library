@@ -1,0 +1,27 @@
+{
+  "id": "orbit-menu",
+  "kind": "component",
+  "name": "Orbit menu",
+  "description": "Hold a button and its actions orbit out, ready to pick with a drag.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion"
+  ],
+  "keywords": [
+    "react radial menu",
+    "orbit menu",
+    "fan menu",
+    "arc menu",
+    "floating action menu",
+    "press and drag menu",
+    "circular menu"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/orbit-menu",
+  "markdown": "https://uiarc.dev/components/orbit-menu/markdown",
+  "registry": "https://uiarc.dev/r/pro/orbit-menu.json",
+  "install": "npx shadcn@latest add @uiarc-pro/orbit-menu"
+}

@@ -1,0 +1,30 @@
+{
+  "id": "holo-card",
+  "kind": "component",
+  "name": "Holo card",
+  "description": "A member card that tilts toward you with a holographic foil and flips to its back.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "holographic card",
+    "holo card",
+    "foil card",
+    "pokemon card effect",
+    "tilt card",
+    "3d card flip",
+    "membership card",
+    "gyroscope tilt",
+    "shiny card"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/holo-card",
+  "markdown": "https://uiarc.dev/components/holo-card/markdown",
+  "registry": "https://uiarc.dev/r/pro/holo-card.json",
+  "install": "npx shadcn@latest add @uiarc-pro/holo-card"
+}

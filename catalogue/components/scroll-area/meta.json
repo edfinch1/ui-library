@@ -1,0 +1,26 @@
+{
+  "id": "scroll-area",
+  "kind": "component",
+  "name": "Scroll area",
+  "description": "A native scroll container with thin overlay scrollbars and edge fades that appear only when content overflows.",
+  "category": "Disclosure",
+  "tags": [
+    "disclosure",
+    "new"
+  ],
+  "keywords": [
+    "react scroll area",
+    "custom scrollbar",
+    "overlay scrollbar",
+    "scroll fade edges",
+    "horizontal scroll container",
+    "scroll snap container",
+    "scrollable panel"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/scroll-area",
+  "markdown": "https://uiarc.dev/components/scroll-area/markdown",
+  "registry": "https://uiarc.dev/r/scroll-area.json"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "context-menu",
+  "kind": "component",
+  "name": "Context menu",
+  "description": "Secondary actions kept close to the selected object.",
+  "category": "Actions",
+  "tags": [
+    "menu",
+    "action"
+  ],
+  "keywords": [
+    "react context menu",
+    "right click menu",
+    "custom context menu",
+    "file actions menu",
+    "shift f10 menu",
+    "animated context menu"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/context-menu",
+  "markdown": "https://uiarc.dev/components/context-menu/markdown",
+  "registry": "https://uiarc.dev/r/context-menu.json"
+}

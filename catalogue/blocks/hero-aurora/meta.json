@@ -1,0 +1,33 @@
+{
+  "id": "hero-aurora",
+  "kind": "block",
+  "name": "Aurora hero",
+  "description": "A cinematic full screen hero where slow aurora light rises behind the headline and catches the rim of a glass product window, whose live triage list routes a new issue to its team as you watch.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "avatar",
+    "animated counter",
+    "text shimmer"
+  ],
+  "keywords": [
+    "hero",
+    "aurora",
+    "dark hero",
+    "saas landing",
+    "issue tracker",
+    "triage",
+    "product screenshot",
+    "glass frame",
+    "live demo"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/hero-aurora",
+  "markdown": "https://uiarc.dev/components/blocks/hero-aurora/markdown",
+  "registry": "https://uiarc.dev/r/pro/hero-aurora.json",
+  "install": "npx shadcn@latest add @uiarc-pro/hero-aurora"
+}

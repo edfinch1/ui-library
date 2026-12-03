@@ -1,0 +1,33 @@
+{
+  "id": "connector-setup",
+  "kind": "component",
+  "name": "Connector setup",
+  "description": "A \"Connect your tools\" card for an AI assistant. Each app connects inline: it redirects, authorizes and runs a first sync with a progress hairline, then lists the scopes it was granted and offers Disconnect with an inline confirm.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "connectors",
+    "integrations",
+    "connect apps",
+    "oauth",
+    "connect your tools",
+    "ai assistant settings",
+    "mcp connectors",
+    "slack integration",
+    "github integration",
+    "scopes",
+    "permissions",
+    "disconnect"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/connector-setup",
+  "markdown": "https://uiarc.dev/components/connector-setup/markdown",
+  "registry": "https://uiarc.dev/r/pro/connector-setup.json",
+  "install": "npx shadcn@latest add @uiarc-pro/connector-setup"
+}

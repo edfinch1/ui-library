@@ -1,0 +1,25 @@
+{
+  "id": "expandable-card",
+  "kind": "component",
+  "name": "Expandable card",
+  "description": "Give a dense card more room when requested.",
+  "category": "Disclosure",
+  "tags": [
+    "disclosure",
+    "layout"
+  ],
+  "keywords": [
+    "react expandable card",
+    "collapsible card",
+    "expand card animation",
+    "disclosure card",
+    "show more card",
+    "card with details"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/expandable-card",
+  "markdown": "https://uiarc.dev/components/expandable-card/markdown",
+  "registry": "https://uiarc.dev/r/expandable-card.json"
+}

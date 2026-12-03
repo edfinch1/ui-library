@@ -1,0 +1,29 @@
+{
+  "id": "signup-form",
+  "kind": "block",
+  "name": "Sign up form",
+  "description": "An account creation flow with field validation, password strength, and a clear completion state.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "password field",
+    "checkbox",
+    "button"
+  ],
+  "keywords": [
+    "react signup form",
+    "sign up page",
+    "registration form",
+    "create account form",
+    "password strength form",
+    "email password signup"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/signup-form",
+  "markdown": "https://uiarc.dev/components/blocks/signup-form/markdown",
+  "registry": "https://uiarc.dev/r/signup-form.json"
+}

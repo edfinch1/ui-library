@@ -1,0 +1,33 @@
+{
+  "id": "feature-voting",
+  "kind": "block",
+  "name": "Feature voting",
+  "description": "A public feature request board where votes roll digit by digit and the button fills with the accent. Top, New and Trending reorder the rows with one smooth move. A built-in composer suggests similar requests as you type, so people vote instead of posting duplicates.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmentedcontrol",
+    "avatar"
+  ],
+  "keywords": [
+    "feature voting",
+    "feature requests",
+    "upvote",
+    "roadmap",
+    "feedback board",
+    "canny",
+    "product feedback",
+    "duplicate detection",
+    "customer ideas",
+    "vote button"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/feature-voting",
+  "markdown": "https://uiarc.dev/components/blocks/feature-voting/markdown",
+  "registry": "https://uiarc.dev/r/pro/feature-voting.json",
+  "install": "npx shadcn@latest add @uiarc-pro/feature-voting"
+}

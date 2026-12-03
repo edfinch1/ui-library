@@ -1,0 +1,26 @@
+{
+  "id": "theme-switch",
+  "kind": "component",
+  "name": "Theme switcher",
+  "description": "Four smooth ways to move between light and dark appearance.",
+  "category": "Actions",
+  "tags": [
+    "theme",
+    "appearance",
+    "motion"
+  ],
+  "keywords": [
+    "react theme switch",
+    "dark mode toggle",
+    "light dark switch",
+    "theme toggle button",
+    "view transition theme",
+    "sun moon toggle"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/theme-switch",
+  "markdown": "https://uiarc.dev/components/theme-switch/markdown",
+  "registry": "https://uiarc.dev/r/theme-switch.json"
+}

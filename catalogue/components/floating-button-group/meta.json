@@ -1,0 +1,31 @@
+{
+  "id": "floating-button-group",
+  "kind": "component",
+  "name": "Floating button group",
+  "description": "Separate soft buttons in a quiet tray, with one shared highlight that morphs from button to button as you move, and a pressed state that settles in place.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "group",
+    "toolbar",
+    "new"
+  ],
+  "keywords": [
+    "toolbar",
+    "button group",
+    "floating toolbar",
+    "action bar",
+    "editor toolbar",
+    "selection toolbar",
+    "tools rail",
+    "hover highlight",
+    "shared highlight",
+    "icon buttons"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/floating-button-group",
+  "markdown": "https://uiarc.dev/components/floating-button-group/markdown",
+  "registry": "https://uiarc.dev/r/floating-button-group.json"
+}

@@ -1,0 +1,170 @@
+{
+  "id": "notification-center",
+  "kind": "block",
+  "name": "Notification center",
+  "description": "A home for updates with read state, grouped information, and animated disclosure.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "popover",
+    "badge",
+    "action list"
+  ],
+  "keywords": [
+    "react notification center",
+    "notification bell",
+    "notification dropdown",
+    "inbox popover",
+    "unread notifications",
+    "activity feed popover"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/notification-center",
+  "markdown": "https://uiarc.dev/components/blocks/notification-center/markdown",
+  "registry": "https://uiarc.dev/r/notification-center.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/notification-center.json",
+  "installNote": null,
+  "whenToUse": [
+    "A bell in the app header with an unread badge and an inbox of recent updates.",
+    "Notifications people can mark read, expand, and dismiss in bulk."
+  ],
+  "whenNotToUse": [
+    "Use toast-stack for transient messages that should disappear.",
+    "Use inbox-triage for a full-page inbox.",
+    "Use badge for a count without a panel."
+  ],
+  "responsive": [
+    "The panel is min(424px, 100vw minus 24px) wide and at most min(590px, 100vh minus 24px) tall, with the list scrolling inside.",
+    "Below 380px padding tightens, the details indent shrinks, and the Mark all read label becomes icon only.",
+    "Titles and previews ellipsize on one line."
+  ],
+  "performance": [
+    "The list is not virtualized and keeps its own copy of the notifications; cap what you pass in.",
+    "The panel mounts in a portal only while open."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "NotificationCenter",
+        "description": "A bell trigger with an unread badge that opens a popover of notifications with All and Unread views, expandable rows, and bulk actions.",
+        "props": [
+          {
+            "name": "notifications",
+            "type": "NotificationItem[]",
+            "required": true,
+            "description": "Initial notifications. The component keeps its own copy after mount."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Notifications\"",
+            "description": "Panel heading and trigger label."
+          },
+          {
+            "name": "onReadChange",
+            "type": "(notification: NotificationItem, read: boolean) => void",
+            "description": "Called for each item marked read or unread, including Mark all read."
+          },
+          {
+            "name": "onDismiss",
+            "type": "(notification: NotificationItem) => void",
+            "description": "Called for each dismissed item, including Clear read."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the popover opens or closes."
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "default": "true",
+            "description": "Lets the popover flip or shift to stay in the viewport."
+          }
+        ]
+      },
+      {
+        "name": "NotificationItem",
+        "description": "Item type: { id: string; title: string; description?: string; time: string; read?: boolean; tone?: \"info\" | \"success\" | \"warning\"; actor?: { name: string; photo: string } }. actor shows an avatar instead of a tone icon.",
+        "props": []
+      }
+    ],
+    "usage": "import { NotificationCenter } from \"@/components/arc/notification-center/notification-center\";\n\nexport function HeaderBell() {\n  return (\n    <NotificationCenter\n      notifications={[\n        { id: \"1\", title: \"Deploy finished\", time: \"2m\", tone: \"success\" },\n        { id: \"2\", title: \"Ana commented\", time: \"1h\", actor: { name: \"Ana\", photo: \"/ana.jpg\" } },\n      ]}\n      onReadChange={(item, read) => markRead(item.id, read)}\n      onDismiss={item => dismiss(item.id)}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react",
+      "@radix-ui/react-popover"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens the panel from the trigger, toggles a row's details, and activates actions."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the panel and returns focus to the trigger (Radix Popover)."
+      },
+      {
+        "keys": "Tab",
+        "description": "Moves through view toggles, rows, and row actions."
+      }
+    ],
+    "accessibility": [
+      "The trigger's aria-label includes the unread count; the visual badge is aria-hidden.",
+      "The summary line is aria-live polite, and outgoing text copies are aria-hidden while they fade.",
+      "Row toggles use aria-expanded and announce unread state; view toggles use aria-pressed.",
+      "Focus moves to the next row, or a view toggle, after an item is read, dismissed, or cleared."
+    ],
+    "motion": [
+      "The bell tilts when open; counts roll like an odometer in the direction of change.",
+      "Rows open and collapse their own height on a spring, and bulk actions cascade down the list in under a quarter second.",
+      "Reduced motion replaces height, roll, and tilt with instant fades."
+    ],
+    "aiNotes": [
+      "Use in an app header for an inbox of updates. Use toast or toast-stack for transient messages and inbox-triage for a full-page inbox.",
+      "notifications seeds internal state; sync changes back to your server through onReadChange and onDismiss rather than re-passing the array."
+    ],
+    "related": [
+      "popover",
+      "toast-stack",
+      "badge",
+      "avatar",
+      "inbox-triage"
+    ],
+    "whenToUse": [
+      "A bell in the app header with an unread badge and an inbox of recent updates.",
+      "Notifications people can mark read, expand, and dismiss in bulk."
+    ],
+    "whenNotToUse": [
+      "Use toast-stack for transient messages that should disappear.",
+      "Use inbox-triage for a full-page inbox.",
+      "Use badge for a count without a panel."
+    ],
+    "responsive": [
+      "The panel is min(424px, 100vw minus 24px) wide and at most min(590px, 100vh minus 24px) tall, with the list scrolling inside.",
+      "Below 380px padding tightens, the details indent shrinks, and the Mark all read label becomes icon only.",
+      "Titles and previews ellipsize on one line."
+    ],
+    "performance": [
+      "The list is not virtualized and keeps its own copy of the notifications; cap what you pass in.",
+      "The panel mounts in a portal only while open."
+    ],
+    "keywords": [
+      "react notification center",
+      "notification bell",
+      "notification dropdown",
+      "inbox popover",
+      "unread notifications",
+      "activity feed popover"
+    ]
+  }
+}

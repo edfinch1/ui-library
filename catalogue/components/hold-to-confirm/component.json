@@ -1,0 +1,183 @@
+{
+  "id": "hold-to-confirm",
+  "kind": "component",
+  "name": "Hold to confirm",
+  "description": "Confirm a destructive action by holding, not tapping.",
+  "category": "Actions",
+  "tags": [
+    "hold",
+    "long press",
+    "confirm"
+  ],
+  "keywords": [
+    "react hold to confirm",
+    "press and hold button",
+    "long press delete",
+    "hold to delete",
+    "destructive action button",
+    "confirm without dialog"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/hold-to-confirm",
+  "markdown": "https://uiarc.dev/components/hold-to-confirm/markdown",
+  "registry": "https://uiarc.dev/r/hold-to-confirm.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/hold-to-confirm.json",
+  "installNote": null,
+  "whenToUse": [
+    "Destructive actions like delete or revoke where the consequence is already visible on screen.",
+    "Replacing a confirm dialog with a deliberate press in compact settings rows.",
+    "Actions that should not fire on an accidental tap on touch devices."
+  ],
+  "whenNotToUse": [
+    "Use dialog when people need to read what will happen before confirming.",
+    "Use button or action-button for safe, easily undone actions.",
+    "Use swipe-actions for delete in touch lists."
+  ],
+  "responsive": [
+    "Uses pointer events with capture, so mouse, pen, and touch holds all work; sliding more than 24px off the button cancels the hold.",
+    "Touch holds trigger a short vibration on completion where the device supports it.",
+    "Keyboard users hold Space or Enter, and a hidden hint explains the duration."
+  ],
+  "performance": [
+    "The fill runs on a single linear motion animation, not a React state update per frame.",
+    "The label is drawn twice to change color at the fill edge; a ResizeObserver handles the width spring on completion."
+  ],
+  "examples": [
+    {
+      "title": "Keep holding hint",
+      "code": "const [holding, setHolding] = useState(false);\n\n<HoldToConfirm label=\"Hold to revoke key\" onConfirm={revoke} onHoldChange={setHolding} />\n<p aria-hidden=\"true\">{holding ? \"Keep holding\" : \"\"}</p>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "HoldToConfirm",
+        "description": "A button that commits only after a press is held, with a fill that tracks the hold and rewinds on early release.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Instruction and action, such as \"Hold to delete project\"."
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void",
+            "required": true,
+            "description": "Called once when the hold completes."
+          },
+          {
+            "name": "confirmedLabel",
+            "type": "string",
+            "default": "\"Done\"",
+            "description": "Label after the hold completes."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "default": "1200",
+            "description": "Hold length in milliseconds."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "default": "<Trash2 />",
+            "description": "Leading icon. Replaced by a drawn check when done."
+          },
+          {
+            "name": "tone",
+            "type": "\"danger\" | \"neutral\"",
+            "default": "\"danger\"",
+            "description": "Fill color."
+          },
+          {
+            "name": "confirmed",
+            "type": "boolean",
+            "description": "Controls the done state. Set back to false to reset; leave undefined to let the button manage it."
+          },
+          {
+            "name": "onHoldChange",
+            "type": "(holding: boolean) => void",
+            "description": "Reports when a hold starts and ends, for hints like \"Keep holding\"."
+          },
+          {
+            "name": "...props",
+            "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+            "description": "Forwarded to the button, except children and onClick."
+          }
+        ]
+      }
+    ],
+    "usage": "import { HoldToConfirm } from \"@/components/arc/hold-to-confirm/hold-to-confirm\";\n\nexport function DeleteProject({ onDelete }: { onDelete: () => void }) {\n  return (\n    <HoldToConfirm\n      label=\"Hold to delete project\"\n      confirmedLabel=\"Deleted\"\n      duration={1500}\n      onConfirm={onDelete}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Space / Enter (hold)",
+        "description": "Fills the button; releasing early rewinds it."
+      },
+      {
+        "keys": "Tab away",
+        "description": "Cancels an active hold."
+      }
+    ],
+    "accessibility": [
+      "aria-describedby points to a hidden hint: \"Press and hold for N seconds to confirm. With a keyboard, hold Space or Enter.\"",
+      "aria-label tracks the visible label; a role=\"status\" region announces confirmedLabel.",
+      "Once done the button sets aria-disabled; the text is drawn twice so it changes color exactly at the fill edge."
+    ],
+    "motion": [
+      "The fill advances on a linear timeline while held, rewinds on a smooth spring when released, and resumes from where it was on a quick re-press.",
+      "The button presses to about 0.97; on completion the label morphs, the width springs, and a check draws itself in. Touch devices get a short vibration.",
+      "Reduced motion drops the press scale and rewind spring and swaps label and icon with a fade; the fill still tracks the hold."
+    ],
+    "aiNotes": [
+      "Use for destructive or hard-to-undo actions when the consequence is already visible on screen. Use dialog when people need to read what will happen first.",
+      "Write the label as an instruction (\"Hold to \u2026\"); pass confirmed to reset it after an undo or a failed request.",
+      "Pair with onHoldChange to show a nearby hint while the press is held."
+    ],
+    "related": [
+      "button",
+      "action-button",
+      "dialog",
+      "swipe-actions"
+    ],
+    "whenToUse": [
+      "Destructive actions like delete or revoke where the consequence is already visible on screen.",
+      "Replacing a confirm dialog with a deliberate press in compact settings rows.",
+      "Actions that should not fire on an accidental tap on touch devices."
+    ],
+    "whenNotToUse": [
+      "Use dialog when people need to read what will happen before confirming.",
+      "Use button or action-button for safe, easily undone actions.",
+      "Use swipe-actions for delete in touch lists."
+    ],
+    "responsive": [
+      "Uses pointer events with capture, so mouse, pen, and touch holds all work; sliding more than 24px off the button cancels the hold.",
+      "Touch holds trigger a short vibration on completion where the device supports it.",
+      "Keyboard users hold Space or Enter, and a hidden hint explains the duration."
+    ],
+    "performance": [
+      "The fill runs on a single linear motion animation, not a React state update per frame.",
+      "The label is drawn twice to change color at the fill edge; a ResizeObserver handles the width spring on completion."
+    ],
+    "keywords": [
+      "react hold to confirm",
+      "press and hold button",
+      "long press delete",
+      "hold to delete",
+      "destructive action button",
+      "confirm without dialog"
+    ],
+    "examples": [
+      {
+        "title": "Keep holding hint",
+        "code": "const [holding, setHolding] = useState(false);\n\n<HoldToConfirm label=\"Hold to revoke key\" onConfirm={revoke} onHoldChange={setHolding} />\n<p aria-hidden=\"true\">{holding ? \"Keep holding\" : \"\"}</p>"
+      }
+    ]
+  }
+}

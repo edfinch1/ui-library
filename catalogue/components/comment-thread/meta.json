@@ -1,0 +1,26 @@
+{
+  "id": "comment-thread",
+  "kind": "component",
+  "name": "Comment thread",
+  "description": "Threaded comments with replies, reactions, mentions, inline edit, and resolve.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react comment thread",
+    "threaded comments",
+    "comment replies",
+    "resolve thread",
+    "mentions in comments",
+    "comment reactions",
+    "review comments component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/comment-thread",
+  "markdown": "https://uiarc.dev/components/comment-thread/markdown",
+  "registry": "https://uiarc.dev/r/comment-thread.json"
+}

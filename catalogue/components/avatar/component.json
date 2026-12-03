@@ -1,0 +1,131 @@
+{
+  "id": "avatar",
+  "kind": "component",
+  "name": "Avatar",
+  "description": "A compact identity marker for people and accounts.",
+  "category": "Data",
+  "tags": [
+    "identity",
+    "people"
+  ],
+  "keywords": [
+    "react avatar",
+    "avatar component",
+    "user avatar with initials",
+    "profile picture",
+    "avatar with status",
+    "online indicator avatar"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/avatar",
+  "markdown": "https://uiarc.dev/components/avatar/markdown",
+  "registry": "https://uiarc.dev/r/avatar.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/avatar.json",
+  "installNote": null,
+  "whenToUse": [
+    "Showing one person next to their name, comment, or record.",
+    "Presence in a header or list, via the online or offline status dot.",
+    "Places where a photo may be missing and initials should stand in."
+  ],
+  "whenNotToUse": [
+    "Use avatar-group for several people with an overflow count.",
+    "Use user-menu when the avatar is the trigger for account actions."
+  ],
+  "responsive": [
+    "Size is fixed by the size prop, from 28px to 88px, and never changes by breakpoint.",
+    "It passes a sizes hint per size, so with next/image (through ArcProvider) phones never download a larger photo than the circle shows."
+  ],
+  "performance": [
+    "The photo is a plain lazy img by default. Pass next/image through ArcProvider to optimize it; remote hosts then need next.config images settings.",
+    "A cached photo shows at once; only a still-loading photo runs the short blur fade."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Avatar",
+        "description": "A round portrait that falls back to initials and can show an online or offline dot.",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "Full name. Used for the accessible label and the first two initials."
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "description": "Image URL. Renders a plain img, or the image component set with ArcProvider (such as next/image). Falls back to initials if it fails to load."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+            "default": "\"md\"",
+            "description": "Diameter, from 28px to 88px."
+          },
+          {
+            "name": "status",
+            "type": "\"online\" | \"offline\"",
+            "description": "Adds a presence dot and appends the status to the label."
+          },
+          {
+            "name": "...props",
+            "type": "HTMLAttributes<HTMLSpanElement>",
+            "description": "Forwarded to the root span, including className."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Avatar } from \"@/components/arc/avatar/avatar\";\n\nexport function Owner() {\n  return <Avatar name=\"Maya Chen\" src=\"/people/maya.jpg\" size=\"lg\" status=\"online\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "The root is role=\"img\" with an aria-label of the name plus status, such as \"Maya Chen, online\".",
+      "The image and initials are decorative, so the name is read once.",
+      "The status dot is hidden from assistive tech; the label carries the state."
+    ],
+    "motion": [
+      "A photo still loading fades in from a soft blur; a cached one shows at once.",
+      "The status dot pops in and out on a snappy spring.",
+      "Reduced motion swaps the dot instantly and drops the image fade."
+    ],
+    "aiNotes": [
+      "Use for a single person. For a row of people with an overflow count use avatar-group.",
+      "Renders a plain img, so any host works in any React app. To use next/image or your own image component, wrap the app once in ArcProvider from @/components/arc/lib/arc-provider: <ArcProvider image={Image}>. With next/image, remote hosts must be allowed in next.config images."
+    ],
+    "related": [
+      "avatar-group",
+      "user-menu",
+      "card",
+      "timeline"
+    ],
+    "whenToUse": [
+      "Showing one person next to their name, comment, or record.",
+      "Presence in a header or list, via the online or offline status dot.",
+      "Places where a photo may be missing and initials should stand in."
+    ],
+    "whenNotToUse": [
+      "Use avatar-group for several people with an overflow count.",
+      "Use user-menu when the avatar is the trigger for account actions."
+    ],
+    "responsive": [
+      "Size is fixed by the size prop, from 28px to 88px, and never changes by breakpoint.",
+      "It passes a sizes hint per size, so with next/image (through ArcProvider) phones never download a larger photo than the circle shows."
+    ],
+    "performance": [
+      "The photo is a plain lazy img by default. Pass next/image through ArcProvider to optimize it; remote hosts then need next.config images settings.",
+      "A cached photo shows at once; only a still-loading photo runs the short blur fade."
+    ],
+    "keywords": [
+      "react avatar",
+      "avatar component",
+      "user avatar with initials",
+      "profile picture",
+      "avatar with status",
+      "online indicator avatar"
+    ]
+  }
+}

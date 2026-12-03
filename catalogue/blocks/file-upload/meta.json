@@ -1,0 +1,28 @@
+{
+  "id": "file-upload",
+  "kind": "block",
+  "name": "File upload",
+  "description": "A complete file selection flow with constraints, progress, and error feedback.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "file picker",
+    "progress",
+    "feedback"
+  ],
+  "keywords": [
+    "react file upload",
+    "drag and drop upload",
+    "upload progress",
+    "file dropzone",
+    "multiple file upload",
+    "upload with retry"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/file-upload",
+  "markdown": "https://uiarc.dev/components/blocks/file-upload/markdown",
+  "registry": "https://uiarc.dev/r/file-upload.json"
+}

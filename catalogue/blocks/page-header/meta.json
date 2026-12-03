@@ -1,0 +1,32 @@
+{
+  "id": "page-header",
+  "kind": "block",
+  "name": "Page header",
+  "description": "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "badge",
+    "animated counter",
+    "avatar group",
+    "avatar",
+    "progress"
+  ],
+  "keywords": [
+    "react page header",
+    "project header",
+    "sticky header on scroll",
+    "condensing header",
+    "record header with tabs",
+    "breadcrumb header",
+    "page title with actions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/page-header",
+  "markdown": "https://uiarc.dev/components/blocks/page-header/markdown",
+  "registry": "https://uiarc.dev/r/page-header.json"
+}

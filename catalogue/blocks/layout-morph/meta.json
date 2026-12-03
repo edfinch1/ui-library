@@ -1,0 +1,24 @@
+{
+  "id": "layout-morph",
+  "kind": "block",
+  "name": "Layout morph",
+  "description": "A 24 card gallery that flies between grid, masonry, list, fan, carousel and a 3D helix.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "react layout animation",
+    "gallery layout switcher",
+    "masonry to grid animation",
+    "3d helix gallery",
+    "view mode toggle",
+    "morphing gallery"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": false,
+  "docs": "https://uiarc.dev/components/blocks/layout-morph",
+  "markdown": "https://uiarc.dev/components/blocks/layout-morph/markdown"
+}

@@ -1,0 +1,127 @@
+{
+  "id": "avatar-group",
+  "kind": "component",
+  "name": "Avatar group",
+  "description": "Show a team or set of contributors in a small space.",
+  "category": "Data",
+  "tags": [
+    "identity",
+    "people"
+  ],
+  "keywords": [
+    "react avatar group",
+    "avatar stack",
+    "overlapping avatars",
+    "team members avatars",
+    "avatar overflow count",
+    "collaborators list"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/avatar-group",
+  "markdown": "https://uiarc.dev/components/avatar-group/markdown",
+  "registry": "https://uiarc.dev/r/avatar-group.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/avatar-group.json",
+  "installNote": null,
+  "whenToUse": [
+    "Showing who owns or edits something in a header, card, or table cell.",
+    "Collaborator stacks where people join and leave while the page is open.",
+    "Long member lists that should collapse into a +N chip."
+  ],
+  "whenNotToUse": [
+    "Use avatar for a single person.",
+    "Use a list or sortable-data-table when people need to see every name and role."
+  ],
+  "responsive": [
+    "The stack is inline-flex and does not wrap; lower max on narrow rows so it stays compact.",
+    "The hover ring and name tip apply only on hover-capable fine pointers; the stack never spreads or shifts."
+  ],
+  "performance": [
+    "Only max avatars render; the rest collapse into one overflow chip, so long member lists stay cheap.",
+    "Joins and leaves animate slot width on a spring; hover only changes a ring and a tip in CSS."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "AvatarGroup",
+        "description": "An overlapping stack of avatars with a +N overflow chip.",
+        "props": [
+          {
+            "name": "members",
+            "type": "{ name: string; src?: string; status?: \"online\" | \"offline\" }[]",
+            "required": true,
+            "description": "People in display order. Names double as keys, so keep them unique."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "4",
+            "description": "Avatars shown before the rest collapse into the overflow count."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "\"md\"",
+            "description": "Size passed to each avatar and the overflow chip."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Team members\"",
+            "description": "Accessible name for the group, also used in the overflow label."
+          }
+        ]
+      }
+    ],
+    "usage": "import { AvatarGroup } from \"@/components/arc/avatar-group/avatar-group\";\n\nconst team = [\n  { name: \"Maya Chen\", src: \"/people/maya.jpg\", status: \"online\" as const },\n  { name: \"Leo Park\" },\n  { name: \"Sara Ruiz\" },\n  { name: \"Tom Hale\" },\n  { name: \"Ines Ma\" },\n];\n\nexport function Collaborators() {\n  return <AvatarGroup members={team} max={3} label=\"Editors\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "Renders role=\"group\" with the label as its name.",
+      "The overflow chip is role=\"img\" labelled like \"2 more editors\".",
+      "Each avatar keeps its own name and status label."
+    ],
+    "motion": [
+      "Joining or leaving members open and close their slot on a spring, so the stack slides instead of jumping.",
+      "The overflow count rolls up when it grows and down when it shrinks.",
+      "Avatars never move on hover or focus; the hovered person gets a stronger ring and a name tip. Reduced motion swaps counts with a plain fade."
+    ],
+    "aiNotes": [
+      "Use for presence and ownership in headers, cards, and table cells. Use avatar for one person.",
+      "Pass the full member list and let max handle truncation; do not slice it yourself or the overflow count is lost."
+    ],
+    "related": [
+      "avatar",
+      "card",
+      "user-menu"
+    ],
+    "whenToUse": [
+      "Showing who owns or edits something in a header, card, or table cell.",
+      "Collaborator stacks where people join and leave while the page is open.",
+      "Long member lists that should collapse into a +N chip."
+    ],
+    "whenNotToUse": [
+      "Use avatar for a single person.",
+      "Use a list or sortable-data-table when people need to see every name and role."
+    ],
+    "responsive": [
+      "The stack is inline-flex and does not wrap; lower max on narrow rows so it stays compact.",
+      "The hover ring and name tip apply only on hover-capable fine pointers; the stack never spreads or shifts."
+    ],
+    "performance": [
+      "Only max avatars render; the rest collapse into one overflow chip, so long member lists stay cheap.",
+      "Joins and leaves animate slot width on a spring; hover only changes a ring and a tip in CSS."
+    ],
+    "keywords": [
+      "react avatar group",
+      "avatar stack",
+      "overlapping avatars",
+      "team members avatars",
+      "avatar overflow count",
+      "collaborators list"
+    ]
+  }
+}

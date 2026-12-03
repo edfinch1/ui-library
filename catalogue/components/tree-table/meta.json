@@ -1,0 +1,27 @@
+{
+  "id": "tree-table",
+  "kind": "component",
+  "name": "Tree table",
+  "description": "A table with nested rows, tri-state selection, hierarchy-preserving sort, and lazy-loaded children.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react tree table",
+    "treegrid",
+    "nested table rows",
+    "expandable table",
+    "hierarchical data table",
+    "tri-state checkbox tree",
+    "lazy load tree rows",
+    "file tree table"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tree-table",
+  "markdown": "https://uiarc.dev/components/tree-table/markdown",
+  "registry": "https://uiarc.dev/r/tree-table.json"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "morph-nav",
+  "kind": "component",
+  "name": "Morph nav",
+  "description": "A navigation bar that morphs into rich menus, search, and a compact state as one surface.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "navigation",
+    "morph",
+    "tabs"
+  ],
+  "keywords": [
+    "react navigation bar",
+    "react morph nav",
+    "mega menu",
+    "animated navbar",
+    "site header with dropdown",
+    "navbar with search",
+    "stripe style navigation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/morph-nav",
+  "markdown": "https://uiarc.dev/components/morph-nav/markdown",
+  "registry": "https://uiarc.dev/r/pro/morph-nav.json",
+  "install": "npx shadcn@latest add @uiarc-pro/morph-nav"
+}

@@ -1,0 +1,200 @@
+{
+  "id": "drawer",
+  "kind": "component",
+  "name": "Drawer",
+  "description": "A temporary side surface for focused work.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "surface"
+  ],
+  "keywords": [
+    "react drawer",
+    "side panel",
+    "slide over panel",
+    "sheet component",
+    "draggable drawer",
+    "radix dialog drawer",
+    "filters drawer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/drawer",
+  "markdown": "https://uiarc.dev/components/drawer/markdown",
+  "registry": "https://uiarc.dev/r/drawer.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/drawer.json",
+  "installNote": null,
+  "whenToUse": [
+    "Side panels for filters, settings, or record details that keep the page in context.",
+    "Forms that are too long for a dialog but should not leave the current view.",
+    "Panels from any edge, via side, with drag-to-dismiss on the header."
+  ],
+  "whenNotToUse": [
+    "Use dialog for short decisions and confirmations.",
+    "Use bottom-sheet for mobile-first sheets with snap points.",
+    "Use popover for small anchored content that does not need a modal overlay."
+  ],
+  "responsive": [
+    "Left and right panels are min(30rem, 100vw minus a gutter) wide; below 40rem they grow to nearly full width with tighter padding.",
+    "Top and bottom panels span the full width and cap at min(32rem, 100dvh).",
+    "The header is the drag handle with touch-action none, so a touch drag moves the panel while the body still scrolls normally."
+  ],
+  "performance": [
+    "The overlay uses a 4px backdrop blur, which can cost frames on low-end devices over busy pages.",
+    "Drag runs on motion pan handlers with no React re-render per frame; the panel stays mounted only while sliding out."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Drawer",
+        "description": "Root. A Radix Dialog root that keeps the panel mounted while it slides out and closes it after a drag.",
+        "props": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial state when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the drawer opens or closes."
+          },
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof DialogPrimitive.Root>",
+            "description": "Other Radix Dialog root props, such as modal and children."
+          }
+        ]
+      },
+      {
+        "name": "DrawerTrigger",
+        "description": "Radix Dialog.Trigger. Use asChild to wrap your own button.",
+        "props": [
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger>",
+            "description": "Radix trigger props, including asChild."
+          }
+        ]
+      },
+      {
+        "name": "DrawerContent",
+        "description": "Overlay and panel with a titled header that doubles as the drag handle, a close button, and a scrolling body.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Rendered as the dialog title. A new title rises in while open."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Rendered as the dialog description under the title."
+          },
+          {
+            "name": "side",
+            "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+            "default": "\"right\"",
+            "description": "Edge the panel attaches to and slides from."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Body content."
+          },
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof DialogPrimitive.Content>",
+            "description": "Radix content props such as className, onInteractOutside, and onEscapeKeyDown."
+          }
+        ]
+      },
+      {
+        "name": "DrawerClose",
+        "description": "Radix Dialog.Close for extra close buttons in the body or footer.",
+        "props": [
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof DialogPrimitive.Close>",
+            "description": "Radix close props, including asChild."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Drawer, DrawerTrigger, DrawerContent, DrawerClose } from \"@/components/arc/drawer/drawer\";\nimport { Button } from \"@/components/arc/button/button\";\n\nexport function FiltersDrawer() {\n  return (\n    <Drawer>\n      <DrawerTrigger asChild><Button variant=\"secondary\">Filters</Button></DrawerTrigger>\n      <DrawerContent title=\"Filters\" description=\"Narrow the list of projects.\">\n        <FilterForm />\n        <DrawerClose asChild><Button>Apply</Button></DrawerClose>\n      </DrawerContent>\n    </Drawer>\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-dialog",
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Escape",
+        "description": "Closes the drawer and returns focus to the trigger."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "description": "Cycles focus within the panel while it is open."
+      }
+    ],
+    "accessibility": [
+      "Radix Dialog provides role=\"dialog\", aria-modal, focus trapping, and focus return.",
+      "title and description are wired to Dialog.Title and Dialog.Description, so the panel is always named.",
+      "The header close button is labelled \"Close drawer\"; dragging is optional and never the only way to close."
+    ],
+    "motion": [
+      "The panel springs in from its edge and leaves faster on a tween; a drag past a third of the panel or a quick flick closes it and keeps the release velocity.",
+      "Dragging the header away from the edge rubber-bands; the overlay fades in and out.",
+      "Reduced motion disables dragging and replaces the slide with a short opacity fade."
+    ],
+    "aiNotes": [
+      "Use for side panels with forms, filters, settings, or detail views that keep the page in context. Use dialog for short decisions and bottom-sheet for mobile-first sheets.",
+      "Always compose Drawer as the root; under a bare Radix Dialog root the panel falls back to CSS keyframes and loses drag.",
+      "Control open when the drawer must close after an async submit."
+    ],
+    "related": [
+      "dialog",
+      "bottom-sheet",
+      "popover",
+      "button"
+    ],
+    "whenToUse": [
+      "Side panels for filters, settings, or record details that keep the page in context.",
+      "Forms that are too long for a dialog but should not leave the current view.",
+      "Panels from any edge, via side, with drag-to-dismiss on the header."
+    ],
+    "whenNotToUse": [
+      "Use dialog for short decisions and confirmations.",
+      "Use bottom-sheet for mobile-first sheets with snap points.",
+      "Use popover for small anchored content that does not need a modal overlay."
+    ],
+    "responsive": [
+      "Left and right panels are min(30rem, 100vw minus a gutter) wide; below 40rem they grow to nearly full width with tighter padding.",
+      "Top and bottom panels span the full width and cap at min(32rem, 100dvh).",
+      "The header is the drag handle with touch-action none, so a touch drag moves the panel while the body still scrolls normally."
+    ],
+    "performance": [
+      "The overlay uses a 4px backdrop blur, which can cost frames on low-end devices over busy pages.",
+      "Drag runs on motion pan handlers with no React re-render per frame; the panel stays mounted only while sliding out."
+    ],
+    "keywords": [
+      "react drawer",
+      "side panel",
+      "slide over panel",
+      "sheet component",
+      "draggable drawer",
+      "radix dialog drawer",
+      "filters drawer"
+    ]
+  }
+}

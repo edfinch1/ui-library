@@ -1,0 +1,35 @@
+{
+  "id": "ask-your-data",
+  "kind": "component",
+  "name": "Ask your data",
+  "description": "A natural language to chart card: you ask a question, PostgreSQL streams into a collapsible, syntax highlighted panel, the query runs with a rolling row count, and the answer builds as stacked bars, lines or a table, with a one line insight streamed in underneath.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "ask your data",
+    "text to sql",
+    "natural language query",
+    "nl2sql",
+    "ai analytics",
+    "chart",
+    "postgresql",
+    "sql generation",
+    "stacked bar chart",
+    "line chart",
+    "data table",
+    "insight",
+    "bi",
+    "self serve analytics"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ask-your-data",
+  "markdown": "https://uiarc.dev/components/ask-your-data/markdown",
+  "registry": "https://uiarc.dev/r/pro/ask-your-data.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ask-your-data"
+}

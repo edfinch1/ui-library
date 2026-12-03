@@ -1,0 +1,34 @@
+{
+  "id": "settings-page",
+  "kind": "block",
+  "name": "Settings page",
+  "description": "Account settings with a gliding section nav and a save bar that morphs in as you edit.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "select",
+    "switch",
+    "segmented control",
+    "avatar",
+    "animated counter",
+    "text morph",
+    "button"
+  ],
+  "keywords": [
+    "react settings page",
+    "account settings",
+    "settings form",
+    "unsaved changes bar",
+    "profile settings ui",
+    "save bar"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/settings-page",
+  "markdown": "https://uiarc.dev/components/blocks/settings-page/markdown",
+  "registry": "https://uiarc.dev/r/pro/settings-page.json",
+  "install": "npx shadcn@latest add @uiarc-pro/settings-page"
+}

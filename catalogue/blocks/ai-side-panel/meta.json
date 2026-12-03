@@ -1,0 +1,35 @@
+{
+  "id": "ai-side-panel",
+  "kind": "block",
+  "name": "AI side panel",
+  "description": "An assistant docked beside a page that reads it and edits it: ask about the page or a selected passage, review each edit as a word diff, and apply it with a tint sweep on the page and one-click undo.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "text shimmer",
+    "tooltip"
+  ],
+  "keywords": [
+    "ai assistant",
+    "copilot",
+    "side panel",
+    "document assistant",
+    "suggested edits",
+    "word diff",
+    "apply and undo",
+    "context chips",
+    "ask about selection",
+    "streaming",
+    "bottom sheet",
+    "claude"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-side-panel",
+  "markdown": "https://uiarc.dev/components/blocks/ai-side-panel/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-side-panel.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-side-panel"
+}

@@ -1,0 +1,33 @@
+{
+  "id": "slide-to-confirm",
+  "kind": "component",
+  "name": "Slide to confirm",
+  "description": "A slide-to-confirm control. The thumb pulls a liquid fill behind it and makes the track swell. It snaps back on a spring if released early. Past the threshold, the track draws into the thumb and the chevron morphs into a success check, with pending and error states.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "action",
+    "gesture",
+    "new"
+  ],
+  "keywords": [
+    "slide to confirm",
+    "slide to pay",
+    "slide to unlock",
+    "swipe to confirm",
+    "confirm",
+    "payment",
+    "transfer",
+    "liquid",
+    "gooey",
+    "gesture",
+    "slider"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/slide-to-confirm",
+  "markdown": "https://uiarc.dev/components/slide-to-confirm/markdown",
+  "registry": "https://uiarc.dev/r/pro/slide-to-confirm.json",
+  "install": "npx shadcn@latest add @uiarc-pro/slide-to-confirm"
+}

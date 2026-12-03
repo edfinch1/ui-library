@@ -1,0 +1,135 @@
+{
+  "id": "theme-switch-eclipse",
+  "kind": "component",
+  "name": "Eclipse",
+  "description": "The next appearance crosses the page like an eclipse.",
+  "category": "Actions",
+  "tags": [
+    "theme",
+    "appearance",
+    "motion"
+  ],
+  "keywords": [
+    "react theme switch",
+    "eclipse theme transition",
+    "dark mode toggle animation",
+    "view transition dark mode",
+    "theme sweep"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/theme-switch-eclipse",
+  "markdown": "https://uiarc.dev/components/theme-switch-eclipse/markdown",
+  "registry": "https://uiarc.dev/r/theme-switch-eclipse.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/theme-switch-eclipse.json",
+  "installNote": null,
+  "whenToUse": [
+    "Marketing or showcase pages where the theme change should feel like an event.",
+    "Layouts where a directional sweep across the page reads naturally."
+  ],
+  "whenNotToUse": [
+    "Use theme-switch-rise for everyday product chrome where a calmer change fits.",
+    "Use theme-switch-split when the button sits in the center and direction should not matter."
+  ],
+  "responsive": [
+    "The labelled button fits a desktop top bar; pass iconOnly for a fixed 38px square on narrow headers and mobile.",
+    "Hover styles apply only on hover-capable fine pointers, so touch taps do not leave a stuck hover state."
+  ],
+  "performance": [
+    "The button itself is tiny: one icon swap on a spring, and the first theme after hydration applies without animating.",
+    "The page transition is yours; a full-page view transition snapshots the whole document, so keep it short and skip it for reduced motion."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ThemeSwitch",
+        "description": "A secondary Button that swaps a sun and moon icon and reports the next theme. The page transition itself is yours to run.",
+        "props": [
+          {
+            "name": "theme",
+            "type": "\"light\" | \"dark\"",
+            "required": true,
+            "description": "The current theme. Drives the icon and aria-pressed."
+          },
+          {
+            "name": "onThemeChange",
+            "type": "(next: Theme, variant: ThemeSwitchVariant, trigger: HTMLElement) => void",
+            "required": true,
+            "description": "Called on press with the opposite theme, the variant, and the button, so the page transition can start from it."
+          },
+          {
+            "name": "variant",
+            "type": "\"reveal\" | \"eclipse\" | \"split\" | \"rise\"",
+            "default": "\"reveal\"",
+            "description": "Names the page transition and sets the small icon nudge that matches it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name. Defaults to \"Switch to dark mode\" or \"Switch to light mode\"."
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "default": "false",
+            "description": "Hides the \"Switch theme\" text and renders a 38px square button."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ThemeSwitch } from \"@/components/arc/theme-switch/theme-switch\";\n\n<ThemeSwitch\n  theme={theme}\n  variant=\"eclipse\"\n  onThemeChange={(next, variant, trigger) => runThemeTransition(next, variant, trigger)}\n/>",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Toggles the theme."
+      }
+    ],
+    "accessibility": [
+      "Same button as theme-switch: aria-pressed reflects dark mode and the label names the next theme.",
+      "Keep the eclipse sweep off for reduced motion and swap the theme directly."
+    ],
+    "motion": [
+      "variant=\"eclipse\": the next appearance crosses the page like an eclipse; run it in onThemeChange with a view transition.",
+      "The icon shifts 2px left in dark mode to lean into the sweep.",
+      "Reduced motion removes the nudge and swaps the icon with a fade."
+    ],
+    "aiNotes": [
+      "Select with variant=\"eclipse\". The prop only styles the icon nudge and is passed back to onThemeChange; the page animation is your code.",
+      "Pick eclipse for a dramatic, directional change on marketing or showcase pages; rise suits product chrome better."
+    ],
+    "related": [
+      "theme-switch",
+      "theme-switch-split",
+      "theme-switch-rise"
+    ],
+    "whenToUse": [
+      "Marketing or showcase pages where the theme change should feel like an event.",
+      "Layouts where a directional sweep across the page reads naturally."
+    ],
+    "whenNotToUse": [
+      "Use theme-switch-rise for everyday product chrome where a calmer change fits.",
+      "Use theme-switch-split when the button sits in the center and direction should not matter."
+    ],
+    "responsive": [
+      "The labelled button fits a desktop top bar; pass iconOnly for a fixed 38px square on narrow headers and mobile.",
+      "Hover styles apply only on hover-capable fine pointers, so touch taps do not leave a stuck hover state."
+    ],
+    "performance": [
+      "The button itself is tiny: one icon swap on a spring, and the first theme after hydration applies without animating.",
+      "The page transition is yours; a full-page view transition snapshots the whole document, so keep it short and skip it for reduced motion."
+    ],
+    "keywords": [
+      "react theme switch",
+      "eclipse theme transition",
+      "dark mode toggle animation",
+      "view transition dark mode",
+      "theme sweep"
+    ]
+  }
+}

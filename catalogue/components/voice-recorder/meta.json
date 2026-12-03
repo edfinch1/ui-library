@@ -1,0 +1,26 @@
+{
+  "id": "voice-recorder",
+  "kind": "component",
+  "name": "Voice recorder",
+  "description": "Record with a live waveform, review and scrub, then send the take into the thread.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion"
+  ],
+  "keywords": [
+    "react voice recorder",
+    "voice message",
+    "audio recorder ui",
+    "whatsapp voice note",
+    "record audio button",
+    "voice memo"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/voice-recorder",
+  "markdown": "https://uiarc.dev/components/voice-recorder/markdown",
+  "registry": "https://uiarc.dev/r/pro/voice-recorder.json",
+  "install": "npx shadcn@latest add @uiarc-pro/voice-recorder"
+}

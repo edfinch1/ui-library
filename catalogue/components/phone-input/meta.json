@@ -1,0 +1,26 @@
+{
+  "id": "phone-input",
+  "kind": "component",
+  "name": "Phone input",
+  "description": "A phone field with a country picker, formatting as you type, and E.164 output.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react phone input",
+    "phone number field",
+    "country code picker",
+    "international phone input",
+    "e164 phone",
+    "phone number formatting",
+    "tel input with flag"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/phone-input",
+  "markdown": "https://uiarc.dev/components/phone-input/markdown",
+  "registry": "https://uiarc.dev/r/phone-input.json"
+}

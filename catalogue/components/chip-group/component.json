@@ -1,0 +1,163 @@
+{
+  "id": "chip-group",
+  "kind": "component",
+  "name": "Chip group",
+  "description": "Filter by a few facets with chips that morph as you pick them.",
+  "category": "Inputs",
+  "tags": [
+    "chips",
+    "filter",
+    "toggle"
+  ],
+  "keywords": [
+    "react chip group",
+    "filter chips",
+    "toggle chips",
+    "tag filter",
+    "selectable chips",
+    "chip select"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/chip-group",
+  "markdown": "https://uiarc.dev/components/chip-group/markdown",
+  "registry": "https://uiarc.dev/r/chip-group.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/chip-group.json",
+  "installNote": null,
+  "whenToUse": [
+    "Facet filters people toggle often, like topics or categories.",
+    "Single clearable choices shown as chips, via multiple={false}.",
+    "Long option sets folded behind a +N more chip with maxVisible."
+  ],
+  "whenNotToUse": [
+    "Use multi-select when space is tight.",
+    "Use checkbox in forms.",
+    "Use segmented-control for one choice among a few views."
+  ],
+  "responsive": [
+    "Chips wrap onto new lines and the frame height follows on a spring.",
+    "Selected chips always stay visible, even beyond maxVisible, so folding never hides active filters."
+  ],
+  "performance": [
+    "Every chip has layout position animation and its own ResizeObserver; keep sets to a few dozen and fold the rest.",
+    "Revealed chips stagger in, capped at 0.3s total."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ChipGroup",
+        "description": "Toggleable filter chips that morph when selected and fold long sets behind a +N more chip.",
+        "props": [
+          {
+            "name": "options",
+            "type": "{ value: string; label: string }[]",
+            "required": true,
+            "description": "Chips in order."
+          },
+          {
+            "name": "value",
+            "type": "string[]",
+            "required": true,
+            "description": "Selected values."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string[]) => void",
+            "required": true,
+            "description": "Called with the new selection, in option order."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the group, such as \"Topics\"."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "default": "true",
+            "description": "Allow several chips. In single mode the selected chip can still be cleared."
+          },
+          {
+            "name": "maxVisible",
+            "type": "number",
+            "default": "Infinity",
+            "description": "Chips shown before the rest fold. Selected chips always stay in view."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the group."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ChipGroup } from \"@/components/arc/chip-group/chip-group\";\n\nexport function TopicFilter() {\n  const [topics, setTopics] = useState<string[]>([]);\n  return (\n    <ChipGroup\n      label=\"Topics\"\n      value={topics}\n      onValueChange={setTopics}\n      maxVisible={4}\n      options={[\"Design\", \"Motion\", \"Code\", \"Research\", \"Writing\"].map((t) => ({ value: t.toLowerCase(), label: t }))}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Arrow keys",
+        "description": "Move focus between chips and the more chip, wrapping."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Focus the first or last chip."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Toggles the focused chip or opens the overflow."
+      }
+    ],
+    "accessibility": [
+      "The group has role=\"group\" and aria-label; each chip is a button with aria-pressed.",
+      "Roving tabindex keeps one chip in the tab order; the more chip uses aria-expanded.",
+      "Check icons and surfaces are aria-hidden."
+    ],
+    "motion": [
+      "Selecting grows a check in, slides the label over, and springs the chip edge while neighbours glide to new places, even across lines. Revealed chips stagger in and the group height morphs.",
+      "Reduced motion replaces the morphs with short fades."
+    ],
+    "aiNotes": [
+      "Use for facet filters people toggle often. Use multi-select when space is tight and checkbox in forms.",
+      "Always controlled. Set multiple={false} for a single, clearable choice.",
+      "Exported as both named and default."
+    ],
+    "related": [
+      "multi-select",
+      "filter-toolbar",
+      "segmented-control",
+      "tag-input"
+    ],
+    "whenToUse": [
+      "Facet filters people toggle often, like topics or categories.",
+      "Single clearable choices shown as chips, via multiple={false}.",
+      "Long option sets folded behind a +N more chip with maxVisible."
+    ],
+    "whenNotToUse": [
+      "Use multi-select when space is tight.",
+      "Use checkbox in forms.",
+      "Use segmented-control for one choice among a few views."
+    ],
+    "responsive": [
+      "Chips wrap onto new lines and the frame height follows on a spring.",
+      "Selected chips always stay visible, even beyond maxVisible, so folding never hides active filters."
+    ],
+    "performance": [
+      "Every chip has layout position animation and its own ResizeObserver; keep sets to a few dozen and fold the rest.",
+      "Revealed chips stagger in, capped at 0.3s total."
+    ],
+    "keywords": [
+      "react chip group",
+      "filter chips",
+      "toggle chips",
+      "tag filter",
+      "selectable chips",
+      "chip select"
+    ]
+  }
+}

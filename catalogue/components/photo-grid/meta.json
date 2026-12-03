@@ -1,0 +1,28 @@
+{
+  "id": "photo-grid",
+  "kind": "component",
+  "name": "Photo grid",
+  "description": "Pinch through zoom levels and open any photo straight from its cell.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "photos",
+    "gallery"
+  ],
+  "keywords": [
+    "react photo grid",
+    "photo library",
+    "pinch to zoom grid",
+    "ios photos grid",
+    "image gallery with viewer",
+    "album grid",
+    "photo viewer"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/photo-grid",
+  "markdown": "https://uiarc.dev/components/photo-grid/markdown",
+  "registry": "https://uiarc.dev/r/pro/photo-grid.json",
+  "install": "npx shadcn@latest add @uiarc-pro/photo-grid"
+}

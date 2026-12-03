@@ -1,0 +1,154 @@
+{
+  "id": "split-button",
+  "kind": "component",
+  "name": "Split button",
+  "description": "A primary action with a menu of nearby alternatives.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "menu"
+  ],
+  "keywords": [
+    "react split button",
+    "button with dropdown",
+    "split button menu",
+    "merge button",
+    "dropdown button",
+    "primary action with options"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/split-button",
+  "markdown": "https://uiarc.dev/components/split-button/markdown",
+  "registry": "https://uiarc.dev/r/split-button.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/split-button.json",
+  "installNote": null,
+  "whenToUse": [
+    "One default action with a few close variants, like Merge with Squash and Rebase.",
+    "Export or share actions where one format is the usual pick and others sit behind the chevron.",
+    "Copy actions that swap the label to Copied in place while offering alternatives."
+  ],
+  "whenNotToUse": [
+    "Use dropdown-menu when there is no default action and every option is equal.",
+    "Use button when there are no alternatives.",
+    "Use context-menu for actions tied to a piece of content rather than a toolbar."
+  ],
+  "responsive": [
+    "The menu opens aligned to the end of the button with 12px collision padding, so it stays on screen near viewport edges.",
+    "The secondary variant sets a 142px minimum on the main half; the pair does not collapse on narrow screens, so give it its own row on mobile."
+  ],
+  "performance": [
+    "The main label animates per letter with a ResizeObserver-driven width spring; the menu mounts only while open through a Radix portal."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SplitButton",
+        "description": "A primary action joined to a chevron that opens a Radix dropdown of related actions.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Main action label. Changes morph letter by letter."
+          },
+          {
+            "name": "actions",
+            "type": "SplitButtonAction[]",
+            "required": true,
+            "description": "Menu items: { label, onSelect?, disabled?, destructive?, icon? }."
+          },
+          {
+            "name": "onClick",
+            "type": "() => void",
+            "description": "Runs the main action."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "Leading icon on the main half. A different icon element crossfades in."
+          },
+          {
+            "name": "variant",
+            "type": "\"primary\" | \"secondary\"",
+            "default": "\"primary\"",
+            "description": "Visual weight of both halves."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables both the main action and the menu trigger."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SplitButton } from \"@/components/arc/split-button/split-button\";\n\nexport function MergeButton() {\n  return (\n    <SplitButton\n      label=\"Merge pull request\"\n      onClick={merge}\n      actions={[\n        { label: \"Squash and merge\", onSelect: squash },\n        { label: \"Rebase and merge\", onSelect: rebase },\n        { label: \"Close pull request\", onSelect: close, destructive: true },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-dropdown-menu",
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Runs the main action, or opens the menu from the chevron."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves between menu items, looping at the ends."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the menu and returns focus to the chevron."
+      }
+    ],
+    "accessibility": [
+      "Two native buttons; the chevron is labelled \"<label> more actions\".",
+      "The menu is a Radix DropdownMenu with menu and menuitem roles and focus management.",
+      "The main label is announced through a polite live region when it changes."
+    ],
+    "motion": [
+      "The main label and icon morph in place while its width springs; the menu half never scales, so the menu opens from a still anchor.",
+      "Menu items fade in with a short stagger.",
+      "Reduced motion removes the press scale, width spring, and menu transform, leaving a quick opacity fade."
+    ],
+    "aiNotes": [
+      "Use when one action is the default and two to five close variants exist. For a menu with no default action use dropdown-menu.",
+      "Keep the menu actions as variations of the main action; put unrelated commands elsewhere.",
+      "Swap label and icon (Copy page \u2192 Copied) to show the result in place."
+    ],
+    "related": [
+      "button",
+      "dropdown-menu",
+      "action-button",
+      "copy-button"
+    ],
+    "whenToUse": [
+      "One default action with a few close variants, like Merge with Squash and Rebase.",
+      "Export or share actions where one format is the usual pick and others sit behind the chevron.",
+      "Copy actions that swap the label to Copied in place while offering alternatives."
+    ],
+    "whenNotToUse": [
+      "Use dropdown-menu when there is no default action and every option is equal.",
+      "Use button when there are no alternatives.",
+      "Use context-menu for actions tied to a piece of content rather than a toolbar."
+    ],
+    "responsive": [
+      "The menu opens aligned to the end of the button with 12px collision padding, so it stays on screen near viewport edges.",
+      "The secondary variant sets a 142px minimum on the main half; the pair does not collapse on narrow screens, so give it its own row on mobile."
+    ],
+    "performance": [
+      "The main label animates per letter with a ResizeObserver-driven width spring; the menu mounts only while open through a Radix portal."
+    ],
+    "keywords": [
+      "react split button",
+      "button with dropdown",
+      "split button menu",
+      "merge button",
+      "dropdown button",
+      "primary action with options"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "scroll-story",
+  "kind": "block",
+  "name": "Scroll story",
+  "description": "A feature section where scrolling the copy drives a pinned product view through each step.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react scroll story",
+    "scrollytelling",
+    "sticky scroll section",
+    "scroll driven animation",
+    "product walkthrough on scroll",
+    "apple style scroll section"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/scroll-story",
+  "markdown": "https://uiarc.dev/components/blocks/scroll-story/markdown",
+  "registry": "https://uiarc.dev/r/pro/scroll-story.json",
+  "install": "npx shadcn@latest add @uiarc-pro/scroll-story"
+}

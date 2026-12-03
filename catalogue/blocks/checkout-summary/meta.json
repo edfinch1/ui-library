@@ -1,0 +1,28 @@
+{
+  "id": "checkout-summary",
+  "kind": "block",
+  "name": "Checkout summary",
+  "description": "An order summary with a promo code that becomes a chip, discount and tax lines, and pay button states.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react checkout summary",
+    "order summary",
+    "promo code field",
+    "coupon input",
+    "pay button states",
+    "checkout total",
+    "stripe checkout summary"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/checkout-summary",
+  "markdown": "https://uiarc.dev/components/blocks/checkout-summary/markdown",
+  "registry": "https://uiarc.dev/r/pro/checkout-summary.json",
+  "install": "npx shadcn@latest add @uiarc-pro/checkout-summary"
+}

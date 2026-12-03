@@ -1,0 +1,210 @@
+{
+  "id": "keycap-keyboard",
+  "kind": "component",
+  "name": "Keycap keyboard",
+  "description": "Mechanical keycaps that sink and light up as you type, with the text above the board.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "keyboard",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "mechanical keyboard",
+    "keycap animation",
+    "3d keyboard react",
+    "keyboard component",
+    "typing animation",
+    "key press effect",
+    "virtual keyboard"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/keycap-keyboard",
+  "markdown": "https://uiarc.dev/components/keycap-keyboard/markdown",
+  "registry": "https://uiarc.dev/r/pro/keycap-keyboard.json",
+  "install": "npx shadcn@latest add @uiarc-pro/keycap-keyboard",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/keycap-keyboard/keycap-keyboard.tsx",
+      "content": "\"use client\";\n\nimport { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from \"react\";\nimport type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from \"react\";\nimport { ArrowBigUp, CornerDownLeft, Delete } from \"lucide-react\";\nimport styles from \"./keycap-keyboard.module.css\";\n\n/** A named wide key, or any single character. */\nexport type KeycapName = \"space\" | \"backspace\" | \"enter\" | \"shift\" | \"tab\" | \"caps\";\nexport type KeycapKey = string;\nexport type KeycapLayout = \"compact\" | \"letters\";\n\n/**\n * A board of sculpted mechanical keycaps. Type on your own keyboard or press the caps: each one travels down into its\n * housing, a faint light blooms under it, and it snaps back up. The text you type appears above the board, wraps, and keeps\n * the newest line in view. Presses never re-render the caps; they flip one data attribute on one element.\n */\nexport interface KeycapKeyboardProps {\n  /** Controlled text. */\n  value?: string;\n  /** Initial text when uncontrolled. */\n  defaultValue?: string;\n  /** Called with the new text after every key. */\n  onValueChange?: (value: string) => void;\n  /** Built-in layout. \"compact\" is a full 60% board with numbers and modifiers; \"letters\" is three letter rows and a space bar. */\n  layout?: KeycapLayout;\n  /** Custom rows. Single characters, or \"space\", \"backspace\", \"enter\", \"shift\", \"tab\", and \"caps\". Overrides layout. */\n  rows?: KeycapKey[][];\n  /** Longest text kept. Older characters drop off the start. */\n  maxLength?: number;\n  /**\n   * Where physical keys are heard. \"focus\" listens while focus is inside the board. \"window\" listens anywhere on the page,\n   * except inside other text fields, and never swallows shortcuts with Command, Control, or Alt.\n   */\n  listen?: \"focus\" | \"window\";\n  /** Shown while the text is empty. */\n  placeholder?: string;\n  /** Hides the typed text area, for when you render the value yourself. */\n  showOutput?: boolean;\n  /** Accessible name for the board. */\n  label?: string;\n  className?: string;\n  style?: CSSProperties;\n}\n\ninterface KeyDef {\n  /** Stable id. Physical keys match on KeyboardEvent.code. */\n  code: string;\n  /** Codes that light this cap too, such as the right shift. */\n  also?: string[];\n  legend: ReactNode;\n  name: string;\n  /** Character inserted, and its shifted form. */\n  value?: string;\n  shifted?: string;\n  action?: \"backspace\" | \"shift\";\n  units: number;\n  /** Modifier legends sit in the corner, like on a real board. */\n  corner?: boolean;\n  /** An accent colored cap, like the one colored key on a custom board. */\n  accent?: boolean;\n}\n\nconst SHIFTED: Record<string, string> = { \"`\": \"~\", \"1\": \"!\", \"2\": \"@\", \"3\": \"#\", \"4\": \"$\", \"5\": \"%\", \"6\": \"^\", \"7\": \"&\", \"8\": \"*\", \"9\": \"(\", \"0\": \")\", \"-\": \"_\", \"=\": \"+\", \"[\": \"{\", \"]\": \"}\", \"\\\\\": \"|\", \";\": \":\", \"'\": \"\\\"\", \",\": \"<\", \".\": \">\", \"/\": \"?\" };\nconst PUNCT_CODES: Record<string, string> = { \"`\": \"Backquote\", \"-\": \"Minus\", \"=\": \"Equal\", \"[\": \"BracketLeft\", \"]\": \"BracketRight\", \"\\\\\": \"Backslash\", \";\": \"Semicolon\", \"'\": \"Quote\", \",\": \"Comma\", \".\": \"Period\", \"/\": \"Slash\" };\nconst ICON = { size: 15, strokeWidth: 1.75, \"aria-hidden\": true } as const;\n\nfunction charKey(char: string, units = 1): KeyDef {\n  const lower = char.toLowerCase();\n  const code = /[a-z]/.test(lower) ? `Key${lower.toUpperCase()}` : /\\d/.test(char) ? `Digit${char}` : PUNCT_CODES[char] ?? `Char${char.charCodeAt(0)}`;\n  const shifted = /[a-z]/.test(lower) ? lower.toUpperCase() : SHIFTED[char];\n  return { code, legend: lower, name: lower, value: lower, shifted, units };\n}\n\nfunction namedKey(name: string, units?: number): KeyDef {\n  switch (name) {\n    case \"space\": return { code: \"Space\", legend: null, name: \"Space\", value: \" \", units: units ?? 5 };\n    case \"backspace\": return { code: \"Backspace\", legend: <Delete {...ICON} />, name: \"Delete\", action: \"backspace\", units: units ?? 1.6, corner: true };\n    case \"enter\": return { code: \"Enter\", legend: <CornerDownLeft {...ICON} />, name: \"Return\", value: \"\\n\", units: units ?? 2.25, corner: true, accent: true };\n    case \"shift\": return { code: \"ShiftLeft\", also: [\"ShiftRight\"], legend: <ArrowBigUp {...ICON} />, name: \"Shift\", action: \"shift\", units: units ?? 2.25, corner: true };\n    case \"tab\": return { code: \"Tab\", legend: \"tab\", name: \"Tab\", units: units ?? 1.5, corner: true };\n    case \"caps\": return { code: \"CapsLock\", legend: \"caps\", name: \"Caps lock\", units: units ?? 1.75, corner: true };\n    default: return charKey(name);\n  }\n}\n\nfunction toDefs(rows: KeycapKey[][]) {\n  return rows.map(row => row.map(key => key.length === 1 ? charKey(key) : namedKey(key)));\n}\n\nconst LETTERS: KeyDef[][] = toDefs([\n  [\"q\", \"w\", \"e\", \"r\", \"t\", \"y\", \"u\", \"i\", \"o\", \"p\"],\n  [\"a\", \"s\", \"d\", \"f\", \"g\", \"h\", \"j\", \"k\", \"l\"],\n  [\"shift\", \"z\", \"x\", \"c\", \"v\", \"b\", \"n\", \"m\", \"backspace\"],\n  [\"space\"],\n]).map((row, r) => r === 2 ? row.map(key => key.action ? { ...key, units: 1.5 } : key) : r === 3 ? row.map(key => ({ ...key, units: 6, accent: true })) : row);\n\nconst COMPACT: KeyDef[][] = [\n  [...\"`1234567890-=\".split(\"\").map(c => charKey(c)), namedKey(\"backspace\", 2)],\n  [namedKey(\"tab\", 1.5), ...\"qwertyuiop[]\".split(\"\").map(c => charKey(c)), charKey(\"\\\\\", 1.5)],\n  [namedKey(\"caps\", 1.75), ...\"asdfghjkl;'\".split(\"\").map(c => charKey(c)), namedKey(\"enter\", 2.25)],\n  [{ ...namedKey(\"shift\", 2.25), also: [] }, ...\"zxcvbnm,./\".split(\"\").map(c => charKey(c)), { ...namedKey(\"shift\", 2.75), code: \"ShiftRight\", also: [] }],\n  [\n    { code: \"ControlLeft\", legend: \"ctrl\", name: \"Control\", units: 1.25, corner: true },\n    { code: \"AltLeft\", legend: \"opt\", name: \"Option\", units: 1.25, corner: true },\n    { code: \"MetaLeft\", legend: \"cmd\", name: \"Command\", units: 1.5, corner: true },\n    { ...namedKey(\"space\"), units: 7 },\n    { code: \"MetaRight\", legend: \"cmd\", name: \"Command\", units: 1.5, corner: true },\n    { code: \"AltRight\", legend: \"opt\", name: \"Option\", units: 1.25, corner: true },\n    { code: \"ControlRight\", legend: \"ctrl\", name: \"Control\", units: 1.25, corner: true },\n  ],\n];\n\n/** Toggles a boolean data attribute straight on the element, outside React. */\nfunction setFlag(node: HTMLElement | undefined, name: string, on: boolean) {\n  if (!node) return;\n  if (on) node.setAttribute(name, \"\"); else node.removeAttribute(name);\n}\n\n/** Reads a CSS time such as \"580ms\" or \".58s\" in milliseconds. */\nfunction toMs(value: string, fallback: number) {\n  const n = parseFloat(value);\n  if (!Number.isFinite(n)) return fallback;\n  return /ms\\s*$/.test(value) ? n : n * 1000;\n}\n\nfunction isEditable(target: EventTarget | null) {\n  if (!(target instanceof HTMLElement)) return false;\n  return target.isContentEditable || /^(input|textarea|select)$/i.test(target.tagName);\n}\n\ninterface CapProps {\n  def: KeyDef;\n  register: (code: string, node: HTMLButtonElement | null) => void;\n  onDown: (def: KeyDef, event: ReactPointerEvent<HTMLButtonElement>) => void;\n  onUp: (def: KeyDef) => void;\n  onActivate: (def: KeyDef, event: ReactMouseEvent<HTMLButtonElement>) => void;\n}\n\n/** One keycap. Memoized with stable props, so typing never re-renders it; press state lives in a data attribute. */\nconst Cap = memo(function Cap({ def, register, onDown, onUp, onActivate }: CapProps) {\n  return <button\n    ref={node => register(def.code, node)}\n    type=\"button\"\n    className={styles.key}\n    style={{ \"--w\": def.units } as CSSProperties}\n    data-keycap=\"\"\n    data-corner={def.corner ? \"\" : undefined}\n    data-accent={def.accent ? \"\" : undefined}\n    aria-label={def.name}\n    onPointerDown={event => onDown(def, event)}\n    onPointerUp={() => onUp(def)}\n    onPointerCancel={() => onUp(def)}\n    onLostPointerCapture={() => onUp(def)}\n    onClick={event => onActivate(def, event)}\n  >\n    <span className={styles.glow} aria-hidden=\"true\" />\n    <span className={styles.housing} aria-hidden=\"true\" />\n    <span className={styles.cap} aria-hidden=\"true\">\n      <span className={styles.face}><span className={styles.legend}>{def.legend}</span></span>\n    </span>\n  </button>;\n});\n\nexport function KeycapKeyboard({\n  value,\n  defaultValue = \"\",\n  onValueChange,\n  layout = \"compact\",\n  rows,\n  maxLength = 280,\n  listen = \"focus\",\n  placeholder = \"Start typing\",\n  showOutput = true,\n  label = \"Keyboard\",\n  className,\n  style,\n}: KeycapKeyboardProps) {\n  const [inner, setInner] = useState(defaultValue);\n  const text = value ?? inner;\n  const root = useRef<HTMLDivElement>(null);\n  const output = useRef<HTMLDivElement>(null);\n  const caps = useRef(new Map<string, HTMLButtonElement>());\n  const latest = useRef({ text, controlled: value !== undefined, onValueChange, maxLength });\n  const shiftLatched = useRef(false);\n  const idle = useRef(0);\n  useEffect(() => { latest.current = { text, controlled: value !== undefined, onValueChange, maxLength }; });\n\n  // Keyed by content, so an inline rows array from a re-rendering parent never rebuilds (and re-renders) the caps.\n  const rowsKey = rows ? JSON.stringify(rows) : \"\";\n  const board = useMemo(() => rowsKey ? toDefs(JSON.parse(rowsKey) as KeycapKey[][]) : layout === \"letters\" ? LETTERS : COMPACT, [rowsKey, layout]);\n  const units = useMemo(() => Math.max(...board.map(row => row.reduce((sum, key) => sum + key.units, 0))), [board]);\n  /** Physical code to cap: each cap by its own code, plus codes that light it too. */\n  const byCode = useMemo(() => {\n    const map = new Map<string, KeyDef>();\n    for (const def of board.flat()) { map.set(def.code, def); def.also?.forEach(code => { if (!map.has(code)) map.set(code, def); }); }\n    return map;\n  }, [board]);\n\n  const register = useCallback((code: string, node: HTMLButtonElement | null) => {\n    if (node) caps.current.set(code, node); else caps.current.delete(code);\n  }, []);\n\n  /** Press state is a data attribute on one element: no React render, no layout read. */\n  const light = useCallback((code: string, down: boolean) => {\n    setFlag(caps.current.get(code), \"data-pressed\", down);\n  }, []);\n\n  const setLatch = useCallback((on: boolean) => {\n    shiftLatched.current = on;\n    for (const code of [\"ShiftLeft\", \"ShiftRight\"]) setFlag(caps.current.get(code), \"data-latched\", on);\n  }, []);\n\n  const commit = useCallback((next: string) => {\n    const { controlled, onValueChange: notify, maxLength: max } = latest.current;\n    const chars = Array.from(next);\n    const clipped = chars.length > max ? chars.slice(chars.length - max).join(\"\") : next;\n    latest.current.text = clipped;\n    if (!controlled) setInner(clipped);\n    notify?.(clipped);\n    // The caret holds still while typing and blinks again once idle.\n    const node = output.current;\n    if (node) {\n      node.dataset.typing = \"\";\n      window.clearTimeout(idle.current);\n      idle.current = window.setTimeout(() => { delete node.dataset.typing; }, 600);\n    }\n  }, []);\n\n  const insert = useCallback((chars: string) => commit(latest.current.text + chars), [commit]);\n  const erase = useCallback(() => commit(Array.from(latest.current.text).slice(0, -1).join(\"\")), [commit]);\n\n  /** A virtual press from a cap: shift latches for the next character, like a sticky key. */\n  const activate = useCallback((def: KeyDef) => {\n    if (def.action === \"shift\") { setLatch(!shiftLatched.current); return; }\n    if (def.action === \"backspace\") { erase(); return; }\n    if (def.value === undefined) return;\n    const shifted = shiftLatched.current && def.shifted ? def.shifted : def.value;\n    if (shiftLatched.current) setLatch(false);\n    insert(shifted);\n  }, [erase, insert, setLatch]);\n\n  const onDown = useCallback((def: KeyDef, event: ReactPointerEvent<HTMLButtonElement>) => {\n    if (event.button !== 0) return;\n    event.preventDefault();\n    event.currentTarget.setPointerCapture(event.pointerId);\n    light(def.code, true);\n    activate(def);\n  }, [light, activate]);\n  const onUp = useCallback((def: KeyDef) => light(def.code, false), [light]);\n  const onActivate = useCallback((def: KeyDef, event: ReactMouseEvent<HTMLButtonElement>) => {\n    // Pointer clicks already acted on pointerdown; this handles Enter and Space on a focused cap.\n    if (event.detail !== 0) return;\n    light(def.code, true);\n    activate(def);\n    window.setTimeout(() => light(def.code, false), 90);\n  }, [light, activate]);\n\n  // One native listener pair: on the window, or on the board itself in focus mode.\n  useEffect(() => {\n    const node = root.current;\n    const target: HTMLElement | Window | null = listen === \"window\" ? window : node;\n    if (!target || !node) return;\n    const down = (event: Event) => {\n      const e = event as KeyboardEvent;\n      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;\n      const inside = node.contains(e.target as Node);\n      if (!inside && isEditable(e.target)) return;\n      // A focused cap answers Enter and Space as a button.\n      if (inside && e.target instanceof HTMLElement && e.target.dataset.keycap !== undefined && (e.key === \"Enter\" || e.key === \" \")) return;\n      const def = byCode.get(e.code);\n      if (def && !e.repeat) light(def.code, true);\n      if (e.key === \"Backspace\") { e.preventDefault(); erase(); return; }\n      if (e.key === \"Enter\") { e.preventDefault(); insert(\"\\n\"); return; }\n      if (e.key.length === 1) { e.preventDefault(); if (shiftLatched.current) setLatch(false); insert(e.key); }\n    };\n    const up = (event: Event) => {\n      const def = byCode.get((event as KeyboardEvent).code);\n      if (def) light(def.code, false);\n    };\n    const release = () => { for (const code of caps.current.keys()) light(code, false); };\n    target.addEventListener(\"keydown\", down);\n    target.addEventListener(\"keyup\", up);\n    window.addEventListener(\"blur\", release);\n    if (listen === \"focus\") node.addEventListener(\"focusout\", release);\n    return () => {\n      target.removeEventListener(\"keydown\", down);\n      target.removeEventListener(\"keyup\", up);\n      window.removeEventListener(\"blur\", release);\n      node.removeEventListener(\"focusout\", release);\n    };\n  }, [listen, byCode, light, erase, insert, setLatch]);\n\n  useEffect(() => () => window.clearTimeout(idle.current), []);\n\n  // Switching boards morphs the plate from its old size to the new one while the new rows fade in, instead of snapping.\n  const plate = useRef<HTMLDivElement>(null);\n  const plateSize = useRef<{ w: number; h: number } | null>(null);\n  const morph = useRef<Animation[]>([]);\n  useEffect(() => {\n    const node = plate.current;\n    if (!node || typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(() => { plateSize.current = { w: node.offsetWidth, h: node.offsetHeight }; });\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, []);\n  useLayoutEffect(() => {\n    const node = plate.current;\n    const from = plateSize.current;\n    if (!node || !from || typeof node.animate !== \"function\") return;\n    morph.current.forEach(animation => animation.cancel());\n    morph.current = [];\n    delete node.dataset.morphing;\n    const to = { w: node.offsetWidth, h: node.offsetHeight };\n    plateSize.current = to;\n    if ((from.w === to.w && from.h === to.h) || window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches) return;\n    const css = getComputedStyle(node);\n    const easing = css.getPropertyValue(\"--ease-spring\").trim() || \"cubic-bezier(.22, 1, .36, 1)\";\n    const duration = toMs(css.getPropertyValue(\"--duration-spring\"), 580);\n    const fade = toMs(css.getPropertyValue(\"--duration-standard\"), 240);\n    const size = node.animate([{ width: `${from.w}px`, height: `${from.h}px` }, { width: `${to.w}px`, height: `${to.h}px` }], { duration, easing });\n    node.dataset.morphing = \"\";\n    size.onfinish = size.oncancel = () => { if (morph.current[0] === size) delete node.dataset.morphing; };\n    morph.current = [size, ...Array.from(node.children, row => row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: fade, delay: 60, easing: \"cubic-bezier(.22, 1, .36, 1)\", fill: \"backwards\" }))];\n  }, [board]);\n\n  const chars = Array.from(text);\n\n  return <div ref={root} className={[styles.root, className].filter(Boolean).join(\" \")} style={{ ...style, \"--units\": units } as CSSProperties}>\n    {showOutput && <div ref={output} className={styles.output} role=\"textbox\" aria-readonly=\"true\" aria-multiline=\"true\" aria-label=\"Typed text\" tabIndex={0}>\n      <p className={styles.text}>\n        {chars.map((char, i) => char === \"\\n\" ? <br key={i} /> : <span key={i} className={styles.char}>{char}</span>)}\n        <span className={styles.caret} aria-hidden=\"true\" />\n        {chars.length === 0 && <span className={styles.placeholder}>{placeholder}</span>}\n      </p>\n    </div>}\n    <div ref={plate} className={styles.plate} role=\"group\" aria-label={label}>\n      {board.map((row, r) => <div key={r} className={styles.row}>\n        {row.map(def => <Cap key={def.code} def={def} register={register} onDown={onDown} onUp={onUp} onActivate={onActivate} />)}\n      </div>)}\n    </div>\n  </div>;\n}\n\nexport default KeycapKeyboard;\n"
+    },
+    {
+      "path": "registry/components/keycap-keyboard/keycap-keyboard.module.css",
+      "content": ".root {\n  --board: oklch(97% 0 0);\n  --board-edge: oklch(0% 0 0 / .07);\n  --cap-top: oklch(100% 0 0);\n  --cap-bottom: oklch(96.5% 0 0);\n  --cap-edge: oklch(0% 0 0 / .09);\n  --face-top: oklch(96.8% 0 0);\n  --face-bottom: oklch(99.6% 0 0);\n  --housing: oklch(84% 0 0);\n  --legend: oklch(40% 0 0);\n  --legend-soft: oklch(56% 0 0);\n  --shade: oklch(0% 0 0 / .1);\n  /* The accent blooms under a pressed cap and tints its face. */\n  --glow: color-mix(in oklab, var(--accent) 30%, transparent);\n  --tint: color-mix(in oklab, var(--accent) 12%, transparent);\n  display: grid;\n  width: 100%;\n  max-width: 760px;\n  gap: 20px;\n  margin-inline: auto;\n  container-type: inline-size;\n  user-select: none;\n  -webkit-user-select: none;\n  -webkit-tap-highlight-color: transparent;\n}\n:global(:root[data-theme=\"dark\"]) .root {\n  --board: oklch(17.5% 0 0);\n  --board-edge: oklch(100% 0 0 / .07);\n  --cap-top: oklch(29% 0 0);\n  --cap-bottom: oklch(25.5% 0 0);\n  --cap-edge: oklch(100% 0 0 / .07);\n  --face-top: oklch(26.5% 0 0);\n  --face-bottom: oklch(29.5% 0 0);\n  --housing: oklch(11% 0 0);\n  --legend: oklch(86% 0 0);\n  --legend-soft: oklch(66% 0 0);\n  --shade: oklch(0% 0 0 / .4);\n  --glow: color-mix(in oklab, var(--accent) 34%, transparent);\n  --tint: color-mix(in oklab, var(--accent) 14%, transparent);\n}\n\n/* Typed text: wraps between words, and the newest line stays in view without any scroll code. */\n.output {\n  display: flex;\n  height: calc(1.3em * 2 + 4px);\n  flex-direction: column-reverse;\n  overflow-y: auto;\n  color: var(--foreground);\n  font-family: var(--font-display);\n  font-size: clamp(1.25rem, 4.4cqw, 2rem);\n  letter-spacing: var(--tracking-display);\n  line-height: 1.3;\n  scrollbar-width: none;\n  cursor: text;\n}\n.output::-webkit-scrollbar { display: none; }\n.text { margin: 0; padding-inline: 8px; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; }\n.char { animation: arrive var(--duration-fast) var(--ease-standard) both; }\n.placeholder { color: var(--text-muted); }\n.caret { display: inline-block; width: 2px; height: 1.08em; margin: 0 1px 0 2px; border-radius: 1px; background: var(--accent); vertical-align: -.16em; animation: blink 1.06s steps(1) infinite; } /* motion: caret blink is a continuous loop. */\n.output[data-typing] .caret { animation: none; }\n@keyframes arrive { from { opacity: 0; filter: blur(2px); } }\n@keyframes blink { 50% { opacity: 0; } }\n\n/* Sizes come from the board's width: one unit fits every row, capped for wide screens. */\n.plate {\n  --pad: clamp(6px, 2.2cqw, 16px);\n  --u: min(54px, calc((100cqw - var(--pad) * 2 - 2px) / (var(--units) + (var(--units) - 1) * .14)));\n  --gap: calc(var(--u) * .14);\n  --travel: clamp(2px, calc(var(--u) * .085), 4.5px);\n  --r: calc(var(--u) * .2);\n  box-sizing: border-box;\n  display: grid;\n  justify-self: center;\n  justify-content: center;\n  gap: var(--gap);\n  padding: var(--pad);\n  border: 1px solid var(--board-edge);\n  border-radius: calc(var(--r) + var(--pad));\n  background: var(--board);\n  box-shadow: var(--shadow-resting);\n}\n.row { display: flex; justify-content: center; gap: var(--gap); }\n/* While the plate morphs between boards, the rows are clipped to it. */\n.plate[data-morphing] { overflow: hidden; }\n\n.key {\n  position: relative;\n  width: calc(var(--u) * var(--w) + var(--gap) * (var(--w) - 1));\n  height: calc(var(--u) + var(--travel));\n  flex: none;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n  touch-action: manipulation;\n}\n\n/* A faint bloom on the board under a pressed cap, fading after release.\n   motion: the key travel, bloom, tint and legend timings below model a physical keyboard (near-instant press, slow afterglow), so they keep their own values. */\n.glow { position: absolute; inset: calc(var(--u) * -.22); border-radius: calc(var(--r) * 2); background: radial-gradient(closest-side, var(--glow), transparent); opacity: 0; transition: opacity 700ms var(--ease-standard); pointer-events: none; }\n\n/* The switch housing: the dark gap a cap travels into. */\n.housing { position: absolute; inset: var(--travel) 0 0; border-radius: var(--r); background: var(--housing); box-shadow: 0 1px 2px var(--shade), 0 calc(var(--travel) * .8) calc(var(--travel) * 2) var(--shade); }\n\n/* The cap body. Its lower band reads as the skirt; the face sits inset on top. */\n.cap {\n  position: absolute;\n  inset: 0 0 var(--travel);\n  border-radius: var(--r);\n  background: linear-gradient(to bottom, var(--cap-top), var(--cap-bottom));\n  box-shadow: inset 0 0 0 1px var(--cap-edge), inset 0 calc(var(--u) * -.07) 0 var(--shade);\n  transition: transform var(--duration-standard) cubic-bezier(.2, .9, .3, 1);\n  will-change: transform;\n}\n.cap::after { position: absolute; inset: 0; border-radius: inherit; background: var(--tint); content: \"\"; opacity: 0; transition: opacity 600ms var(--ease-standard); }\n\n/* A shallow concave top: darker where the dish dips away from the light, brighter toward the front lip. */\n.face {\n  position: absolute;\n  z-index: 1;\n  inset: calc(var(--u) * .05) calc(var(--u) * .09) calc(var(--u) * .15);\n  display: grid;\n  place-items: center;\n  border-radius: calc(var(--r) * .78);\n  background: linear-gradient(to bottom, var(--face-top), var(--face-bottom));\n  box-shadow: inset 0 1px 1.5px var(--shade), inset 0 -1px 0 oklch(100% 0 0 / .5);\n}\n:global(:root[data-theme=\"dark\"]) .face { box-shadow: inset 0 1px 1.5px oklch(0% 0 0 / .35), inset 0 -1px 0 oklch(100% 0 0 / .05); }\n\n.legend { display: grid; place-items: center; color: var(--legend); font-family: var(--font-body); font-size: clamp(9px, calc(var(--u) * .3), 16px); font-weight: 400; line-height: 1; transition: color 400ms var(--ease-standard); }\n.legend svg { width: clamp(10px, calc(var(--u) * .3), 16px); height: auto; }\n/* Modifiers set their legend small in the lower left corner, like a real board. */\n.key[data-corner] .face { place-items: end start; padding: calc(var(--u) * .1) calc(var(--u) * .13); }\n.key[data-corner] .legend { color: var(--legend-soft); font-size: clamp(7px, calc(var(--u) * .21), 12px); }\n\n/* Down: the cap drops almost its full travel, fast. The release above springs it back with a small lift. */\n.key[data-pressed] .cap { transform: translate3d(0, calc(var(--travel) * .92), 0); transition: transform 35ms cubic-bezier(.2, .8, .2, 1); }\n.key[data-pressed] .cap::after, .key[data-latched] .cap::after { opacity: 1; transition-duration: 40ms; }\n.key[data-pressed] .glow { opacity: 1; transition: opacity 40ms linear; }\n.key[data-pressed] .legend, .key[data-latched] .legend { color: var(--foreground); transition-duration: 40ms; }\n.key[data-latched] .cap { transform: translate3d(0, calc(var(--travel) * .5), 0); }\n\n@media (hover: hover) and (pointer: fine) {\n  .key:hover .legend { color: var(--foreground); }\n}\n\n/* The one colored cap: Return on the full board, the space bar on the letters board. */\n.key[data-accent] {\n  --cap-top: color-mix(in oklab, var(--accent) 86%, oklch(100% 0 0));\n  --cap-bottom: var(--accent);\n  --face-top: color-mix(in oklab, var(--accent) 92%, oklch(0% 0 0));\n  --face-bottom: color-mix(in oklab, var(--accent) 88%, oklch(100% 0 0));\n  --tint: oklch(100% 0 0 / .08);\n}\n.root .key[data-accent] .legend { color: var(--accent-foreground); }\n\n@media (prefers-reduced-motion: reduce) {\n  .cap, .key[data-pressed] .cap, .key[data-latched] .cap { transform: none; transition: none; }\n  .char { animation: none; }\n  .caret { animation: none; }\n  .glow { transition-duration: var(--duration-standard); }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Landing pages for keyboard-first products and developer tools.",
+    "Onboarding that teaches shortcuts by lighting the keys they use.",
+    "Playful empty states and easter eggs."
+  ],
+  "whenNotToUse": [
+    "Form input; use a real text field.",
+    "On-screen keyboards for accessibility needs; use the platform's."
+  ],
+  "responsive": [
+    "One size unit comes from a container query so the widest row always fits, from 320px up to a 54px cap on wide screens.",
+    "Travel, gaps, corner radii, and legends all scale from the same unit.",
+    "Taps press caps on touch down; pointer capture keeps a cap down until the finger lifts."
+  ],
+  "performance": [
+    "Caps are memoized with stable props and never re-render while typing; a press flips one data attribute on one button.",
+    "One native keydown and keyup listener on the window or the board. No layout reads on the key path.",
+    "Travel and light are CSS transitions on transform and opacity only. A burst of 15 keys a second holds 16.7ms frames.",
+    "The text area stays pinned to its newest line through column-reverse layout, with no scroll code."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "KeycapKeyboard",
+        "description": "A board of sculpted mechanical keycaps. Physical typing and clicks press the matching cap into its housing, bloom a faint light under it, and add the character to a wrapping text area above the board.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled text."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Initial text when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "description": "Called with the new text after every key."
+          },
+          {
+            "name": "layout",
+            "type": "\"compact\" | \"letters\"",
+            "default": "\"compact\"",
+            "description": "Compact is a full 60% board with numbers, punctuation, and modifiers. Letters is three letter rows with shift, delete, and a space bar."
+          },
+          {
+            "name": "rows",
+            "type": "string[][]",
+            "description": "Custom rows that override layout. Single characters, plus \"space\", \"backspace\", \"enter\", \"shift\", \"tab\", and \"caps\"."
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "default": "280",
+            "description": "Longest text kept. Older characters drop off the start."
+          },
+          {
+            "name": "listen",
+            "type": "\"focus\" | \"window\"",
+            "default": "\"focus\"",
+            "description": "Where physical keys are heard. \"window\" listens across the page but ignores other text fields and shortcuts with Command, Control, or Alt."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Start typing\"",
+            "description": "Shown while the text is empty."
+          },
+          {
+            "name": "showOutput",
+            "type": "boolean",
+            "default": "true",
+            "description": "Hides the typed text area when you render the value yourself."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Keyboard\"",
+            "description": "Accessible name for the board."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { KeycapKeyboard } from \"@/components/arc/keycap-keyboard/keycap-keyboard\";\n\nexport function TypeToTry() {\n  return <KeycapKeyboard listen=\"window\" placeholder=\"Type anything\" />;\n}\n\n// Letters only\n<KeycapKeyboard layout=\"letters\" />\n\n// A four key macro pad\n<KeycapKeyboard rows={[[\"a\", \"r\", \"c\", \"backspace\"]]} showOutput={false} />",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Any printable key",
+        "description": "Types the character and holds the matching cap down while the key is held. Caps match on physical position, so every layout lights the right cap."
+      },
+      {
+        "keys": "Backspace",
+        "description": "Deletes the last character; holding it repeats."
+      },
+      {
+        "keys": "Enter",
+        "description": "Starts a new line."
+      },
+      {
+        "keys": "Shift, Tab, Caps, modifiers",
+        "description": "Light their caps. Tab still moves focus."
+      },
+      {
+        "keys": "Tab to a cap, then Enter or Space",
+        "description": "Presses that cap as a button. Shift latches for the next character."
+      }
+    ],
+    "accessibility": [
+      "Every cap is a real button named by its character or function (Space, Delete, Return, Shift).",
+      "The typed text is a read-only, multiline textbox named Typed text; focusing it lets physical keys type in focus mode.",
+      "Shortcuts with Command, Control, or Alt pass through untouched, and window mode never captures keys typed into other fields."
+    ],
+    "motion": [
+      "A cap drops 92% of its travel in 35ms on key down and returns in 200ms with a small lift past rest, so each press feels crisp.",
+      "A faint light blooms on the board under the cap and fades over 700ms; fast typing leaves a soft trail.",
+      "The caret holds still while you type and starts blinking again after 600ms idle. New characters fade in over 140ms.",
+      "Reduced motion removes cap travel, character fades, and the blink; the light and legend color still respond."
+    ],
+    "aiNotes": [
+      "Use it as a playful hero or a try-it moment: keyboard-first products, typing tests, launch pages.",
+      "listen=\"window\" makes the page feel alive immediately; use \"focus\" when other inputs share the page.",
+      "Pass rows to build a macro pad or a single word, such as [[\"a\", \"r\", \"c\"]].",
+      "It is not a replacement for a real text field in forms."
+    ],
+    "related": [
+      "shortcut-recorder",
+      "command-palette",
+      "hold-to-confirm"
+    ],
+    "whenToUse": [
+      "Landing pages for keyboard-first products and developer tools.",
+      "Onboarding that teaches shortcuts by lighting the keys they use.",
+      "Playful empty states and easter eggs."
+    ],
+    "whenNotToUse": [
+      "Form input; use a real text field.",
+      "On-screen keyboards for accessibility needs; use the platform's."
+    ],
+    "responsive": [
+      "One size unit comes from a container query so the widest row always fits, from 320px up to a 54px cap on wide screens.",
+      "Travel, gaps, corner radii, and legends all scale from the same unit.",
+      "Taps press caps on touch down; pointer capture keeps a cap down until the finger lifts."
+    ],
+    "performance": [
+      "Caps are memoized with stable props and never re-render while typing; a press flips one data attribute on one button.",
+      "One native keydown and keyup listener on the window or the board. No layout reads on the key path.",
+      "Travel and light are CSS transitions on transform and opacity only. A burst of 15 keys a second holds 16.7ms frames.",
+      "The text area stays pinned to its newest line through column-reverse layout, with no scroll code."
+    ],
+    "keywords": [
+      "mechanical keyboard",
+      "keycap animation",
+      "3d keyboard react",
+      "keyboard component",
+      "typing animation",
+      "key press effect",
+      "virtual keyboard"
+    ]
+  }
+}

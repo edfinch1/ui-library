@@ -1,0 +1,202 @@
+{
+  "id": "holo-card",
+  "kind": "component",
+  "name": "Holo card",
+  "description": "A member card that tilts toward you with a holographic foil and flips to its back.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "holographic card",
+    "holo card",
+    "foil card",
+    "pokemon card effect",
+    "tilt card",
+    "3d card flip",
+    "membership card",
+    "gyroscope tilt",
+    "shiny card"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/holo-card",
+  "markdown": "https://uiarc.dev/components/holo-card/markdown",
+  "registry": "https://uiarc.dev/r/pro/holo-card.json",
+  "install": "npx shadcn@latest add @uiarc-pro/holo-card",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/holo-card/holo-card.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from \"react\";\nimport { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from \"motion/react\";\nimport styles from \"./holo-card.module.css\";\n\n/**\n * A collectible style card with a holographic foil. It leans toward the pointer, the foil and a fine glitter shift colour\n * with the angle, and a soft glare follows the light. Click or press Enter to flip it over; each flip spins toward the side\n * you pressed. On phones it can follow the tilt of the device once the visitor allows motion access.\n * Use it for a membership card, a badge, a profile, or a reward people are meant to show off.\n */\nexport interface HoloCardProps {\n  /** The face of the card. Fill the whole card; it is clipped to the rounded shape. */\n  front: ReactNode;\n  /** The back of the card. Leave it out to make the card tilt only. */\n  back?: ReactNode;\n  /** Controlled flipped state. */\n  flipped?: boolean;\n  /** Initial flipped state when uncontrolled. */\n  defaultFlipped?: boolean;\n  onFlippedChange?: (flipped: boolean) => void;\n  /** Largest lean in degrees. Defaults to 14. */\n  maxTilt?: number;\n  /** Strength of the foil, glitter, and glare from 0 to 1. Defaults to 1. */\n  intensity?: number;\n  /** Follows device tilt on touch screens. iOS asks for permission on the first tap. Defaults to true. */\n  gyroscope?: boolean;\n  /** Accessible name of the card. Defaults to the text on the visible face. */\n  label?: string;\n  className?: string;\n  style?: CSSProperties;\n}\n\ntype OrientationPermission = { requestPermission?: () => Promise<\"granted\" | \"denied\"> };\n\n// motion: tilt and light are pointer followers and the flip is the card's physical turn, so they keep their own springs.\nconst TILT = { stiffness: 160, damping: 22, mass: .7 };\nconst LIGHT = { stiffness: 120, damping: 20 };\nconst FLIP = { type: \"spring\" as const, visualDuration: .6, bounce: .1 };\n\nconst subscribe = () => () => {};\nfunction useReducedFlag() {\n  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\nexport function HoloCard({ front, back, flipped: flippedProp, defaultFlipped = false, onFlippedChange, maxTilt = 14, intensity = 1, gyroscope = true, label, className, style }: HoloCardProps) {\n  const reduced = useReducedFlag();\n  const [localFlipped, setLocalFlipped] = useState(defaultFlipped);\n  const flipped = flippedProp ?? localFlipped;\n  const rootRef = useRef<HTMLDivElement>(null);\n  const gyroState = useRef<\"off\" | \"asked\" | \"on\">(\"off\");\n  const stopGyro = useRef<(() => void) | null>(null);\n  const baseline = useRef<{ beta: number; gamma: number } | null>(null);\n\n  // Pointer position over the card from 0 to 1, and how present the pointer is. Everything else is derived from these.\n  const pointerX = useMotionValue(.5), pointerY = useMotionValue(.5), presence = useMotionValue(0);\n  const x = useSpring(pointerX, LIGHT), y = useSpring(pointerY, LIGHT), active = useSpring(presence, LIGHT);\n  const rotateX = useSpring(useTransform([pointerY, presence], ([py, p]: number[]) => (.5 - py) * 2 * maxTilt * p), TILT);\n  const rotateY = useSpring(useTransform([pointerX, presence], ([px, p]: number[]) => (px - .5) * 2 * maxTilt * p), TILT);\n  const lift = useTransform(active, [0, 1], [1, 1.035]);\n\n  // Each flip adds half a turn in the direction of the press, so repeated flips keep spinning the way the hand asked.\n  const turn = useMotionValue(flipped ? 180 : 0);\n  const turns = useRef(flipped ? 1 : 0);\n  const spinDirection = useRef(1);\n  useEffect(() => {\n    const isBack = Math.abs(Math.round(turns.current)) % 2 === 1;\n    if (isBack === flipped) return;\n    turns.current += spinDirection.current;\n    if (reduced) { turn.jump(turns.current * 180); return; }\n    const controls = animate(turn, turns.current * 180, FLIP);\n    return () => controls.stop();\n  }, [flipped, reduced, turn]);\n  // The foil also reacts to the spin itself, so a flip throws a sweep of colour across the card.\n  const sweep = useTransform(turn, value => Math.abs(Math.sin(value / 180 * Math.PI)));\n\n  const hue = useTransform(() => (x.get() - .5) * 120 + (y.get() - .5) * 60 + sweep.get() * 90);\n  const foilX = useTransform(() => `${x.get() * 100 + sweep.get() * 60}%`);\n  const foilY = useTransform(() => `${y.get() * 100}%`);\n  const glitterX = useTransform(x, value => `${(.5 - value) * 36}px`);\n  const glitterY = useTransform(y, value => `${(.5 - value) * 36}px`);\n  const lightX = useTransform(x, value => `${value * 100}%`);\n  const lightY = useTransform(y, value => `${value * 100}%`);\n  const shine = useTransform(() => Math.min(1, (.35 + active.get() * .65 + sweep.get() * .5)) * intensity);\n  const shadowX = useTransform(rotateY, value => `${-value * .9}px`);\n  const shadowY = useTransform(rotateX, value => `${18 + value * .9}px`);\n  const shadow = useMotionTemplate`${shadowX} ${shadowY} 42px -14px oklch(0% 0 0 / calc(.28 + ${active} * .12))`;\n\n  const hueDeg = useMotionTemplate`${hue}deg`;\n  const vars = {\n    \"--holo-x\": lightX, \"--holo-y\": lightY, \"--holo-foil-x\": foilX, \"--holo-foil-y\": foilY,\n    \"--holo-glitter-x\": glitterX, \"--holo-glitter-y\": glitterY, \"--holo-hue\": hueDeg, \"--holo-shine\": shine,\n  } as unknown as CSSProperties;\n\n  const setFlipped = (next: boolean) => {\n    if (flippedProp === undefined) setLocalFlipped(next);\n    onFlippedChange?.(next);\n  };\n\n  // Device tilt drives the same pointer values, measured from how the phone was held when tilt started.\n  const onOrientation = (event: DeviceOrientationEvent) => {\n    if (event.beta == null || event.gamma == null) return;\n    baseline.current ??= { beta: event.beta, gamma: event.gamma };\n    const clamp = (value: number) => Math.max(0, Math.min(1, value));\n    pointerX.set(clamp(.5 + (event.gamma - baseline.current.gamma) / 50));\n    pointerY.set(clamp(.5 + (event.beta - baseline.current.beta) / 50));\n    presence.set(1);\n  };\n  const handlerRef = useRef(onOrientation);\n  useEffect(() => { handlerRef.current = onOrientation; });\n\n  const startGyro = () => {\n    const listener = (event: DeviceOrientationEvent) => handlerRef.current(event);\n    gyroState.current = \"on\";\n    window.addEventListener(\"deviceorientation\", listener);\n    stopGyro.current = () => window.removeEventListener(\"deviceorientation\", listener);\n  };\n  useEffect(() => () => stopGyro.current?.(), []);\n\n  useEffect(() => {\n    if (!gyroscope || reduced || typeof window === \"undefined\" || !(\"DeviceOrientationEvent\" in window)) return;\n    if (!window.matchMedia(\"(hover: none) and (pointer: coarse)\").matches) return;\n    const permission = (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission;\n    if (typeof permission === \"function\") return; // iOS: wait for a tap.\n    const listener = (event: DeviceOrientationEvent) => handlerRef.current(event);\n    gyroState.current = \"on\";\n    window.addEventListener(\"deviceorientation\", listener);\n    return () => { window.removeEventListener(\"deviceorientation\", listener); gyroState.current = \"off\"; };\n  }, [gyroscope, reduced]);\n\n  const askGyro = () => {\n    if (!gyroscope || reduced || gyroState.current !== \"off\" || typeof window === \"undefined\") return;\n    const permission = (window.DeviceOrientationEvent as unknown as OrientationPermission | undefined)?.requestPermission;\n    if (typeof permission !== \"function\") return;\n    gyroState.current = \"asked\";\n    (window.DeviceOrientationEvent as unknown as Required<OrientationPermission>).requestPermission().then(result => { if (result === \"granted\") startGyro(); }).catch(() => {});\n  };\n\n  const track = (event: ReactPointerEvent) => {\n    if (reduced || event.pointerType !== \"mouse\" && gyroState.current === \"on\") return;\n    const rect = rootRef.current?.getBoundingClientRect();\n    if (!rect) return;\n    pointerX.set(Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)));\n    pointerY.set(Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)));\n    presence.set(1);\n  };\n  const leave = (event: ReactPointerEvent) => {\n    if (event.pointerType !== \"mouse\" && gyroState.current === \"on\") return;\n    pointerX.set(.5); pointerY.set(.5); presence.set(0);\n  };\n\n  const flip = (direction: number) => {\n    askGyro();\n    if (!back) return;\n    spinDirection.current = direction;\n    setFlipped(!flipped);\n  };\n  const onClick = (event: ReactMouseEvent) => {\n    const rect = rootRef.current?.getBoundingClientRect();\n    const side = rect && event.detail > 0 ? (event.clientX < rect.left + rect.width / 2 ? -1 : 1) : 1;\n    flip(side);\n  };\n  const onKeyDown = (event: ReactKeyboardEvent) => {\n    if (event.key !== \"Enter\" && event.key !== \" \") return;\n    event.preventDefault();\n    flip(1);\n  };\n\n  const interactive = !!back;\n  const faceStyle = reduced ? undefined : { rotateY: turn };\n\n  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} style={style}\n    onPointerMove={track} onPointerEnter={track} onPointerLeave={leave} onPointerCancel={leave}>\n    <motion.div className={styles.shadow} aria-hidden=\"true\" style={reduced ? undefined : { boxShadow: shadow, rotateX, rotateY, scale: lift, transformPerspective: 900 }} />\n    <motion.div className={styles.card} style={reduced ? vars : { ...vars, rotateX, rotateY, scale: lift, transformPerspective: 900 }}\n      role={interactive ? \"button\" : undefined} tabIndex={interactive ? 0 : undefined} aria-pressed={interactive ? flipped : undefined}\n      aria-roledescription={interactive ? \"flip card\" : undefined} aria-label={label}\n      onClick={interactive ? onClick : askGyro} onKeyDown={interactive ? onKeyDown : undefined} data-reduced={reduced || undefined} data-flipped={flipped || undefined}>\n      <motion.div className={styles.inner} style={faceStyle}>\n        <div className={styles.face} data-side=\"front\" aria-hidden={flipped || undefined}>\n          <div className={styles.content}>{front}</div>\n          <span className={styles.foil} aria-hidden=\"true\" />\n          <span className={styles.glitter} aria-hidden=\"true\" />\n          <span className={styles.glare} aria-hidden=\"true\" />\n        </div>\n        {back && <div className={styles.face} data-side=\"back\" aria-hidden={!flipped || undefined}>\n          <div className={styles.content}>{back}</div>\n          <span className={styles.foil} aria-hidden=\"true\" />\n          <span className={styles.glare} aria-hidden=\"true\" />\n        </div>}\n      </motion.div>\n    </motion.div>\n  </div>;\n}\n"
+    },
+    {
+      "path": "registry/components/holo-card/holo-card.module.css",
+      "content": "/* Size the card with width on the root; it keeps a trading card ratio. */\n.root {\n  position: relative;\n  width: min(100%, 300px);\n  aspect-ratio: 5 / 7;\n  -webkit-tap-highlight-color: transparent;\n  touch-action: manipulation;\n}\n\n.shadow, .card { position: absolute; inset: 0; border-radius: 22px; }\n.shadow { inset: 3% 5%; background: transparent; pointer-events: none; }\n.card { transform-style: preserve-3d; cursor: default; user-select: none; -webkit-user-select: none; }\n.card[role=\"button\"] { cursor: pointer; }\n\n.inner { position: absolute; inset: 0; transform-style: preserve-3d; }\n\n.face {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  border-radius: 22px;\n  background: var(--surface-raised);\n  -webkit-backface-visibility: hidden;\n  backface-visibility: hidden;\n  isolation: isolate;\n  box-shadow: inset 0 0 0 1px oklch(100% 0 0 / .14);\n}\n.face[data-side=\"back\"] { transform: rotateY(180deg); }\n.content { position: absolute; inset: 0; }\n\n/* Foil: soft pastel bands that slide and shift hue with the angle. Blended so it tints what is under it rather than covering it. */\n.foil {\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  background-image:\n    repeating-linear-gradient(118deg,\n      oklch(80% .05 340) 0%, oklch(86% .045 70) 7%, oklch(88% .045 150) 14%,\n      oklch(84% .045 220) 21%, oklch(80% .05 290) 28%, oklch(80% .05 340) 35%);\n  background-size: 260% 260%;\n  background-position: var(--holo-foil-x, 50%) var(--holo-foil-y, 50%);\n  filter: hue-rotate(var(--holo-hue, 0deg));\n  mix-blend-mode: color-dodge;\n  opacity: calc(var(--holo-shine, .35) * .24);\n  -webkit-mask-image: radial-gradient(farthest-corner circle at var(--holo-x, 50%) var(--holo-y, 50%), #000 10%, oklch(0% 0 0 / .35) 70%);\n  mask-image: radial-gradient(farthest-corner circle at var(--holo-x, 50%) var(--holo-y, 50%), #000 10%, oklch(0% 0 0 / .35) 70%);\n  pointer-events: none;\n}\n\n/* Glitter: a fixed field of specks that drifts against the tilt and only catches light near the glare. */\n.glitter {\n  position: absolute;\n  inset: -24px;\n  z-index: 2;\n  background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='7' cy='12' r='.8'/%3E%3Ccircle cx='31' cy='5' r='.6'/%3E%3Ccircle cx='52' cy='22' r='1'/%3E%3Ccircle cx='88' cy='9' r='.7'/%3E%3Ccircle cx='109' cy='31' r='.9'/%3E%3Ccircle cx='18' cy='44' r='.6'/%3E%3Ccircle cx='44' cy='58' r='.8'/%3E%3Ccircle cx='71' cy='41' r='.6'/%3E%3Ccircle cx='96' cy='63' r='1'/%3E%3Ccircle cx='9' cy='79' r='.9'/%3E%3Ccircle cx='36' cy='92' r='.6'/%3E%3Ccircle cx='62' cy='81' r='.8'/%3E%3Ccircle cx='82' cy='101' r='.6'/%3E%3Ccircle cx='113' cy='88' r='.8'/%3E%3Ccircle cx='24' cy='113' r='.7'/%3E%3Ccircle cx='57' cy='111' r='.9'/%3E%3Ccircle cx='100' cy='116' r='.6'/%3E%3Ccircle cx='76' cy='70' r='.5'/%3E%3C/g%3E%3C/svg%3E\");\n  background-size: 120px 120px;\n  mix-blend-mode: overlay;\n  opacity: calc(var(--holo-shine, .35) * .55);\n  translate: var(--holo-glitter-x, 0px) var(--holo-glitter-y, 0px);\n  -webkit-mask-image: radial-gradient(circle at var(--holo-x, 50%) var(--holo-y, 50%), #000 0%, transparent 55%);\n  mask-image: radial-gradient(circle at var(--holo-x, 50%) var(--holo-y, 50%), #000 0%, transparent 55%);\n  pointer-events: none;\n}\n\n/* Glare: the light source, where the card faces you most directly. */\n.glare {\n  position: absolute;\n  inset: 0;\n  z-index: 3;\n  background: radial-gradient(farthest-corner circle at var(--holo-x, 50%) var(--holo-y, 50%), oklch(100% 0 0 / .36) 0%, oklch(100% 0 0 / .1) 32%, oklch(0% 0 0 / .14) 100%);\n  mix-blend-mode: overlay;\n  opacity: var(--holo-shine, .35);\n  pointer-events: none;\n}\n\n/* Reduced motion: no lean or spin. The faces cross fade and the foil rests. */\n.card[data-reduced] .face { transition: opacity var(--duration-standard) var(--ease-standard); }\n.card[data-reduced] .face[data-side=\"back\"] { transform: none; opacity: 0; }\n.card[data-reduced][data-flipped] .face[data-side=\"back\"] { opacity: 1; }\n.card[data-reduced][data-flipped] .face[data-side=\"front\"] { opacity: 0; }\n.card[data-reduced] .glitter { display: none; }\n\n@media (prefers-reduced-transparency: reduce) {\n  .foil, .glitter { display: none; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "A membership or subscription card on an account or welcome page.",
+    "A shareable profile, badge, or achievement that people will screenshot.",
+    "A collectible or reward reveal."
+  ],
+  "whenNotToUse": [
+    "Use card for ordinary content; the effect is too loud for lists.",
+    "Use depth-cards when several items need a subtle parallax.",
+    "Avoid it for text people need to read carefully; the sheen moves over the content."
+  ],
+  "responsive": [
+    "The root is width limited to 300px by default and keeps a 5:7 ratio, so it fits a 320px screen.",
+    "On touch screens tilt comes from the device when available; otherwise dragging a finger over the card tilts it.",
+    "Hover lift and tilt only react to real pointer movement; taps flip."
+  ],
+  "performance": [
+    "All tilt and light values are motion values written to transform and CSS variables, with no React render per frame.",
+    "Foil, glitter, and glare are three blended layers per face; keep one or two cards on screen, not a grid.",
+    "Glitter is a small tiled SVG data URI."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "HoloCard",
+        "description": "A collectible style card that leans toward the pointer with a holographic foil, a glitter layer, and a glare that follow the angle. Click or press Enter to spin it to its back; on phones it can follow device tilt.",
+        "props": [
+          {
+            "name": "front",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The face. Fill the whole card; it is clipped to the rounded shape."
+          },
+          {
+            "name": "back",
+            "type": "ReactNode",
+            "description": "The back. Leave it out for a tilt only card that is not a button."
+          },
+          {
+            "name": "flipped",
+            "type": "boolean",
+            "description": "Controlled flipped state."
+          },
+          {
+            "name": "defaultFlipped",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial flipped state when uncontrolled."
+          },
+          {
+            "name": "onFlippedChange",
+            "type": "(flipped: boolean) => void",
+            "description": "Called when the card is flipped."
+          },
+          {
+            "name": "maxTilt",
+            "type": "number",
+            "default": "14",
+            "description": "Largest lean in degrees."
+          },
+          {
+            "name": "intensity",
+            "type": "number",
+            "default": "1",
+            "description": "Strength of foil, glitter, and glare from 0 to 1."
+          },
+          {
+            "name": "gyroscope",
+            "type": "boolean",
+            "default": "true",
+            "description": "Follows device tilt on touch screens. On iOS permission is asked on the first tap."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name. Defaults to the text on the card."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root. Set width here; the card keeps a 5:7 ratio."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline style on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { HoloCard } from \"@/components/arc/holo-card/holo-card\";\n\nexport function MemberCard() {\n  return (\n    <HoloCard\n      label=\"Jasmine Brooks, member card\"\n      front={<div className=\"front\">...</div>}\n      back={<div className=\"back\">...</div>}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the card when it has a back."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Flips the card."
+      }
+    ],
+    "accessibility": [
+      "With a back, the card is role=\"button\" with aria-roledescription=\"flip card\" and aria-pressed for the flipped state.",
+      "The hidden face is aria-hidden, so assistive tech reads only the side that is showing.",
+      "Foil, glitter, and glare layers are decorative and aria-hidden.",
+      "prefers-reduced-transparency removes the foil and glitter."
+    ],
+    "motion": [
+      "Tilt follows the pointer on a lightly underdamped spring, and the light position trails on a softer one, so the sheen lags the lean just enough to feel physical.",
+      "The foil slides and shifts hue with the angle; glitter drifts against the tilt and only sparkles near the glare.",
+      "Each flip adds half a turn toward the side that was pressed on a spring with a little bounce, and the foil sweeps across the card mid spin.",
+      "A floating shadow moves opposite the lean.",
+      "Reduced motion removes tilt, spin, and glitter; the faces cross fade."
+    ],
+    "aiNotes": [
+      "Choose it for one hero object: a membership card, a conference badge, an achievement, or a gift card reveal.",
+      "Design the front edge to edge; the card clips it to its radius and adds the foil on top.",
+      "Dark or saturated card stock shows the foil best; on very light stock lower intensity.",
+      "Leave out back for a tilt only card, for example inside a link.",
+      "Gyroscope needs HTTPS and, on iOS, a tap to grant permission; the first tap that flips also asks."
+    ],
+    "related": [
+      "sticker-peel",
+      "wallet-stack",
+      "cover-flow"
+    ],
+    "whenToUse": [
+      "A membership or subscription card on an account or welcome page.",
+      "A shareable profile, badge, or achievement that people will screenshot.",
+      "A collectible or reward reveal."
+    ],
+    "whenNotToUse": [
+      "Use card for ordinary content; the effect is too loud for lists.",
+      "Use depth-cards when several items need a subtle parallax.",
+      "Avoid it for text people need to read carefully; the sheen moves over the content."
+    ],
+    "responsive": [
+      "The root is width limited to 300px by default and keeps a 5:7 ratio, so it fits a 320px screen.",
+      "On touch screens tilt comes from the device when available; otherwise dragging a finger over the card tilts it.",
+      "Hover lift and tilt only react to real pointer movement; taps flip."
+    ],
+    "performance": [
+      "All tilt and light values are motion values written to transform and CSS variables, with no React render per frame.",
+      "Foil, glitter, and glare are three blended layers per face; keep one or two cards on screen, not a grid.",
+      "Glitter is a small tiled SVG data URI."
+    ],
+    "keywords": [
+      "holographic card",
+      "holo card",
+      "foil card",
+      "pokemon card effect",
+      "tilt card",
+      "3d card flip",
+      "membership card",
+      "gyroscope tilt",
+      "shiny card"
+    ]
+  }
+}

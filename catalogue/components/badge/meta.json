@@ -1,0 +1,26 @@
+{
+  "id": "badge",
+  "kind": "component",
+  "name": "Badge",
+  "description": "A small label for status, category, or metadata.",
+  "category": "Data",
+  "tags": [
+    "label",
+    "status"
+  ],
+  "keywords": [
+    "react badge",
+    "status badge",
+    "status pill",
+    "animated badge",
+    "tag component",
+    "label pill",
+    "badge with icon"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/badge",
+  "markdown": "https://uiarc.dev/components/badge/markdown",
+  "registry": "https://uiarc.dev/r/badge.json"
+}

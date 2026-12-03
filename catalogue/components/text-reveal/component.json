@@ -1,0 +1,128 @@
+{
+  "id": "text-reveal",
+  "kind": "component",
+  "name": "Text reveal",
+  "description": "Reveal a short piece of content with restrained motion.",
+  "category": "Text",
+  "tags": [
+    "text",
+    "motion",
+    "content"
+  ],
+  "keywords": [
+    "react text reveal",
+    "headline animation",
+    "hero text animation",
+    "word by word reveal",
+    "blur text reveal",
+    "css text animation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/text-reveal",
+  "markdown": "https://uiarc.dev/components/text-reveal/markdown",
+  "registry": "https://uiarc.dev/r/text-reveal.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/text-reveal.json",
+  "installNote": null,
+  "whenToUse": [
+    "Above-the-fold hero headlines that animate on page load.",
+    "Landing page intros where text must appear on first paint even if scripts are slow."
+  ],
+  "whenNotToUse": [
+    "Use in-view-title for section titles further down the page.",
+    "Use scroll-highlight for a key paragraph that reveals with scroll.",
+    "Use word-rotate when one word in the headline should cycle."
+  ],
+  "responsive": [
+    "The element caps at 24ch with balanced wrapping, so lines stay even on any width.",
+    "Use \\n only for breaks that work on every width, since forced breaks apply on mobile too."
+  ],
+  "performance": [
+    "Pure CSS keyframes, no JavaScript animation or observers.",
+    "Total stagger is capped, so long text does not lengthen the entrance; each word still gets its own blur filter."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TextReveal",
+        "description": "Reveals a headline once on mount: each word rises out of its own clip while it sharpens from a soft blur. Runs in CSS, so it starts on first paint.",
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": "The copy to reveal. Use \\n for a deliberate line break."
+          },
+          {
+            "name": "as",
+            "type": "\"h1\" | \"h2\" | \"h3\" | \"p\"",
+            "default": "\"h2\"",
+            "description": "Rendered element. p uses a softer blur."
+          },
+          {
+            "name": "delay",
+            "type": "number",
+            "default": "0",
+            "description": "Seconds before the first word rises."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Merged onto the rendered element."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Forwarded to the rendered element, e.g. for aria-labelledby."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TextReveal } from \"@/components/arc/text-reveal/text-reveal\";\n\nexport function Hero() {\n  return <TextReveal as=\"h1\" text={\"Ship interfaces\\nthat feel precise\"} delay={0.1} />;\n}",
+    "accessibility": [
+      "A heading carries the full text as its aria-label and the animated words are aria-hidden, so screen readers and crawlers read one clean sentence. A p keeps a visually hidden copy instead, since a paragraph cannot take a label.",
+      "Line breaks are read as spaces.",
+      "Pick the heading level with as so the page outline stays correct."
+    ],
+    "motion": [
+      "Words rise out of a clip and sharpen from blur on a per-word stagger; total stagger is capped so long text never drags.",
+      "The entrance is pure CSS, so text is never left hidden when scripts load slowly.",
+      "Reduced motion drops the clip and rise and fades the words in quickly."
+    ],
+    "aiNotes": [
+      "Use for above-the-fold headlines that should animate on page load. For titles further down the page use in-view-title; for body copy worth slowing down on use scroll-highlight.",
+      "It plays once per mount. Change the element's key to replay it."
+    ],
+    "related": [
+      "in-view-title",
+      "text-morph"
+    ],
+    "whenToUse": [
+      "Above-the-fold hero headlines that animate on page load.",
+      "Landing page intros where text must appear on first paint even if scripts are slow."
+    ],
+    "whenNotToUse": [
+      "Use in-view-title for section titles further down the page.",
+      "Use scroll-highlight for a key paragraph that reveals with scroll.",
+      "Use word-rotate when one word in the headline should cycle."
+    ],
+    "responsive": [
+      "The element caps at 24ch with balanced wrapping, so lines stay even on any width.",
+      "Use \\n only for breaks that work on every width, since forced breaks apply on mobile too."
+    ],
+    "performance": [
+      "Pure CSS keyframes, no JavaScript animation or observers.",
+      "Total stagger is capped, so long text does not lengthen the entrance; each word still gets its own blur filter."
+    ],
+    "keywords": [
+      "react text reveal",
+      "headline animation",
+      "hero text animation",
+      "word by word reveal",
+      "blur text reveal",
+      "css text animation"
+    ]
+  }
+}

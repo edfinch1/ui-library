@@ -1,0 +1,32 @@
+{
+  "id": "gravity-well",
+  "kind": "component",
+  "name": "Gravity well",
+  "description": "A grid of tiles that bends toward the cursor like spacetime, with a click that sends a shockwave through it.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "grid",
+    "physics",
+    "new"
+  ],
+  "keywords": [
+    "gravity",
+    "spacetime",
+    "grid",
+    "magnetic",
+    "lens",
+    "shockwave",
+    "ripple",
+    "tiles",
+    "springs",
+    "physics"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/gravity-well",
+  "markdown": "https://uiarc.dev/components/gravity-well/markdown",
+  "registry": "https://uiarc.dev/r/pro/gravity-well.json",
+  "install": "npx shadcn@latest add @uiarc-pro/gravity-well"
+}

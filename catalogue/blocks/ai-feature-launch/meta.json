@@ -1,0 +1,38 @@
+{
+  "id": "ai-feature-launch",
+  "kind": "block",
+  "name": "AI feature launch",
+  "description": "An in-product launch card for an AI feature. A looping mini demo plays above a three-step tour (inline rewrite, thread summary, ask your workspace), with benefit rows, an admin-gated \"Enable for my workspace\" switch, and Try it now and Learn more actions.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "switch",
+    "text shimmer"
+  ],
+  "keywords": [
+    "ai feature launch",
+    "introducing ai",
+    "feature announcement",
+    "launch modal",
+    "whats new",
+    "product tour",
+    "onboarding tour",
+    "enable ai",
+    "workspace setting",
+    "admin toggle",
+    "rollout",
+    "announcement card",
+    "notion ai",
+    "linear launch",
+    "pagination dots"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-feature-launch",
+  "markdown": "https://uiarc.dev/components/blocks/ai-feature-launch/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-feature-launch.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-feature-launch"
+}

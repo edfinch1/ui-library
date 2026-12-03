@@ -1,0 +1,32 @@
+{
+  "id": "usage-pricing",
+  "kind": "block",
+  "name": "Usage pricing",
+  "description": "A pricing calculator that finds your plan as you drag seats and traffic.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "slider",
+    "segmented control",
+    "animated counter",
+    "text morph",
+    "button"
+  ],
+  "keywords": [
+    "react pricing calculator",
+    "usage based pricing",
+    "seat pricing slider",
+    "pricing page component",
+    "plan recommender",
+    "monthly yearly toggle",
+    "saas pricing"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/usage-pricing",
+  "markdown": "https://uiarc.dev/components/blocks/usage-pricing/markdown",
+  "registry": "https://uiarc.dev/r/pro/usage-pricing.json",
+  "install": "npx shadcn@latest add @uiarc-pro/usage-pricing"
+}

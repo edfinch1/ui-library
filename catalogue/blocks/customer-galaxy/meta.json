@@ -1,0 +1,26 @@
+{
+  "id": "customer-galaxy",
+  "kind": "block",
+  "name": "Customer galaxy",
+  "description": "2,400 accounts as a drifting galaxy that spirals into clusters by plan, region or health.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "react data galaxy",
+    "customer visualization",
+    "canvas particle clusters",
+    "zoomable scatter",
+    "account explorer",
+    "mrr visualization"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/customer-galaxy",
+  "markdown": "https://uiarc.dev/components/blocks/customer-galaxy/markdown",
+  "registry": "https://uiarc.dev/r/pro/customer-galaxy.json",
+  "install": "npx shadcn@latest add @uiarc-pro/customer-galaxy"
+}

@@ -1,0 +1,145 @@
+.root {
+  /* Photo spoilers sit on an image in either theme, so their veil and dust keep their own fixed tones. */
+  --sd-on-photo: oklch(98.5% 0 0);
+  --sd-veil: oklch(18% 0 0 / .16);
+  --sd-veil-hover: oklch(18% 0 0 / .24);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+}
+
+/* One canvas over the whole scope draws the dust for every spoiler, so grains can fly past a bubble edge. */
+.canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+
+.status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Text spoiler: the words keep their place in the line and fade back in a wave from the touch point. */
+.spoiler {
+  margin: 0 -2px;
+  padding: 0 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.spoiler:not([data-lit]) { -webkit-user-select: none; user-select: none; }
+.spoiler:hover, .spoiler[data-kbd] { background-color: color-mix(in oklab, currentColor 9%, transparent); }
+
+.word {
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity .18s var(--ease-exit) var(--d, 0ms), filter .18s var(--ease-exit) var(--d, 0ms);
+}
+.spoiler[data-lit] .word {
+  opacity: 1;
+  filter: blur(0);
+  transition: opacity .42s var(--ease-standard) var(--d, 0ms), filter .42s var(--ease-standard) var(--d, 0ms);
+}
+
+/* Media spoiler: a frosted veil over the block, opened by a circular mask the dust engine writes each frame. */
+.media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.mediaContent, .mediaContent > * { display: block; width: 100%; }
+.mediaContent { height: 100%; }
+.veil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--sd-veil);
+  color: var(--sd-on-photo);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+  pointer-events: none;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.media:hover .veil, .media[data-kbd] .veil { background-color: var(--sd-veil-hover); }
+.media[data-lit] .veil { opacity: 0; }
+
+/* Sample conversation. */
+.chat {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+}
+.chat p, .chat figure { margin: 0; }
+
+.head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
+.avatar { width: 36px; height: 36px; flex: none; border-radius: 50%; object-fit: cover; }
+.who { min-width: 0; }
+.name { font-weight: 500; }
+.sub { color: var(--text-muted); font-size: var(--text-xs); }
+
+.thread { display: flex; flex-direction: column; gap: 4px; padding: 20px 16px; }
+.msg {
+  max-width: 86%;
+  align-self: flex-start;
+  padding: 8px 13px 9px;
+  border-radius: 18px;
+  background: var(--surface-muted);
+  overflow-wrap: anywhere;
+}
+:global(:root[data-theme="dark"]) .msg:not([data-mine]) { background: var(--surface-raised); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .msg:not([data-mine]) { background: var(--surface-raised); }
+}
+.msg[data-mine] { align-self: flex-end; background: var(--sd-accent, var(--accent)); color: var(--accent-foreground); }
+/* A change of author opens a little more space than a run from the same person. */
+.msg[data-group] { margin-top: 10px; }
+
+.photo { width: min(300px, 86%); padding: 4px; }
+.frame { aspect-ratio: 4 / 3; border-radius: 14px; background: var(--surface); }
+.frame img { width: 100%; height: 100%; object-fit: cover; }
+.caption { padding: 7px 9px 4px; }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px; border-top: 1px solid var(--border-subtle); }
+.count { color: var(--text-muted); }
+.num { font-variant-numeric: tabular-nums; }
+.hideAll {
+  display: inline-flex;
+  height: var(--control-height-sm);
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring);
+}
+.hideAll:hover:not(:disabled), .hideAll:focus-within:not(:disabled) { background: var(--surface-muted); }
+.hideAll:active:not(:disabled) { transform: scale(.97); }
+.hideAll:disabled { cursor: default; opacity: .45; }
+
+@container (min-width: 520px) {
+  .thread { padding: 24px; }
+  .msg { max-width: 74%; }
+  .photo { width: min(320px, 74%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word, .spoiler[data-lit] .word { filter: none; transition: none; }
+  .hideAll { transition: none; }
+}

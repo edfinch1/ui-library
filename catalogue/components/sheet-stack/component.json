@@ -1,0 +1,264 @@
+{
+  "id": "sheet-stack",
+  "kind": "component",
+  "name": "Sheet stack",
+  "description": "Nested sheets that stack with depth, drag to dismiss, and become stacked dialogs on wide screens.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "new"
+  ],
+  "keywords": [
+    "react sheet stack",
+    "nested bottom sheets",
+    "stacked modals",
+    "drill down sheet",
+    "ios sheet stack",
+    "nested dialogs",
+    "draggable sheet",
+    "sheet navigation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sheet-stack",
+  "markdown": "https://uiarc.dev/components/sheet-stack/markdown",
+  "registry": "https://uiarc.dev/r/pro/sheet-stack.json",
+  "install": "npx shadcn@latest add @uiarc-pro/sheet-stack",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/sheet-stack/sheet-stack.tsx",
+      "content": "\"use client\";\n\nimport { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { ButtonHTMLAttributes, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode, Ref } from \"react\";\nimport { createPortal } from \"react-dom\";\nimport { AnimatePresence, animate, motion, useMotionValue, usePresence, useReducedMotion, useTransform } from \"motion/react\";\nimport type { MotionValue, Transition } from \"motion/react\";\nimport { ChevronLeft, X } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./sheet-stack.module.css\";\n\nexport type SheetStackMode = \"auto\" | \"sheet\" | \"dialog\";\n\n/**\n * Nested sheets that stack with depth. Opening a sheet from inside another pushes the one below back: it scales down, dims, and peeks\n * above the new sheet, and closing restores it. The top sheet can be dragged down and flung away, Escape and the scrim pop one level,\n * and focus stays in the top sheet and returns to whatever opened it. Below `breakpoint` the sheets rise from the bottom edge; above it\n * they are centered dialogs stacked the same way. Declare every `Sheet` inside one `SheetStack`, and open them with `SheetTrigger`\n * or `useSheetStack().push`. Use it for short drill-down flows such as settings, where each step should keep its parent in view.\n */\nexport interface SheetStackProps {\n  children: ReactNode;\n  /** Ids of the open sheets, bottom first. Leave undefined for uncontrolled use. */\n  stack?: string[];\n  defaultStack?: string[];\n  onStackChange?: (stack: string[]) => void;\n  /** `auto` picks bottom sheets below `breakpoint` and centered dialogs above it. */\n  mode?: SheetStackMode;\n  /** Width in px of the viewport, or of the container when `contained`, where `auto` switches to dialogs. Defaults to 640. */\n  breakpoint?: number;\n  /** Fill the nearest positioned ancestor instead of the viewport. */\n  contained?: boolean;\n}\n\nexport interface SheetProps {\n  id: string;\n  title: string;\n  description?: string;\n  children: ReactNode;\n  /** A row pinned under the scrolling body, such as the primary action. */\n  footer?: ReactNode;\n  /** Label for the back button of a sheet opened from this one. Defaults to `title`. */\n  backLabel?: string;\n  /** Allow drag and fling to dismiss. Defaults to true. */\n  dismissible?: boolean;\n  className?: string;\n  ref?: Ref<HTMLDivElement>;\n}\n\nexport interface SheetStackControls {\n  /** Open sheets, bottom first. */\n  stack: string[];\n  /** Opens a sheet on top. Pushing a sheet that is already open pops back to it. */\n  push: (id: string) => void;\n  /** Closes the top sheet. */\n  pop: () => void;\n  /** Closes every sheet above `id`. */\n  popTo: (id: string) => void;\n  /** Closes every sheet. */\n  close: () => void;\n}\n\n/* ------------------------------------------------------------------------------------------------ */\n\n/** Duration based springs restated as stiffness and damping, so a retarget or a fling keeps its velocity. */\nconst physical = (visualDuration: number, bounce: number): Transition => {\n  const root = 2 * Math.PI / (visualDuration * 1.2);\n  return { type: \"spring\", stiffness: root * root, damping: 2 * (1 - bounce) * root, mass: 1, restDelta: .01, restSpeed: .5 };\n};\n/** Rising is the rare larger reveal; sinking, depth, size and flings run on the panel preset. No bounce. */\nconst { duration: { considered }, spring: { smooth } } = motionTokens;\nconst RISE = physical(considered, 0), SINK = physical(smooth.visualDuration, 0), DEPTH = physical(smooth.visualDuration, 0), SIZE = physical(smooth.visualDuration, 0), FLING = physical(smooth.visualDuration, 0);\nconst fade = { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] as [number, number, number, number] };\n\n/** Peek per level in px, scale lost per level, and room kept above the top sheet. */\nconst PEEK = { sheet: 10, dialog: 14 }, SCALE = .05, MARGIN = { sheet: 20, dialog: 40 };\nconst SLOP = 6;\nconst clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));\nconst rubber = (overshoot: number, size: number, c = .55) => overshoot * size * c / (size + c * Math.abs(overshoot));\n\nconst subscribe = () => () => {};\nfunction useHydrated() { return useSyncExternalStore(subscribe, () => true, () => false); }\nfunction useReducedFlag() { const hydrated = useHydrated(); return !!useReducedMotion() && hydrated; }\n\nconst FOCUSABLE = \"a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])\";\n\ninterface StackContext extends SheetStackControls {\n  mode: \"sheet\" | \"dialog\";\n  layer: HTMLElement | null;\n  size: { w: number; h: number };\n  heights: Record<string, number>;\n  titles: Record<string, string>;\n  reportHeight: (id: string, height: number) => void;\n  reportTitle: (id: string, title: string) => void;\n  /** Top edge of the top sheet, on a spring. */\n  frontTop: MotionValue<number>;\n  /** How far the top sheet has been dragged toward closing, 0 to 1. The sheets below ease back up with it. */\n  release: MotionValue<number>;\n  reduced: boolean;\n}\n\nconst Context = createContext<StackContext | null>(null);\n\n/** Stack controls for triggers and buttons inside or beside the sheets. */\nexport function useSheetStack(): SheetStackControls {\n  const context = useContext(Context);\n  if (!context) throw new Error(\"useSheetStack must be used inside SheetStack\");\n  const { stack, push, pop, popTo, close } = context;\n  return { stack, push, pop, popTo, close };\n}\n\n/* ------------------------------------------------------------------------------------------------ */\n\nexport function SheetStack({ children, stack: stackProp, defaultStack = [], onStackChange, mode = \"auto\", breakpoint = 640, contained = false }: SheetStackProps) {\n  const hydrated = useHydrated();\n  const reduced = useReducedFlag();\n  const [inner, setInner] = useState<string[]>(defaultStack);\n  const stack = stackProp ?? inner;\n  const live = useRef(stack);\n  useLayoutEffect(() => { live.current = stack; }, [stack]);\n\n  const [layer, setLayer] = useState<HTMLDivElement | null>(null);\n  const [size, setSize] = useState({ w: 0, h: 0 });\n  useLayoutEffect(() => {\n    if (!layer) return;\n    const read = () => setSize(current => current.w === layer.clientWidth && current.h === layer.clientHeight ? current : { w: layer.clientWidth, h: layer.clientHeight });\n    read();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(read);\n    observer.observe(layer);\n    return () => observer.disconnect();\n  }, [layer]);\n  const resolved: \"sheet\" | \"dialog\" = mode === \"auto\" ? (size.w >= breakpoint ? \"dialog\" : \"sheet\") : mode;\n\n  const [heights, setHeights] = useState<Record<string, number>>({});\n  const reportHeight = useCallback((id: string, height: number) => setHeights(current => Math.abs((current[id] ?? -1) - height) < .5 ? current : { ...current, [id]: height }), []);\n  const [titles, setTitles] = useState<Record<string, string>>({});\n  const reportTitle = useCallback((id: string, title: string) => setTitles(current => current[id] === title ? current : { ...current, [id]: title }), []);\n\n  /* Focus returns to whatever opened each sheet. */\n  const opener = useRef(new Map<string, HTMLElement>());\n  const pendingFocus = useRef<HTMLElement | null>(null);\n  const commit = useCallback((next: string[]) => {\n    const current = live.current;\n    next.forEach(id => { if (!current.includes(id) && document.activeElement instanceof HTMLElement) opener.current.set(id, document.activeElement); });\n    const removed = current.filter(id => !next.includes(id));\n    if (removed.length) pendingFocus.current = opener.current.get(removed[0]) ?? null;\n    removed.forEach(id => opener.current.delete(id));\n    live.current = next;\n    if (stackProp === undefined) setInner(next);\n    onStackChange?.(next);\n  }, [onStackChange, stackProp]);\n\n  const push = useCallback((id: string) => {\n    const current = live.current;\n    const at = current.indexOf(id);\n    commit(at >= 0 ? current.slice(0, at + 1) : [...current, id]);\n  }, [commit]);\n  const pop = useCallback(() => { if (live.current.length) commit(live.current.slice(0, -1)); }, [commit]);\n  const popTo = useCallback((id: string) => { const at = live.current.indexOf(id); if (at >= 0) commit(live.current.slice(0, at + 1)); }, [commit]);\n  const close = useCallback(() => { if (live.current.length) commit([]); }, [commit]);\n\n  /* Shared springs: the top sheet's edge, the drag release, and the scrim. */\n  const frontTop = useMotionValue(0), release = useMotionValue(0), scrimBase = useMotionValue(0);\n  const scrim = useTransform(() => scrimBase.get() * (1 - (live.current.length === 1 ? release.get() : 0)));\n  const top = stack[stack.length - 1];\n  const topHeight = top ? heights[top] : undefined;\n  const frontTarget = topHeight === undefined ? null : resolved === \"sheet\" ? size.h - topHeight : (size.h - topHeight) / 2;\n  const hadFront = useRef(false);\n  useLayoutEffect(() => {\n    if (frontTarget === null) return;\n    if (!hadFront.current || reduced) { frontTop.jump(frontTarget); hadFront.current = true; return; }\n    const controls = animate(frontTop, frontTarget, DEPTH);\n    return () => controls.stop();\n  }, [frontTarget, frontTop, reduced]);\n\n  const count = stack.length;\n  const lastCount = useRef(count);\n  useLayoutEffect(() => {\n    const before = lastCount.current;\n    lastCount.current = count;\n    // Sheets read the release while re-basing their depth (children run first), so it resets here.\n    if (count === 0 && before > 0) scrimBase.jump(scrimBase.get() * (1 - release.get()));\n    release.jump(0);\n    if (count === 0) { hadFront.current = false; }\n    const controls = animate(scrimBase, count ? 1 : 0, reduced ? { duration: motionTokens.duration.fast } : count ? { duration: .3, ease: [...motionTokens.ease.enter] } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] });\n    const target = pendingFocus.current;\n    pendingFocus.current = null;\n    if (target?.isConnected && !target.closest(\"[inert]\")) target.focus({ preventScroll: true });\n    return () => controls.stop();\n  }, [count, release, reduced, scrimBase]);\n\n  // Escape pops one level, wherever focus is.\n  useEffect(() => {\n    if (!count) return;\n    const onKey = (event: KeyboardEvent) => { if (event.key === \"Escape\" && !event.defaultPrevented) { event.preventDefault(); pop(); } };\n    document.addEventListener(\"keydown\", onKey);\n    return () => document.removeEventListener(\"keydown\", onKey);\n  }, [count, pop]);\n\n  useEffect(() => {\n    if (contained || !count) return;\n    const html = document.documentElement, previous = html.style.overflow;\n    html.style.overflow = \"hidden\";\n    return () => { html.style.overflow = previous; };\n  }, [contained, count]);\n\n  const value = useMemo<StackContext>(() => ({ stack, push, pop, popTo, close, mode: resolved, layer, size, heights, titles, reportHeight, reportTitle, frontTop, release, reduced }),\n    [close, frontTop, heights, layer, pop, popTo, push, reduced, release, reportHeight, reportTitle, resolved, size, stack, titles]);\n\n  const layerNode = <div ref={setLayer} className={styles.layer} data-contained={contained || undefined} data-open={count ? \"\" : undefined} data-mode={resolved}>\n    <motion.div className={styles.scrim} style={{ opacity: scrim }} aria-hidden=\"true\" onClick={pop} />\n  </div>;\n\n  return <Context.Provider value={value}>\n    {children}\n    {contained ? layerNode : hydrated ? createPortal(layerNode, document.body) : null}\n  </Context.Provider>;\n}\n\n/* ------------------------------------------------------------------------------------------------ */\n\n/** A button that opens a sheet on top of the stack. */\nexport function SheetTrigger({ sheet, onClick, type = \"button\", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { sheet: string; ref?: Ref<HTMLButtonElement> }) {\n  const context = useContext(Context);\n  return <button {...props} type={type} aria-haspopup=\"dialog\" aria-expanded={context?.stack.includes(sheet) ?? false}\n    onClick={event => { onClick?.(event); if (!event.defaultPrevented) context?.push(sheet); }} />;\n}\n\n/** One level of the stack. Renders nothing until its id is pushed. */\nexport function Sheet(props: SheetProps) {\n  const context = useContext(Context);\n  if (!context) throw new Error(\"Sheet must be used inside SheetStack\");\n  const { id, title, backLabel } = props;\n  const { reportTitle } = context;\n  useLayoutEffect(() => { reportTitle(id, backLabel ?? title); }, [backLabel, id, reportTitle, title]);\n  const index = context.stack.indexOf(id);\n  if (!context.layer) return null;\n  return createPortal(<AnimatePresence>\n    {index >= 0 && <Panel key={id} {...props} index={index} depth={context.stack.length - 1 - index} context={context} />}\n  </AnimatePresence>, context.layer);\n}\n\n/* ------------------------------------------------------------------------------------------------ */\n\ntype PanelProps = SheetProps & { index: number; depth: number; context: StackContext };\n\nfunction Panel({ id, title, description, children, footer, dismissible = true, className, ref, index, depth, context }: PanelProps) {\n  const { mode, size, heights, titles, reportHeight, frontTop, release, reduced, stack, pop } = context;\n  const uid = useId();\n  const [isPresent, safeToRemove] = usePresence();\n  const panelRef = useRef<HTMLDivElement | null>(null);\n  const sizerRef = useRef<HTMLDivElement>(null);\n  const bodyRef = useRef<HTMLDivElement>(null);\n  const isTop = depth === 0 && isPresent;\n  const height = heights[id];\n  const peek = PEEK[mode];\n  const naturalTop = height === undefined ? 0 : mode === \"sheet\" ? size.h - height : (size.h - height) / 2;\n  const maxHeight = Math.max(160, size.h - MARGIN[mode] - peek * index - (mode === \"dialog\" ? MARGIN.dialog : 0));\n  const previous = index > 0 ? stack[index - 1] : undefined;\n\n  /* Motion values: depth on a spring, the sheet's own offset (enter, drag, exit), its animated height, and the dialog's entrance. */\n  const depthMV = useMotionValue(depth), offset = useMotionValue(0), boxHeight = useMotionValue<number | \"auto\">(\"auto\"), appear = useMotionValue(reduced ? 0 : 1);\n  const natural = useMotionValue(naturalTop);\n  useLayoutEffect(() => { natural.set(naturalTop); }, [natural, naturalTop]);\n\n  const transform = useTransform(() => {\n    const eff = Math.max(0, depthMV.get() - release.get());\n    // A sheet one level down sits `peek` above the top sheet's edge, each further level another `peek`; in between it eases linearly.\n    const lift = reduced || eff <= 0 ? 0 : eff >= 1 ? frontTop.get() - peek * eff - natural.get() : eff * (frontTop.get() - peek - natural.get());\n    const y = lift + offset.get();\n    const scale = reduced ? 1 : (1 - SCALE * eff) * (mode === \"dialog\" ? 1 - .03 * (1 - appear.get()) : 1);\n    return `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;\n  });\n  const dim = useTransform(() => clamp(depthMV.get() - release.get(), 0, 2) / 2);\n  const opacity = useTransform(() => mode === \"dialog\" || reduced ? appear.get() : 1);\n\n  /* Height follows the content on a spring, so a sheet never resizes in one frame. */\n  const measured = useRef(false);\n  useLayoutEffect(() => {\n    const node = sizerRef.current;\n    if (!node) return;\n    const read = () => {\n      const next = node.offsetHeight, body = bodyRef.current;\n      // A body that scrolls keeps native vertical panning; one that fits lets a drag anywhere move the sheet.\n      if (body) body.toggleAttribute(\"data-scrolls\", body.scrollHeight > body.clientHeight + 1);\n      reportHeight(id, next);\n      if (!measured.current || reduced) { boxHeight.jump(next); measured.current = true; return; }\n      animate(boxHeight, next, SIZE);\n    };\n    read();\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(read);\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, [boxHeight, id, reduced, reportHeight]);\n\n  /* Enter: sheets rise from below their own height, dialogs settle in from just under their spot. */\n  useLayoutEffect(() => {\n    const node = sizerRef.current;\n    if (!node) return;\n    panelRef.current?.focus({ preventScroll: true });\n    if (reduced) { appear.jump(0); animate(appear, 1, { duration: motionTokens.duration.fast }); return; }\n    if (mode === \"sheet\") { offset.jump(node.offsetHeight + 24); animate(offset, 0, RISE); }\n    else { offset.jump(18); appear.jump(0); animate(offset, 0, RISE); animate(appear, 1, { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }); }\n    // Runs once on mount; later mode changes restyle in place.\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, []);\n\n  /* Depth re-bases on the live drag release so a pop after a drag continues from where the sheets are. */\n  const lastDepth = useRef(depth);\n  useLayoutEffect(() => {\n    if (!isPresent || lastDepth.current === depth) return;\n    lastDepth.current = depth;\n    depthMV.jump(Math.max(0, depthMV.get() - release.get()));\n    if (reduced) { depthMV.jump(depth); return; }\n    const controls = animate(depthMV, depth, DEPTH);\n    return () => controls.stop();\n  }, [depth, depthMV, isPresent, reduced, release]);\n\n  /* Exit: continue any fling, otherwise sink back the way it came. */\n  const flingVelocity = useRef(0);\n  useEffect(() => {\n    if (isPresent) return;\n    const velocity = flingVelocity.current;\n    const node = sizerRef.current, h = node?.offsetHeight ?? 400;\n    const runs = reduced\n      ? [animate(appear, 0, { duration: motionTokens.duration.fast })]\n      : mode === \"sheet\"\n        ? [animate(offset, (depth === 0 ? h : size.h) + 24, velocity ? { ...FLING, velocity } : SINK)]\n        : [animate(offset, velocity ? offset.get() + Math.max(120, velocity * .2) : 18, velocity ? { ...FLING, velocity } : SINK), animate(appear, 0, fade)];\n    Promise.all(runs).then(() => safeToRemove?.());\n    return () => runs.forEach(run => run.stop());\n    // Presence ending is the only trigger.\n    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [isPresent]);\n\n  /* Drag to dismiss: 1:1 downward, rubber-banded upward, with the sheets below easing back as it goes. */\n  const gesture = useRef<{ id: number; x: number; y: number; axis: \"y\" | \"none\" | null; samples: { t: number; y: number }[] } | null>(null);\n  const tracking = useRef(false);\n  const heightNow = () => sizerRef.current?.offsetHeight ?? 1;\n  const follow = (value: number) => { if (tracking.current) release.set(clamp(value / heightNow(), 0, 1)); };\n  const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {\n    if (!dismissible || !isTop || event.button !== 0 || gesture.current) return;\n    const target = event.target as HTMLElement;\n    if (target.closest(\"input, textarea, select, button, a, label, [role='slider'], [data-sheet-no-drag]\")) return;\n    const body = bodyRef.current;\n    if (body && body.contains(target) && body.scrollTop > 0) return;\n    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, axis: null, samples: [{ t: event.timeStamp, y: event.clientY }] };\n  };\n  const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const g = gesture.current;\n    if (!g || g.id !== event.pointerId || g.axis === \"none\") return;\n    const dx = event.clientX - g.x, dy = event.clientY - g.y;\n    if (!g.axis) {\n      if (Math.hypot(dx, dy) < SLOP) return;\n      if (Math.abs(dx) > Math.abs(dy) || (dy < 0 && bodyRef.current && bodyRef.current.scrollHeight > bodyRef.current.clientHeight)) { g.axis = \"none\"; return; }\n      g.axis = \"y\";\n      g.y = event.clientY - offset.get();\n      event.currentTarget.setPointerCapture(event.pointerId);\n      offset.stop();\n      tracking.current = true;\n    }\n    g.samples.push({ t: event.timeStamp, y: event.clientY });\n    if (g.samples.length > 6) g.samples.shift();\n    const raw = event.clientY - g.y;\n    const next = raw >= 0 ? raw : rubber(raw, heightNow(), .3);\n    offset.set(next);\n    follow(next);\n  };\n  const onPointerEnd = (event: ReactPointerEvent<HTMLDivElement>) => {\n    const g = gesture.current;\n    if (!g || g.id !== event.pointerId) return;\n    gesture.current = null;\n    if (g.axis !== \"y\") return;\n    const first = g.samples[0], last = g.samples[g.samples.length - 1];\n    const velocity = (last.y - first.y) / Math.max(.001, (last.t - first.t) / 1000);\n    const at = offset.get(), h = heightNow();\n    if (at > 0 && (at > h * .35 || (velocity > 450 && at > 16))) {\n      flingVelocity.current = Math.max(velocity, 0);\n      tracking.current = false;\n      pop();\n      return;\n    }\n    const unsubscribe = offset.on(\"change\", follow);\n    animate(offset, 0, { ...RISE, velocity }).then(() => { unsubscribe(); tracking.current = false; });\n  };\n\n  /* Focus stays in the top sheet. */\n  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {\n    if (event.key !== \"Tab\" || !isTop) return;\n    const items = Array.from(panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []).filter(node => !node.closest(\"[inert]\"));\n    if (!items.length) { event.preventDefault(); return; }\n    const at = items.indexOf(document.activeElement as HTMLElement);\n    if (event.shiftKey && (at <= 0)) { event.preventDefault(); items[items.length - 1].focus(); }\n    else if (!event.shiftKey && at === items.length - 1) { event.preventDefault(); items[0].focus(); }\n  };\n\n  const setRefs = (node: HTMLDivElement | null) => {\n    panelRef.current = node;\n    if (typeof ref === \"function\") ref(node); else if (ref) ref.current = node;\n  };\n\n  return <motion.div ref={setRefs} className={[styles.panel, className].filter(Boolean).join(\" \")} data-mode={mode} data-top={isTop || undefined}\n    role=\"dialog\" aria-modal={isTop || undefined} aria-labelledby={`${uid}-title`} aria-describedby={description ? `${uid}-description` : undefined}\n    tabIndex={-1} inert={!isTop || undefined} onKeyDown={onKeyDown}\n    style={{ transform, opacity, height: boxHeight, zIndex: index + 2 }}\n    onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>\n    <div ref={sizerRef} className={styles.sizer} style={{ maxHeight }}>\n      {mode === \"sheet\" && <span className={styles.grabber} aria-hidden=\"true\" />}\n      <header className={styles.header}>\n        <span className={styles.lead}>\n          {previous && <button type=\"button\" className={styles.back} onClick={pop}>\n            <ChevronLeft size={18} strokeWidth={1.75} aria-hidden=\"true\" />\n            <span className={styles.backLabel}>{titles[previous] ?? \"Back\"}</span>\n          </button>}\n        </span>\n        <h2 id={`${uid}-title`} className={styles.title}>{title}</h2>\n        <span className={styles.trail}>\n          <button type=\"button\" className={styles.close} aria-label={stack.length > 1 ? \"Close all\" : \"Close\"} onClick={context.close}>\n            <X size={18} strokeWidth={1.75} aria-hidden=\"true\" />\n          </button>\n        </span>\n      </header>\n      {description && <p id={`${uid}-description`} className={styles.description}>{description}</p>}\n      <div ref={bodyRef} className={styles.body}>{children}</div>\n      {footer && <div className={styles.footer}>{footer}</div>}\n    </div>\n    <motion.div className={styles.dim} style={{ opacity: dim }} aria-hidden=\"true\" />\n  </motion.div>;\n}\n\nexport default SheetStack;\n"
+    },
+    {
+      "path": "registry/components/sheet-stack/sheet-stack.module.css",
+      "content": "/* The layer covers the viewport, or the nearest positioned ancestor when contained. It only takes pointer input while a sheet is open. */\n.layer { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; font-family: var(--font-body); letter-spacing: var(--tracking-body); }\n.layer[data-contained] { position: absolute; border-radius: inherit; }\n.layer[data-open] { pointer-events: auto; }\n.scrim { position: absolute; inset: 0; background: oklch(0% 0 0 / .32); -webkit-tap-highlight-color: transparent; }\n:root[data-theme=\"dark\"] .scrim { background: oklch(0% 0 0 / .56); }\n\n/* One sheet. Height springs to the sizer inside it, depth and drag ride on transform, and the scale is anchored at its top edge. */\n.panel {\n  --sheet-dim: .16;\n  position: absolute;\n  left: 50%;\n  box-sizing: border-box;\n  overflow: hidden;\n  outline: none;\n  background: var(--surface-raised);\n  box-shadow: var(--shadow-floating);\n  color: var(--foreground);\n  translate: -50% 0;\n  transform-origin: 50% 0;\n  touch-action: none;\n  will-change: transform;\n}\n:root[data-theme=\"dark\"] .panel { --sheet-dim: .34; }\n.panel::after { content: \"\"; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: inherit; pointer-events: none; }\n.panel[data-mode=\"sheet\"] { bottom: 0; width: min(100%, 560px); border-radius: var(--radius-surface) var(--radius-surface) 0 0; }\n.panel[data-mode=\"sheet\"]::after { border-bottom: 0; }\n.panel[data-mode=\"dialog\"] { top: 50%; width: min(440px, calc(100% - 32px)); border-radius: var(--radius-surface); translate: -50% -50%; }\n\n.sizer { display: flex; flex-direction: column; min-height: 0; box-sizing: border-box; padding-bottom: 16px; }\n.panel[data-mode=\"sheet\"] .sizer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }\n\n.grabber { flex: none; width: 36px; height: 5px; margin: 8px auto 0; border-radius: var(--radius-pill); background: var(--border-strong); }\n\n.header { display: grid; flex: none; align-items: center; min-height: 52px; padding: 6px 10px 2px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }\n.lead { display: flex; min-width: 0; }\n.trail { display: flex; justify-content: flex-end; }\n.title { max-width: 16rem; margin: 0; overflow: hidden; font-size: var(--text-base); font-weight: 500; line-height: var(--leading-body); text-align: center; text-overflow: ellipsis; white-space: nowrap; }\n.back {\n  display: inline-flex; max-width: 100%; height: 36px; align-items: center; gap: 2px; padding: 0 10px 0 4px; border: 0; border-radius: var(--radius-pill);\n  background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); -webkit-tap-highlight-color: transparent;\n  transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);\n}\n.back > svg { flex: none; }\n.backLabel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.close {\n  display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 0; border-radius: 50%;\n  background: var(--surface-muted); color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent;\n  transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard);\n}\n.back:active, .close:active { transform: scale(.94); }\n.back:focus-visible { background: var(--surface-muted); color: var(--foreground); }\n.close:focus-visible { color: var(--foreground); }\n\n.description { flex: none; margin: 0; padding: 0 24px 4px; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-align: center; text-wrap: pretty; }\n.body { min-height: 0; flex: 1 1 auto; padding: 8px 16px 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }\n.body[data-scrolls] { touch-action: pan-y; }\n.footer { display: flex; flex: none; justify-content: flex-end; gap: 8px; padding: 12px 16px 0; }\n\n/* A sheet pushed back dims under a neutral veil. */\n.dim { position: absolute; inset: 0; background: oklch(0% 0 0 / var(--sheet-dim)); pointer-events: none; }\n\n@media (hover: hover) and (pointer: fine) {\n  .back:hover { background: var(--surface-muted); color: var(--foreground); }\n  .close:hover { background: color-mix(in oklab, var(--foreground) 10%, var(--surface-muted)); color: var(--foreground); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .back, .close { transition-duration: 0ms; }\n  .back:active, .close:active { transform: none; }\n}\n\n@media (prefers-contrast: more) {\n  .panel::after { border-color: var(--border-strong); }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Mobile settings where each row opens a deeper page and back should feel spatial.",
+    "Nested pickers, such as choosing a workspace and then a project inside it.",
+    "Flows that should be a bottom sheet on phones and a centered dialog on desktop from one declaration."
+  ],
+  "whenNotToUse": [
+    "Use dialog for a single confirmation or form with no nested steps.",
+    "Use bottom-sheet for one sheet with snap points.",
+    "Use multi-step-form when steps are sequential rather than drill-down."
+  ],
+  "responsive": [
+    "mode=\"auto\" measures the layer with a ResizeObserver: under breakpoint (640px) sheets rise from the bottom; at or above it they are centered dialogs.",
+    "Each level loses room for the peek (10px per level for sheets, 14px for dialogs), and bodies scroll inside past that height.",
+    "Drag to dismiss works with any pointer; a drag starting in a scrolled body scrolls instead of dragging."
+  ],
+  "performance": [
+    "Transforms and dims come from motion values, so drags and depth changes do not rerender React per frame.",
+    "Each open sheet has a ResizeObserver on its content; the stack is meant for a handful of levels, not dozens."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SheetStack",
+        "description": "Holds the stack of open sheets and renders the layer they appear in. Declare every Sheet inside one SheetStack.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Page content, triggers, and Sheet declarations."
+          },
+          {
+            "name": "stack",
+            "type": "string[]",
+            "description": "Controlled ids of open sheets, bottom first. Leave undefined for uncontrolled use."
+          },
+          {
+            "name": "defaultStack",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Sheets open at first when uncontrolled."
+          },
+          {
+            "name": "onStackChange",
+            "type": "(stack: string[]) => void",
+            "description": "Called when sheets are pushed or popped."
+          },
+          {
+            "name": "mode",
+            "type": "\"auto\" | \"sheet\" | \"dialog\"",
+            "default": "\"auto\"",
+            "description": "auto picks bottom sheets below breakpoint and centered dialogs above it."
+          },
+          {
+            "name": "breakpoint",
+            "type": "number",
+            "default": "640",
+            "description": "Width in px of the viewport, or the container when contained, where auto switches to dialogs."
+          },
+          {
+            "name": "contained",
+            "type": "boolean",
+            "default": "false",
+            "description": "Fill the nearest positioned ancestor instead of the viewport."
+          }
+        ]
+      },
+      {
+        "name": "Sheet",
+        "description": "One level of the stack. Renders nothing until its id is pushed.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Id used by push, popTo, SheetTrigger, and the stack array."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Heading and accessible name."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "A line under the title, wired as the dialog description."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Scrolling body content."
+          },
+          {
+            "name": "footer",
+            "type": "ReactNode",
+            "description": "A row pinned under the scrolling body, such as the primary action."
+          },
+          {
+            "name": "backLabel",
+            "type": "string",
+            "description": "Label for the back button of a sheet opened from this one. Defaults to title."
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "default": "true",
+            "description": "Allow drag and fling to dismiss."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the panel."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "description": "The panel element."
+          }
+        ]
+      },
+      {
+        "name": "SheetTrigger",
+        "description": "A button that opens a sheet on top of the stack. Takes every button attribute.",
+        "props": [
+          {
+            "name": "sheet",
+            "type": "string",
+            "required": true,
+            "description": "Id of the sheet to push."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "description": "The button element."
+          },
+          {
+            "name": "...props",
+            "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+            "description": "Forwarded to the button. Call preventDefault in onClick to skip the push."
+          }
+        ]
+      },
+      {
+        "name": "useSheetStack",
+        "description": "Returns { stack, push, pop, popTo, close } for buttons inside or beside the sheets. Throws outside SheetStack.",
+        "props": []
+      }
+    ],
+    "usage": "import { Sheet, SheetStack, SheetTrigger, useSheetStack } from \"@/components/arc/sheet-stack/sheet-stack\";\n\nfunction SaveButton() {\n  const { close } = useSheetStack();\n  return <button type=\"button\" onClick={close}>Save</button>;\n}\n\nexport function Settings() {\n  return (\n    <SheetStack>\n      <SheetTrigger sheet=\"settings\">Settings</SheetTrigger>\n\n      <Sheet id=\"settings\" title=\"Settings\">\n        <SheetTrigger sheet=\"notifications\">Notifications</SheetTrigger>\n      </Sheet>\n\n      <Sheet id=\"notifications\" title=\"Notifications\" footer={<SaveButton />}>\n        <label><input type=\"checkbox\" defaultChecked /> Email me about mentions</label>\n      </Sheet>\n    </SheetStack>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Escape",
+        "description": "Closes the top sheet only."
+      },
+      {
+        "keys": "Tab / Shift+Tab",
+        "description": "Cycles focus inside the top sheet."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Runs back, close, and trigger buttons."
+      }
+    ],
+    "accessibility": [
+      "Each panel is a dialog labelled by its title and described by description; only the top one is aria-modal, lower ones are inert.",
+      "Opening moves focus into the new sheet; popping returns focus to the element that opened it.",
+      "The back button names the sheet it returns to; the close button reads \"Close all\" when more than one sheet is open.",
+      "Page scroll is locked while any sheet is open, unless contained."
+    ],
+    "motion": [
+      "A new sheet rises from the bottom edge (or eases in as a dialog) while the one below scales back 5%, dims, and peeks above it.",
+      "The top sheet follows a vertical drag with rubber banding upward; the sheets below ease back up as it goes and a fling past 35% or 450px/s pops it.",
+      "Height changes spring as content changes, and all springs keep velocity when interrupted.",
+      "Reduced motion removes the depth scale, lift, and drag physics; sheets fade in and out."
+    ],
+    "aiNotes": [
+      "Use for short drill-down flows (settings, filters, account steps) where each level should keep its parent in view.",
+      "Declare every Sheet once inside the SheetStack; open with SheetTrigger or useSheetStack().push. Pushing an open id pops back to it.",
+      "Add data-sheet-no-drag to content that handles its own vertical drags, such as sliders or maps.",
+      "For a single sheet with no nesting use bottom-sheet or drawer."
+    ],
+    "related": [
+      "bottom-sheet",
+      "drawer",
+      "dialog",
+      "settings-page",
+      "multi-step-form"
+    ],
+    "whenToUse": [
+      "Mobile settings where each row opens a deeper page and back should feel spatial.",
+      "Nested pickers, such as choosing a workspace and then a project inside it.",
+      "Flows that should be a bottom sheet on phones and a centered dialog on desktop from one declaration."
+    ],
+    "whenNotToUse": [
+      "Use dialog for a single confirmation or form with no nested steps.",
+      "Use bottom-sheet for one sheet with snap points.",
+      "Use multi-step-form when steps are sequential rather than drill-down."
+    ],
+    "responsive": [
+      "mode=\"auto\" measures the layer with a ResizeObserver: under breakpoint (640px) sheets rise from the bottom; at or above it they are centered dialogs.",
+      "Each level loses room for the peek (10px per level for sheets, 14px for dialogs), and bodies scroll inside past that height.",
+      "Drag to dismiss works with any pointer; a drag starting in a scrolled body scrolls instead of dragging."
+    ],
+    "performance": [
+      "Transforms and dims come from motion values, so drags and depth changes do not rerender React per frame.",
+      "Each open sheet has a ResizeObserver on its content; the stack is meant for a handful of levels, not dozens."
+    ],
+    "keywords": [
+      "react sheet stack",
+      "nested bottom sheets",
+      "stacked modals",
+      "drill down sheet",
+      "ios sheet stack",
+      "nested dialogs",
+      "draggable sheet",
+      "sheet navigation"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+/* The root reserves the pill’s size with an invisible copy; the shape floats above it and springs between three measured faces. */
+.root { --origin-x: 50%; --origin-y: 0%; position: relative; display: inline-grid; vertical-align: top; font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.root[data-side="top"] { --origin-y: 100%; }
+.root[data-align="start"] { --origin-x: 0%; }
+.root[data-align="end"] { --origin-x: 100%; }
+
+.pill { box-sizing: border-box; display: inline-flex; height: var(--control-height-md); align-items: center; justify-content: center; gap: var(--space-2); padding: 0 var(--space-5) 0 var(--space-4); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); white-space: nowrap; }
+.ghost { visibility: hidden; pointer-events: none; }
+
+/* One translucent material for every state. The border is an overlay so it never eats into the measured faces. */
+.shape { --feedback-material: color-mix(in oklab, var(--surface-raised) 82%, transparent); position: absolute; z-index: 20; overflow: clip; background: var(--feedback-material); color: var(--foreground); box-shadow: var(--shadow-resting); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); transition: box-shadow var(--duration-considered) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.shape::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--border); border-radius: inherit; pointer-events: none; }
+.root[data-phase="open"] .shape, .root[data-phase="sending"] .shape { box-shadow: var(--shadow-floating); }
+.root[data-phase="sent"] .shape { box-shadow: var(--shadow-raised); }
+@media (hover: hover) and (pointer: fine) { .root[data-phase="idle"] .shape:hover { background: color-mix(in oklab, var(--surface-muted) 88%, transparent); } }
+
+/* Shape and faces share one anchor, so the pill’s edge stays put while the rest grows away from it. */
+.face { position: absolute; transform-origin: var(--origin-x) var(--origin-y); }
+.root[data-side="bottom"] .shape, .root[data-side="bottom"] .face { top: 0; }
+.root[data-side="top"] .shape, .root[data-side="top"] .face { bottom: 0; }
+.root[data-align="start"] .shape, .root[data-align="start"] .face { left: 0; }
+.root[data-align="end"] .shape, .root[data-align="end"] .face { right: 0; }
+.root[data-align="center"] .shape, .root[data-align="center"] .face { left: 50%; translate: -50% 0; }
+.face[inert] { pointer-events: none; }
+
+.trigger { margin: 0; border: 0; background: transparent; color: inherit; font-family: inherit; letter-spacing: inherit; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.glyph { display: grid; color: var(--text-secondary); }
+.glyph svg, .ghost svg { flex: none; }
+
+/* 100cqw is the nearest inline-size container, or the viewport when there is none, so the panel fits a narrow card as well as a phone. */
+.panel { box-sizing: border-box; display: grid; width: min(22rem, calc(100cqw - 2rem)); gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-panel); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-left: var(--space-1); }
+.title { min-width: 0; margin: 0; font-size: var(--text-base); font-weight: 500; line-height: var(--leading-body); }
+.close { display: grid; width: 1.75rem; height: 1.75rem; flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .close:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); } }
+.close:focus-visible { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); }
+
+/* Faces sit in equal cells, so the highlight travels by whole cells and needs no measuring. */
+.moodBlock { display: grid; gap: var(--space-1); }
+.moods { position: relative; isolation: isolate; display: grid; height: 3.25rem; grid-template-columns: repeat(var(--mood-count, 5), minmax(0, 1fr)); transition: opacity var(--duration-standard) var(--ease-standard); }
+.highlight { position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; display: grid; width: calc(100% / var(--mood-count, 5)); place-items: center; pointer-events: none; }
+.highlight::before { content: ""; width: 3rem; height: 3rem; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--foreground) 8%, transparent); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.moodCell { display: grid; place-items: center; }
+.mood { display: grid; width: 2.75rem; height: 2.75rem; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color var(--duration-fast) var(--ease-standard); }
+.mood[aria-checked="true"] { color: var(--foreground); }
+@media (hover: hover) and (pointer: fine) { .mood:hover { color: var(--foreground); } }
+.mood:focus-visible { color: var(--foreground); }
+.caption { position: relative; display: grid; height: 1.125rem; justify-items: center; font-size: var(--text-xs); line-height: 1.125rem; color: var(--text-muted); }
+.captionText { display: block; white-space: nowrap; }
+.captionText[data-picked] { color: var(--text-secondary); }
+
+/* The frame’s height springs to the mirror’s; the textarea fills it and scrolls only past six lines. */
+.field { position: relative; overflow: clip; border-radius: calc(var(--radius-panel) - var(--space-3)); background: color-mix(in oklab, var(--surface-muted) 72%, transparent); box-shadow: inset 0 0 0 1px var(--border-subtle); transition: box-shadow var(--duration-fast) var(--ease-standard), opacity var(--duration-standard) var(--ease-standard); }
+.field:focus-within { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.textarea, .mirror { box-sizing: border-box; width: 100%; margin: 0; padding: .625rem .75rem; border: 0; font: inherit; font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.textarea { display: block; height: 100%; resize: none; overflow-y: auto; background: transparent; color: var(--foreground); outline: none; scrollbar-width: thin; }
+.mirror { position: absolute; top: 0; left: 0; min-height: 5rem; max-height: 8.75rem; overflow: hidden; visibility: hidden; pointer-events: none; }
+.prompt { position: absolute; top: .625rem; right: .75rem; left: .75rem; font-size: var(--text-sm); line-height: 1.25rem; color: var(--text-muted); pointer-events: none; }
+.promptText { display: block; }
+
+.actions { display: flex; min-height: var(--control-height-sm); align-items: center; justify-content: space-between; gap: var(--space-3); }
+.status { position: relative; display: flex; min-width: 0; flex: 1; align-items: center; padding-left: var(--space-1); font-size: var(--text-xs); line-height: var(--leading-body); color: var(--text-muted); }
+.hint { color: var(--text-secondary); }
+.error { display: inline-flex; align-items: center; gap: 6px; color: var(--danger); }
+.error svg { flex: none; }
+.count { display: inline-flex; align-items: baseline; gap: .25em; white-space: nowrap; }
+.number { display: inline-flex; font-variant-numeric: tabular-nums; }
+.digit { position: relative; display: inline-block; }
+.digitFace { display: inline-block; }
+
+/* The label crossfades over a sizer that holds the wider of both labels, so the button never changes width. */
+.send { position: relative; display: inline-grid; height: var(--control-height-sm); flex: none; place-items: center; padding: 0 var(--space-4); border: 0; border-radius: calc(var(--radius-panel) - var(--space-3)); background: var(--accent); color: var(--accent-foreground); font: inherit; font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .send:not([data-empty]):not([aria-disabled="true"]):hover { background: var(--accent-strong); } }
+.send[data-empty] { opacity: .45; }
+.send[aria-disabled="true"] { cursor: progress; }
+.sendSizer { display: grid; visibility: hidden; }
+.sendSizer > span, .sendLabel { display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.sendSizer > span { grid-area: 1 / 1; }
+.sendFace { position: absolute; inset: 0; display: grid; place-items: center; }
+.spinner { animation: feedback-spin 900ms linear infinite; } /* motion: continuous spinner loop. */
+@keyframes feedback-spin { to { transform: rotate(360deg); } }
+
+.panel[data-busy] .moods, .panel[data-busy] .field { opacity: .5; pointer-events: none; }
+
+.sent { display: inline-flex; height: var(--control-height-md); box-sizing: border-box; align-items: center; gap: var(--space-2); padding: 0 var(--space-5) 0 var(--space-3); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); white-space: nowrap; outline: none; }
+.mark { width: 22px; height: 22px; flex: none; color: var(--success); overflow: visible; }
+.markFill { fill: color-mix(in oklab, var(--success) 14%, transparent); stroke: none; }
+.sentText { white-space: nowrap; }
+.word { display: inline-block; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shape, .close, .mood, .moods, .field, .send { transition: none; }
+  .spinner { animation: none; }
+}

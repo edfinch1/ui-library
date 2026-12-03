@@ -1,0 +1,289 @@
+{
+  "id": "window-range",
+  "kind": "component",
+  "name": "Window range",
+  "description": "A time window over a live area chart: drag its edges to resize, drag or flick it to pan with momentum, and the dates roll to their new values.",
+  "category": "Inputs",
+  "tags": [
+    "input",
+    "slider",
+    "range",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "date range",
+    "time window",
+    "brush",
+    "range selector",
+    "timeline",
+    "analytics",
+    "sparkline",
+    "area chart",
+    "trimmer",
+    "scrubber",
+    "zoom window",
+    "report period",
+    "momentum",
+    "pan"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/window-range",
+  "markdown": "https://uiarc.dev/components/window-range/markdown",
+  "registry": "https://uiarc.dev/r/pro/window-range.json",
+  "install": "npx shadcn@latest add @uiarc-pro/window-range",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/window-range/window-range.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, RefObject } from \"react\";\nimport { AnimatePresence, motion } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./window-range.module.css\";\n\nexport interface WindowRangeTick {\n  /** Position on the domain, between min and max. */\n  value: number;\n  /** Short text under the chart, such as a month. */\n  label: string;\n}\n\nexport interface WindowRangeProps {\n  /** The series behind the window, one number per point, spread evenly from min to max. Pass a new array to animate the chart to it. */\n  data: readonly number[];\n  /** Controlled window as [start, end]. Pair with `onValueChange`. */\n  value?: [number, number];\n  /** Starting window when uncontrolled. Defaults to the last quarter of the domain. */\n  defaultValue?: [number, number];\n  /** Runs on every change while dragging, coasting or pressing keys. */\n  onValueChange?: (value: [number, number]) => void;\n  /** Runs once the window has settled after a drag, a flick or a key. */\n  onValueCommit?: (value: [number, number]) => void;\n  /** Start of the domain. Defaults to 0. */\n  min?: number;\n  /** End of the domain. Defaults to the index of the last data point. */\n  max?: number;\n  /** Values snap to this step. Defaults to 1, one point. */\n  step?: number;\n  /** Page Up and Page Down move this far. Defaults to a tenth of the domain, rounded to a step. */\n  largeStep?: number;\n  /** The narrowest window, in domain units. Defaults to one step. */\n  minSpan?: number;\n  /** The widest window, in domain units. Defaults to the whole domain. */\n  maxSpan?: number;\n  /** Formats the start and end readouts and the spoken values, for example a day index as a date. */\n  format?: (value: number) => string;\n  /** Formats the length of the window in the middle readout. Pass null to hide it. */\n  formatSpan?: ((span: number) => string) | null;\n  /** Labels under the chart, such as the first day of each month. */\n  ticks?: readonly WindowRangeTick[];\n  /** Names the group and prefixes the names of the handles. */\n  label?: string;\n  /** Pulses a dot on the latest point to show the series is live. */\n  live?: boolean;\n  /** Any CSS color for the frame and the line. Defaults to the selection control color and the first chart series. */\n  accent?: string;\n  /** Height of the chart in px, from 64 to 240. */\n  height?: number;\n  disabled?: boolean;\n  className?: string;\n  style?: CSSProperties;\n}\n\n/* Geometry in px. Keep in step with window-range.module.css (--wr-handle is HANDLE). */\nconst HANDLE = 12;\n/** Base width of the band element that is scaled to the window. */\nconst BAND = 100;\nconst PAD_TOP = 10;\nconst PAD_BOTTOM = 2;\n\n/* Springs, in px and seconds. */\nconst K_EDGE = 520, C_EDGE = 40;\nconst K_GLIDE = 260, C_GLIDE = 29;\nconst K_PRESS = 700, C_PRESS = 40;\nconst K_CHART = 180, C_CHART = 24;\n/** Time constant of the flick coast. A flick travels about its speed times this before it settles. */\nconst TAU = .2;\nconst SUB = 1 / 240;\nconst STRETCH = 18;\n\nconst clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));\nconst decimalsOf = (v: number) => (String(v).split(\".\")[1] ?? \"\").length;\nconst rubber = (d: number, limit = STRETCH) => Math.sign(d) * (1 - 1 / (Math.abs(d) * .55 / limit + 1)) * limit;\n\ntype Body = { x: number; v: number };\nconst spring = (b: Body, target: number, k: number, c: number, h: number) => { b.v += (-k * (b.x - target) - c * b.v) * h; b.x += b.v * h; };\nconst still = (b: Body, target: number, eps: number) => Math.abs(b.x - target) < eps && Math.abs(b.v) < eps * 20;\n\nconst REDUCE = \"(prefers-reduced-motion: reduce)\";\nconst subscribeReduced = (onChange: () => void) => {\n  const query = window.matchMedia(REDUCE);\n  query.addEventListener(\"change\", onChange);\n  return () => query.removeEventListener(\"change\", onChange);\n};\nconst useReducedFlag = () => useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCE).matches, () => false);\n\n/** Writes a style or attribute only when it changed, so a still frame touches nothing. */\nconst written = new WeakMap<Element, Record<string, string>>();\nfunction put(node: Element | null | undefined, key: string, value: string) {\n  if (!node) return;\n  let seen = written.get(node);\n  if (!seen) { seen = {}; written.set(node, seen); }\n  if (seen[key] === value) return;\n  seen[key] = value;\n  if (key === \"transform\" || key === \"opacity\") (node as HTMLElement).style.setProperty(key, value);\n  else node.setAttribute(key, value);\n}\n\n/** A smooth path through the points that never overshoots between them (monotone cubic). */\nfunction linePath(xs: number[], ys: number[]) {\n  const n = xs.length;\n  if (!n) return \"\";\n  if (n === 1) return `M${xs[0]},${ys[0]}`;\n  const d: number[] = [], m: number[] = [];\n  for (let i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i] || 1));\n  m.push(d[0]);\n  for (let i = 1; i < n - 1; i++) m.push(d[i - 1] * d[i] <= 0 ? 0 : (d[i - 1] + d[i]) / 2);\n  m.push(d[n - 2]);\n  for (let i = 0; i < n - 1; i++) {\n    if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }\n    const a = m[i] / d[i], b = m[i + 1] / d[i], s = a * a + b * b;\n    if (s > 9) { const t = 3 / Math.sqrt(s); m[i] = t * a * d[i]; m[i + 1] = t * b * d[i]; }\n  }\n  let out = `M${xs[0].toFixed(2)},${ys[0].toFixed(2)}`;\n  for (let i = 0; i < n - 1; i++) {\n    const h = (xs[i + 1] - xs[i]) / 3;\n    out += `C${(xs[i] + h).toFixed(2)},${(ys[i] + m[i] * h).toFixed(2)} ${(xs[i + 1] - h).toFixed(2)},${(ys[i + 1] - m[i + 1] * h).toFixed(2)} ${xs[i + 1].toFixed(2)},${ys[i + 1].toFixed(2)}`;\n  }\n  return out;\n}\n\n/** Scales a series into the 0 to 100 chart box, top down, with headroom above the peak. */\nfunction normalize(data: readonly number[]) {\n  let hi = -Infinity, lo = Infinity;\n  for (const v of data) { if (v > hi) hi = v; if (v < lo) lo = v; }\n  if (!Number.isFinite(hi)) return [];\n  const floor = Math.min(0, lo), top = hi + (hi - floor) * .12 || 1;\n  return data.map(v => 100 - ((v - floor) / (top - floor || 1)) * 100);\n}\n\nconst rollVariants = {\n  enter: (dir: number) => ({ y: dir >= 0 ? \"72%\" : \"-72%\", opacity: 0 }),\n  center: { y: \"0%\", opacity: 1 },\n  exit: (dir: number) => ({ y: dir >= 0 ? \"-72%\" : \"72%\", opacity: 0 }),\n};\nconst ROLL_SPRING = motionTokens.spring.snappy;\n\n/** Splits text into digits and the runs between them, keyed from the right by kind so digits keep their slots as the text grows. */\nfunction tokens(text: string) {\n  const parts = text.match(/\\d|\\D+/g) ?? [];\n  let digits = 0, words = 0;\n  return parts.reverse().map(part => ({ part, key: /\\d/.test(part) ? `d${digits++}` : `w${words++}` })).reverse();\n}\n\n/**\n * Text whose changed digits roll up when the value grows and down when it shrinks; words such as a month roll as one piece.\n * While a finger drags, values change faster than a roll can land, so they swap in place and roll again once the window rests.\n */\nfunction Roll({ text, dir, still, className }: { text: string; dir: number; still: boolean; className?: string }) {\n  const classes = [styles.roll, className].filter(Boolean).join(\" \");\n  if (still) return <span className={classes}>{text}</span>;\n  return <span className={classes}>\n    {tokens(text).map(({ part, key }) => <span key={key} className={styles.slot}>\n      <AnimatePresence initial={false} mode=\"popLayout\" custom={dir}>\n        <motion.span key={part} className={styles.char} custom={dir} variants={rollVariants} initial=\"enter\" animate=\"center\" exit=\"exit\" transition={ROLL_SPRING}>\n          {part.replace(/ /g, \"\\u00a0\")}\n        </motion.span>\n      </AnimatePresence>\n    </span>)}\n  </span>;\n}\n\ninterface Live {\n  min: number; max: number; step: number; large: number; decimals: number;\n  minSpan: number; maxSpan: number;\n  values: [number, number]; reduced: boolean; disabled: boolean;\n  emit: (next: [number, number]) => void;\n  commit: () => void;\n}\n\ntype Mode = \"idle\" | \"start\" | \"end\" | \"pan\" | \"coast\";\ntype Part = \"start\" | \"end\" | \"pan\";\n\ninterface Nodes {\n  plot: RefObject<HTMLDivElement | null>;\n  /** The clip that reveals the full color chart inside the window, and its counter-scaled content. */\n  clip: RefObject<HTMLDivElement | null>;\n  clipInner: RefObject<HTMLDivElement | null>;\n  edges: RefObject<(HTMLDivElement | null)[]>;\n  band: RefObject<HTMLDivElement | null>;\n  body: RefObject<HTMLDivElement | null>;\n  lines: RefObject<(SVGPathElement | null)[]>;\n  areas: RefObject<(SVGPathElement | null)[]>;\n  dot: RefObject<HTMLSpanElement | null>;\n}\n\nfunction createEngine(live: RefObject<Live>, n: Nodes, setMode: (mode: Mode) => void) {\n  type Drag = { id: number; mode: Part; grab: number; from: [number, number]; follow: boolean; samples: { t: number; x: number }[] };\n  const s = {\n    /** Width of the domain on screen, the plot size and its left edge, in px. */\n    w: 1, pw: 1, ph: 1, left: 0,\n    edges: [{ x: 0, v: 0 }, { x: 0, v: 0 }] as Body[],\n    goals: [0, 0],\n    /** A softer spring for flicks, keys and new values; the stiff one answers the fingers. */\n    glide: false,\n    press: [{ x: 0, v: 0 }, { x: 0, v: 0 }, { x: 0, v: 0 }] as Body[],\n    drag: null as null | Drag,\n    /** Chart morph from the old shape to the new one. */\n    ys: [] as number[], from: [] as number[], to: [] as number[], morph: { x: 1, v: 0 } as Body,\n    /** The last values the engine sent, so they are not animated again when they come back as props. */\n    emitted: null as null | [number, number],\n    /** While a flicked window coasts, its length in domain units stays fixed and its start follows the frame. */\n    coastSpan: null as null | number,\n    settling: false,\n    running: false, frame: 0, last: 0, visible: true, disposed: false, measured: false,\n  };\n\n  const L = () => live.current;\n  const px = (value: number) => ((value - L().min) / (L().max - L().min || 1)) * s.w;\n  const valueAt = (x: number) => L().min + (x / s.w) * (L().max - L().min);\n  const snap = (value: number) => { const l = L(); return Number((l.min + Math.round((value - l.min) / l.step) * l.step).toFixed(l.decimals)); };\n  const round = (value: number) => Number(value.toFixed(L().decimals));\n  const spanPx = (value: number) => (value / (L().max - L().min || 1)) * s.w;\n  const pressTarget = (i: number) => {\n    const m = s.drag?.mode;\n    return (i === 0 && m === \"start\") || (i === 1 && m === \"end\") || (i === 2 && m === \"pan\") ? 1 : 0;\n  };\n  const springing = () => !s.drag || s.drag.follow;\n\n  function kick() {\n    if (s.disposed || s.running) return;\n    if (!s.visible) { snapAll(); drawChart(); paint(); return; }\n    s.running = true;\n    s.last = 0;\n    s.frame = requestAnimationFrame(tick);\n  }\n\n  function snapAll() {\n    if (springing()) s.edges.forEach((b, i) => { b.x = s.goals[i]; b.v = 0; });\n    s.morph.x = 1; s.morph.v = 0;\n    s.ys = s.to.slice();\n    s.press.forEach((b, i) => { b.x = pressTarget(i); b.v = 0; });\n    if (s.settling && !s.drag) finish();\n  }\n\n  function tick(now: number) {\n    const dt = s.last ? Math.min(.05, (now - s.last) / 1000) : 1 / 60;\n    s.last = now;\n    const alive = step(dt);\n    paint();\n    if (alive && s.visible && !s.disposed) s.frame = requestAnimationFrame(tick);\n    else { s.running = false; s.last = 0; }\n  }\n\n  function finish() {\n    if (s.coastSpan !== null) setMode(\"idle\");\n    s.settling = false;\n    s.glide = false;\n    s.coastSpan = null;\n    L().commit();\n  }\n\n  function step(dt: number) {\n    const calm = L().reduced;\n    const count = Math.min(24, Math.max(1, Math.ceil(dt / SUB - 1e-6)));\n    const h = dt / count;\n    const k = s.glide ? K_GLIDE : K_EDGE, c = s.glide ? C_GLIDE : C_EDGE;\n    const moveEdges = springing();\n    for (let j = 0; j < count; j++) {\n      if (moveEdges) s.edges.forEach((b, i) => { if (calm) { b.x = s.goals[i]; b.v = 0; } else spring(b, s.goals[i], k, c, h); });\n      s.press.forEach((b, i) => { if (calm) { b.x = pressTarget(i); b.v = 0; } else spring(b, pressTarget(i), K_PRESS, C_PRESS, h); });\n      if (s.morph.x !== 1) { if (calm) { s.morph.x = 1; s.morph.v = 0; } else spring(s.morph, 1, K_CHART, C_CHART, h); }\n    }\n\n    if (s.coastSpan !== null && !s.drag) {\n      const l = L();\n      const start = clamp(snap(valueAt(s.edges[0].x)), l.min, round(l.max - s.coastSpan));\n      out([start, round(start + s.coastSpan)]);\n    }\n\n    let alive = !!s.drag;\n    if (moveEdges) s.edges.forEach((b, i) => { if (!still(b, s.goals[i], .05)) alive = true; });\n    s.press.forEach((b, i) => { if (!still(b, pressTarget(i), .002)) alive = true; });\n    if (s.morph.x !== 1) {\n      if (still(s.morph, 1, .0005)) { s.morph.x = 1; s.morph.v = 0; } else alive = true;\n      s.ys = s.to.map((y, i) => (s.from[i] ?? y) + (y - (s.from[i] ?? y)) * s.morph.x);\n      drawChart();\n    }\n    if (!alive) {\n      s.edges.forEach((b, i) => { b.x = s.goals[i]; b.v = 0; });\n      if (s.settling) finish();\n    }\n    return alive;\n  }\n\n  function out(next: [number, number]) {\n    if (s.emitted && s.emitted[0] === next[0] && s.emitted[1] === next[1]) return;\n    s.emitted = next;\n    L().emit(next);\n  }\n\n  function drawChart() {\n    const ys = s.ys;\n    const count = ys.length;\n    if (!count || !s.measured) return;\n    const xs = ys.map((_, i) => (count === 1 ? .5 : i / (count - 1)) * 1000);\n    const d = linePath(xs, ys);\n    const fillD = `${d}L1000,100L0,100Z`;\n    n.lines.current.forEach(node => put(node, \"d\", d));\n    n.areas.current.forEach(node => put(node, \"d\", fillD));\n    const y = PAD_TOP + (ys[count - 1] / 100) * (s.ph - PAD_TOP - PAD_BOTTOM);\n    put(n.dot.current, \"transform\", `translate3d(${(HANDLE + s.w).toFixed(2)}px,${y.toFixed(2)}px,0)`);\n  }\n\n  function paint() {\n    if (!s.measured) return;\n    const l = L();\n    let a = s.edges[0].x, b = s.edges[1].x;\n    /* Past either end the whole frame rubber bands instead of leaving the chart. */\n    if (!l.reduced) {\n      if (a < 0) { const span = b - a; a = rubber(a); b = a + span; }\n      if (b > s.w) { const span = b - a; b = s.w + rubber(b - s.w); a = b - span; }\n    } else { a = clamp(a, 0, s.w); b = clamp(b, 0, s.w); }\n    const lo = Math.min(a, b), hi = Math.max(a, b);\n    const [pl, pr, pp] = s.press.map(p => p.x);\n    /* The clip is scaled to the window and its content scaled back, so the full color chart shows through it undistorted. */\n    const k = Math.max(.5, hi - lo) / s.w;\n    put(n.clip.current, \"transform\", `translate3d(${lo.toFixed(2)}px,0,0) scaleX(${k.toFixed(6)})`);\n    put(n.clipInner.current, \"transform\", `scaleX(${(1 / k).toFixed(6)}) translate3d(${(-lo).toFixed(2)}px,0,0)`);\n    put(n.edges.current[0], \"transform\", `translate3d(${lo.toFixed(2)}px,0,0)`);\n    put(n.edges.current[1], \"transform\", `translate3d(${(hi + HANDLE).toFixed(2)}px,0,0)`);\n    put(n.edges.current[0]?.firstElementChild, \"transform\", `scaleY(${(1 + pl * .4 + pp * .12).toFixed(4)})`);\n    put(n.edges.current[1]?.firstElementChild, \"transform\", `scaleY(${(1 + pr * .4 + pp * .12).toFixed(4)})`);\n    const band = `translate3d(${(lo + HANDLE).toFixed(2)}px,0,0) scaleX(${(Math.max(0, hi - lo) / BAND).toFixed(5)})`;\n    put(n.band.current, \"transform\", band);\n    put(n.body.current, \"transform\", band);\n    put(n.band.current?.firstElementChild, \"opacity\", (pp * .06).toFixed(3));\n  }\n\n  function measure() {\n    const el = n.plot.current;\n    if (!el) return;\n    const rect = el.getBoundingClientRect();\n    s.pw = Math.max(1, rect.width);\n    s.ph = Math.max(1, rect.height);\n    s.w = Math.max(1, rect.width - HANDLE * 2);\n    s.left = rect.left + HANDLE;\n    const first = !s.measured;\n    s.measured = true;\n    const l = L();\n    if (first) s.emitted = l.values;\n    if (!s.drag && s.coastSpan === null) {\n      s.goals = [px(l.values[0]), px(l.values[1])];\n      if (first || !s.running) s.edges.forEach((b, i) => { b.x = s.goals[i]; b.v = 0; });\n    }\n    drawChart();\n    paint();\n  }\n\n  /** Values from props spring the frame to them, unless they are the ones the engine just sent. */\n  function sync() {\n    const v = L().values;\n    if (s.emitted && s.emitted[0] === v[0] && s.emitted[1] === v[1]) return;\n    s.emitted = v;\n    if (s.drag || s.coastSpan !== null) setMode(\"idle\");\n    s.drag = null;\n    s.coastSpan = null;\n    glideTo(v);\n  }\n\n  function glideTo(v: [number, number]) {\n    s.goals = [px(v[0]), px(v[1])];\n    s.glide = true;\n    s.settling = false;\n    kick();\n  }\n\n  function setData(data: readonly number[]) {\n    const to = normalize(data);\n    if (!s.ys.length || L().reduced || to.length !== s.ys.length || !s.visible) {\n      s.from = to.slice(); s.to = to; s.ys = to.slice(); s.morph.x = 1; s.morph.v = 0;\n      drawChart();\n      return;\n    }\n    s.from = s.ys.slice();\n    s.to = to;\n    s.morph.x = 0; s.morph.v = 0;\n    kick();\n  }\n\n  function begin(id: number, x: number, mode: Part, follow: boolean) {\n    s.drag = { id, mode, grab: x, from: [s.edges[0].x, s.edges[1].x], follow, samples: [{ t: performance.now(), x }] };\n    s.settling = false;\n    s.coastSpan = null;\n    s.glide = false;\n    /* Catching a coasting window stops it where it is. */\n    if (!follow) s.edges.forEach(b => { b.v = 0; });\n    setMode(mode);\n  }\n\n  function down(e: ReactPointerEvent<HTMLDivElement>) {\n    const l = L();\n    if (l.disabled || e.button !== 0 || !e.isPrimary || s.drag) return;\n    measure();\n    const target = (e.target as HTMLElement).closest<HTMLElement>(\"[data-part]\");\n    const part = target?.dataset.part;\n    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* best effort */ }\n    const x = e.clientX - s.left;\n    if (part === \"start\" || part === \"end\" || part === \"pan\") {\n      begin(e.pointerId, x, part, false);\n      target?.focus({ preventScroll: true });\n    } else {\n      /* A press outside the window glides it to center on the finger; dragging on moves it from there. */\n      const width = s.goals[1] - s.goals[0];\n      const a = clamp(x - width / 2, 0, s.w - width);\n      s.goals = [a, a + width];\n      begin(e.pointerId, x, \"pan\", true);\n      s.drag!.from = [a, a + width];\n      const spanV = l.values[1] - l.values[0];\n      const start = clamp(snap(valueAt(a)), l.min, round(l.max - spanV));\n      out([start, round(start + spanV)]);\n      n.body.current?.focus({ preventScroll: true });\n    }\n    e.preventDefault();\n    kick();\n  }\n\n  function move(e: ReactPointerEvent<HTMLDivElement>) {\n    const d = s.drag;\n    if (!d || d.id !== e.pointerId) return;\n    const l = L();\n    const x = e.clientX - s.left;\n    const events = e.nativeEvent.getCoalescedEvents?.() ?? [];\n    if (events.length > 1) for (const ev of events) d.samples.push({ t: ev.timeStamp, x: ev.clientX - s.left });\n    else d.samples.push({ t: e.timeStamp || performance.now(), x });\n    while (d.samples.length > 16) d.samples.shift();\n    const dx = x - d.grab;\n    if (d.mode === \"pan\") {\n      const width = d.from[1] - d.from[0];\n      const a = d.from[0] + dx;\n      if (d.follow) s.goals = [a, a + width];\n      else { s.edges[0].x = a; s.edges[1].x = a + width; }\n      const spanV = l.values[1] - l.values[0];\n      const start = clamp(snap(valueAt(a)), l.min, round(l.max - spanV));\n      out([start, round(start + spanV)]);\n    } else {\n      const i = d.mode === \"start\" ? 0 : 1;\n      const other = s.edges[1 - i].x;\n      const minGap = spanPx(l.minSpan), maxGap = spanPx(l.maxSpan);\n      const lo = i === 0 ? Math.max(0, other - maxGap) : other + minGap;\n      const hi = i === 0 ? other - minGap : Math.min(s.w, other + maxGap);\n      const raw = d.from[i] + dx;\n      const edge = clamp(raw, lo, hi);\n      s.edges[i].x = l.reduced ? edge : edge + rubber(raw - edge, 10);\n      const [a, b] = l.values;\n      const v = i === 0 ? clamp(snap(valueAt(raw)), Math.max(l.min, round(b - l.maxSpan)), round(b - l.minSpan)) : clamp(snap(valueAt(raw)), round(a + l.minSpan), Math.min(l.max, round(a + l.maxSpan)));\n      out(i === 0 ? [v, b] : [a, v]);\n    }\n    kick();\n  }\n\n  function velocity(d: Drag) {\n    const list = d.samples, last = list[list.length - 1];\n    if (!last || list.length < 2 || performance.now() - last.t > 90) return 0;\n    let first = list[0];\n    for (const p of list) if (last.t - p.t <= 90) { first = p; break; }\n    const span = (last.t - first.t) / 1000;\n    return span > .008 ? (last.x - first.x) / span : 0;\n  }\n\n  function up(e: ReactPointerEvent<HTMLDivElement>) {\n    const d = s.drag;\n    if (!d || d.id !== e.pointerId) return;\n    s.drag = null;\n    const l = L();\n    setMode(\"idle\");\n    if (d.mode === \"pan\") {\n      const spanV = l.values[1] - l.values[0];\n      const v = e.type === \"pointerup\" && !l.reduced ? clamp(velocity(d), -6000, 6000) : 0;\n      /* Project where the flick would coast to, snap that to a step and spring there, starting at the flick's speed. */\n      const from = d.follow ? s.goals[0] : s.edges[0].x;\n      const start = clamp(snap(valueAt(from + v * TAU)), l.min, round(l.max - spanV));\n      s.goals = [px(start), px(round(start + spanV))];\n      if (!d.follow) s.edges.forEach(b => { b.v = v; });\n      s.glide = true;\n      s.coastSpan = spanV;\n      setMode(\"coast\");\n    } else {\n      s.goals = [px(l.values[0]), px(l.values[1])];\n      s.glide = false;\n    }\n    s.settling = true;\n    kick();\n  }\n\n  function key(part: Part, e: ReactKeyboardEvent<HTMLDivElement>) {\n    const l = L();\n    if (l.disabled) return;\n    const [a, b] = l.values;\n    const width = b - a;\n    const big = e.shiftKey ? l.large : l.step;\n    let delta = 0, next: [number, number] | null = null;\n    if (e.key === \"ArrowRight\" || e.key === \"ArrowUp\") delta = big;\n    else if (e.key === \"ArrowLeft\" || e.key === \"ArrowDown\") delta = -big;\n    else if (e.key === \"PageUp\") delta = l.large;\n    else if (e.key === \"PageDown\") delta = -l.large;\n    else if (e.key === \"Home\") next = part === \"start\" ? [Math.max(l.min, b - l.maxSpan), b] : part === \"end\" ? [a, a + l.minSpan] : [l.min, l.min + width];\n    else if (e.key === \"End\") next = part === \"start\" ? [b - l.minSpan, b] : part === \"end\" ? [a, Math.min(l.max, a + l.maxSpan)] : [l.max - width, l.max];\n    else return;\n    e.preventDefault();\n    if (!next) {\n      if (part === \"pan\") { const start = clamp(a + delta, l.min, l.max - width); next = [start, start + width]; }\n      else if (part === \"start\") next = [clamp(a + delta, Math.max(l.min, b - l.maxSpan), b - l.minSpan), b];\n      else next = [a, clamp(b + delta, a + l.minSpan, Math.min(l.max, a + l.maxSpan))];\n    }\n    const fixed: [number, number] = part === \"pan\" ? [snap(next[0]), round(snap(next[0]) + width)] : [snap(next[0]), snap(next[1])];\n    if (fixed[0] === a && fixed[1] === b) {\n      /* Pressing into a limit knocks the frame against it. */\n      if (!l.reduced) {\n        const push = Math.sign(delta || (e.key === \"Home\" ? -1 : 1)) * 260;\n        if (part !== \"end\") s.edges[0].v += push;\n        if (part !== \"start\") s.edges[1].v += push;\n        s.glide = false;\n        kick();\n      }\n      return;\n    }\n    s.emitted = fixed;\n    l.emit(fixed);\n    glideTo(fixed);\n    s.glide = part === \"pan\" || Math.abs(delta) > l.step || !delta;\n    l.commit();\n  }\n\n  function setVisible(visible: boolean) {\n    if (visible === s.visible) return;\n    s.visible = visible;\n    if (!visible) { cancelAnimationFrame(s.frame); s.running = false; s.last = 0; snapAll(); drawChart(); paint(); return; }\n    kick();\n  }\n\n  function dispose() { s.disposed = true; cancelAnimationFrame(s.frame); }\n\n  return { measure, sync, kick, down, move, up, key, setData, setVisible, dispose };\n}\n\ntype Engine = ReturnType<typeof createEngine>;\n\n/**\n * A time window over a live area chart. Drag either edge to resize the window, drag inside it to pan and flick to let it coast,\n * press outside to glide it there. The chart outside the window dims, and the start, end and length readouts roll to their\n * new values. Every part is a keyboard slider: the edges resize, the window pans.\n */\nexport function WindowRange({\n  data,\n  value,\n  defaultValue,\n  onValueChange,\n  onValueCommit,\n  min = 0,\n  max: maxProp,\n  step: stepProp = 1,\n  largeStep,\n  minSpan: minSpanProp,\n  maxSpan: maxSpanProp,\n  format,\n  formatSpan,\n  ticks,\n  label = \"Date range\",\n  live: isLive = false,\n  accent,\n  height = 112,\n  disabled = false,\n  className,\n  style,\n}: WindowRangeProps) {\n  const reduced = useReducedFlag();\n  const max = maxProp ?? Math.max(min + 1, min + data.length - 1);\n  const step = stepProp > 0 ? stepProp : 1;\n  const decimals = Math.max(decimalsOf(step), decimalsOf(min));\n  const span = max - min || 1;\n  const large = largeStep ?? Math.max(step, Math.round(span / 10 / step) * step);\n  const minSpan = clamp(minSpanProp ?? step, step, span);\n  const maxSpan = clamp(maxSpanProp ?? span, minSpan, span);\n  const fix = (v: [number, number]): [number, number] => {\n    let a = clamp(Math.min(v[0], v[1]), min, max), b = clamp(Math.max(v[0], v[1]), min, max);\n    if (b - a < minSpan) { b = Math.min(max, a + minSpan); a = b - minSpan; }\n    if (b - a > maxSpan) a = b - maxSpan;\n    return [a, b];\n  };\n  const [internal, setInternal] = useState<[number, number]>(() => fix(defaultValue ?? [max - Math.round(span / 4 / step) * step, max]));\n  const values = value ? fix(value) : internal;\n  const [mode, setMode] = useState<Mode>(\"idle\");\n  const formatValue = format ?? ((v: number) => v.toLocaleString(\"en-US\", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }));\n  const spanValue = Number((values[1] - values[0]).toFixed(decimals));\n  const spanText = formatSpan === null ? null : formatSpan ? formatSpan(spanValue) : `${formatValue(spanValue)} wide`;\n\n  /* Direction of the last change for each readout, so digits roll the way the value moved. */\n  const [dirs, setDirs] = useState({ values, d: [1, 1, 1] });\n  if (dirs.values[0] !== values[0] || dirs.values[1] !== values[1]) {\n    const d0 = Math.sign(values[0] - dirs.values[0]) || dirs.d[0];\n    const d1 = Math.sign(values[1] - dirs.values[1]) || dirs.d[1];\n    const ds = Math.sign((values[1] - values[0]) - (dirs.values[1] - dirs.values[0])) || dirs.d[2];\n    setDirs({ values, d: [d0, d1, ds] });\n  }\n\n  const latest = useRef(values);\n  const live = useRef<Live>(null as unknown as Live);\n  const commitRef = useRef(onValueCommit);\n  const changeRef = useRef(onValueChange);\n  const controlled = value !== undefined;\n  const controlledRef = useRef(controlled);\n  const [emit] = useState(() => (next: [number, number]) => {\n    const current = latest.current;\n    if (current[0] === next[0] && current[1] === next[1]) return;\n    latest.current = next;\n    if (live.current) live.current.values = next;\n    if (!controlledRef.current) setInternal(next);\n    changeRef.current?.(next);\n  });\n  const [commit] = useState(() => () => commitRef.current?.(latest.current));\n\n  const plot = useRef<HTMLDivElement>(null);\n  const clip = useRef<HTMLDivElement>(null);\n  const clipInner = useRef<HTMLDivElement>(null);\n  const edges = useRef<(HTMLDivElement | null)[]>([]);\n  const band = useRef<HTMLDivElement>(null);\n  const body = useRef<HTMLDivElement>(null);\n  const lines = useRef<(SVGPathElement | null)[]>([]);\n  const areas = useRef<(SVGPathElement | null)[]>([]);\n  const dot = useRef<HTMLSpanElement>(null);\n  const engine = useRef<Engine | null>(null);\n\n  useLayoutEffect(() => {\n    latest.current = values;\n    commitRef.current = onValueCommit;\n    changeRef.current = onValueChange;\n    controlledRef.current = controlled;\n    live.current = { min, max, step, large, decimals, minSpan, maxSpan, values, reduced, disabled, emit, commit };\n    engine.current?.sync();\n  });\n\n  useLayoutEffect(() => {\n    const e = createEngine(live, { plot, clip, clipInner, edges, band, body, lines, areas, dot }, setMode);\n    engine.current = e;\n    e.measure();\n    const node = plot.current;\n    const resize = new ResizeObserver(() => e.measure());\n    if (node) resize.observe(node);\n    let inView = true;\n    const update = () => e.setVisible(inView && document.visibilityState === \"visible\");\n    const io = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); });\n    if (node) io.observe(node);\n    document.addEventListener(\"visibilitychange\", update);\n    return () => { resize.disconnect(); io.disconnect(); document.removeEventListener(\"visibilitychange\", update); e.dispose(); engine.current = null; };\n  }, []);\n\n  useLayoutEffect(() => { engine.current?.setData(data); }, [data]);\n  useEffect(() => { engine.current?.measure(); }, [min, max, height]);\n\n  const h = clamp(height, 64, 240);\n  const rootStyle = { ...(accent ? { \"--wr-accent\": accent, \"--wr-line\": accent } : null), \"--wr-height\": `${h}px`, ...style } as CSSProperties;\n  const startText = formatValue(values[0]), endText = formatValue(values[1]);\n  const still = reduced || mode !== \"idle\";\n  const shownTicks = useMemo(() => (ticks ?? []).filter(t => t.value >= min && t.value <= max), [ticks, min, max]);\n\n  const common = {\n    role: \"slider\" as const,\n    tabIndex: disabled ? -1 : 0,\n    \"aria-orientation\": \"horizontal\" as const,\n    \"aria-disabled\": disabled || undefined,\n  };\n\n  return <div className={[styles.root, className].filter(Boolean).join(\" \")} style={rootStyle} role=\"group\" aria-label={label} data-disabled={disabled || undefined} data-mode={mode}>\n    <div className={styles.readouts} aria-hidden=\"true\">\n      <Roll text={startText} dir={dirs.d[0]} still={still} className={styles.start} />\n      {spanText ? <Roll text={spanText} dir={dirs.d[2]} still={still} className={styles.span} /> : <span />}\n      <Roll text={endText} dir={dirs.d[1]} still={still} className={styles.end} />\n    </div>\n    <div\n      ref={plot}\n      className={styles.plot}\n      onPointerDown={e => engine.current?.down(e)}\n      onPointerMove={e => engine.current?.move(e)}\n      onPointerUp={e => engine.current?.up(e)}\n      onPointerCancel={e => engine.current?.up(e)}\n      onLostPointerCapture={e => engine.current?.up(e)}\n    >\n      {[0, 1].map(i => {\n        const chart = <svg className={styles.chart} data-muted={i === 0 || undefined} viewBox=\"0 0 1000 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" focusable=\"false\">\n          <path ref={node => { areas.current[i] = node; }} className={styles.area} />\n          <path ref={node => { lines.current[i] = node; }} className={styles.line} vectorEffect=\"non-scaling-stroke\" />\n        </svg>;\n        return i === 0 ? <div key={i} className={styles.base}>{chart}</div> : <div key={i} ref={clip} className={styles.clip} aria-hidden=\"true\"><div ref={clipInner} className={styles.clipInner}>{chart}</div></div>;\n      })}\n      {isLive ? <span ref={dot} className={styles.dot} aria-hidden=\"true\"><span className={styles.pulse} /></span> : null}\n      <div ref={band} className={styles.band} aria-hidden=\"true\"><span className={styles.tint} /></div>\n      <div ref={node => { edges.current[0] = node; }} className={styles.edge} data-side=\"start\" {...common} data-part=\"start\" onKeyDown={e => engine.current?.key(\"start\", e)} aria-label={`${label}, start`} aria-valuemin={Math.max(min, Number((values[1] - maxSpan).toFixed(decimals)))} aria-valuemax={Number((values[1] - minSpan).toFixed(decimals))} aria-valuenow={values[0]} aria-valuetext={startText}>\n        <span className={styles.grip} />\n      </div>\n      <div ref={body} className={styles.body} {...common} data-part=\"pan\" onKeyDown={e => engine.current?.key(\"pan\", e)} aria-label={`${label}, window`} aria-valuemin={min} aria-valuemax={Number((max - (values[1] - values[0])).toFixed(decimals))} aria-valuenow={values[0]} aria-valuetext={`${startText} to ${endText}`} />\n      <div ref={node => { edges.current[1] = node; }} className={styles.edge} data-side=\"end\" {...common} data-part=\"end\" onKeyDown={e => engine.current?.key(\"end\", e)} aria-label={`${label}, end`} aria-valuemin={Number((values[0] + minSpan).toFixed(decimals))} aria-valuemax={Math.min(max, Number((values[0] + maxSpan).toFixed(decimals)))} aria-valuenow={values[1]} aria-valuetext={endText}>\n        <span className={styles.grip} />\n      </div>\n    </div>\n    {shownTicks.length ? <div className={styles.axis} aria-hidden=\"true\">\n      {shownTicks.map(t => <span key={`${t.value}-${t.label}`} className={styles.tick} style={{ left: `calc(${HANDLE}px + (100% - ${HANDLE * 2}px) * ${((t.value - min) / span).toFixed(5)})` }}>{t.label}</span>)}\n    </div> : null}\n  </div>;\n}\n\nexport default WindowRange;\n"
+    },
+    {
+      "path": "registry/components/window-range/window-range.module.css",
+      "content": "/* Window range. --wr-handle is HANDLE in window-range.tsx; change them together. */\n.root {\n  --wr-accent: var(--control-on);\n  --wr-glyph: var(--control-glyph);\n  --wr-line: var(--series-1);\n  --wr-handle: 12px;\n  --wr-height: 112px;\n  display: grid;\n  width: 100%;\n  min-width: 0;\n  gap: var(--space-2);\n  color: var(--foreground);\n  font-family: var(--font-body);\n  font-size: var(--text-sm);\n  line-height: var(--leading-body);\n  letter-spacing: var(--tracking-body);\n  user-select: none;\n  -webkit-user-select: none;\n}\n\n.readouts { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }\n.start { justify-self: start; font-weight: 500; }\n.span { justify-self: center; color: var(--text-muted); }\n.end { justify-self: end; font-weight: 500; }\n\n/* Rolling characters: each changed character slides out and the new one in, clipped by a soft vertical fade. */\n.roll { display: inline-flex; min-width: 0; font-variant-numeric: tabular-nums; white-space: pre; -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); }\n.slot { position: relative; display: inline-block; }\n.char { display: inline-block; }\n\n/* The whole plot takes the press; vertical pans still scroll the page on touch. */\n.plot { position: relative; height: var(--wr-height); overflow: hidden; border-radius: 12px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }\n/* The chart is drawn twice over the domain: muted everywhere, and in full color inside a clip that is scaled to the window\n   while its content is scaled back, so moving the window never relayouts or repaints the chart. */\n.base, .clip { position: absolute; top: 0; bottom: 0; left: var(--wr-handle); width: calc(100% - var(--wr-handle) * 2); pointer-events: none; }\n.clip { overflow: hidden; transform-origin: 0 50%; will-change: transform; }\n.clipInner { position: absolute; inset: 0; transform-origin: 0 50%; will-change: transform; }\n.chart { position: absolute; top: 10px; left: 0; width: 100%; height: calc(100% - 12px); overflow: visible; }\n.area { fill: var(--wr-line); fill-opacity: .14; }\n.line { fill: none; stroke: var(--wr-line); stroke-width: 1.75px; stroke-linecap: round; stroke-linejoin: round; }\n.chart[data-muted] { opacity: .32; }\n.chart[data-muted] .area { fill-opacity: .1; }\n\n.band, .body { position: absolute; top: 0; left: 0; width: 100px; height: 100%; transform-origin: 0 50%; will-change: transform; }\n.band { box-sizing: border-box; border-block: 2.5px solid var(--wr-accent); pointer-events: none; }\n.tint { position: absolute; inset: 0; background: var(--wr-accent); opacity: 0; }\n.body { cursor: grab; }\n\n.edge { position: absolute; top: 0; left: 0; z-index: 2; display: grid; width: var(--wr-handle); height: 100%; place-items: center; background: var(--wr-accent); cursor: ew-resize; will-change: transform; }\n.edge[data-side=\"start\"] { border-radius: 9px 0 0 9px; }\n.edge[data-side=\"end\"] { border-radius: 0 9px 9px 0; }\n/* A generous invisible hit area for fingertips, reaching outward so a narrow window can still be grabbed inside. */\n.edge::after { content: \"\"; position: absolute; inset: 0 -2px 0 -14px; }\n.edge[data-side=\"end\"]::after { inset: 0 -14px 0 -2px; }\n@media (hover: hover) and (pointer: fine) { .edge:hover .grip { opacity: 1; } }\n.grip { width: 2.5px; height: 16px; border-radius: var(--radius-pill); background: var(--wr-glyph); opacity: .85; }\n\n.dot { position: absolute; top: 0; left: 0; z-index: 3; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--wr-line); pointer-events: none; }\n.pulse { position: absolute; inset: 0; border-radius: inherit; background: var(--wr-line); animation: wrPulse 2.4s var(--ease-standard) infinite; } /* motion: continuous pulse loop. */\n@keyframes wrPulse { from { transform: scale(1); opacity: .4; } 70%, to { transform: scale(3.2); opacity: 0; } }\n\n.axis { position: relative; height: 16px; color: var(--text-muted); font-size: var(--text-xs); line-height: 16px; font-variant-numeric: tabular-nums; }\n.tick { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }\n\n.root[data-mode=\"pan\"], .root[data-mode=\"pan\"] .plot, .root[data-mode=\"pan\"] .body { cursor: grabbing; }\n.root[data-mode=\"start\"], .root[data-mode=\"end\"], .root[data-mode=\"start\"] .plot, .root[data-mode=\"end\"] .plot { cursor: ew-resize; }\n.root[data-disabled] { opacity: .5; }\n.root[data-disabled] .plot, .root[data-disabled] .body, .root[data-disabled] .edge { cursor: not-allowed; }\n@media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } }\n"
+    }
+  ],
+  "whenToUse": [
+    "Choosing the date range of an analytics report while seeing the shape of the data behind it.",
+    "Scrubbing a window over usage, revenue or latency to compare periods.",
+    "A compact overview with a movable window above a detailed chart or table."
+  ],
+  "whenNotToUse": [
+    "Use date-range-picker when people pick exact dates from a calendar or the range spans years.",
+    "Use brush-chart when the window should zoom a large detailed chart and show events in place.",
+    "Use slider or gooey-range for numeric ranges that have no series to show."
+  ],
+  "responsive": [
+    "The chart and frame fill their container from 320px up. The readouts share one row, with the length in the middle; hide it with formatSpan null in very tight spaces.",
+    "The plot takes the press with touch-action pan-y, so vertical page scroll still works over the chart. The edges have hit areas that reach 14px outward, and the frame never draws narrower than its two edges.",
+    "Tick labels sit under their values; pass fewer ticks at narrow widths."
+  ],
+  "performance": [
+    "Moving the window only writes transforms on the frame, the edges and the clip; the chart path is written only when data changes.",
+    "The chart is one SVG path pair drawn twice with a non scaling stroke, so resizing the container needs no recalculation beyond one measure.",
+    "Pointer math reads the plot rectangle once per press, and the loop idles at rest and pauses offscreen with an IntersectionObserver and in background tabs."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "WindowRange",
+        "description": "A time window over a live area chart. Drag either edge of the frame to resize the window, drag inside it to pan and flick to let it coast, or press outside to glide it there. The chart outside the window fades back, the one inside stays in full color, and the start, end and length readouts roll to their new values. New data morphs the chart in place, and a live dot pulses on the latest point.",
+        "props": [
+          {
+            "name": "data",
+            "type": "readonly number[]",
+            "required": true,
+            "description": "The series behind the window, one number per point, spread evenly from min to max. Pass a new array to morph the chart to it."
+          },
+          {
+            "name": "value",
+            "type": "[number, number]",
+            "description": "Controlled window as [start, end] in domain units. Pair with onValueChange. A new value from outside glides the frame there."
+          },
+          {
+            "name": "defaultValue",
+            "type": "[number, number]",
+            "default": "the last quarter",
+            "description": "Starting window when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: [number, number]) => void",
+            "description": "Runs on every change while dragging, coasting after a flick or pressing keys."
+          },
+          {
+            "name": "onValueCommit",
+            "type": "(value: [number, number]) => void",
+            "description": "Runs once the window has settled after a drag, a flick or a key. Use it to fetch the report for the window."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Start of the domain, for example day 0."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "data.length - 1",
+            "description": "End of the domain."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "1",
+            "description": "Both ends snap to this step, counted from min. With one point per day and the default, the window moves in days."
+          },
+          {
+            "name": "largeStep",
+            "type": "number",
+            "default": "a tenth of the domain",
+            "description": "How far Page Up, Page Down and Shift with an arrow move an edge or the window."
+          },
+          {
+            "name": "minSpan",
+            "type": "number",
+            "default": "step",
+            "description": "The narrowest window as end minus start, in domain units."
+          },
+          {
+            "name": "maxSpan",
+            "type": "number",
+            "default": "the whole domain",
+            "description": "The widest window as end minus start, in domain units."
+          },
+          {
+            "name": "format",
+            "type": "(value: number) => string",
+            "description": "Formats the start and end readouts and the spoken values, for example a day index as Aug 31."
+          },
+          {
+            "name": "formatSpan",
+            "type": "((span: number) => string) | null",
+            "description": "Formats the middle readout from end minus start, for example span => `${span + 1} days`. Pass null to hide it."
+          },
+          {
+            "name": "ticks",
+            "type": "readonly { value: number; label: string }[]",
+            "description": "Labels under the chart, such as the first day of each month."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Date range\"",
+            "description": "Names the group and prefixes the names of the start, window and end sliders."
+          },
+          {
+            "name": "live",
+            "type": "boolean",
+            "default": "false",
+            "description": "Pulses a dot on the latest point to show that the series is still arriving."
+          },
+          {
+            "name": "accent",
+            "type": "string",
+            "description": "Any CSS color for the frame and the line. Defaults to the selection control color for the frame and the first chart series for the line."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "112",
+            "description": "Height of the chart in px, from 64 to 240."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Dims the control and ignores pointer and keys."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root element."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { WindowRange } from \"@/components/arc/window-range/window-range\";\n\nconst day = new Intl.DateTimeFormat(\"en-US\", { month: \"short\", day: \"numeric\", timeZone: \"UTC\" });\nconst FIRST = Date.UTC(2026, 3, 1);\n\nexport function VisitorsReport({ visits }: { visits: number[] }) {\n  const last = visits.length - 1;\n  const [range, setRange] = useState<[number, number]>([last - 29, last]);\n\n  return (\n    <WindowRange\n      label=\"Report dates\"\n      data={visits}\n      value={range}\n      onValueChange={setRange}\n      onValueCommit={loadReport}\n      minSpan={6}\n      format={index => day.format(FIRST + index * 86_400_000)}\n      formatSpan={span => `${span + 1} days`}\n      live\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves focus to the start edge, the window, then the end edge."
+      },
+      {
+        "keys": "Arrow Right / Arrow Left",
+        "description": "On an edge, moves that edge by one step. On the window, pans the whole window by one step."
+      },
+      {
+        "keys": "Arrow Up / Arrow Down",
+        "description": "Same as Arrow Right and Arrow Left."
+      },
+      {
+        "keys": "Shift + Arrow, Page Up / Page Down",
+        "description": "Moves the edge or the window by the large step."
+      },
+      {
+        "keys": "Home / End",
+        "description": "On the window, pans it to the start or end of the domain. On an edge, moves it as far as the span limits allow."
+      }
+    ],
+    "accessibility": [
+      "The component is a group named by label with three focusable role=\"slider\" elements: the start edge, the window and the end edge.",
+      "Each edge speaks its formatted date, with aria-valuemin and aria-valuemax that respect minSpan and maxSpan. The window speaks both ends, such as Aug 31 to Sep 29, and its range is the start positions it can take.",
+      "The chart, the frame and the rolling readouts are decorative and hidden from assistive technology; the sliders carry every value.",
+      "Pressing into a limit with a key nudges the frame against it instead of failing silently.",
+      "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. A pressed part takes focus so keys continue where the pointer left off."
+    ],
+    "motion": [
+      "One requestAnimationFrame loop steps the frame's springs at 240 Hz and writes transforms straight to the DOM through a cache; it stops at rest, offscreen and in background tabs.",
+      "Dragging an edge or the window follows the finger one to one with coalesced pointer events. Past either end of the domain, or past the span limits, the frame rubber bands.",
+      "Releasing a pan keeps the measured speed: the landing point is projected from the flick, snapped to a step and reached on a critically damped spring that starts at the flick's speed, so the window decelerates like a scroll view and bumps softly into either end. Grabbing it mid coast stops it where it is.",
+      "A press outside the window glides it to center on the finger on a softer spring; dragging on moves it from there. Keys, presets and new values from props glide the same way.",
+      "The full color chart shows through a clip that is scaled to the window while its content is scaled back, so moving the window never relayouts or repaints the chart; outside it the muted copy shows.",
+      "The readouts roll each changed digit, and month names as a whole word, in the direction of change. During a drag or a coast they update in place so they never trail the frame.",
+      "New data morphs the line and area from the old shape on a smooth spring. The live dot pulses with a compositor animation.",
+      "With reduced motion the frame jumps to each value, there is no coast, rubber band, roll, chart morph or pulse, and every value, key and readout still works."
+    ],
+    "aiNotes": [
+      "Use it to pick a time window over a series people can see: analytics reports, billing usage, logs or metrics. Keep the data to one point per step, a few hundred points at most.",
+      "Map the domain to indices and format them: pass min 0, one data point per day and a format that turns the index into a date. formatSpan receives end minus start, so add one for an inclusive day count.",
+      "Recompute totals in onValueChange for live feedback, and fetch in onValueCommit, which fires once the window settles.",
+      "Pair it with quick range buttons that set value; the frame glides to them and the readouts roll.",
+      "Set live only when the latest point really is still changing."
+    ],
+    "related": [
+      "brush-chart",
+      "date-range-picker",
+      "sparkline",
+      "line-chart",
+      "metric-card"
+    ],
+    "whenToUse": [
+      "Choosing the date range of an analytics report while seeing the shape of the data behind it.",
+      "Scrubbing a window over usage, revenue or latency to compare periods.",
+      "A compact overview with a movable window above a detailed chart or table."
+    ],
+    "whenNotToUse": [
+      "Use date-range-picker when people pick exact dates from a calendar or the range spans years.",
+      "Use brush-chart when the window should zoom a large detailed chart and show events in place.",
+      "Use slider or gooey-range for numeric ranges that have no series to show."
+    ],
+    "responsive": [
+      "The chart and frame fill their container from 320px up. The readouts share one row, with the length in the middle; hide it with formatSpan null in very tight spaces.",
+      "The plot takes the press with touch-action pan-y, so vertical page scroll still works over the chart. The edges have hit areas that reach 14px outward, and the frame never draws narrower than its two edges.",
+      "Tick labels sit under their values; pass fewer ticks at narrow widths."
+    ],
+    "performance": [
+      "Moving the window only writes transforms on the frame, the edges and the clip; the chart path is written only when data changes.",
+      "The chart is one SVG path pair drawn twice with a non scaling stroke, so resizing the container needs no recalculation beyond one measure.",
+      "Pointer math reads the plot rectangle once per press, and the loop idles at rest and pauses offscreen with an IntersectionObserver and in background tabs."
+    ],
+    "keywords": [
+      "date range",
+      "time window",
+      "brush",
+      "range selector",
+      "timeline",
+      "analytics",
+      "sparkline",
+      "area chart",
+      "trimmer",
+      "scrubber",
+      "zoom window",
+      "report period",
+      "momentum",
+      "pan"
+    ]
+  }
+}

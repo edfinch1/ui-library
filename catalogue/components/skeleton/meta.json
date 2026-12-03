@@ -1,0 +1,25 @@
+{
+  "id": "skeleton",
+  "kind": "component",
+  "name": "Skeleton",
+  "description": "Reserve space while content is still loading.",
+  "category": "Feedback",
+  "tags": [
+    "loading",
+    "status"
+  ],
+  "keywords": [
+    "react skeleton",
+    "skeleton loader",
+    "loading placeholder",
+    "content placeholder",
+    "shimmer loading",
+    "skeleton screen"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/skeleton",
+  "markdown": "https://uiarc.dev/components/skeleton/markdown",
+  "registry": "https://uiarc.dev/r/skeleton.json"
+}

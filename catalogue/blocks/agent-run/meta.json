@@ -1,0 +1,39 @@
+{
+  "id": "agent-run",
+  "kind": "block",
+  "name": "Agent run",
+  "description": "A single card that follows one AI coding agent through a task: steps stream in with the live one shimmering, tool calls open in place, and the agent stops on a two-file diff for you to approve or send back before it writes. When the run ends, the steps fold into one line and a result shows the files changed, the checks that passed and a pull request button.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "input",
+    "text shimmer",
+    "tooltip"
+  ],
+  "keywords": [
+    "ai agent",
+    "coding agent",
+    "agent run",
+    "tool calls",
+    "approval",
+    "human in the loop",
+    "diff",
+    "unified diff",
+    "pull request",
+    "steps",
+    "timeline",
+    "claude",
+    "streaming",
+    "autonomous agent",
+    "agent trace"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-run",
+  "markdown": "https://uiarc.dev/components/blocks/agent-run/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-run.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-run"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "choropleth-explorer",
+  "kind": "block",
+  "name": "Choropleth explorer",
+  "description": "A filled-region map that shades every state or region by revenue, growth or penetration on a stepped scale, with a country switch (United States, Canada, Brazil, United Kingdom, France, Germany, Italy, Australia), a hoverable legend, a synced ranked list and a camera zoom into local detail.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control"
+  ],
+  "keywords": [
+    "choropleth",
+    "map",
+    "filled map",
+    "heat map",
+    "geography",
+    "states",
+    "counties",
+    "regions",
+    "drilldown",
+    "zoom",
+    "sales territories",
+    "penetration",
+    "legend",
+    "analytics"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/choropleth-explorer",
+  "markdown": "https://uiarc.dev/components/blocks/choropleth-explorer/markdown",
+  "registry": "https://uiarc.dev/r/pro/choropleth-explorer.json",
+  "install": "npx shadcn@latest add @uiarc-pro/choropleth-explorer"
+}

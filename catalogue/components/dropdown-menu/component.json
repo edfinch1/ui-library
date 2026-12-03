@@ -1,0 +1,148 @@
+{
+  "id": "dropdown-menu",
+  "kind": "component",
+  "name": "Dropdown menu",
+  "description": "A focused list of actions anchored to a trigger.",
+  "category": "Actions",
+  "tags": [
+    "menu",
+    "action"
+  ],
+  "keywords": [
+    "react dropdown menu",
+    "actions menu",
+    "menu button",
+    "radix dropdown menu",
+    "animated dropdown",
+    "more actions menu",
+    "kebab menu"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dropdown-menu",
+  "markdown": "https://uiarc.dev/components/dropdown-menu/markdown",
+  "registry": "https://uiarc.dev/r/dropdown-menu.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/dropdown-menu.json",
+  "installNote": null,
+  "whenToUse": [
+    "A list of commands behind a labelled button, such as Rename, Duplicate, and Delete.",
+    "Row or card actions where a visible trigger is clearer than right-click.",
+    "Short grouped menus with separators and one destructive item at the end."
+  ],
+  "whenNotToUse": [
+    "Use split-button when one command is the default.",
+    "Use context-menu for right-click actions on content.",
+    "Use user-menu for the account menu, and command-palette for searching many commands."
+  ],
+  "responsive": [
+    "The trigger label ellipsizes within max-width 100%, so it shrinks inside narrow toolbars instead of overflowing.",
+    "The menu uses Radix collision handling with 12px padding and a 12rem minimum width, flipping away from viewport edges.",
+    "Hover styles apply only on fine pointers; touch taps select without a stuck highlight."
+  ],
+  "performance": [
+    "Menu content renders in a portal only while open; items are not virtualized, so keep lists short.",
+    "The menu has a translucent backdrop blur, which drops to a solid surface under prefers-reduced-transparency."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "DropdownMenu",
+        "description": "A labelled trigger that opens a Radix menu with a single highlight gliding between items.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Trigger text. A new label rises in while the trigger width springs."
+          },
+          {
+            "name": "items",
+            "type": "DropdownItem[]",
+            "required": true,
+            "description": "Items: { label, onSelect?, disabled?, icon?, destructive?, separatorBefore? }. Labels double as keys, so keep them unique."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "Leading icon in the trigger."
+          }
+        ]
+      }
+    ],
+    "usage": "import { DropdownMenu } from \"@/components/arc/dropdown-menu/dropdown-menu\";\nimport { Pencil, Copy, Trash2 } from \"lucide-react\";\n\nexport function ProjectActions() {\n  return (\n    <DropdownMenu\n      label=\"Actions\"\n      items={[\n        { label: \"Rename\", icon: <Pencil size={15} />, onSelect: rename },\n        { label: \"Duplicate\", icon: <Copy size={15} />, onSelect: duplicate },\n        { label: \"Delete\", icon: <Trash2 size={15} />, onSelect: remove, destructive: true, separatorBefore: true },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-dropdown-menu",
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / ArrowDown",
+        "description": "Opens the menu from the trigger."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves between items, looping at the ends."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last item."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the menu and returns focus to the trigger."
+      }
+    ],
+    "accessibility": [
+      "Built on Radix DropdownMenu: the trigger gets aria-haspopup and aria-expanded, items get menuitem roles and typeahead.",
+      "Icons and the highlight are aria-hidden; destructive items are marked by color and should say what they destroy.",
+      "Disabled items are skipped by the keyboard."
+    ],
+    "motion": [
+      "The highlight glides between items on a snappy spring for the pointer and jumps instantly for the keyboard.",
+      "The menu scales in from the trigger and items fade in with a short stagger.",
+      "Reduced motion removes the menu transform and highlight glide, keeping a quick opacity fade."
+    ],
+    "aiNotes": [
+      "Default choice for a list of commands behind a button. Use split-button when one command is the default, and context-menu for right-click on content.",
+      "Group items with separatorBefore; put destructive items last.",
+      "Items are data, not children, so build the array from your actions."
+    ],
+    "related": [
+      "split-button",
+      "context-menu",
+      "user-menu",
+      "popover"
+    ],
+    "whenToUse": [
+      "A list of commands behind a labelled button, such as Rename, Duplicate, and Delete.",
+      "Row or card actions where a visible trigger is clearer than right-click.",
+      "Short grouped menus with separators and one destructive item at the end."
+    ],
+    "whenNotToUse": [
+      "Use split-button when one command is the default.",
+      "Use context-menu for right-click actions on content.",
+      "Use user-menu for the account menu, and command-palette for searching many commands."
+    ],
+    "responsive": [
+      "The trigger label ellipsizes within max-width 100%, so it shrinks inside narrow toolbars instead of overflowing.",
+      "The menu uses Radix collision handling with 12px padding and a 12rem minimum width, flipping away from viewport edges.",
+      "Hover styles apply only on fine pointers; touch taps select without a stuck highlight."
+    ],
+    "performance": [
+      "Menu content renders in a portal only while open; items are not virtualized, so keep lists short.",
+      "The menu has a translucent backdrop blur, which drops to a solid surface under prefers-reduced-transparency."
+    ],
+    "keywords": [
+      "react dropdown menu",
+      "actions menu",
+      "menu button",
+      "radix dropdown menu",
+      "animated dropdown",
+      "more actions menu",
+      "kebab menu"
+    ]
+  }
+}

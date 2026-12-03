@@ -1,0 +1,33 @@
+{
+  "id": "feedback-board",
+  "kind": "block",
+  "name": "Feedback board",
+  "description": "A feature request board with a submit form that finds similar requests, upvotes, top and new sorting, status filters, and comments.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "textarea",
+    "segmented control",
+    "avatar",
+    "animated counter"
+  ],
+  "keywords": [
+    "feedback board",
+    "feature requests",
+    "upvote",
+    "voting",
+    "ideas",
+    "product feedback",
+    "canny",
+    "suggestions"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/feedback-board",
+  "markdown": "https://uiarc.dev/components/blocks/feedback-board/markdown",
+  "registry": "https://uiarc.dev/r/pro/feedback-board.json",
+  "install": "npx shadcn@latest add @uiarc-pro/feedback-board"
+}

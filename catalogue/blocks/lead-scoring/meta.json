@@ -1,0 +1,34 @@
+{
+  "id": "lead-scoring",
+  "kind": "block",
+  "name": "Lead scoring",
+  "description": "A lead scoring card where inbound B2B leads are ranked by an AI fit score, each with a score ring and a one-line reason. Open a lead to see its signals and score breakdown, then push it to HubSpot or Salesforce.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmentedcontrol",
+    "textshimmer",
+    "tooltip"
+  ],
+  "keywords": [
+    "lead scoring",
+    "ai lead scoring",
+    "inbound leads",
+    "sales qualification",
+    "fit score",
+    "crm",
+    "hubspot",
+    "salesforce",
+    "sdr queue",
+    "b2b sales"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/lead-scoring",
+  "markdown": "https://uiarc.dev/components/blocks/lead-scoring/markdown",
+  "registry": "https://uiarc.dev/r/pro/lead-scoring.json",
+  "install": "npx shadcn@latest add @uiarc-pro/lead-scoring"
+}

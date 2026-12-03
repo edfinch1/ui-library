@@ -1,0 +1,27 @@
+{
+  "id": "wallet-stack",
+  "kind": "component",
+  "name": "Wallet stack",
+  "description": "Fan a stack of cards and lift one out to see its activity.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "wallet",
+    "cards"
+  ],
+  "keywords": [
+    "react wallet",
+    "credit card stack",
+    "apple wallet ui",
+    "payment cards component",
+    "card stack animation",
+    "fintech card ui"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/wallet-stack",
+  "markdown": "https://uiarc.dev/components/wallet-stack/markdown",
+  "registry": "https://uiarc.dev/r/pro/wallet-stack.json",
+  "install": "npx shadcn@latest add @uiarc-pro/wallet-stack"
+}

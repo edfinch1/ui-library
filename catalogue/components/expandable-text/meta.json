@@ -1,0 +1,33 @@
+{
+  "id": "expandable-text",
+  "kind": "component",
+  "name": "Expandable text",
+  "description": "Long text clamped to a few lines with a soft fade that glides open with Read more and closes with Show less, shown only when the text overflows.",
+  "category": "Disclosure",
+  "tags": [
+    "disclosure",
+    "text",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "read more",
+    "show more",
+    "show less",
+    "truncate",
+    "line clamp",
+    "clamp",
+    "collapse text",
+    "expand text",
+    "see more",
+    "review",
+    "description",
+    "fade out text"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/expandable-text",
+  "markdown": "https://uiarc.dev/components/expandable-text/markdown",
+  "registry": "https://uiarc.dev/r/expandable-text.json"
+}

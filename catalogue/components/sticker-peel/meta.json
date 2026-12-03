@@ -1,0 +1,29 @@
+{
+  "id": "sticker-peel",
+  "kind": "component",
+  "name": "Sticker peel",
+  "description": "Peel stickers off a surface with a real curl, move them around, and stick them back down.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "sticker peel",
+    "peel effect",
+    "sticker drag",
+    "page curl",
+    "laptop stickers",
+    "draggable stickers",
+    "react sticker",
+    "peel off animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sticker-peel",
+  "markdown": "https://uiarc.dev/components/sticker-peel/markdown",
+  "registry": "https://uiarc.dev/r/pro/sticker-peel.json",
+  "install": "npx shadcn@latest add @uiarc-pro/sticker-peel"
+}

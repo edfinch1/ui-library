@@ -1,0 +1,37 @@
+{
+  "id": "agent-builder",
+  "kind": "block",
+  "name": "Agent builder",
+  "description": "A card for setting up an AI agent: an inline editable name, a model picker, instructions, tool toggles with real app marks, and knowledge files with upload progress. A Configure / Test switch opens a compact chat that answers with the tools you turned on, and Publish ships the setup with a saved or unsaved state.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmented control",
+    "switch",
+    "text shimmer",
+    "radix dropdown menu (radio items)"
+  ],
+  "keywords": [
+    "agent builder",
+    "configure AI agent",
+    "GPT builder",
+    "assistant settings",
+    "AI agent config",
+    "tools toggle",
+    "knowledge base upload",
+    "system prompt editor",
+    "test agent chat",
+    "publish agent",
+    "Intercom Fin",
+    "Zapier agents"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-builder",
+  "markdown": "https://uiarc.dev/components/blocks/agent-builder/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-builder.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-builder"
+}

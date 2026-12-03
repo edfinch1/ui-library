@@ -1,0 +1,25 @@
+{
+  "id": "toast",
+  "kind": "component",
+  "name": "Toast",
+  "description": "Brief confirmation for a completed background action.",
+  "category": "Feedback",
+  "tags": [
+    "status",
+    "message"
+  ],
+  "keywords": [
+    "react toast",
+    "toast notification",
+    "success toast",
+    "swipe to dismiss toast",
+    "animated toast",
+    "snackbar"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/toast",
+  "markdown": "https://uiarc.dev/components/toast/markdown",
+  "registry": "https://uiarc.dev/r/toast.json"
+}

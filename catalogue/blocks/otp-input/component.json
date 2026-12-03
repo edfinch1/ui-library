@@ -1,0 +1,184 @@
+{
+  "id": "otp-input",
+  "kind": "block",
+  "name": "OTP input",
+  "description": "A six digit verification flow with paste support and keyboard navigation.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "input",
+    "keyboard navigation",
+    "validation"
+  ],
+  "keywords": [
+    "react otp input",
+    "verification code input",
+    "2fa code input",
+    "pin input",
+    "one time code",
+    "sms code input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/otp-input",
+  "markdown": "https://uiarc.dev/components/blocks/otp-input/markdown",
+  "registry": "https://uiarc.dev/r/otp-input.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/otp-input.json",
+  "installNote": null,
+  "whenToUse": [
+    "Verification codes from email or SMS.",
+    "Two-factor authentication code entry."
+  ],
+  "whenNotToUse": [
+    "Use password-field for secrets people type from memory.",
+    "Use input for any other text."
+  ],
+  "responsive": [
+    "Slots are 42px wide and can shrink with max-width 100%; below 360px gaps tighten and slots drop to 44px tall.",
+    "The first slot uses autocomplete one-time-code, so iOS and Android can offer SMS codes.",
+    "numeric inputMode brings up the number pad on phones."
+  ],
+  "performance": [
+    "Only a handful of inputs plus one gliding ring; a ResizeObserver springs the message height."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "OtpInput",
+        "description": "A row of single-character inputs for one-time codes, with paste fill, a gliding focus ring, and animated helper and error copy.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label and group name; each slot is labelled with it plus its position."
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "default": "6",
+            "description": "Number of slots."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Current code. Controlled: update it from onChange."
+          },
+          {
+            "name": "onChange",
+            "type": "(value: string) => void",
+            "description": "Called with the full code after every edit or paste."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper text below the slots."
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error text. Sets aria-invalid and shakes the row once when it changes."
+          },
+          {
+            "name": "inputMode",
+            "type": "\"numeric\" | \"text\"",
+            "default": "\"numeric\"",
+            "description": "numeric strips non-digits."
+          },
+          {
+            "name": "autoFocus",
+            "type": "boolean",
+            "default": "false",
+            "description": "Focuses the first slot on mount."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables every slot."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Merged onto the field wrapper."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { OtpInput } from \"@/components/arc/otp-input/otp-input\";\n\nexport function VerifyCode() {\n  const [code, setCode] = useState(\"\");\n  return (\n    <OtpInput\n      label=\"Verification code\"\n      description=\"We sent a 6-digit code to your email.\"\n      value={code}\n      onChange={next => { setCode(next); if (next.length === 6) verify(next); }}\n      autoFocus\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "0-9 / characters",
+        "description": "Fills the slot and moves to the next one."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves between slots."
+      },
+      {
+        "keys": "Backspace",
+        "description": "On an empty slot, clears the previous one and moves back."
+      },
+      {
+        "keys": "Delete",
+        "description": "Clears the current slot."
+      },
+      {
+        "keys": "Cmd/Ctrl + V",
+        "description": "Pastes a code across the slots from the focused one."
+      }
+    ],
+    "accessibility": [
+      "Slots sit in a labelled role=group, each with an aria-label like Verification code, digit 1 of 6.",
+      "Helper and error text are linked with aria-describedby; the error uses role=alert and sets aria-invalid.",
+      "The first slot uses autocomplete one-time-code so browsers can offer SMS codes."
+    ],
+    "motion": [
+      "Typed characters rise into the slot and unblur; a paste lands as a short left-to-right wave.",
+      "One focus ring glides between slots, and a new error nudges the row side to side once.",
+      "Reduced motion removes the glide, shake, and blur and uses instant fades."
+    ],
+    "aiNotes": [
+      "Use for verification and two-factor codes. Use input or password-field for anything else.",
+      "It is controlled: keep value in state and submit when value.length equals length. There is no default export, so import it by name."
+    ],
+    "related": [
+      "input",
+      "password-field",
+      "sign-in",
+      "signup-form",
+      "security-settings"
+    ],
+    "whenToUse": [
+      "Verification codes from email or SMS.",
+      "Two-factor authentication code entry."
+    ],
+    "whenNotToUse": [
+      "Use password-field for secrets people type from memory.",
+      "Use input for any other text."
+    ],
+    "responsive": [
+      "Slots are 42px wide and can shrink with max-width 100%; below 360px gaps tighten and slots drop to 44px tall.",
+      "The first slot uses autocomplete one-time-code, so iOS and Android can offer SMS codes.",
+      "numeric inputMode brings up the number pad on phones."
+    ],
+    "performance": [
+      "Only a handful of inputs plus one gliding ring; a ResizeObserver springs the message height."
+    ],
+    "keywords": [
+      "react otp input",
+      "verification code input",
+      "2fa code input",
+      "pin input",
+      "one time code",
+      "sms code input"
+    ]
+  }
+}

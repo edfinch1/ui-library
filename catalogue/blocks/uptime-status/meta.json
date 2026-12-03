@@ -1,0 +1,30 @@
+{
+  "id": "uptime-status",
+  "kind": "block",
+  "name": "Uptime status",
+  "description": "A status page with 90 day uptime bars, a morphing latency chart and an incident timeline.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "badge",
+    "button",
+    "avatar",
+    "animated counter"
+  ],
+  "keywords": [
+    "react status page",
+    "uptime monitor",
+    "service status page",
+    "uptime bars",
+    "incident timeline",
+    "90 day uptime"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/uptime-status",
+  "markdown": "https://uiarc.dev/components/blocks/uptime-status/markdown",
+  "registry": "https://uiarc.dev/r/pro/uptime-status.json",
+  "install": "npx shadcn@latest add @uiarc-pro/uptime-status"
+}

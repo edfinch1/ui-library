@@ -1,0 +1,33 @@
+{
+  "id": "typewriter-terminal",
+  "kind": "component",
+  "name": "Typewriter terminal",
+  "description": "A terminal that types a scripted CLI session with a seeded human cadence, colors the shell syntax, and streams output lines, progress bars and spinners, with a scrubber, play/pause and replay controls.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "terminal",
+    "new"
+  ],
+  "keywords": [
+    "terminal",
+    "typewriter",
+    "cli",
+    "install",
+    "command line",
+    "shell",
+    "typing animation",
+    "npm",
+    "developer tools",
+    "replay",
+    "scrubber"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/typewriter-terminal",
+  "markdown": "https://uiarc.dev/components/typewriter-terminal/markdown",
+  "registry": "https://uiarc.dev/r/pro/typewriter-terminal.json",
+  "install": "npx shadcn@latest add @uiarc-pro/typewriter-terminal"
+}

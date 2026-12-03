@@ -1,0 +1,37 @@
+{
+  "id": "month-calendar",
+  "kind": "block",
+  "name": "Month calendar",
+  "description": "A complete calendar app in the Arc shell. It has a month grid with event chips and N more, plus a docked day panel showing busy time, guests, video links and free gaps you can block as focus time. You can filter by calendar or text, drag to reschedule or plan across days, and use the invitations, upcoming and teammate views.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "calendar",
+    "popover",
+    "checkbox",
+    "button"
+  ],
+  "keywords": [
+    "calendar",
+    "month view",
+    "month calendar",
+    "calendar app",
+    "events",
+    "multi-day",
+    "day panel",
+    "invitations",
+    "rsvp",
+    "focus time",
+    "drag to reschedule",
+    "schedule",
+    "planner"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/month-calendar",
+  "markdown": "https://uiarc.dev/components/screens/month-calendar/markdown",
+  "registry": "https://uiarc.dev/r/pro/month-calendar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/month-calendar"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "combobox",
+  "kind": "component",
+  "name": "Combobox",
+  "description": "Search and select from a list without leaving the field.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "search"
+  ],
+  "keywords": [
+    "react combobox",
+    "autocomplete",
+    "searchable select",
+    "typeahead dropdown",
+    "filterable select",
+    "autocomplete input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/combobox",
+  "markdown": "https://uiarc.dev/components/combobox/markdown",
+  "registry": "https://uiarc.dev/r/combobox.json"
+}

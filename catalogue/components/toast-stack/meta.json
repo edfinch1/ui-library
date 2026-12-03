@@ -1,0 +1,27 @@
+{
+  "id": "toast-stack",
+  "kind": "component",
+  "name": "Toast stack",
+  "description": "Stack short results at the edge until you reach for them.",
+  "category": "Feedback",
+  "tags": [
+    "toast",
+    "notification",
+    "sonner"
+  ],
+  "keywords": [
+    "react toast stack",
+    "toast notifications",
+    "sonner alternative",
+    "stacked toasts",
+    "notification queue",
+    "promise toast",
+    "undo toast"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/toast-stack",
+  "markdown": "https://uiarc.dev/components/toast-stack/markdown",
+  "registry": "https://uiarc.dev/r/toast-stack.json"
+}

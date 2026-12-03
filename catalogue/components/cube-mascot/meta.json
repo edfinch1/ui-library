@@ -1,0 +1,36 @@
+{
+  "id": "cube-mascot",
+  "kind": "component",
+  "name": "Cube mascot",
+  "description": "An isometric cube mascot where three shaded faces and a painted-on face show what the assistant is doing. It turns a quarter turn in eased steps while thinking, prints lines onto the floor while writing, settles with a sparkle when done, and shakes once on error.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "cube mascot",
+    "isometric cube",
+    "ai mascot",
+    "assistant character",
+    "3d cube",
+    "thinking animation",
+    "generating",
+    "loading character",
+    "agent face",
+    "writing",
+    "done sparkle",
+    "error shake",
+    "empty state",
+    "svg animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/cube-mascot",
+  "markdown": "https://uiarc.dev/components/cube-mascot/markdown",
+  "registry": "https://uiarc.dev/r/pro/cube-mascot.json",
+  "install": "npx shadcn@latest add @uiarc-pro/cube-mascot"
+}

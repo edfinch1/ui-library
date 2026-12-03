@@ -1,0 +1,26 @@
+{
+  "id": "confirm-morph",
+  "kind": "component",
+  "name": "Confirm morph",
+  "description": "A destructive button that morphs into an inline confirmation, a spinner, and a result with undo.",
+  "category": "Actions",
+  "tags": [
+    "actions",
+    "new"
+  ],
+  "keywords": [
+    "react confirm button",
+    "inline confirmation",
+    "delete confirmation button",
+    "confirm delete without modal",
+    "undo button",
+    "two step button",
+    "destructive action button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/confirm-morph",
+  "markdown": "https://uiarc.dev/components/confirm-morph/markdown",
+  "registry": "https://uiarc.dev/r/confirm-morph.json"
+}

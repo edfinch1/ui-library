@@ -1,0 +1,124 @@
+{
+  "id": "reorderable-list",
+  "kind": "component",
+  "name": "Reorderable list",
+  "description": "Organize items with direct drag and drop.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "interaction"
+  ],
+  "keywords": [
+    "react reorderable list",
+    "drag and drop list",
+    "sortable list",
+    "drag to reorder",
+    "keyboard reorder",
+    "framer motion reorder"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/reorderable-list",
+  "markdown": "https://uiarc.dev/components/reorderable-list/markdown",
+  "registry": "https://uiarc.dev/r/reorderable-list.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/reorderable-list.json",
+  "installNote": null,
+  "whenToUse": [
+    "Short user-ordered lists such as priorities or a playlist.",
+    "Lists that must be reorderable by keyboard as well as by drag."
+  ],
+  "whenNotToUse": [
+    "Use sortable-data-table when order comes from a column.",
+    "Use swipe-actions when rows need quick actions rather than reordering."
+  ],
+  "responsive": [
+    "Only the 36px grip starts a drag and it sets touch-action none, so the rest of the row scrolls the page normally on touch.",
+    "Rows fill the width and keep a 56px minimum height."
+  ],
+  "performance": [
+    "Built on motion Reorder with layout animation per row; not virtualized, so keep lists short."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ReorderableList",
+        "description": "A vertical list reordered by dragging a grip handle or with arrow keys.",
+        "props": [
+          {
+            "name": "items",
+            "type": "{ id: string; title: string; detail?: string }[]",
+            "required": true,
+            "description": "Items in their current order."
+          },
+          {
+            "name": "onReorder",
+            "type": "(items: ReorderableItem[]) => void",
+            "required": true,
+            "description": "Called with the new order on drag or keyboard move."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Reorder items\"",
+            "description": "Accessible name for the list."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { ReorderableList } from \"@/components/arc/reorderable-list/reorderable-list\";\n\nexport function Priorities() {\n  const [items, setItems] = useState([\n    { id: \"a\", title: \"Ship pricing page\", detail: \"Due Friday\" },\n    { id: \"b\", title: \"Fix login redirect\" },\n    { id: \"c\", title: \"Write changelog\" },\n  ]);\n  return <ReorderableList items={items} onReorder={setItems} label=\"Priorities\" />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "On a handle, moves that item one place up or down."
+      }
+    ],
+    "accessibility": [
+      "Each handle is a button labelled like \"Reorder Ship pricing page. Position 1 of 3. Use arrow keys.\"",
+      "Focus stays on the moved item's handle after a keyboard move.",
+      "Only the handle starts a drag, so text in rows stays selectable."
+    ],
+    "motion": [
+      "Rows lift slightly on press and neighbors slide on a spring while dragging.",
+      "The position number rolls in the direction the row moved.",
+      "Reduced motion keeps pointer following but lands rows instantly without lift."
+    ],
+    "aiNotes": [
+      "Use for short, user-ordered lists such as priorities or playlist order. Use sortable-data-table when order comes from a column.",
+      "It is controlled: store items in state and persist the order from onReorder."
+    ],
+    "related": [
+      "sortable-data-table",
+      "swipe-actions",
+      "onboarding-checklist"
+    ],
+    "whenToUse": [
+      "Short user-ordered lists such as priorities or a playlist.",
+      "Lists that must be reorderable by keyboard as well as by drag."
+    ],
+    "whenNotToUse": [
+      "Use sortable-data-table when order comes from a column.",
+      "Use swipe-actions when rows need quick actions rather than reordering."
+    ],
+    "responsive": [
+      "Only the 36px grip starts a drag and it sets touch-action none, so the rest of the row scrolls the page normally on touch.",
+      "Rows fill the width and keep a 56px minimum height."
+    ],
+    "performance": [
+      "Built on motion Reorder with layout animation per row; not virtualized, so keep lists short."
+    ],
+    "keywords": [
+      "react reorderable list",
+      "drag and drop list",
+      "sortable list",
+      "drag to reorder",
+      "keyboard reorder",
+      "framer motion reorder"
+    ]
+  }
+}

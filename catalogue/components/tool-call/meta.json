@@ -1,0 +1,36 @@
+{
+  "id": "tool-call",
+  "kind": "component",
+  "name": "Tool call",
+  "description": "A tool call row for agent transcripts: the tool's mark and the call in plain words, a live state while it runs, and the input and output a click away, with approval and retry when needed.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "tool call",
+    "tool use",
+    "function call",
+    "agent transcript",
+    "ai chat",
+    "used tools",
+    "approval",
+    "human in the loop",
+    "retry",
+    "tool result",
+    "mcp",
+    "agent",
+    "llm tools",
+    "inline approval"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tool-call",
+  "markdown": "https://uiarc.dev/components/tool-call/markdown",
+  "registry": "https://uiarc.dev/r/pro/tool-call.json",
+  "install": "npx shadcn@latest add @uiarc-pro/tool-call"
+}

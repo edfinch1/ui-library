@@ -1,0 +1,35 @@
+{
+  "id": "line-replay",
+  "kind": "block",
+  "name": "Line replay",
+  "description": "A time replay line chart that draws a day of traffic with a moving playhead, a value label on the tip, a scrubber, speed control and key moments annotated as the playhead passes them.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmented control"
+  ],
+  "keywords": [
+    "replay",
+    "time replay",
+    "playback chart",
+    "animated line chart",
+    "playhead",
+    "scrubber",
+    "timeline",
+    "annotations",
+    "key moments",
+    "launch day",
+    "incident timeline",
+    "story chart",
+    "speed control"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/line-replay",
+  "markdown": "https://uiarc.dev/components/blocks/line-replay/markdown",
+  "registry": "https://uiarc.dev/r/pro/line-replay.json",
+  "install": "npx shadcn@latest add @uiarc-pro/line-replay"
+}

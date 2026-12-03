@@ -1,0 +1,136 @@
+{
+  "id": "testimonial-stage",
+  "kind": "block",
+  "name": "Studio perspectives",
+  "description": "Portrait led editorial stories with a focused reading state.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "button",
+    "motion"
+  ],
+  "keywords": [
+    "react testimonial section",
+    "testimonial slider",
+    "customer quotes",
+    "testimonials with photos",
+    "review showcase",
+    "quote carousel"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/testimonial-stage",
+  "markdown": "https://uiarc.dev/components/blocks/testimonial-stage/markdown",
+  "registry": "https://uiarc.dev/r/pro/testimonial-stage.json",
+  "install": "npx shadcn@latest add @uiarc-pro/testimonial-stage",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/blocks/testimonial-stage/testimonial-stage.tsx",
+      "content": "\"use client\";\n\nimport Image from \"next/image\";\nimport { useId, useRef, useState } from \"react\";\nimport type { KeyboardEvent } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport { ArrowLeft, ArrowRight } from \"lucide-react\";\nimport { person, portrait } from \"../../lib/media\";\nimport type { PersonId } from \"../../lib/media\";\nimport { motionTokens } from \"../../lib/motion-tokens\";\nimport styles from \"./testimonial-stage.module.css\";\n\ntype Perspective = { id: PersonId; company: string; quote: string };\n\n/** Sample quotes about a fictional product. Portraits come from lib/media. */\nconst perspectives: Perspective[] = [\n  { id: \"emma-collins\", company: \"Northwind\", quote: \"Feature requests used to live in three inboxes. Now they land in one place, already grouped by theme, and our Monday triage takes ten minutes.\" },\n  { id: \"marcus-johnson\", company: \"Halcyon\", quote: \"I link a trend in the pull request and the conversation is over. Nobody argues with a line that has been climbing for six weeks.\" },\n  { id: \"sofia-ramirez\", company: \"Juniper Health\", quote: \"Support and product finally read the same numbers. When a customer asks for something twice, we see it the same day.\" },\n];\n\nconst { spring, duration, ease, blur } = motionTokens;\nconst enter = [...ease.enter] as [number, number, number, number];\n\nexport interface TestimonialStageProps {\n  className?: string;\n  onPerspectiveChange?: (perspective: { id: string; name: string }) => void;\n}\n\n/**\n * A testimonial section with a large portrait and one quote at a time. Arrows and the index step through quotes;\n * the portrait and quote travel in the direction you moved.\n */\nexport function TestimonialStage({ className, onPerspectiveChange }: TestimonialStageProps) {\n  const reduce = !!useReducedMotion();\n  const uid = useId();\n  const [[activeIndex, direction], setState] = useState<[number, number]>([0, 1]);\n  const tabs = useRef<(HTMLButtonElement | null)[]>([]);\n  const active = perspectives[activeIndex];\n  const who = person(active.id);\n\n  function select(index: number, dir?: number) {\n    const next = (index + perspectives.length) % perspectives.length;\n    if (next === activeIndex) return;\n    setState([next, dir ?? (index > activeIndex ? 1 : -1)]);\n    onPerspectiveChange?.({ id: perspectives[next].id, name: person(perspectives[next].id).name });\n  }\n\n  function onKey(event: KeyboardEvent<HTMLDivElement>) {\n    const step = event.key === \"ArrowRight\" ? 1 : event.key === \"ArrowLeft\" ? -1 : 0;\n    if (!step) return;\n    event.preventDefault();\n    const next = (activeIndex + step + perspectives.length) % perspectives.length;\n    select(next, step);\n    tabs.current[next]?.focus();\n  }\n\n  const shift = reduce ? 0 : 12 * direction;\n\n  return (\n    <section className={[styles.stage, className].filter(Boolean).join(\" \")} aria-labelledby={`${uid}-title`}>\n      <div className={styles.layout}>\n      <div className={styles.imageColumn}>\n        <AnimatePresence initial={false}>\n          <motion.div key={active.id} className={styles.imageWrap}\n            initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}\n            transition={reduce ? { duration: duration.instant } : { opacity: { duration: duration.considered, ease: enter }, scale: { duration: duration.considered, ease: enter } }}>\n            <Image src={portrait(active.id)} alt={`Portrait of ${who.name}`} fill sizes=\"(max-width: 680px) 100vw, 480px\" priority={activeIndex === 0} />\n          </motion.div>\n        </AnimatePresence>\n      </div>\n\n      <div className={styles.contentColumn}>\n        <h2 id={`${uid}-title`} className={styles.title}>What teams say about Beacon</h2>\n\n        <figure className={styles.quoteArea} id={`${uid}-panel`} role=\"tabpanel\" aria-labelledby={`${uid}-${active.id}`}>\n          <div className={styles.quoteSlot}>\n            <AnimatePresence initial={false}>\n              <motion.blockquote key={active.id} className={styles.quote}\n                initial={reduce ? { opacity: 0 } : { opacity: 0, x: shift, filter: `blur(${blur.subtle}px)` }}\n                animate={{ opacity: 1, x: 0, filter: \"blur(0px)\", transitionEnd: { filter: \"none\" } }}\n                exit={{ opacity: 0, transition: { duration: reduce ? 0 : duration.fast } }}\n                transition={reduce ? { duration: duration.instant } : { opacity: { duration: duration.standard, ease: enter }, filter: { duration: duration.standard }, x: spring.smooth }}>\n                <p>\u201c{active.quote}\u201d</p>\n              </motion.blockquote>\n            </AnimatePresence>\n          </div>\n          <figcaption className={styles.author}>\n            <AnimatePresence initial={false}>\n              <motion.span key={active.id} className={styles.authorInner} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: duration.instant } }}\n                transition={reduce ? { duration: duration.instant } : { duration: duration.standard, ease: enter, delay: .06 }}>\n                <span className={styles.authorName}>{who.name}</span>\n                <span className={styles.authorRole}>{who.role}, {active.company}</span>\n              </motion.span>\n            </AnimatePresence>\n          </figcaption>\n        </figure>\n\n        <div className={styles.footer}>\n          <div className={styles.tabs} role=\"tablist\" aria-label=\"Quotes\" onKeyDown={onKey}>\n            {perspectives.map((perspective, index) => {\n              const selected = index === activeIndex;\n              return <button key={perspective.id} ref={node => { tabs.current[index] = node; }} id={`${uid}-${perspective.id}`} type=\"button\" role=\"tab\"\n                aria-selected={selected} aria-controls={`${uid}-panel`} aria-label={person(perspective.id).name} tabIndex={selected ? 0 : -1}\n                className={styles.tab} onClick={() => select(index)}>\n                <span className={styles.tabBar}>{selected && <motion.span layoutId={`${uid}-bar`} className={styles.tabFill} transition={reduce ? { duration: 0 } : spring.morph} />}</span>\n              </button>;\n            })}\n          </div>\n          <div className={styles.arrows}>\n            <button type=\"button\" className={styles.arrow} onClick={() => select(activeIndex - 1, -1)} aria-label=\"Previous quote\"><ArrowLeft size={16} strokeWidth={1.75} aria-hidden=\"true\" /></button>\n            <button type=\"button\" className={styles.arrow} onClick={() => select(activeIndex + 1, 1)} aria-label=\"Next quote\"><ArrowRight size={16} strokeWidth={1.75} aria-hidden=\"true\" /></button>\n          </div>\n        </div>\n      </div>\n      </div>\n    </section>\n  );\n}\n\nexport default TestimonialStage;\n"
+    },
+    {
+      "path": "registry/blocks/testimonial-stage/testimonial-stage.module.css",
+      "content": ".stage { container: quotes / inline-size; box-sizing: border-box; width: min(100%, 1040px); min-width: 0; margin-inline: auto; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-surface); background: var(--surface); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }\n.stage *, .stage *::before, .stage *::after { box-sizing: border-box; }\n.layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); min-height: 520px; }\n\n.imageColumn { position: relative; min-height: 100%; overflow: hidden; background: var(--surface-muted); }\n.imageWrap { position: absolute; inset: 0; }\n.imageWrap img { object-fit: cover; object-position: center 30%; }\n\n.contentColumn { display: flex; min-width: 0; flex-direction: column; gap: 32px; padding: 40px 44px 32px; }\n.title { margin: 0; color: var(--text-secondary); font-size: var(--text-base); font-weight: 500; line-height: var(--leading-body); }\n\n.quoteArea { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 24px; margin: 0; }\n/* Both quotes share one grid cell while they cross-fade, so neither leaves the slot. The quote slot reserves room for the longest quote, so the author and controls never jump. */\n.quoteSlot { display: grid; min-height: 7.2em; font-family: var(--font-display); font-size: var(--text-2xl); letter-spacing: var(--tracking-display); line-height: 1.25; }\n.quote { grid-area: 1 / 1; margin: 0; }\n.quote p { max-width: 30ch; margin: 0; font-weight: 400; text-wrap: pretty; hanging-punctuation: first; }\n.author { display: grid; }\n.authorInner { grid-area: 1 / 1; display: grid; gap: 2px; }\n.authorName { font-weight: 500; }\n.authorRole { color: var(--text-secondary); }\n\n.footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--border-subtle); }\n/* Pulled in by the tab's side padding so the first bar lines up with the text above. */\n.tabs { display: flex; align-items: center; gap: 4px; margin-inline-start: -4px; }\n.tab { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }\n.tabBar { position: relative; display: block; width: 24px; height: 2px; border-radius: 1px; background: var(--border-strong); transition: background-color var(--duration-fast) var(--ease-standard); }\n.tabFill { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); }\n.arrows { display: flex; gap: 8px; }\n.arrow { display: grid; width: var(--control-height-sm); height: var(--control-height-sm); place-items: center; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--foreground); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); -webkit-tap-highlight-color: transparent; }\n.arrow:active { transform: scale(.96); }\n@media (hover: hover) and (pointer: fine) {\n  .arrow:hover { background: var(--surface-muted); }\n  .tab[aria-selected=\"false\"]:hover .tabBar { background: var(--text-muted); }\n}\n\n@container quotes (max-width: 719px) {\n  .layout { grid-template-columns: minmax(0, 1fr); min-height: 0; }\n  .imageColumn { height: auto; aspect-ratio: 16 / 10; min-height: 0; }\n  .contentColumn { gap: 24px; padding: 24px 20px 20px; }\n  .quoteSlot { min-height: 6.4em; font-size: var(--text-xl); }\n}\n@container quotes (max-width: 359px) {\n  .quoteSlot { min-height: 8.2em; font-size: var(--text-lg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .arrow, .tabBar { transition-duration: 0ms; }\n  .arrow:active { transform: none; }\n}\n"
+    },
+    {
+      "path": "lib/media.ts",
+      "content": "/**\n * Shared demo media. Files live in `public/media/`, credits in `public/media/CREDITS.md`.\n * People are seeded gradient avatars from `npm run avatars` (400 px squares);\n * photos are 1600 px on the long side.\n */\n\nexport interface MediaPerson {\n  id: string;\n  name: string;\n  role?: string;\n  src: string;\n}\n\nexport interface MediaPhoto {\n  id: string;\n  alt: string;\n  src: string;\n  width: number;\n  height: number;\n}\n\nexport const people = [\n  { id: \"emma-collins\", name: \"Emma Collins\", role: \"Product designer\", src: \"/media/people/emma-collins.svg\" },\n  { id: \"marcus-johnson\", name: \"Marcus Johnson\", role: \"Frontend engineer\", src: \"/media/people/marcus-johnson.svg\" },\n  { id: \"jasmine-brooks\", name: \"Jasmine Brooks\", role: \"Design lead\", src: \"/media/people/jasmine-brooks.svg\" },\n  { id: \"olivia-bennett\", name: \"Olivia Bennett\", role: \"Platform engineer\", src: \"/media/people/olivia-bennett.svg\" },\n  { id: \"sofia-ramirez\", name: \"Sofia Ramirez\", role: \"Operations lead\", src: \"/media/people/sofia-ramirez.svg\" },\n  { id: \"ryan-sullivan\", name: \"Ryan Sullivan\", role: \"Account executive\", src: \"/media/people/ryan-sullivan.svg\" },\n  { id: \"hannah-walsh\", name: \"Hannah Walsh\", role: \"Customer success\", src: \"/media/people/hannah-walsh.svg\" },\n  { id: \"chloe-nguyen\", name: \"Chloe Nguyen\", role: \"Data analyst\", src: \"/media/people/chloe-nguyen.svg\" },\n  { id: \"ava-mitchell\", name: \"Ava Mitchell\", role: \"Marketing manager\", src: \"/media/people/ava-mitchell.svg\" },\n  { id: \"daniel-kim\", name: \"Daniel Kim\", role: \"Backend engineer\", src: \"/media/people/daniel-kim.svg\" },\n  { id: \"jordan-reyes\", name: \"Jordan Reyes\", role: \"Support specialist\", src: \"/media/people/jordan-reyes.svg\" },\n  { id: \"mateo-alvarez\", name: \"Mateo Alvarez\", role: \"Mobile engineer\", src: \"/media/people/mateo-alvarez.svg\" },\n  { id: \"tyler-hayes\", name: \"Tyler Hayes\", role: \"Sales lead\", src: \"/media/people/tyler-hayes.svg\" },\n  { id: \"andre-williams\", name: \"Andre Williams\", role: \"Finance partner\", src: \"/media/people/andre-williams.svg\" },\n  { id: \"nathan-cole\", name: \"Nathan Cole\", role: \"Engineering manager\", src: \"/media/people/nathan-cole.svg\" },\n  { id: \"diane-foster\", name: \"Diane Foster\", role: \"Chief operating officer\", src: \"/media/people/diane-foster.svg\" },\n] as const satisfies readonly MediaPerson[];\n\nexport const photos = [\n  { id: \"lounge-chair\", alt: \"A woven oak lounge chair with a sheepskin and linen cushion on a concrete floor\", src: \"/media/photos/lounge-chair.jpg\", width: 1280, height: 1600 },\n  { id: \"table-lamp\", alt: \"A white mushroom table lamp glowing beside books and a small vase\", src: \"/media/photos/table-lamp.jpg\", width: 1600, height: 900 },\n  { id: \"linen-throw\", alt: \"Folded natural linen throws with fringed edges in soft window light\", src: \"/media/photos/linen-throw.jpg\", width: 1067, height: 1600 },\n  { id: \"glass-carafe\", alt: \"A hand pouring water from a ribbed glass carafe into tumblers\", src: \"/media/photos/glass-carafe.jpg\", width: 1280, height: 1600 },\n  { id: \"stoneware-cups\", alt: \"Two speckled stoneware cups with a lid on a pale table\", src: \"/media/photos/stoneware-cups.jpg\", width: 1067, height: 1600 },\n  { id: \"stacked-bowls\", alt: \"Two stacked speckled ceramic bowls against a dark wall\", src: \"/media/photos/stacked-bowls.jpg\", width: 1600, height: 1067 },\n  { id: \"ceramic-lamp\", alt: \"A sculptural ceramic lamp with a linen shade on a walnut sideboard\", src: \"/media/photos/ceramic-lamp.jpg\", width: 1067, height: 1600 },\n  { id: \"living-room\", alt: \"A bright living room with timber beams, arched windows, and cream sofas\", src: \"/media/photos/living-room.jpg\", width: 1200, height: 1600 },\n  { id: \"sunroom\", alt: \"A sunroom with a round dining table, plants, and windows on three sides\", src: \"/media/photos/sunroom.jpg\", width: 1600, height: 1067 },\n  { id: \"home-office\", alt: \"A home office with a wooden desk and deep green walls\", src: \"/media/photos/home-office.jpg\", width: 1600, height: 1200 },\n  { id: \"reading-chair\", alt: \"A grey armchair and ottoman with a knit throw in a dark green room\", src: \"/media/photos/reading-chair.jpg\", width: 1600, height: 900 },\n  { id: \"bedroom\", alt: \"A made bed with striped linen pillows against an oak headboard\", src: \"/media/photos/bedroom.jpg\", width: 1067, height: 1600 },\n  { id: \"restaurant\", alt: \"A warm restaurant dining room with woven pendant lights and a tree\", src: \"/media/photos/restaurant.jpg\", width: 1067, height: 1600 },\n  { id: \"wine-bar\", alt: \"A glass carafe of red wine on a bar table in low evening light\", src: \"/media/photos/wine-bar.jpg\", width: 1600, height: 1067 },\n  { id: \"concert-hall\", alt: \"Curved stainless steel panels of the Walt Disney Concert Hall against a blue sky\", src: \"/media/photos/concert-hall.jpg\", width: 1600, height: 1143 },\n  { id: \"curved-facade\", alt: \"A white tiled building facade with curved balconies\", src: \"/media/photos/curved-facade.jpg\", width: 1600, height: 1067 },\n  { id: \"pool-house\", alt: \"A modern glass house beside a long pool under a clear sky\", src: \"/media/photos/pool-house.jpg\", width: 1600, height: 900 },\n  { id: \"terracotta-waves\", alt: \"Wavy terracotta walls rising toward a blue sky\", src: \"/media/photos/terracotta-waves.jpg\", width: 1067, height: 1600 },\n  { id: \"mountain-ridges\", alt: \"Layered mountain ridges under a warm evening sky\", src: \"/media/photos/mountain-ridges.jpg\", width: 1600, height: 1068 },\n  { id: \"alpine-lake\", alt: \"A calm alpine lake reflecting a rocky peak at golden hour\", src: \"/media/photos/alpine-lake.jpg\", width: 1067, height: 1600 },\n  { id: \"coastline\", alt: \"A long coastline with waves rolling onto a beach below green cliffs\", src: \"/media/photos/coastline.jpg\", width: 1200, height: 1600 },\n  { id: \"sea-at-dusk\", alt: \"A calm sea at dusk with a low island on the horizon\", src: \"/media/photos/sea-at-dusk.jpg\", width: 1067, height: 1600 },\n  { id: \"lisbon-tram\", alt: \"A yellow tram on a street lined with historic buildings in Lisbon\", src: \"/media/photos/lisbon-tram.jpg\", width: 1600, height: 1064 },\n  { id: \"lisbon-bridge\", alt: \"The 25 de Abril Bridge crossing the Tagus in Lisbon\", src: \"/media/photos/lisbon-bridge.jpg\", width: 1600, height: 1166 },\n  { id: \"lisbon-rooftops\", alt: \"Terracotta rooftops of Lisbon running down to the river\", src: \"/media/photos/lisbon-rooftops.jpg\", width: 1280, height: 1600 },\n  { id: \"salmon-dinner\", alt: \"Seared salmon with a bright herb salsa and a glass of red wine\", src: \"/media/photos/salmon-dinner.jpg\", width: 1067, height: 1600 },\n  { id: \"chef-plating\", alt: \"A chef spooning sauce onto a plated dish in a dark kitchen\", src: \"/media/photos/chef-plating.jpg\", width: 1600, height: 1600 },\n] as const satisfies readonly MediaPhoto[];\n\nexport type PersonId = (typeof people)[number][\"id\"];\nexport type PhotoId = (typeof photos)[number][\"id\"];\n\n/** Looks up a person by id. */\nexport function person(id: PersonId): MediaPerson {\n  return people.find(entry => entry.id === id)!;\n}\n\n/** Looks up a photo by id. */\nexport function photo(id: PhotoId): MediaPhoto {\n  return photos.find(entry => entry.id === id)!;\n}\n\n/** Square 400 px avatar path for a person id, for `src` props. */\nexport const avatar = (id: PersonId) => person(id).src;\n\n/** 800 \u00d7 1000 portrait of the same avatar, for image-led layouts. */\nexport const portrait = (id: PersonId) => `/media/people/portrait/${id}.svg`;\n\n/** The first `count` people, for avatar stacks and lists. */\nexport const peopleSample = (count: number) => people.slice(0, count);\n"
+    }
+  ],
+  "whenToUse": [
+    "Testimonials or editorial stories where the person's portrait matters.",
+    "Landing sections that rotate through a few quotes on demand."
+  ],
+  "whenNotToUse": [
+    "Use logo-marquee when logos are enough social proof.",
+    "Use carousel for many short testimonials.",
+    "Use team-showcase to introduce your own team."
+  ],
+  "responsive": [
+    "Below 800px the columns narrow; below 680px the portrait stacks above the quote.",
+    "Below 350px padding and quote size shrink to keep the quote readable."
+  ],
+  "performance": [
+    "Only the active portrait is mounted, via next/image, and the first one gets priority loading.",
+    "There is no autoplay timer; changes happen only on tab, arrow, or key input."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TestimonialStage",
+        "description": "Portrait-led stories with a tab list of people and a quote panel. Quotes and portraits are sample data.",
+        "props": [
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Appended to the root section."
+          },
+          {
+            "name": "onPerspectiveChange",
+            "type": "(perspective: { id: string; name: string }) => void",
+            "description": "Called when the active person changes."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TestimonialStage } from \"@/components/arc/blocks/testimonial-stage/testimonial-stage\";\n\nexport function Stories() {\n  return (\n    <TestimonialStage\n      className=\"my-24\"\n      onPerspectiveChange={(p) => track(\"testimonial_view\", p)}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Move to the previous or next person in the tab list, wrapping around, and focus it."
+      }
+    ],
+    "accessibility": [
+      "People form a role=\"tablist\" with role=\"tab\" and aria-selected.",
+      "The quote panel is a polite live region."
+    ],
+    "motion": [
+      "Portrait and quote crossfade with a small directional shift.",
+      "Reduced motion removes the shift and uses instant transitions."
+    ],
+    "aiNotes": [
+      "Use for testimonials or editorial stories about people.",
+      "Replace the perspectives array with verified quotes and portraits you have permission to use."
+    ],
+    "related": [
+      "team-showcase",
+      "logo-marquee",
+      "carousel",
+      "tabs"
+    ],
+    "whenToUse": [
+      "Testimonials or editorial stories where the person's portrait matters.",
+      "Landing sections that rotate through a few quotes on demand."
+    ],
+    "whenNotToUse": [
+      "Use logo-marquee when logos are enough social proof.",
+      "Use carousel for many short testimonials.",
+      "Use team-showcase to introduce your own team."
+    ],
+    "responsive": [
+      "Below 800px the columns narrow; below 680px the portrait stacks above the quote.",
+      "Below 350px padding and quote size shrink to keep the quote readable."
+    ],
+    "performance": [
+      "Only the active portrait is mounted, via next/image, and the first one gets priority loading.",
+      "There is no autoplay timer; changes happen only on tab, arrow, or key input."
+    ],
+    "keywords": [
+      "react testimonial section",
+      "testimonial slider",
+      "customer quotes",
+      "testimonials with photos",
+      "review showcase",
+      "quote carousel"
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "id": "signup-form",
+  "kind": "block",
+  "name": "Sign up form",
+  "description": "An account creation flow with field validation, password strength, and a clear completion state.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "password field",
+    "checkbox",
+    "button"
+  ],
+  "keywords": [
+    "react signup form",
+    "sign up page",
+    "registration form",
+    "create account form",
+    "password strength form",
+    "email password signup"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/signup-form",
+  "markdown": "https://uiarc.dev/components/blocks/signup-form/markdown",
+  "registry": "https://uiarc.dev/r/signup-form.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/signup-form.json",
+  "installNote": null,
+  "whenToUse": [
+    "The client side of an email and password sign-up.",
+    "Sign-up pages that should show password strength and a product updates opt-in.",
+    "Flows that want an in-place success panel after the account is created."
+  ],
+  "whenNotToUse": [
+    "Use sign-in or login-split for returning users.",
+    "Use password-field alone when the form is already built.",
+    "Use otp-input for passwordless or code-based sign-up."
+  ],
+  "responsive": [
+    "Container query: below 380px of card width the padding, heading, and provider button text shrink so fields keep their width.",
+    "Below 480px viewport width the card uses the smaller panel radius."
+  ],
+  "performance": [
+    "Validation is local and synchronous; the card height is a motion value measured with a layout effect, so swapping steps does not reflow the page.",
+    "Strength bars animate with CSS transitions, turned off under reduced motion."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SignupForm",
+        "description": "An account creation card: Google, Apple, and GitHub buttons, then name, email, password with strength, a product updates opt-in, and a completion state whose check draws itself in.",
+        "props": [
+          {
+            "name": "onSubmit",
+            "type": "(details: SignupDetails) => void | Promise<void>",
+            "description": "Called with valid details. Awaited; a thrown error shows a submit error."
+          },
+          {
+            "name": "serverError",
+            "type": "string | null",
+            "description": "External error message shown under the form, for example from your auth API."
+          },
+          {
+            "name": "onProvider",
+            "type": "(provider: \"Google\" | \"Apple\" | \"GitHub\") => void",
+            "description": "Called when a provider button is pressed. Start your OAuth redirect here. Without a redirect, the block simulates the provider and shows the completion state after 900ms."
+          }
+        ]
+      },
+      {
+        "name": "SignupDetails",
+        "description": "Type passed to onSubmit.",
+        "props": [
+          {
+            "name": "name",
+            "type": "string",
+            "required": true,
+            "description": "Full name, at least 2 characters."
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "required": true,
+            "description": "Email that passed a basic format check."
+          },
+          {
+            "name": "password",
+            "type": "string",
+            "required": true,
+            "description": "Password of 8 or more characters."
+          },
+          {
+            "name": "productUpdates",
+            "type": "boolean",
+            "required": true,
+            "description": "Opt-in checkbox state."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SignupForm, type SignupDetails } from \"@/components/arc/blocks/signup-form/signup-form\";\n\nexport function SignUpPage() {\n  const [error, setError] = useState<string | null>(null);\n  async function create(details: SignupDetails) {\n    const res = await fetch(\"/api/sign-up\", { method: \"POST\", body: JSON.stringify(details) });\n    if (!res.ok) setError(\"That email is already registered.\");\n  }\n  return <SignupForm onSubmit={create} serverError={error} onProvider={provider => signIn(provider.toLowerCase())} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "accessibility": [
+      "Invalid fields set aria-invalid and point aria-describedby at their message.",
+      "Field and submit errors use role=\"alert\"; the success panel uses role=\"status\".",
+      "Provider buttons have labels like \"Sign up with Google\"; while one is busy the others are aria-disabled.",
+      "Password strength is shown as text, not only color."
+    ],
+    "motion": [
+      "The card height springs between the form and the completion panel, which slides in while the form exits.",
+      "The completion ring and check draw themselves in with pathLength.",
+      "Reduced motion drops the offsets and blur and uses zero durations."
+    ],
+    "aiNotes": [
+      "Use as the client side of an email and password sign-up with optional social providers.",
+      "Wire onProvider to your auth library's OAuth sign-in; the built-in provider flow is a simulation.",
+      "Validation is local; keep server checks in onSubmit and pass their message through serverError.",
+      "Composes Arc Button, Checkbox, Input, and PasswordField."
+    ],
+    "related": [
+      "sign-in",
+      "login-split",
+      "password-field",
+      "password-strength",
+      "otp-input"
+    ],
+    "whenToUse": [
+      "The client side of an email and password sign-up.",
+      "Sign-up pages that should show password strength and a product updates opt-in.",
+      "Flows that want an in-place success panel after the account is created."
+    ],
+    "whenNotToUse": [
+      "Use sign-in or login-split for returning users.",
+      "Use password-field alone when the form is already built.",
+      "Use otp-input for passwordless or code-based sign-up."
+    ],
+    "responsive": [
+      "Container query: below 380px of card width the padding, heading, and provider button text shrink so fields keep their width.",
+      "Below 480px viewport width the card uses the smaller panel radius."
+    ],
+    "performance": [
+      "Validation is local and synchronous; the card height is a motion value measured with a layout effect, so swapping steps does not reflow the page.",
+      "Strength bars animate with CSS transitions, turned off under reduced motion."
+    ],
+    "keywords": [
+      "react signup form",
+      "sign up page",
+      "registration form",
+      "create account form",
+      "password strength form",
+      "email password signup"
+    ]
+  }
+}

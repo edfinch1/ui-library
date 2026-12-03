@@ -1,0 +1,33 @@
+{
+  "id": "horizon-chart",
+  "kind": "block",
+  "name": "Horizon chart",
+  "description": "A horizon chart that stacks fourteen daily series as compact folded rows, with a synced crosshair, a sort by name, peak or latest, a band count setting that folds every row on one spring, and a legend that explains how to read the bands.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control"
+  ],
+  "keywords": [
+    "horizon chart",
+    "horizon graph",
+    "time series",
+    "many series",
+    "deviation",
+    "baseline",
+    "anomaly",
+    "monitoring",
+    "compact chart",
+    "bands",
+    "crosshair",
+    "analytics"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/horizon-chart",
+  "markdown": "https://uiarc.dev/components/blocks/horizon-chart/markdown",
+  "registry": "https://uiarc.dev/r/pro/horizon-chart.json",
+  "install": "npx shadcn@latest add @uiarc-pro/horizon-chart"
+}

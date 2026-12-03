@@ -1,0 +1,36 @@
+{
+  "id": "ghost-text",
+  "kind": "component",
+  "name": "Ghost text",
+  "description": "An inline AI autocomplete where muted ghost text continues your sentence exactly at the caret and Tab turns it solid in place. Cmd+Right takes it one word at a time, Escape fades it away, and a calm chip shows the model behind it.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "ghost text",
+    "ai autocomplete",
+    "inline suggestion",
+    "copilot",
+    "tab to accept",
+    "text completion",
+    "autocomplete textarea",
+    "predictive text",
+    "smart compose",
+    "llm",
+    "claude",
+    "streaming",
+    "pull request",
+    "email",
+    "writing assistant"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ghost-text",
+  "markdown": "https://uiarc.dev/components/ghost-text/markdown",
+  "registry": "https://uiarc.dev/r/pro/ghost-text.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ghost-text"
+}

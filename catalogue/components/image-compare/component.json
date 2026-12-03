@@ -1,0 +1,177 @@
+{
+  "id": "image-compare",
+  "kind": "component",
+  "name": "Image compare",
+  "description": "Drag a divider across two images to see what changed.",
+  "category": "Data",
+  "tags": [
+    "before after",
+    "comparison",
+    "image"
+  ],
+  "keywords": [
+    "react image compare",
+    "before after slider",
+    "image comparison slider",
+    "compare images",
+    "photo diff slider"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/image-compare",
+  "markdown": "https://uiarc.dev/components/image-compare/markdown",
+  "registry": "https://uiarc.dev/r/image-compare.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/image-compare.json",
+  "installNote": null,
+  "whenToUse": [
+    "Before and after visuals such as photo edits, redesigns, or cleanup results.",
+    "Top and bottom comparisons, via orientation vertical."
+  ],
+  "whenNotToUse": [
+    "Use carousel to browse many images.",
+    "Use resizable-panels to split live content rather than images."
+  ],
+  "responsive": [
+    "The frame is full width with a fixed aspect ratio, so it scales to any column.",
+    "On touch the photo waits for a sideways drag before moving the divider, so vertical swipes still scroll the page; a tap jumps the divider there."
+  ],
+  "performance": [
+    "The divider runs on motion values and one ResizeObserver, with no React re-render per drag frame.",
+    "Both images stay mounted and stacked, so size them for the frame."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ImageCompare",
+        "description": "A before and after slider with a draggable divider over two stacked images.",
+        "props": [
+          {
+            "name": "before",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Original, shown left or top. Pass an image with its own alt text."
+          },
+          {
+            "name": "after",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Result, shown right or bottom."
+          },
+          {
+            "name": "position",
+            "type": "number",
+            "description": "Controlled divider position in percent from the left or top."
+          },
+          {
+            "name": "defaultPosition",
+            "type": "number",
+            "default": "50",
+            "description": "Initial position when uncontrolled."
+          },
+          {
+            "name": "onPositionChange",
+            "type": "(position: number) => void",
+            "description": "Called when the divider settles on a new position."
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "default": "\"horizontal\"",
+            "description": "Vertical stacks images top and bottom; changing it swings the divider."
+          },
+          {
+            "name": "labels",
+            "type": "[string, string] | false",
+            "default": "[\"Before\", \"After\"]",
+            "description": "Captions over each side. False hides them."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Before and after\"",
+            "description": "Accessible name of the divider."
+          },
+          {
+            "name": "aspectRatio",
+            "type": "string",
+            "default": "\"3 / 2\"",
+            "description": "Frame proportions as a CSS aspect-ratio."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class for the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ImageCompare } from \"@/components/arc/image-compare/image-compare\";\n\nexport function Retouch() {\n  return (\n    <ImageCompare\n      before={<img src=\"/photo-raw.jpg\" alt=\"Unedited photo\" />}\n      after={<img src=\"/photo-edit.jpg\" alt=\"Retouched photo\" />}\n      aspectRatio=\"4 / 3\"\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Arrow keys",
+        "description": "Moves the divider by 1 percent, or 10 with Shift."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "Moves the divider by 10 percent."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Shows all of the before or all of the after image."
+      },
+      {
+        "keys": "Double click",
+        "description": "On the handle, recenters the divider."
+      }
+    ],
+    "accessibility": [
+      "The handle is a focusable role=\"slider\" with aria-orientation and aria-valuetext like \"40% after\".",
+      "Caption chips are aria-hidden; give both images meaningful alt text.",
+      "Dragging works anywhere on the frame, not only on the handle."
+    ],
+    "motion": [
+      "The divider follows the pointer and settles with release velocity; the handle stretches into a capsule while dragging.",
+      "Keyboard presses at an edge give a small bump; captions fade as the divider reaches them.",
+      "Reduced motion jumps the divider and handle without springs."
+    ],
+    "aiNotes": [
+      "Use for visual diffs: photo edits, redesigns, before and after results. Use carousel to browse many images.",
+      "Both images should share the same crop and size so the reveal lines up."
+    ],
+    "related": [
+      "carousel",
+      "photo-grid",
+      "slider",
+      "resizable-panels"
+    ],
+    "whenToUse": [
+      "Before and after visuals such as photo edits, redesigns, or cleanup results.",
+      "Top and bottom comparisons, via orientation vertical."
+    ],
+    "whenNotToUse": [
+      "Use carousel to browse many images.",
+      "Use resizable-panels to split live content rather than images."
+    ],
+    "responsive": [
+      "The frame is full width with a fixed aspect ratio, so it scales to any column.",
+      "On touch the photo waits for a sideways drag before moving the divider, so vertical swipes still scroll the page; a tap jumps the divider there."
+    ],
+    "performance": [
+      "The divider runs on motion values and one ResizeObserver, with no React re-render per drag frame.",
+      "Both images stay mounted and stacked, so size them for the frame."
+    ],
+    "keywords": [
+      "react image compare",
+      "before after slider",
+      "image comparison slider",
+      "compare images",
+      "photo diff slider"
+    ]
+  }
+}

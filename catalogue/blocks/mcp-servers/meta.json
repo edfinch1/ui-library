@@ -1,0 +1,43 @@
+{
+  "id": "mcp-servers",
+  "kind": "block",
+  "name": "MCP servers",
+  "description": "Manage the MCP servers that give an agent its tools: see what the enabled tools cost in context, connect or pause a server, and switch single tools on or off.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "animated counter",
+    "avatar",
+    "button",
+    "input",
+    "search field",
+    "segmented control",
+    "switch",
+    "text shimmer"
+  ],
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "mcp servers",
+    "tools",
+    "integrations",
+    "connectors",
+    "agent tools",
+    "tool definitions",
+    "context budget",
+    "token cost",
+    "oauth",
+    "tool discovery",
+    "permissions",
+    "always allow reads",
+    "ai agent settings"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/mcp-servers",
+  "markdown": "https://uiarc.dev/components/blocks/mcp-servers/markdown",
+  "registry": "https://uiarc.dev/r/pro/mcp-servers.json",
+  "install": "npx shadcn@latest add @uiarc-pro/mcp-servers"
+}

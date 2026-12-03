@@ -1,0 +1,26 @@
+{
+  "id": "expanding-search",
+  "kind": "component",
+  "name": "Expanding search",
+  "description": "An icon that morphs into a search field with results beneath it.",
+  "category": "Inputs",
+  "tags": [
+    "search",
+    "field",
+    "motion"
+  ],
+  "keywords": [
+    "react expanding search",
+    "search icon expand",
+    "animated search bar",
+    "header search",
+    "search with results dropdown",
+    "collapsible search"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/expanding-search",
+  "markdown": "https://uiarc.dev/components/expanding-search/markdown",
+  "registry": "https://uiarc.dev/r/expanding-search.json"
+}

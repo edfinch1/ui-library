@@ -1,0 +1,30 @@
+{
+  "id": "login-split",
+  "kind": "block",
+  "name": "Login split",
+  "description": "A full screen split login: an email-first form that morphs into a password step beside a photo.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "input",
+    "password field",
+    "avatar"
+  ],
+  "keywords": [
+    "react split login page",
+    "login with image",
+    "email first login",
+    "password sign in page",
+    "two column login",
+    "sign in screen"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/login-split",
+  "markdown": "https://uiarc.dev/components/blocks/login-split/markdown",
+  "registry": "https://uiarc.dev/r/pro/login-split.json",
+  "install": "npx shadcn@latest add @uiarc-pro/login-split"
+}

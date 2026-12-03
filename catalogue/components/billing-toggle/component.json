@@ -1,0 +1,234 @@
+{
+  "id": "billing-toggle",
+  "kind": "component",
+  "name": "Billing toggle",
+  "description": "A monthly and yearly switch with a savings badge and prices that roll to the new amount.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react billing toggle",
+    "monthly yearly switch",
+    "pricing period toggle",
+    "annual billing discount",
+    "save 20 percent badge",
+    "animated price",
+    "pricing toggle"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/billing-toggle",
+  "markdown": "https://uiarc.dev/components/billing-toggle/markdown",
+  "registry": "https://uiarc.dev/r/billing-toggle.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/billing-toggle.json",
+  "installNote": null,
+  "whenToUse": [
+    "The billing period switch at the top of a pricing page.",
+    "Any price display that should roll to a new amount when a period or plan changes, using BillingPrice.",
+    "A small plan picker with a savings note, such as yearly versus lifetime."
+  ],
+  "whenNotToUse": [
+    "Use segmented-control for switching views or filters with no pricing meaning.",
+    "Use radio-group when options need descriptions or a vertical layout.",
+    "Use switch for a single on or off setting."
+  ],
+  "responsive": [
+    "The group is inline-flex and capped at 100% width. Options do not wrap, so keep labels and badges short on phones.",
+    "Hover color only applies on devices with a fine pointer. Tap highlight is removed on touch."
+  ],
+  "performance": [
+    "Only the thumb and badge text animate. One ResizeObserver re-measures the thumb when the group resizes.",
+    "BillingPrice renders one AnimatedCounter; keep it to a few per page section."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "BillingToggle",
+        "description": "A billing period switch. One thumb glides between the options, and the savings note on the cheaper period tints and rewrites itself in place once it is chosen. Set --billing-accent on any ancestor to recolor the note (defaults to --success).",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "Value of the selected option. Controlled only."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": "Called with the chosen option's value on click or arrow key."
+          },
+          {
+            "name": "options",
+            "type": "BillingToggleOption[]",
+            "default": "Monthly and Yearly with a Save 20% badge",
+            "description": "Options in order. Each has value, label, and optional badge and activeBadge."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Billing period\"",
+            "description": "Accessible name of the radio group."
+          },
+          {
+            "name": "size",
+            "type": "\"md\" | \"lg\"",
+            "default": "\"md\"",
+            "description": "md is 36px tall per option, lg is 44px with larger text."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the radio group."
+          }
+        ]
+      },
+      {
+        "name": "BillingToggleOption",
+        "description": "One option of the toggle.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "Value passed to onValueChange. Also the React key."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible option text."
+          },
+          {
+            "name": "badge",
+            "type": "string",
+            "description": "Short savings note, such as Save 20%."
+          },
+          {
+            "name": "activeBadge",
+            "type": "string",
+            "description": "Badge text once this option is selected, such as You save $48. Defaults to badge."
+          }
+        ]
+      },
+      {
+        "name": "BillingPrice",
+        "description": "A price that rolls to its new amount when the billing period changes, with an optional struck-through old price and a period that swaps in place.",
+        "props": [
+          {
+            "name": "amount",
+            "type": "number",
+            "required": true,
+            "description": "The price to show."
+          },
+          {
+            "name": "currency",
+            "type": "string",
+            "default": "\"$\"",
+            "description": "Symbol before the amount and the old price."
+          },
+          {
+            "name": "period",
+            "type": "string",
+            "description": "Text after the price, such as per month. Swaps with a short fade when it changes."
+          },
+          {
+            "name": "was",
+            "type": "number",
+            "description": "Previous price. Shown struck through only when it is higher than amount."
+          },
+          {
+            "name": "decimals",
+            "type": "number",
+            "default": "0",
+            "description": "Decimal places for amount and was."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the price."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { BillingPrice, BillingToggle } from \"@/components/arc/billing-toggle/billing-toggle\";\n\nexport function ProPrice() {\n  const [period, setPeriod] = useState(\"monthly\");\n  const yearly = period === \"yearly\";\n  return (\n    <div>\n      <BillingToggle\n        value={period}\n        onValueChange={setPeriod}\n        options={[\n          { value: \"monthly\", label: \"Monthly\" },\n          { value: \"yearly\", label: \"Yearly\", badge: \"Save 20%\", activeBadge: \"You save $48\" },\n        ]}\n      />\n      <BillingPrice amount={yearly ? 16 : 20} was={yearly ? 20 : undefined} period={yearly ? \"per month, billed yearly\" : \"per month\"} />\n    </div>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves focus to the selected option only (roving tabindex)."
+      },
+      {
+        "keys": "Arrow Right / Arrow Down",
+        "description": "Selects and focuses the next option, wrapping at the end."
+      },
+      {
+        "keys": "Arrow Left / Arrow Up",
+        "description": "Selects and focuses the previous option, wrapping at the start."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Selects the first or last option."
+      }
+    ],
+    "accessibility": [
+      "The toggle is role=\"radiogroup\" labelled by label. Each option is a button with role=\"radio\" and aria-checked.",
+      "Badges are part of the option text, so the saving is read with the option name.",
+      "The sliding thumb is aria-hidden.",
+      "BillingPrice uses del for the old price. The rolling digits come from AnimatedCounter."
+    ],
+    "motion": [
+      "One thumb is measured from the selected option and glides to its x and width on a critically damped spring (0.34s, no bounce).",
+      "When an option with a badge is selected, the badge takes a faint --billing-accent tint and its text crossfades with a short rise. Every candidate text reserves space, so the badge never changes width.",
+      "BillingPrice rolls digits to the new amount, fades the old price in from the left, and swaps the period text in place.",
+      "Reduced motion jumps the thumb and swaps badge text without travel."
+    ],
+    "aiNotes": [
+      "Choose it for the monthly or yearly switch above pricing cards. Use segmented-control for general view switching that has nothing to do with price.",
+      "It is controlled only. Keep the period in state and derive every price from it so all cards update together.",
+      "Put the concrete saving in activeBadge, and a percentage in badge, so the confirmed number appears once chosen.",
+      "Recolor the savings note with --billing-accent on any ancestor, for example --billing-accent: var(--accent) in a wrapper's CSS.",
+      "Use BillingPrice for each card's amount so the digits roll together when the period flips.",
+      "More than two options work, such as monthly, yearly, and lifetime."
+    ],
+    "related": [
+      "segmented-control",
+      "animated-counter",
+      "radio-group"
+    ],
+    "whenToUse": [
+      "The billing period switch at the top of a pricing page.",
+      "Any price display that should roll to a new amount when a period or plan changes, using BillingPrice.",
+      "A small plan picker with a savings note, such as yearly versus lifetime."
+    ],
+    "whenNotToUse": [
+      "Use segmented-control for switching views or filters with no pricing meaning.",
+      "Use radio-group when options need descriptions or a vertical layout.",
+      "Use switch for a single on or off setting."
+    ],
+    "responsive": [
+      "The group is inline-flex and capped at 100% width. Options do not wrap, so keep labels and badges short on phones.",
+      "Hover color only applies on devices with a fine pointer. Tap highlight is removed on touch."
+    ],
+    "performance": [
+      "Only the thumb and badge text animate. One ResizeObserver re-measures the thumb when the group resizes.",
+      "BillingPrice renders one AnimatedCounter; keep it to a few per page section."
+    ],
+    "keywords": [
+      "react billing toggle",
+      "monthly yearly switch",
+      "pricing period toggle",
+      "annual billing discount",
+      "save 20 percent badge",
+      "animated price",
+      "pricing toggle"
+    ],
+    "examples": []
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "smart-scheduler",
+  "kind": "block",
+  "name": "Smart scheduler",
+  "description": "A scheduling card where one sentence like \"Find 30 min with Maya and Leo next week, mornings\" is read into chips. The three best slots are then ranked across everyone's Google Calendar and Outlook calendars, with an availability strip per person and conflicts called out. Picking a slot opens a draft invite with a Google Meet link, ready to send.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "copybutton",
+    "textshimmer"
+  ],
+  "keywords": [
+    "ai scheduling",
+    "natural language scheduling",
+    "find a time",
+    "meeting scheduler",
+    "availability",
+    "free busy",
+    "calendar assistant",
+    "google calendar",
+    "outlook",
+    "google meet",
+    "invite",
+    "booking"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/smart-scheduler",
+  "markdown": "https://uiarc.dev/components/blocks/smart-scheduler/markdown",
+  "registry": "https://uiarc.dev/r/pro/smart-scheduler.json",
+  "install": "npx shadcn@latest add @uiarc-pro/smart-scheduler"
+}

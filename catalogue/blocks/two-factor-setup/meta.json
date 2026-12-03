@@ -1,0 +1,35 @@
+{
+  "id": "two-factor-setup",
+  "kind": "block",
+  "name": "Two-factor setup",
+  "description": "A two-factor setup card where you scan a real, working authenticator QR code, type the 6-digit code into slots that move to the next box on their own, and save your backup codes before it turns on. Every step shares one fixed-size card, so it moves between steps with a short slide and never changes size.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "checkbox",
+    "copy button"
+  ],
+  "keywords": [
+    "two-factor authentication",
+    "2fa setup",
+    "totp",
+    "authenticator app",
+    "qr code",
+    "google authenticator",
+    "1password",
+    "backup codes",
+    "recovery codes",
+    "mfa enrolment",
+    "otp input",
+    "account security"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/two-factor-setup",
+  "markdown": "https://uiarc.dev/components/blocks/two-factor-setup/markdown",
+  "registry": "https://uiarc.dev/r/pro/two-factor-setup.json",
+  "install": "npx shadcn@latest add @uiarc-pro/two-factor-setup"
+}

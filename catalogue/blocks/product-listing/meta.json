@@ -1,0 +1,38 @@
+{
+  "id": "product-listing",
+  "kind": "block",
+  "name": "Product listing",
+  "description": "A store admin products screen with collections and sales channels, status tabs, filters, a photo grid or a list you can drag to reorder, and live inventory totals. A details panel edits price, stock per size, status and channels in place, and selected products get bulk actions with undo.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "slider",
+    "switch",
+    "dropdown menu",
+    "button",
+    "animated counter"
+  ],
+  "keywords": [
+    "products",
+    "store admin",
+    "inventory",
+    "ecommerce",
+    "catalog",
+    "product grid",
+    "filters",
+    "bulk actions",
+    "drag to reorder",
+    "sales channels",
+    "channel sync",
+    "app screen",
+    "shop"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/product-listing",
+  "markdown": "https://uiarc.dev/components/screens/product-listing/markdown",
+  "registry": "https://uiarc.dev/r/pro/product-listing.json",
+  "install": "npx shadcn@latest add @uiarc-pro/product-listing"
+}

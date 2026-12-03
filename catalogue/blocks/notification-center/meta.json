@@ -1,0 +1,28 @@
+{
+  "id": "notification-center",
+  "kind": "block",
+  "name": "Notification center",
+  "description": "A home for updates with read state, grouped information, and animated disclosure.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "popover",
+    "badge",
+    "action list"
+  ],
+  "keywords": [
+    "react notification center",
+    "notification bell",
+    "notification dropdown",
+    "inbox popover",
+    "unread notifications",
+    "activity feed popover"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/notification-center",
+  "markdown": "https://uiarc.dev/components/blocks/notification-center/markdown",
+  "registry": "https://uiarc.dev/r/notification-center.json"
+}

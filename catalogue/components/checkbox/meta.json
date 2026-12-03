@@ -1,0 +1,25 @@
+{
+  "id": "checkbox",
+  "kind": "component",
+  "name": "Checkbox",
+  "description": "A binary choice with a precise, legible state.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react checkbox",
+    "animated checkbox",
+    "indeterminate checkbox",
+    "radix checkbox",
+    "checkbox with description",
+    "terms checkbox"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/checkbox",
+  "markdown": "https://uiarc.dev/components/checkbox/markdown",
+  "registry": "https://uiarc.dev/r/checkbox.json"
+}

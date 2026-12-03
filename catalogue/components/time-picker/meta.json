@@ -1,0 +1,25 @@
+{
+  "id": "time-picker",
+  "kind": "component",
+  "name": "Time picker",
+  "description": "Choose a time with sensible keyboard behavior.",
+  "category": "Inputs",
+  "tags": [
+    "time",
+    "field"
+  ],
+  "keywords": [
+    "react time picker",
+    "time select",
+    "time input",
+    "meeting time picker",
+    "12 hour time picker",
+    "time dropdown"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/time-picker",
+  "markdown": "https://uiarc.dev/components/time-picker/markdown",
+  "registry": "https://uiarc.dev/r/time-picker.json"
+}

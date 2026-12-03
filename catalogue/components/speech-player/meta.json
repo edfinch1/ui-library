@@ -1,0 +1,36 @@
+{
+  "id": "speech-player",
+  "kind": "component",
+  "name": "Speech player",
+  "description": "A read-aloud player for AI replies. The Read aloud button in the message's action row turns into a compact player with play, a scrubbable progress bar, speed and a voice picker, and a highlight follows the spoken word through the reply, karaoke style.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "text to speech",
+    "tts",
+    "read aloud",
+    "speech player",
+    "karaoke",
+    "word highlight",
+    "audio player",
+    "voice picker",
+    "playback speed",
+    "ai reply",
+    "accessibility",
+    "elevenlabs",
+    "openai tts",
+    "claude",
+    "message actions"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/speech-player",
+  "markdown": "https://uiarc.dev/components/speech-player/markdown",
+  "registry": "https://uiarc.dev/r/pro/speech-player.json",
+  "install": "npx shadcn@latest add @uiarc-pro/speech-player"
+}

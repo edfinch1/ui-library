@@ -1,0 +1,179 @@
+{
+  "id": "radio-cards",
+  "kind": "component",
+  "name": "Radio cards",
+  "description": "Selectable option cards with a sliding selection ring, price and description slots, and radio keyboard behavior.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react radio cards",
+    "selectable cards",
+    "radio card group",
+    "plan selector",
+    "shipping options",
+    "option cards",
+    "card radio buttons"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/radio-cards",
+  "markdown": "https://uiarc.dev/components/radio-cards/markdown",
+  "registry": "https://uiarc.dev/r/radio-cards.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/radio-cards.json",
+  "installNote": null,
+  "whenToUse": [
+    "Choices where each option needs a description, price, or estimate to decide.",
+    "Plan, shipping, region, or size pickers inside checkout and setup flows.",
+    "Options that may be unavailable and need a visible reason."
+  ],
+  "whenNotToUse": [
+    "Use radio-group for short text-only options.",
+    "Use segmented-control for two to four view modes that switch content instantly.",
+    "Use select or combobox for long lists."
+  ],
+  "responsive": [
+    "The grid uses auto-fill columns with a minimum of minColumnWidth, so it drops to one column in narrow containers.",
+    "List layout keeps the indicator, text, and meta on one row and truncates nothing; long descriptions wrap."
+  ],
+  "performance": [
+    "One ResizeObserver on the group keeps the ring aligned; the ring moves with motion values without re-rendering cards."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "RadioCards",
+        "description": "Selectable option cards for choices that need more than a label. One selection ring glides from card to card, and the group behaves as a native radio group.",
+        "props": [
+          {
+            "name": "options",
+            "type": "RadioCardOption[]",
+            "required": true,
+            "description": "Choices: { value, label, description?, meta?, icon?, disabled?, disabledReason? }."
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "description": "Selected value (controlled)."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "default": "null",
+            "description": "Initial value when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "description": "Called when a new card is selected."
+          },
+          {
+            "name": "layout",
+            "type": "\"grid\" | \"list\"",
+            "default": "\"grid\"",
+            "description": "\"grid\" places cards in responsive columns; \"list\" stacks full-width rows with meta at the end."
+          },
+          {
+            "name": "minColumnWidth",
+            "type": "number",
+            "default": "180",
+            "description": "Narrowest a grid column may get before the grid drops a column, in px."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Form field name. Renders a hidden input with the selected value."
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "description": "Marks the group and hidden input as required."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables every card."
+          },
+          {
+            "name": "...props",
+            "type": "HTMLAttributes<HTMLDivElement>",
+            "description": "Forwarded to the radiogroup, including ref, aria-label, and className."
+          }
+        ]
+      }
+    ],
+    "usage": "import { RadioCards } from \"@/components/arc/radio-cards/radio-cards\";\n\nexport function ShippingSpeed() {\n  return (\n    <RadioCards\n      aria-label=\"Shipping speed\"\n      name=\"shipping\"\n      layout=\"list\"\n      defaultValue=\"standard\"\n      options={[\n        { value: \"standard\", label: \"Standard\", description: \"4 to 6 business days\", meta: \"Free\" },\n        { value: \"express\", label: \"Express\", description: \"2 business days\", meta: \"$12\" },\n        { value: \"overnight\", label: \"Overnight\", meta: \"$29\", disabled: true, disabledReason: \"Not available for this address\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the selected card, or the first enabled one. One tab stop for the group."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Move to the next or previous enabled card and select it, wrapping. Left and right flip in RTL."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Select the first or last enabled card."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Selects the focused card."
+      }
+    ],
+    "accessibility": [
+      "role=\"radiogroup\" with role=\"radio\" cards, aria-checked, and aria-disabled; give the group an aria-label or aria-labelledby.",
+      "Each card is labelled by its label and described by its description, or by disabledReason when disabled.",
+      "Selection is shown by a ring and a filled indicator dot, not color alone."
+    ],
+    "motion": [
+      "One ring springs to the selected card's box and its size; resizes snap it without replaying the glide.",
+      "The indicator dot scales in on the snappy spring.",
+      "Reduced motion jumps the ring and dot to their final state."
+    ],
+    "aiNotes": [
+      "Choose it for three to six options that each need a description or price: plans, shipping speeds, regions, instance sizes.",
+      "Pass name to submit with a native form; the value is carried by a hidden input.",
+      "Use disabledReason to explain why an option is unavailable instead of hiding it."
+    ],
+    "related": [
+      "radio-group",
+      "segmented-control",
+      "billing-toggle"
+    ],
+    "whenToUse": [
+      "Choices where each option needs a description, price, or estimate to decide.",
+      "Plan, shipping, region, or size pickers inside checkout and setup flows.",
+      "Options that may be unavailable and need a visible reason."
+    ],
+    "whenNotToUse": [
+      "Use radio-group for short text-only options.",
+      "Use segmented-control for two to four view modes that switch content instantly.",
+      "Use select or combobox for long lists."
+    ],
+    "responsive": [
+      "The grid uses auto-fill columns with a minimum of minColumnWidth, so it drops to one column in narrow containers.",
+      "List layout keeps the indicator, text, and meta on one row and truncates nothing; long descriptions wrap."
+    ],
+    "performance": [
+      "One ResizeObserver on the group keeps the ring aligned; the ring moves with motion values without re-rendering cards."
+    ],
+    "keywords": [
+      "react radio cards",
+      "selectable cards",
+      "radio card group",
+      "plan selector",
+      "shipping options",
+      "option cards",
+      "card radio buttons"
+    ]
+  }
+}

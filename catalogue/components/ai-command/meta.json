@@ -1,0 +1,33 @@
+{
+  "id": "ai-command",
+  "kind": "component",
+  "name": "AI command",
+  "description": "A Cmd+K command palette with an AI mode. Search pages and actions, or press Tab to ask a question: the answer streams inside the palette with numbered sources, and the next steps it suggests, like filing a Linear issue or opening a Notion doc, run straight from the list.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "command palette",
+    "cmd k",
+    "command menu",
+    "ask ai",
+    "ai search",
+    "spotlight",
+    "raycast",
+    "quick actions",
+    "streaming answer",
+    "citations",
+    "sources",
+    "keyboard"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ai-command",
+  "markdown": "https://uiarc.dev/components/ai-command/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-command.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-command"
+}

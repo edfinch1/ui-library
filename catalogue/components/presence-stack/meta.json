@@ -1,0 +1,38 @@
+{
+  "id": "presence-stack",
+  "kind": "component",
+  "name": "Presence stack",
+  "description": "Avatars of the people here now: joins pop in as the stack reflows, a counter rolls past the limit, dots show typing and idle, and hover fans it out with a gliding name label.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "avatar",
+    "realtime",
+    "new"
+  ],
+  "keywords": [
+    "presence",
+    "avatars",
+    "avatar stack",
+    "facepile",
+    "who is here",
+    "online",
+    "realtime",
+    "collaboration",
+    "multiplayer",
+    "typing indicator",
+    "idle",
+    "status",
+    "join",
+    "leave",
+    "overflow",
+    "roster"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/presence-stack",
+  "markdown": "https://uiarc.dev/components/presence-stack/markdown",
+  "registry": "https://uiarc.dev/r/pro/presence-stack.json",
+  "install": "npx shadcn@latest add @uiarc-pro/presence-stack"
+}

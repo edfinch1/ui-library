@@ -1,0 +1,26 @@
+{
+  "id": "password-strength",
+  "kind": "component",
+  "name": "Password strength",
+  "description": "Show how strong a new password is while it is typed.",
+  "category": "Inputs",
+  "tags": [
+    "password",
+    "strength meter",
+    "validation"
+  ],
+  "keywords": [
+    "react password strength",
+    "password strength meter",
+    "password requirements checklist",
+    "new password field",
+    "password validation",
+    "signup password"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/password-strength",
+  "markdown": "https://uiarc.dev/components/password-strength/markdown",
+  "registry": "https://uiarc.dev/r/password-strength.json"
+}

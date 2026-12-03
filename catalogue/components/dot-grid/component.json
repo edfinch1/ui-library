@@ -1,0 +1,186 @@
+{
+  "id": "dot-grid",
+  "kind": "component",
+  "name": "Dot grid",
+  "description": "A dot field that bulges around the cursor like a lens and ripples from every click.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "dot grid",
+    "interactive dot background",
+    "dot field",
+    "magnetic dots",
+    "ripple background",
+    "hero background",
+    "canvas dots",
+    "lens effect"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dot-grid",
+  "markdown": "https://uiarc.dev/components/dot-grid/markdown",
+  "registry": "https://uiarc.dev/r/pro/dot-grid.json",
+  "install": "npx shadcn@latest add @uiarc-pro/dot-grid",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/dot-grid/dot-grid.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useRef, useSyncExternalStore } from \"react\";\nimport type { CSSProperties, ReactNode } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./dot-grid.module.css\";\n\n/**\n * A field of dots drawn on one canvas. The dots bulge away from the pointer like a magnifying lens, wobble back on a spring,\n * and a click sends a ripple rolling outward through the field. Put content inside it and it becomes a hero background:\n * the content stays interactive and the field reacts to the pointer anywhere over it.\n */\nexport interface DotGridProps {\n  /** Distance between dots in px. Lower is denser. Defaults to 22. */\n  gap?: number;\n  /** Dot radius in px at rest. Defaults to 1.4. */\n  dotSize?: number;\n  /** Radius of the lens around the pointer in px. Defaults to 150. */\n  radius?: number;\n  /** How far dots are pushed at the rim of the lens in px. Defaults to 16. */\n  strength?: number;\n  /** Clicks and taps send a ripple through the field. Defaults to true. */\n  ripple?: boolean;\n  /** Fades the field toward its edges. Defaults to true. */\n  fade?: boolean;\n  /** Dot color at rest. Any CSS color; defaults to the border strong token. */\n  color?: string;\n  /** Color the dots take on under the lens and in a ripple. Defaults to the accent token. */\n  activeColor?: string;\n  /** Content drawn over the field, such as a hero headline. */\n  children?: ReactNode;\n  className?: string;\n  style?: CSSProperties;\n}\n\ninterface Ripple { x: number; y: number; start: number }\n\nconst RIPPLE_SPEED = 0.62; // px per ms\nconst RIPPLE_LIFE = 1500; // ms\nconst RIPPLE_WIDTH = 46;\nconst RIPPLE_PUSH = 11;\nconst STIFFNESS = 0.16;\nconst DAMPING = 0.74;\nconst MAX_RIPPLES = 6;\n\nconst subscribe = () => () => {};\nfunction useReducedFlag() {\n  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\nexport function DotGrid({ gap = 22, dotSize = 1.4, radius = 150, strength = 16, ripple = true, fade = true, color, activeColor, children, className, style }: DotGridProps) {\n  const reduced = useReducedFlag();\n  const rootRef = useRef<HTMLDivElement>(null);\n  const canvasRef = useRef<HTMLCanvasElement>(null);\n  const settings = useRef({ gap, dotSize, radius, strength, ripple, reduced });\n  useEffect(() => { settings.current = { gap, dotSize, radius, strength, ripple, reduced }; });\n  const built = useRef(false);\n\n  useEffect(() => {\n    const root = rootRef.current, canvas = canvasRef.current;\n    if (!root || !canvas) return;\n    const context = canvas.getContext(\"2d\");\n    if (!context) return;\n\n    let width = 0, height = 0, dpr = 1;\n    let count = 0;\n    let restX = new Float32Array(0), restY = new Float32Array(0);\n    let offX = new Float32Array(0), offY = new Float32Array(0), velX = new Float32Array(0), velY = new Float32Array(0);\n    let heat = new Float32Array(0);\n    let baseColor = \"\", hotColor = \"\";\n    const ripples: Ripple[] = [];\n    // Pointer target, the smoothed lens center that trails it, and how present the lens is (0 to 1).\n    const pointer = { x: 0, y: 0, inside: false };\n    const lens = { x: 0, y: 0, power: 0 };\n    let frame = 0, last = 0, visible = true;\n\n    const readColors = () => {\n      const computed = getComputedStyle(root);\n      baseColor = computed.getPropertyValue(\"--dot-grid-color\").trim() || computed.color;\n      hotColor = computed.getPropertyValue(\"--dot-grid-active\").trim() || computed.color;\n    };\n\n    const build = () => {\n      const rect = root.getBoundingClientRect();\n      width = rect.width; height = rect.height;\n      dpr = Math.min(window.devicePixelRatio || 1, 2);\n      canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);\n      const step = Math.max(6, settings.current.gap);\n      const cols = Math.floor(width / step) + 1, rows = Math.floor(height / step) + 1;\n      const startX = (width - (cols - 1) * step) / 2, startY = (height - (rows - 1) * step) / 2;\n      count = cols * rows;\n      restX = new Float32Array(count); restY = new Float32Array(count);\n      offX = new Float32Array(count); offY = new Float32Array(count); velX = new Float32Array(count); velY = new Float32Array(count);\n      heat = new Float32Array(count);\n      let i = 0;\n      for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {\n        restX[i] = startX + col * step; restY[i] = startY + row * step; i++;\n      }\n      draw();\n    };\n\n    const draw = () => {\n      const { dotSize: size } = settings.current;\n      context.setTransform(dpr, 0, 0, dpr, 0, 0);\n      context.clearRect(0, 0, width, height);\n      context.fillStyle = baseColor;\n      context.beginPath();\n      for (let i = 0; i < count; i++) {\n        if (heat[i] > .04) continue;\n        const x = restX[i] + offX[i], y = restY[i] + offY[i];\n        context.moveTo(x + size, y);\n        context.arc(x, y, size, 0, Math.PI * 2);\n      }\n      context.fill();\n      // Hot dots grow and take the active color; they are few, so each is drawn on its own.\n      context.fillStyle = hotColor;\n      for (let i = 0; i < count; i++) {\n        const h = heat[i];\n        if (h <= .04) continue;\n        const x = restX[i] + offX[i], y = restY[i] + offY[i];\n        const r = size * (1 + h * 1.1);\n        context.globalAlpha = .35 + h * .65;\n        context.beginPath();\n        context.arc(x, y, r, 0, Math.PI * 2);\n        context.fill();\n        context.globalAlpha = 1;\n        // A faint base dot underneath keeps the grid legible while the color fades in.\n        if (h < .5) {\n          context.fillStyle = baseColor;\n          context.globalAlpha = 1 - h * 2;\n          context.beginPath();\n          context.arc(x, y, size, 0, Math.PI * 2);\n          context.fill();\n          context.globalAlpha = 1;\n          context.fillStyle = hotColor;\n        }\n      }\n    };\n\n    const tick = (now: number) => {\n      frame = 0;\n      const dt = Math.min(2.5, last ? (now - last) / (1000 / 60) : 1);\n      last = now;\n      const { radius: R, strength: S, reduced: still } = settings.current;\n\n      // The lens trails the pointer a little and fades in and out instead of popping.\n      const follow = 1 - Math.pow(1 - .28, dt);\n      lens.x += (pointer.x - lens.x) * follow;\n      lens.y += (pointer.y - lens.y) * follow;\n      const targetPower = pointer.inside ? 1 : 0;\n      lens.power += (targetPower - lens.power) * (1 - Math.pow(1 - .12, dt));\n      if (Math.abs(targetPower - lens.power) < .002) lens.power = targetPower;\n\n      for (let r = ripples.length - 1; r >= 0; r--) if (now - ripples[r].start > RIPPLE_LIFE) ripples.splice(r, 1);\n\n      let moving = lens.power > 0 && lens.power < 1;\n      const k = STIFFNESS * dt, damp = Math.pow(DAMPING, dt);\n      for (let i = 0; i < count; i++) {\n        const x = restX[i], y = restY[i];\n        let tx = 0, ty = 0, h = 0;\n        if (lens.power > 0) {\n          const dx = x - lens.x, dy = y - lens.y;\n          const d = Math.hypot(dx, dy);\n          if (d < R && d > .001) {\n            const t = d / R;\n            // Peaks a third of the way out and eases to nothing at the rim, like glass bending the field.\n            const bulge = 6.75 * t * (1 - t) * (1 - t);\n            const push = S * bulge * lens.power;\n            tx += dx / d * push; ty += dy / d * push;\n            h = Math.max(h, (1 - t) * (1 - t) * lens.power);\n          }\n        }\n        for (let r = 0; r < ripples.length; r++) {\n          const wave = ripples[r];\n          const age = now - wave.start;\n          const front = age * RIPPLE_SPEED;\n          const dx = x - wave.x, dy = y - wave.y;\n          const d = Math.hypot(dx, dy);\n          const band = (d - front) / RIPPLE_WIDTH;\n          if (band < -2.2 || band > 2.2 || d < .001) continue;\n          const life = 1 - age / RIPPLE_LIFE;\n          const amount = Math.exp(-band * band) * life * life;\n          tx += dx / d * RIPPLE_PUSH * amount; ty += dy / d * RIPPLE_PUSH * amount;\n          h = Math.max(h, amount * .9);\n        }\n        if (still) {\n          offX[i] = 0; offY[i] = 0; velX[i] = 0; velY[i] = 0;\n        } else {\n          velX[i] = (velX[i] + (tx - offX[i]) * k) * damp;\n          velY[i] = (velY[i] + (ty - offY[i]) * k) * damp;\n          offX[i] += velX[i] * dt; offY[i] += velY[i] * dt;\n          if (!moving && (Math.abs(velX[i]) > .01 || Math.abs(velY[i]) > .01 || Math.abs(tx - offX[i]) > .05 || Math.abs(ty - offY[i]) > .05)) moving = true;\n        }\n        heat[i] += (h - heat[i]) * (1 - Math.pow(1 - .25, dt));\n        if (!moving && Math.abs(h - heat[i]) > .01) moving = true;\n      }\n      draw();\n      if (ripples.length || moving || pointer.inside) schedule();\n      else last = 0;\n    };\n\n    const schedule = () => { if (!frame && visible) frame = requestAnimationFrame(tick); };\n\n    const local = (event: PointerEvent) => {\n      const rect = root.getBoundingClientRect();\n      return { x: event.clientX - rect.left, y: event.clientY - rect.top };\n    };\n    const onMove = (event: PointerEvent) => {\n      const { x, y } = local(event);\n      if (!pointer.inside) { lens.x = x; lens.y = y; }\n      pointer.x = x; pointer.y = y; pointer.inside = true;\n      schedule();\n    };\n    const onLeave = () => { pointer.inside = false; schedule(); };\n    const onDown = (event: PointerEvent) => {\n      if (!settings.current.ripple || settings.current.reduced || event.button > 0) return;\n      const { x, y } = local(event);\n      ripples.push({ x, y, start: performance.now() });\n      if (ripples.length > MAX_RIPPLES) ripples.shift();\n      // Touch has no hover, so the lens only lives while a finger is down.\n      if (event.pointerType !== \"mouse\") { pointer.x = x; pointer.y = y; lens.x = x; lens.y = y; }\n      schedule();\n    };\n    const onUp = (event: PointerEvent) => { if (event.pointerType !== \"mouse\") onLeave(); };\n\n    readColors();\n    build();\n    // A new spacing or dot size redraws the whole field; the new grid fades up in place instead of snapping over the old one.\n    if (built.current && !settings.current.reduced) canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: motionTokens.duration.standard * 1000, easing: `cubic-bezier(${motionTokens.ease.standard.join(\",\")})` });\n    built.current = true;\n    const resize = new ResizeObserver(() => build());\n    resize.observe(root);\n    const theme = new MutationObserver(() => { readColors(); draw(); });\n    theme.observe(document.documentElement, { attributes: true, attributeFilter: [\"data-theme\", \"data-accent\", \"class\", \"style\"] });\n    const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) schedule(); });\n    view.observe(root);\n    root.addEventListener(\"pointermove\", onMove);\n    root.addEventListener(\"pointerleave\", onLeave);\n    root.addEventListener(\"pointerdown\", onDown);\n    root.addEventListener(\"pointerup\", onUp);\n    root.addEventListener(\"pointercancel\", onLeave);\n    return () => {\n      cancelAnimationFrame(frame);\n      resize.disconnect(); theme.disconnect(); view.disconnect();\n      root.removeEventListener(\"pointermove\", onMove);\n      root.removeEventListener(\"pointerleave\", onLeave);\n      root.removeEventListener(\"pointerdown\", onDown);\n      root.removeEventListener(\"pointerup\", onUp);\n      root.removeEventListener(\"pointercancel\", onLeave);\n    };\n  }, [gap, dotSize, color, activeColor]);\n\n  const vars = { ...(color ? { \"--dot-grid-color\": color } : null), ...(activeColor ? { \"--dot-grid-active\": activeColor } : null), ...style } as CSSProperties;\n  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} style={vars} data-fade={fade || undefined}>\n    <canvas ref={canvasRef} className={styles.canvas} aria-hidden=\"true\" />\n    {children != null && <div className={styles.content}>{children}</div>}\n  </div>;\n}\n"
+    },
+    {
+      "path": "registry/components/dot-grid/dot-grid.module.css",
+      "content": "/* The field fills its box. Give the root a height, or let its content size it. */\n.root {\n  --dot-grid-color: var(--border-strong);\n  --dot-grid-active: var(--accent);\n  position: relative;\n  min-height: 240px;\n  overflow: hidden;\n  overflow: clip;\n  color: var(--foreground);\n  isolation: isolate;\n  -webkit-tap-highlight-color: transparent;\n}\n\n.canvas { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; pointer-events: none; }\n.root[data-fade] .canvas {\n  -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 40%, transparent 100%);\n  mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 40%, transparent 100%);\n}\n\n.content { position: relative; z-index: 1; height: 100%; }\n"
+    }
+  ],
+  "whenToUse": [
+    "A landing page hero that should feel alive without video.",
+    "A background for an empty state, a sign in panel, or a launch countdown.",
+    "A playful section divider people can poke at."
+  ],
+  "whenNotToUse": [
+    "Behind dense text or data; the moving dots compete with reading.",
+    "Use a static CSS dot pattern when no interaction is wanted.",
+    "Avoid stacking several on one screen; one reactive background is enough."
+  ],
+  "responsive": [
+    "The grid rebuilds on resize and centers itself in the box.",
+    "On touch screens the lens appears only while a finger is down, and every tap ripples.",
+    "Device pixel ratio is capped at 2."
+  ],
+  "performance": [
+    "Dot state lives in typed arrays; resting dots draw in a single path fill.",
+    "The loop stops when the pointer leaves and all dots settle, and pauses when the field is off screen.",
+    "A 720 by 420 field at gap 22 is about 650 dots; gap 14 is about 1,600."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "DotGrid",
+        "description": "A canvas field of dots that bulge away from the pointer like a lens, wobble back on a spring, and ripple outward from every click. Content placed inside sits on top and stays interactive.",
+        "props": [
+          {
+            "name": "gap",
+            "type": "number",
+            "default": "22",
+            "description": "Distance between dots in px. Lower is denser."
+          },
+          {
+            "name": "dotSize",
+            "type": "number",
+            "default": "1.4",
+            "description": "Dot radius in px at rest."
+          },
+          {
+            "name": "radius",
+            "type": "number",
+            "default": "150",
+            "description": "Lens radius around the pointer in px."
+          },
+          {
+            "name": "strength",
+            "type": "number",
+            "default": "16",
+            "description": "How far dots are pushed at the strongest point of the lens, in px."
+          },
+          {
+            "name": "ripple",
+            "type": "boolean",
+            "default": "true",
+            "description": "Clicks and taps send a ripple through the field."
+          },
+          {
+            "name": "fade",
+            "type": "boolean",
+            "default": "true",
+            "description": "Fades the field toward its edges."
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "description": "Dot color at rest. Defaults to the strong border token."
+          },
+          {
+            "name": "activeColor",
+            "type": "string",
+            "description": "Color dots take under the lens and in ripples. Defaults to the accent token."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Content drawn over the field, such as a hero headline."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root. Give it a height or let children size it."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline style on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { DotGrid } from \"@/components/arc/dot-grid/dot-grid\";\n\nexport function Hero() {\n  return (\n    <DotGrid style={{ height: 480 }}>\n      <h1>Interfaces with a pulse</h1>\n    </DotGrid>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "The canvas is aria-hidden and not focusable; the field is decoration and adds nothing to the reading order.",
+      "Children render as normal DOM above the canvas, so links and buttons keep their semantics and pointer events.",
+      "With reduced motion dots never move; the lens only tints dots near the pointer and clicks do not ripple."
+    ],
+    "motion": [
+      "Each dot rides its own damped spring toward the lens and ripple offsets, so the field wobbles and settles instead of snapping.",
+      "The lens peaks a third of the way out and fades to nothing at its rim, and it trails the pointer slightly and fades in and out.",
+      "Ripples travel at about 620px per second, fade over 1.5s, and up to six can overlap.",
+      "Dots under the lens and in a ripple grow and take the active color."
+    ],
+    "aiNotes": [
+      "Choose it as a hero or section background that reacts to the visitor.",
+      "Put the headline and actions inside as children; the field listens to the pointer across the whole root.",
+      "Raise gap for large areas and low powered devices; 22 to 32 suits full width heroes.",
+      "Pass color and activeColor to match a brand; any CSS color works, including var() values resolved on the root."
+    ],
+    "related": [
+      "stretch-refresh"
+    ],
+    "whenToUse": [
+      "A landing page hero that should feel alive without video.",
+      "A background for an empty state, a sign in panel, or a launch countdown.",
+      "A playful section divider people can poke at."
+    ],
+    "whenNotToUse": [
+      "Behind dense text or data; the moving dots compete with reading.",
+      "Use a static CSS dot pattern when no interaction is wanted.",
+      "Avoid stacking several on one screen; one reactive background is enough."
+    ],
+    "responsive": [
+      "The grid rebuilds on resize and centers itself in the box.",
+      "On touch screens the lens appears only while a finger is down, and every tap ripples.",
+      "Device pixel ratio is capped at 2."
+    ],
+    "performance": [
+      "Dot state lives in typed arrays; resting dots draw in a single path fill.",
+      "The loop stops when the pointer leaves and all dots settle, and pauses when the field is off screen.",
+      "A 720 by 420 field at gap 22 is about 650 dots; gap 14 is about 1,600."
+    ],
+    "keywords": [
+      "dot grid",
+      "interactive dot background",
+      "dot field",
+      "magnetic dots",
+      "ripple background",
+      "hero background",
+      "canvas dots",
+      "lens effect"
+    ]
+  }
+}

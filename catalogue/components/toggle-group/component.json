@@ -1,0 +1,218 @@
+{
+  "id": "toggle-group",
+  "kind": "component",
+  "name": "Toggle group",
+  "description": "A row of icon or text toggles, single or multiple: one pressed fill glides between options, or each fades in on its own and neighbours join, as in a formatting toolbar.",
+  "category": "Inputs",
+  "tags": [
+    "input",
+    "toggle",
+    "toolbar",
+    "new"
+  ],
+  "keywords": [
+    "toggle group",
+    "toggle buttons",
+    "toolbar",
+    "formatting",
+    "bold italic underline",
+    "text alignment",
+    "icon buttons",
+    "pressed",
+    "multi select",
+    "button group"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/toggle-group",
+  "markdown": "https://uiarc.dev/components/toggle-group/markdown",
+  "registry": "https://uiarc.dev/r/toggle-group.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/toggle-group.json",
+  "installNote": null,
+  "whenToUse": [
+    "Formatting toolbars: bold, italic and underline as multiple, alignment as single.",
+    "Compact view options on a canvas, map or editor, such as grid or list, or which layers to show.",
+    "Any short row of icon toggles that apply immediately."
+  ],
+  "whenNotToUse": [
+    "Use segmented-control for switching between views, ranges or tabs of content.",
+    "Use checkbox or switch for settings in a form that are saved together.",
+    "Use chip-group for filters with long text labels or many options that wrap."
+  ],
+  "responsive": [
+    "The strip stays on one line and sizes to its items; place groups in a wrapping flex row so they stack at 320px.",
+    "Items are at least 36px square at md; use md on touch screens and sm in dense desktop toolbars."
+  ],
+  "performance": [
+    "Single mode runs one Motion layout animation per change; multiple mode is pure CSS transitions on opacity, transform and inset.",
+    "Item order for the roving tab stop is read from the DOM once per render of the group."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ToggleGroup",
+        "description": "A row of toggle buttons on a flat bordered strip. In single mode one tinted fill glides from option to option; in multiple mode each option's fill fades and settles in place, and neighbours that are both on join into one shape. Also exported as the default export.",
+        "props": [
+          {
+            "name": "type",
+            "type": "\"single\" | \"multiple\"",
+            "default": "\"single\"",
+            "description": "single keeps at most one option pressed, like a radio group; choosing the pressed option again keeps it. multiple lets each option toggle on its own."
+          },
+          {
+            "name": "value",
+            "type": "string | null (single) | readonly string[] (multiple)",
+            "description": "Pressed value or values, for a controlled group."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null (single) | readonly string[] (multiple)",
+            "description": "Starting value for an uncontrolled group."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void (single) | (value: string[]) => void (multiple)",
+            "description": "Called with the new value or the new list of values."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name of the group, such as Text style or Alignment."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "default": "\"md\"",
+            "description": "Items 28 or 36px tall; the strip is 36 or 44px."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables every item."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "ToggleGroupItem elements, as direct children so neighbouring fills can join."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the group element."
+          }
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "description": "One toggle. Holds an icon, text or both; icons are sized to 16px (14px at sm). Also available as ToggleGroup.Item.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "Value this item adds or selects."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name and native tooltip. Required when the item shows only an icon."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables this item and removes it from arrow key movement."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Icon, text or both."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ToggleGroup, ToggleGroupItem } from \"@/components/arc/toggle-group/toggle-group\";\nimport { AlignCenter, AlignLeft, AlignRight, Bold, Italic, Underline } from \"lucide-react\";\n\nexport function FormatBar() {\n  const [marks, setMarks] = useState<string[]>([]);\n  const [align, setAlign] = useState(\"left\");\n  return (\n    <div style={{ display: \"flex\", gap: 8 }}>\n      <ToggleGroup type=\"multiple\" label=\"Text style\" value={marks} onValueChange={setMarks}>\n        <ToggleGroupItem value=\"bold\" label=\"Bold\"><Bold /></ToggleGroupItem>\n        <ToggleGroupItem value=\"italic\" label=\"Italic\"><Italic /></ToggleGroupItem>\n        <ToggleGroupItem value=\"underline\" label=\"Underline\"><Underline /></ToggleGroupItem>\n      </ToggleGroup>\n      <ToggleGroup label=\"Alignment\" value={align} onValueChange={setAlign}>\n        <ToggleGroupItem value=\"left\" label=\"Align left\"><AlignLeft /></ToggleGroupItem>\n        <ToggleGroupItem value=\"center\" label=\"Align center\"><AlignCenter /></ToggleGroupItem>\n        <ToggleGroupItem value=\"right\" label=\"Align right\"><AlignRight /></ToggleGroupItem>\n      </ToggleGroup>\n    </div>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves into the group on one item (the last focused, else the first pressed, else the first) and out again."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Move focus to the previous or next item, wrapping at the ends. Focus moves without pressing, as in a toolbar."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Focus the first or last item."
+      },
+      {
+        "keys": "Space / Enter",
+        "description": "Toggle the focused item, or select it in single mode."
+      }
+    ],
+    "accessibility": [
+      "Single mode renders role=\"radiogroup\" with role=\"radio\" items and aria-checked; multiple mode renders role=\"group\" with aria-pressed buttons. Both are labelled by label.",
+      "Roving tabindex: only one item is a tab stop, so a toolbar with several groups stays quick to cross with Tab.",
+      "Icon only items take their accessible name and tooltip from label. Pressed state is shown by fill and text contrast, and exposed through aria-checked or aria-pressed.",
+      "The fills are aria-hidden decoration."
+    ],
+    "motion": [
+      "Single: one fill with a shared layoutId moves to the chosen item on the morph spring, scoped per group by a LayoutGroup; its radius is scale corrected so it keeps its shape between items of different widths.",
+      "Multiple: every item owns a fill that fades in over 180ms while it settles from 86% scale on the spring curve. When two neighbours are on, the fills close the gap and square off their inner corners, so a run of pressed items reads as one shape.",
+      "Pressing an item gives its icon and label a small 92% press and spring back; the item box never scales, so neighbours never shift.",
+      "Reduced motion moves the single fill instantly and replaces fades and presses with instant color changes."
+    ],
+    "aiNotes": [
+      "Choose ToggleGroup for tool-like options that act on something else, often icon only: text formatting, view options, filters on a canvas. Choose segmented-control for a tab-like choice between views or ranges.",
+      "Use type=\"multiple\" for independent on/off options (bold, italic) and the default single type for mutually exclusive ones (alignment).",
+      "Give every icon only item a label. Keep items as direct children; wrapping each in another element stops neighbouring fills from joining.",
+      "Place several groups side by side with an 8px gap to build a toolbar; each group stays one tab stop."
+    ],
+    "related": [
+      "segmented-control",
+      "radio-group",
+      "checkbox",
+      "switch",
+      "chip-group",
+      "rich-text-editor"
+    ],
+    "whenToUse": [
+      "Formatting toolbars: bold, italic and underline as multiple, alignment as single.",
+      "Compact view options on a canvas, map or editor, such as grid or list, or which layers to show.",
+      "Any short row of icon toggles that apply immediately."
+    ],
+    "whenNotToUse": [
+      "Use segmented-control for switching between views, ranges or tabs of content.",
+      "Use checkbox or switch for settings in a form that are saved together.",
+      "Use chip-group for filters with long text labels or many options that wrap."
+    ],
+    "responsive": [
+      "The strip stays on one line and sizes to its items; place groups in a wrapping flex row so they stack at 320px.",
+      "Items are at least 36px square at md; use md on touch screens and sm in dense desktop toolbars."
+    ],
+    "performance": [
+      "Single mode runs one Motion layout animation per change; multiple mode is pure CSS transitions on opacity, transform and inset.",
+      "Item order for the roving tab stop is read from the DOM once per render of the group."
+    ],
+    "keywords": [
+      "toggle group",
+      "toggle buttons",
+      "toolbar",
+      "formatting",
+      "bold italic underline",
+      "text alignment",
+      "icon buttons",
+      "pressed",
+      "multi select",
+      "button group"
+    ]
+  }
+}

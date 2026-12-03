@@ -1,0 +1,43 @@
+{
+  "id": "model-arena",
+  "kind": "block",
+  "name": "Model arena",
+  "description": "A blind side by side model comparison in one card: send one prompt to two models, watch both answers stream at the same pace, vote for the better one, then reveal which model wrote each.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "animated counter",
+    "button",
+    "popover",
+    "switch",
+    "text shimmer"
+  ],
+  "keywords": [
+    "model arena",
+    "llm comparison",
+    "blind test",
+    "side by side",
+    "model battle",
+    "ab test",
+    "human preference",
+    "vote",
+    "leaderboard",
+    "win rate",
+    "time to first token",
+    "tokens per second",
+    "latency",
+    "cost",
+    "streaming",
+    "claude",
+    "gpt",
+    "gemini"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/model-arena",
+  "markdown": "https://uiarc.dev/components/blocks/model-arena/markdown",
+  "registry": "https://uiarc.dev/r/pro/model-arena.json",
+  "install": "npx shadcn@latest add @uiarc-pro/model-arena"
+}

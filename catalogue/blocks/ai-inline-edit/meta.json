@@ -1,0 +1,33 @@
+{
+  "id": "ai-inline-edit",
+  "kind": "block",
+  "name": "AI inline edit",
+  "description": "A document you edit with AI in place: \u2318K on a selection, watch the rewrite stream in as a diff, accept each change, and Tab through ghost text.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button"
+  ],
+  "keywords": [
+    "ai editor",
+    "inline edit",
+    "rewrite",
+    "diff",
+    "suggestions",
+    "autocomplete",
+    "ghost text",
+    "copilot",
+    "cmd k",
+    "notion ai",
+    "tab to accept",
+    "accept reject"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-inline-edit",
+  "markdown": "https://uiarc.dev/components/blocks/ai-inline-edit/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-inline-edit.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-inline-edit"
+}

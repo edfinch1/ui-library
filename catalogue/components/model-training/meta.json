@@ -1,0 +1,34 @@
+{
+  "id": "model-training",
+  "kind": "component",
+  "name": "Model training",
+  "description": "Training data batches feed a small neural net diagram whose connections strengthen, a loss curve descends beside it, and an evaluation check turns green at the end.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "model training",
+    "machine learning",
+    "neural network",
+    "deep learning",
+    "backpropagation",
+    "loss curve",
+    "epochs",
+    "evaluation",
+    "fine-tuning",
+    "AI",
+    "animated diagram",
+    "illustration"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/model-training",
+  "markdown": "https://uiarc.dev/components/model-training/markdown",
+  "registry": "https://uiarc.dev/r/pro/model-training.json",
+  "install": "npx shadcn@latest add @uiarc-pro/model-training"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "agent-status",
+  "kind": "component",
+  "name": "Agent status",
+  "description": "A compact live status pill for a running AI agent: the agent's mark in a live ring, the current activity and an elapsed timer, opening into the steps so far.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "agent status",
+    "ai agent",
+    "status pill",
+    "run status",
+    "live indicator",
+    "approval",
+    "human in the loop",
+    "coding agent",
+    "research agent",
+    "elapsed timer",
+    "progress",
+    "dynamic island",
+    "agent run",
+    "claude",
+    "tool calls"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/agent-status",
+  "markdown": "https://uiarc.dev/components/agent-status/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-status.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-status"
+}

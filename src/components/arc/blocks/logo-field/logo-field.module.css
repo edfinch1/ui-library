@@ -1,0 +1,74 @@
+.root { box-sizing: border-box; container-type: inline-size; display: grid; gap: clamp(32px, 5cqi, 48px); width: min(100%, 1120px); min-width: 0; margin-inline: auto; padding: clamp(48px, 8vw, 88px) clamp(16px, 4vw, 40px); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
+.root *, .root *::before, .root *::after { box-sizing: border-box; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.header { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.title { margin: 0; font-family: var(--font-display); font-size: clamp(var(--text-2xl), 5cqi, var(--text-4xl)); font-weight: 500; letter-spacing: var(--tracking-display); line-height: var(--leading-display); text-wrap: balance; }
+.description { margin: 0; max-width: 44ch; color: var(--text-secondary); font-size: var(--text-base); text-wrap: balance; }
+/* The count reserves its final width so the heading never reflows while it rolls. */
+.count { position: relative; display: inline-grid; font-variant-numeric: tabular-nums; }
+.countGhost, .countLive { grid-area: 1 / 1; }
+.countGhost { visibility: hidden; }
+.countLive { text-align: right; }
+
+.stage { position: relative; }
+.field { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; touch-action: pan-y; transition: opacity var(--duration-considered) var(--ease-standard), filter var(--duration-considered) var(--ease-standard); }
+.stage[data-open] .field { opacity: .18; filter: blur(2px); }
+.cell { display: grid; opacity: 0; transform: translateY(10px); transition: opacity var(--duration-considered) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.cell[data-in] { opacity: 1; transform: none; }
+.tile { display: grid; place-items: center; height: clamp(88px, 11cqi, 112px); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+span.tile { cursor: default; }
+.inner { display: grid; justify-items: center; gap: 10px; }
+.tile:active .markFace { transform: scale(.94); }
+
+.mark { display: block; flex: none; }
+.markFace { display: block; width: 100%; height: 100%; transition: transform var(--duration-fast) var(--ease-standard); }
+.markFace img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.maskMark { background: var(--foreground); mask-size: contain; mask-repeat: no-repeat; mask-position: center; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; }
+.markSpace { width: 30px; height: 30px; }
+
+/* The name and the case study prompt share one line; hovering swaps them in place. */
+.caption { display: grid; height: 18px; font-size: var(--text-xs); line-height: 18px; white-space: nowrap; }
+.name, .cta { grid-area: 1 / 1; justify-self: center; transition: opacity var(--duration-standard) var(--ease-standard), transform var(--duration-standard) var(--ease-standard), filter var(--duration-standard) var(--ease-standard); }
+.name { color: var(--text-secondary); }
+.name[data-hide] { opacity: 0; transform: translateY(-6px); filter: blur(2px); }
+.cta { display: inline-flex; align-items: center; gap: 4px; color: var(--foreground); font-weight: 500; opacity: 0; transform: translateY(6px); filter: blur(2px); }
+.cta[data-show] { opacity: 1; transform: none; filter: none; }
+
+/* Case study panel, floating over the dimmed field */
+.panel { position: absolute; left: 0; right: 0; top: 50%; z-index: 2; display: grid; gap: 20px; width: min(460px, calc(100% - 16px)); margin-inline: auto; translate: 0 -50%; padding: 22px 24px 24px; border: 1px solid var(--border); border-radius: var(--radius-surface); background: color-mix(in oklab, var(--surface-raised) 90%, transparent); box-shadow: var(--shadow-floating); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); }
+.panelHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panelBrand { display: flex; align-items: center; gap: 12px; }
+.panelName { font-size: var(--text-lg); font-weight: 500; }
+.close { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--surface-muted); color: var(--text-secondary); cursor: pointer; transition: transform var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
+.close:active { transform: scale(.94); }
+.panelBody { display: grid; gap: 18px; }
+.stat { display: grid; gap: 2px; margin: 0; }
+.statValue { font-family: var(--font-display); font-size: var(--text-4xl); font-weight: 500; letter-spacing: var(--tracking-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.statLabel { color: var(--text-secondary); font-size: var(--text-base); }
+.quote { margin: 0; font-size: var(--text-base); line-height: var(--leading-body); text-wrap: pretty; }
+.person { display: flex; align-items: center; gap: 10px; }
+.avatar { border-radius: 50%; object-fit: cover; }
+.personName { display: block; font-weight: 500; }
+.personRole { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.readMore { display: inline-flex; align-items: center; gap: 6px; justify-self: start; color: var(--foreground); font-weight: 500; text-decoration: none; }
+
+@container (max-width: 760px) { .field { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container (max-width: 480px) {
+  .field { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile { height: 84px; }
+  .panel { padding: 18px; }
+  .statValue { font-size: var(--text-3xl); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover { color: var(--foreground); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell, .name, .cta { transform: none !important; filter: none !important; transition: opacity var(--duration-standard) var(--ease-standard); }
+  .field { transition: opacity var(--duration-standard) var(--ease-standard); }
+  .stage[data-open] .field { filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .panel { background: var(--surface-raised); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

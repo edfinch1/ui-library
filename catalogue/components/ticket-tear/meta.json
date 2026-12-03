@@ -1,0 +1,30 @@
+{
+  "id": "ticket-tear",
+  "kind": "component",
+  "name": "Ticket tear",
+  "description": "Pull a ticket stub and it tears along the perforation hole by hole, then drops away.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "gesture",
+    "ticket",
+    "new"
+  ],
+  "keywords": [
+    "ticket tear",
+    "tear off stub",
+    "perforated ticket",
+    "event ticket",
+    "boarding pass",
+    "coupon tear",
+    "react ticket",
+    "tear animation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ticket-tear",
+  "markdown": "https://uiarc.dev/components/ticket-tear/markdown",
+  "registry": "https://uiarc.dev/r/pro/ticket-tear.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ticket-tear"
+}

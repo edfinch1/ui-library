@@ -1,0 +1,37 @@
+{
+  "id": "metric-ticker",
+  "kind": "component",
+  "name": "Metric ticker",
+  "description": "A strip of live KPIs that roll to new values digit by digit and flash their change; rest on one to pause the strip and open its recent trend as a sparkline.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "metric",
+    "realtime",
+    "new"
+  ],
+  "keywords": [
+    "ticker",
+    "kpi",
+    "metrics",
+    "live",
+    "realtime",
+    "stock ticker",
+    "marquee",
+    "strip",
+    "odometer",
+    "rolling digits",
+    "delta",
+    "sparkline",
+    "dashboard header",
+    "status",
+    "trend"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/metric-ticker",
+  "markdown": "https://uiarc.dev/components/metric-ticker/markdown",
+  "registry": "https://uiarc.dev/r/pro/metric-ticker.json",
+  "install": "npx shadcn@latest add @uiarc-pro/metric-ticker"
+}

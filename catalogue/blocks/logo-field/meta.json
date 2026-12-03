@@ -1,0 +1,29 @@
+{
+  "id": "logo-field",
+  "kind": "block",
+  "name": "Logo field",
+  "description": "A customer logo wall in real brand colors that parts around the pointer, springs back, and opens a case study from any logo.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar"
+  ],
+  "keywords": [
+    "logo wall",
+    "customer logos",
+    "trusted by",
+    "case study",
+    "repel",
+    "magnetic",
+    "physics",
+    "social proof"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/logo-field",
+  "markdown": "https://uiarc.dev/components/blocks/logo-field/markdown",
+  "registry": "https://uiarc.dev/r/pro/logo-field.json",
+  "install": "npx shadcn@latest add @uiarc-pro/logo-field"
+}

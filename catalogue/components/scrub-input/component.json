@@ -1,0 +1,294 @@
+{
+  "id": "scrub-input",
+  "kind": "component",
+  "name": "Scrub input",
+  "description": "A Figma-style number field: drag the label to scrub, or type values, units, and arithmetic.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react scrub input",
+    "drag to change number",
+    "scrubbable number field",
+    "inspector input",
+    "figma number input",
+    "math expression input",
+    "unit input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/scrub-input",
+  "markdown": "https://uiarc.dev/components/scrub-input/markdown",
+  "registry": "https://uiarc.dev/r/scrub-input.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/scrub-input.json",
+  "installNote": null,
+  "whenToUse": [
+    "Position, size, rotation, and opacity fields in an inspector panel.",
+    "Dense settings where typing exact values and dragging both matter.",
+    "Values with units such as px, %, or deg that people type mixed."
+  ],
+  "whenNotToUse": [
+    "Use number-field for a normal form with stepper buttons and a visible label.",
+    "Use slider when the range and position matter more than the exact number.",
+    "Use money-input for currency amounts."
+  ],
+  "responsive": [
+    "The field fills its column; set --scrub-input-width to size it.",
+    "Touch scrubs through pointer capture on the label, with touch-action: pan-y so vertical page scroll still works; pointer lock is mouse only.",
+    "With the pointer locked, a stand-in cursor portaled to the body wraps at the window edges so a long drag never runs out of screen."
+  ],
+  "performance": [
+    "Scrubbing writes motion values directly and emits only when the rounded value changes.",
+    "One ResizeObserver per field tracks its width for the strain scale."
+  ],
+  "examples": [
+    {
+      "title": "Rotation that wraps",
+      "code": "<ScrubInput label=\"R\" min={0} max={360} wrap unit=\"\u00b0\" units={[\"\u00b0\"]} fineStep={0.1} onValueCommit={value => setRotation(value)} />"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "ScrubInput",
+        "description": "A compact number field for inspectors: drag the label to scrub, or type values with arithmetic and units, with rubber-band limits.",
+        "props": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Text or a 16px icon. It is the scrub handle. Icon labels need aria-label."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Controlled value."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "default": "0",
+            "description": "Starting value when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number, details: ScrubInputChangeDetails) => void",
+            "description": "Fires for every change, including each scrub step. details is { source: \"scrub\" | \"type\" | \"key\" | \"reset\", unit }."
+          },
+          {
+            "name": "onValueCommit",
+            "type": "(value: number, details: ScrubInputChangeDetails) => void",
+            "description": "Fires once when a change settles: a scrub ends, Enter or blur commits typing, or a key step lands."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "-Infinity",
+            "description": "Lower limit."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "Infinity",
+            "description": "Upper limit."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "1",
+            "description": "One step for arrows and scrubbing."
+          },
+          {
+            "name": "fineStep",
+            "type": "number",
+            "default": "step / 10",
+            "description": "Step with Alt held."
+          },
+          {
+            "name": "coarseStep",
+            "type": "number",
+            "default": "step * 10",
+            "description": "Step with Shift held. Coarse steps snap to the coarse grid."
+          },
+          {
+            "name": "precision",
+            "type": "number",
+            "description": "Decimal places kept. Defaults to the precision of step or fineStep."
+          },
+          {
+            "name": "pixelsPerStep",
+            "type": "number",
+            "default": "2",
+            "description": "Pointer travel in px for one step while scrubbing."
+          },
+          {
+            "name": "wrap",
+            "type": "boolean",
+            "default": "false",
+            "description": "Wraps from max to min, as rotation does. Needs both limits."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "description": "Controlled unit shown after the number. With more than one entry in units it becomes a button that cycles them."
+          },
+          {
+            "name": "defaultUnit",
+            "type": "string",
+            "description": "Starting unit when uncontrolled. Defaults to unit or the first of units."
+          },
+          {
+            "name": "units",
+            "type": "readonly string[]",
+            "description": "Units a typed value may carry, such as [\"px\", \"%\"]. Defaults to the current unit."
+          },
+          {
+            "name": "onUnitChange",
+            "type": "(unit: string) => void",
+            "description": "Called when a typed unit or the unit button changes the unit."
+          },
+          {
+            "name": "resetValue",
+            "type": "number",
+            "description": "Double click the label to return here."
+          },
+          {
+            "name": "track",
+            "type": "boolean",
+            "default": "true when min and max are set",
+            "description": "Shows where the value sits between min and max as a quiet fill."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "default": "\"md\"",
+            "description": "Field height: 30px, or the small control height."
+          },
+          {
+            "name": "pointerLock",
+            "type": "boolean",
+            "default": "true",
+            "description": "Locks the mouse pointer while scrubbing when the browser allows it."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the root."
+          },
+          {
+            "name": "...props",
+            "type": "InputHTMLAttributes<HTMLInputElement>",
+            "description": "Forwarded to the input, except value, defaultValue, onChange, type, size, min, max, step, and prefix."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "description": "The input element."
+          }
+        ]
+      },
+      {
+        "name": "evaluateScrubExpression",
+        "description": "Evaluates + - * / and parentheses over numbers that may carry a unit. Returns { value, unit? }, or null for anything else or an unknown unit.",
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": "The typed expression, such as \"(100-24)/2\" or \"50%\". Commas read as decimal points."
+          },
+          {
+            "name": "units",
+            "type": "readonly string[]",
+            "required": true,
+            "description": "Allowed units. deg and \u00b0 are aliases."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { ScrubInput } from \"@/components/arc/scrub-input/scrub-input\";\n\nexport function LayerInspector() {\n  const [width, setWidth] = useState(240);\n  const [opacity, setOpacity] = useState(100);\n  return (\n    <div style={{ display: \"grid\", gridTemplateColumns: \"1fr 1fr\", gap: 8 }}>\n      <ScrubInput label=\"W\" value={width} onValueChange={setWidth} min={0} units={[\"px\", \"%\"]} resetValue={240} />\n      <ScrubInput label=\"Opacity\" value={opacity} onValueChange={setOpacity} min={0} max={100} unit=\"%\" />\n    </div>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Steps the value; Shift steps ten times coarser, Alt ten times finer."
+      },
+      {
+        "keys": "Enter",
+        "description": "Commits typed text, including arithmetic such as 12*2."
+      },
+      {
+        "keys": "Escape",
+        "description": "Restores the last value while typing, or cancels a scrub back to where it started."
+      },
+      {
+        "keys": "Shift / Alt (while scrubbing)",
+        "description": "Switches to coarse or fine steps mid-drag and shows the multiplier."
+      }
+    ],
+    "accessibility": [
+      "The input is role=\"spinbutton\" with aria-valuenow, finite aria-valuemin and aria-valuemax, and aria-valuetext that spells out percent and degrees.",
+      "The label is a real label for the input; clicking it focuses and selects the value.",
+      "Invalid typed text sets aria-invalid for 900ms and keeps the previous value.",
+      "The unit cycle button is labelled Unit: <unit>. Change unit."
+    ],
+    "motion": [
+      "Past min or max the field strains with rubber-band resistance, up to 12px, and springs back on release; the number leans with it.",
+      "The track fill follows a drag one to one and glides to typed or stepped values.",
+      "Invalid input and steps against a limit kick the field with a short shake; unit changes rise from a small blur.",
+      "Reduced motion removes the strain, shake, and glide, and swaps the unit with a fade."
+    ],
+    "aiNotes": [
+      "Use in design tool inspectors, property panels, and editors where people tune values by feel.",
+      "Save on onValueCommit, not onValueChange, which fires on every scrub step.",
+      "Set min and max for bounded values to get the track fill; set wrap for angles.",
+      "For a labelled form field with plus and minus buttons use number-field; for a range with a thumb use slider."
+    ],
+    "related": [
+      "number-field",
+      "slider",
+      "input",
+      "money-input",
+      "color-picker"
+    ],
+    "whenToUse": [
+      "Position, size, rotation, and opacity fields in an inspector panel.",
+      "Dense settings where typing exact values and dragging both matter.",
+      "Values with units such as px, %, or deg that people type mixed."
+    ],
+    "whenNotToUse": [
+      "Use number-field for a normal form with stepper buttons and a visible label.",
+      "Use slider when the range and position matter more than the exact number.",
+      "Use money-input for currency amounts."
+    ],
+    "responsive": [
+      "The field fills its column; set --scrub-input-width to size it.",
+      "Touch scrubs through pointer capture on the label, with touch-action: pan-y so vertical page scroll still works; pointer lock is mouse only.",
+      "With the pointer locked, a stand-in cursor portaled to the body wraps at the window edges so a long drag never runs out of screen."
+    ],
+    "performance": [
+      "Scrubbing writes motion values directly and emits only when the rounded value changes.",
+      "One ResizeObserver per field tracks its width for the strain scale."
+    ],
+    "keywords": [
+      "react scrub input",
+      "drag to change number",
+      "scrubbable number field",
+      "inspector input",
+      "figma number input",
+      "math expression input",
+      "unit input"
+    ],
+    "examples": [
+      {
+        "title": "Rotation that wraps",
+        "code": "<ScrubInput label=\"R\" min={0} max={360} wrap unit=\"\u00b0\" units={[\"\u00b0\"]} fineStep={0.1} onValueCommit={value => setRotation(value)} />"
+      }
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "image-generation",
+  "kind": "component",
+  "name": "Image generation",
+  "description": "An image studio where each image forms on a dot matrix: a soft halftone wave breathes across the grid, the dots take the colours of the coming photo and grow into a coloured halftone, then blur away into the sharp photo. One large canvas with a mono size label, a filmstrip of four variations, a prompt bar with model and ratio, and upscale with a sweeping dot band, vary or download, with real provider marks and a built-in simulation.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "image generation",
+    "text to image",
+    "ai image",
+    "diffusion",
+    "prompt",
+    "upscale",
+    "variations",
+    "filmstrip",
+    "generate images",
+    "aspect ratio",
+    "dot matrix",
+    "halftone",
+    "loading state",
+    "dot spinner",
+    "blur to sharp"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/image-generation",
+  "markdown": "https://uiarc.dev/components/image-generation/markdown",
+  "registry": "https://uiarc.dev/r/pro/image-generation.json",
+  "install": "npx shadcn@latest add @uiarc-pro/image-generation"
+}

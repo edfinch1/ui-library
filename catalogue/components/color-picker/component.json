@@ -1,0 +1,239 @@
+{
+  "id": "color-picker",
+  "kind": "component",
+  "name": "Color picker",
+  "description": "A swatch that grows into a picker with format morphing, eyedropper, saved swatches, and contrast readout.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react color picker",
+    "hex color input",
+    "oklch color picker",
+    "hsl picker",
+    "eyedropper",
+    "color contrast checker",
+    "color swatches",
+    "alpha color picker"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/color-picker",
+  "markdown": "https://uiarc.dev/components/color-picker/markdown",
+  "registry": "https://uiarc.dev/r/color-picker.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/color-picker.json",
+  "installNote": null,
+  "whenToUse": [
+    "Theme editors and brand settings where users choose an exact color.",
+    "Design tools that need hex, RGB, HSL, and OKLCH input plus opacity.",
+    "Any color choice where contrast against a background should be visible while picking."
+  ],
+  "whenNotToUse": [
+    "Use segmented-control or radio-group when the choice is between a few fixed colors.",
+    "Use input for a plain hex field with no visual picking.",
+    "Use chip-group for tagging items with a small preset palette."
+  ],
+  "responsive": [
+    "The panel is min(19rem, 100vw - 32px) wide and opens down and to the right of the swatch, so leave room there.",
+    "Below 360px viewport width the \"against background\" caption hides to keep the contrast row on one line.",
+    "The area and sliders use touch-action: none with pointer capture, so dragging on touch never scrolls the page."
+  ],
+  "performance": [
+    "Colors are converted in plain math (HSV, HSL, OKLCH) with no color library.",
+    "The panel mounts only while open, and a ResizeObserver measures it for the clip-path animation.",
+    "Thumbs animate motion values, so dragging does not re-render the slider tracks."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ColorPicker",
+        "description": "A swatch trigger that grows into a picker with a saturation area, hue and opacity sliders, a typed value, contrast readout, and saved swatches.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled color in hex, rgb(), hsl(), or oklch()."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "\"#2F6BFF\"",
+            "description": "Uncontrolled starting color."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(hex: string) => void",
+            "description": "Receives the color as uppercase hex, with two alpha digits when it is not opaque."
+          },
+          {
+            "name": "background",
+            "type": "string",
+            "default": "\"#FFFFFF\"",
+            "description": "The background the color will sit on, for the WCAG contrast readout."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Color\"",
+            "description": "Name shown on the swatch, such as \"Accent\"."
+          },
+          {
+            "name": "swatches",
+            "type": "ColorSwatch[]",
+            "description": "Controlled saved swatches: { id, color }."
+          },
+          {
+            "name": "defaultSwatches",
+            "type": "ColorSwatch[]",
+            "description": "Uncontrolled starting swatches. Defaults to none."
+          },
+          {
+            "name": "onSwatchesChange",
+            "type": "(swatches: ColorSwatch[]) => void",
+            "description": "Called when swatches are added, reordered, or removed."
+          },
+          {
+            "name": "maxSwatches",
+            "type": "number",
+            "default": "7",
+            "description": "Most saved swatches. Saving past it drops the oldest."
+          },
+          {
+            "name": "defaultFormat",
+            "type": "\"hex\" | \"rgb\" | \"hsl\" | \"oklch\"",
+            "default": "\"hex\"",
+            "description": "Format shown in the text field first."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      },
+      {
+        "name": "parseColor",
+        "description": "Reads hex, rgb(), hsl(), and oklch() in modern or comma syntax into { h, s, v, a }. Returns null for anything else.",
+        "props": [
+          {
+            "name": "input",
+            "type": "string",
+            "required": true,
+            "description": "Color text."
+          },
+          {
+            "name": "hue",
+            "type": "number",
+            "default": "0",
+            "description": "Hue to keep for grays, where hue is undefined."
+          }
+        ]
+      },
+      {
+        "name": "toHex",
+        "description": "Formats { h, s, v, a } as uppercase hex, adding alpha digits below full opacity.",
+        "props": [
+          {
+            "name": "hsva",
+            "type": "Hsva",
+            "required": true,
+            "description": "Hue in degrees, saturation, value, and alpha from 0 to 1."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { ColorPicker } from \"@/components/arc/color-picker/color-picker\";\nimport type { ColorSwatch } from \"@/components/arc/color-picker/color-picker\";\n\nexport function BrandColor() {\n  const [color, setColor] = useState(\"#2F6BFF\");\n  const [swatches, setSwatches] = useState<ColorSwatch[]>([\n    { id: \"ink\", color: \"#17171A\" },\n    { id: \"sky\", color: \"#3A8DFF\" },\n  ]);\n\n  return (\n    <ColorPicker\n      label=\"Accent\"\n      value={color}\n      onValueChange={setColor}\n      background=\"#FFFFFF\"\n      swatches={swatches}\n      onSwatchesChange={setSwatches}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Arrow keys",
+        "description": "Move the saturation and brightness thumb in 2D, or the focused hue or opacity slider; Shift takes steps of ten."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "Step a slider by ten."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Move a slider to its minimum or maximum; in the swatch row, jump to the first or last swatch."
+      },
+      {
+        "keys": "Enter",
+        "description": "Applies the typed value in the text field; an invalid value shakes the field and shows an error."
+      },
+      {
+        "keys": "Alt + ArrowLeft / ArrowRight",
+        "description": "Moves the focused swatch."
+      },
+      {
+        "keys": "Delete / Backspace",
+        "description": "Removes the focused swatch."
+      },
+      {
+        "keys": "Escape",
+        "description": "Discards a typed draft first, then closes the panel and returns focus to the trigger."
+      }
+    ],
+    "accessibility": [
+      "The trigger has aria-haspopup=\"dialog\" and aria-expanded; the panel is a labelled dialog that turns inert while closing.",
+      "The area thumb is a role=\"slider\" with aria-roledescription=\"2D slider\" and a value text naming saturation and brightness; hue and opacity are sliders with degree and percent value texts.",
+      "The text field sets aria-invalid and points to a polite error message; the contrast ratio and its WCAG grade are also written out for screen readers.",
+      "Saved swatches are a horizontal listbox with a roving tabindex, aria-selected on the current color, and labels that explain move and delete."
+    ],
+    "motion": [
+      "The panel grows out of the swatch with an animated clip-path inset on a spring, and its drop shadow follows the clipped shape.",
+      "Thumbs chase the pointer on a quick spring with slight bounce, and the contrast ratio counts to its new value.",
+      "The format button morphs the text between hex, RGB, HSL, and OKLCH with text-morph; swatches pop in and reorder with layout springs.",
+      "Reduced motion jumps the thumbs, fades the panel instead of clipping it, and skips the format morph and shake."
+    ],
+    "aiNotes": [
+      "Use for picking a single brand or theme color with an alpha channel. onValueChange always returns hex; parse it elsewhere if you need another format.",
+      "Pass the real surface color as background so the contrast readout reflects where the color will be used.",
+      "The eyedropper button appears only where window.EyeDropper exists (Chromium desktop).",
+      "Imports TextMorph from the Arc text-morph component, so install that alongside it."
+    ],
+    "related": [
+      "text-morph",
+      "slider",
+      "popover",
+      "segmented-control"
+    ],
+    "whenToUse": [
+      "Theme editors and brand settings where users choose an exact color.",
+      "Design tools that need hex, RGB, HSL, and OKLCH input plus opacity.",
+      "Any color choice where contrast against a background should be visible while picking."
+    ],
+    "whenNotToUse": [
+      "Use segmented-control or radio-group when the choice is between a few fixed colors.",
+      "Use input for a plain hex field with no visual picking.",
+      "Use chip-group for tagging items with a small preset palette."
+    ],
+    "responsive": [
+      "The panel is min(19rem, 100vw - 32px) wide and opens down and to the right of the swatch, so leave room there.",
+      "Below 360px viewport width the \"against background\" caption hides to keep the contrast row on one line.",
+      "The area and sliders use touch-action: none with pointer capture, so dragging on touch never scrolls the page."
+    ],
+    "performance": [
+      "Colors are converted in plain math (HSV, HSL, OKLCH) with no color library.",
+      "The panel mounts only while open, and a ResizeObserver measures it for the clip-path animation.",
+      "Thumbs animate motion values, so dragging does not re-render the slider tracks."
+    ],
+    "keywords": [
+      "react color picker",
+      "hex color input",
+      "oklch color picker",
+      "hsl picker",
+      "eyedropper",
+      "color contrast checker",
+      "color swatches",
+      "alpha color picker"
+    ]
+  }
+}

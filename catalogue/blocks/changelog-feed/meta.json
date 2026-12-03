@@ -1,0 +1,26 @@
+{
+  "id": "changelog-feed",
+  "kind": "block",
+  "name": "Changelog feed",
+  "description": "Release notes you can filter, open in place, and scroll through month by month.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "copy button"
+  ],
+  "keywords": [
+    "react changelog",
+    "release notes page",
+    "changelog component",
+    "product updates feed",
+    "what's new page",
+    "changelog with filters"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/changelog-feed",
+  "markdown": "https://uiarc.dev/components/blocks/changelog-feed/markdown",
+  "registry": "https://uiarc.dev/r/changelog-feed.json"
+}

@@ -1,0 +1,195 @@
+{
+  "id": "comparison-table",
+  "kind": "block",
+  "name": "Comparison table",
+  "description": "An us versus them table with a sticky header, a highlighted column, and a stacked phone view.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "switch",
+    "button"
+  ],
+  "keywords": [
+    "comparison table",
+    "us vs them",
+    "competitor comparison",
+    "feature comparison",
+    "alternatives page",
+    "sticky header table",
+    "react comparison table"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/comparison-table",
+  "markdown": "https://uiarc.dev/components/blocks/comparison-table/markdown",
+  "registry": "https://uiarc.dev/r/comparison-table.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/comparison-table.json",
+  "installNote": null,
+  "whenToUse": [
+    "Showing how your product stacks up against named alternatives.",
+    "Feature matrices with three to five columns and grouped rows."
+  ],
+  "whenNotToUse": [
+    "Use plan-comparison to compare your own pricing tiers.",
+    "Use a sortable data table for large datasets."
+  ],
+  "responsive": [
+    "Below 640px (stackBelow) it shows your column beside one competitor with a picker above.",
+    "Column widths are fractions, so it never scrolls sideways."
+  ],
+  "performance": [
+    "A width observer switches layouts; no per frame work while scrolling.",
+    "Row collapses animate height only on rows that change."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ComparisonTable",
+        "description": "An us versus them table with sections, check, partial and not included marks, a tinted band behind your column, a sticky frosted header, a differences only switch, and a stacked two column view on phones.",
+        "props": [
+          {
+            "name": "columns",
+            "type": "ComparisonColumn[]",
+            "description": "Products to compare. Mark yours with highlight: true."
+          },
+          {
+            "name": "sections",
+            "type": "ComparisonSection[]",
+            "description": "Grouped feature rows. Values: true, false, \"partial\", a string, or { value, note }."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "default": "\"How Relay compares\"",
+            "description": "Section heading."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Line under the heading."
+          },
+          {
+            "name": "differencesOnly",
+            "type": "boolean",
+            "description": "Hide rows where all visible columns match (controlled)."
+          },
+          {
+            "name": "defaultDifferencesOnly",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial switch state when uncontrolled."
+          },
+          {
+            "name": "onDifferencesOnlyChange",
+            "type": "(value: boolean) => void",
+            "description": "Called when the switch flips."
+          },
+          {
+            "name": "compareWith",
+            "type": "string",
+            "description": "Competitor shown beside yours in the stacked phone view (controlled)."
+          },
+          {
+            "name": "onCompareWithChange",
+            "type": "(id: string) => void",
+            "description": "Called when a competitor is picked on phones."
+          },
+          {
+            "name": "cta",
+            "type": "{ label: string; href?: string; onClick?: () => void; doneLabel?: string }",
+            "description": "Button at the foot of your column. doneLabel morphs in after a click."
+          },
+          {
+            "name": "stickyTop",
+            "type": "number",
+            "default": "0",
+            "description": "Offset for the sticky header, such as a fixed site header height."
+          },
+          {
+            "name": "maxHeight",
+            "type": "number | string",
+            "description": "Caps the table height and scrolls it inside the block with the header pinned."
+          },
+          {
+            "name": "stackBelow",
+            "type": "number",
+            "default": "640",
+            "description": "Block width below which the phone view takes over."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the section."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ComparisonTable } from \"@/components/arc/blocks/comparison-table/comparison-table\";\n\nexport function Alternatives() {\n  return (\n    <ComparisonTable\n      columns={[\n        { id: \"us\", name: \"Relay\", caption: \"$10 per seat\", highlight: true },\n        { id: \"them\", name: \"Legacy suite\", caption: \"$24 per seat\" },\n      ]}\n      sections={[{ id: \"core\", title: \"Core\", rows: [\n        { id: \"offline\", feature: \"Offline mode\", values: { us: true, them: false } },\n        { id: \"sso\", feature: \"SSO\", values: { us: true, them: { value: \"partial\", note: \"Enterprise plan\" } } },\n      ] }]}\n      cta={{ label: \"Start free trial\", href: \"/signup\" }}\n      stickyTop={64}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves to the differences switch, the phone competitor picker, and the call to action."
+      },
+      {
+        "keys": "Space",
+        "description": "Flips the differences switch."
+      }
+    ],
+    "accessibility": [
+      "Built with table, row, columnheader, rowheader and cell roles, so screen readers navigate it as a table.",
+      "Marks have text alternatives: Included, Partial (with its note), Not included.",
+      "The switch is a real checkbox with role switch; a polite live region says when rows are filtered.",
+      "Meaning never relies on color: checks, half circles and dashes differ in shape, with a legend."
+    ],
+    "motion": [
+      "Checks in your column draw in once, staggered down the table, when they scroll into view.",
+      "Differences only collapses matching rows on the smooth spring and closes the gap.",
+      "Picking a competitor on phones swaps its header and marks with a small pop.",
+      "The call to action morphs its label to the done state.",
+      "Reduced motion shows every mark at once and swaps collapses for instant changes."
+    ],
+    "aiNotes": [
+      "Use this for a /compare or /alternatives page or under pricing.",
+      "Keep competitor names generic or factual; values should be verifiable.",
+      "Set stickyTop to your fixed header height; use maxHeight only when embedding the table in a panel."
+    ],
+    "related": [
+      "plan-comparison",
+      "pricing-calculator",
+      "usage-pricing",
+      "faq-section"
+    ],
+    "whenToUse": [
+      "Showing how your product stacks up against named alternatives.",
+      "Feature matrices with three to five columns and grouped rows."
+    ],
+    "whenNotToUse": [
+      "Use plan-comparison to compare your own pricing tiers.",
+      "Use a sortable data table for large datasets."
+    ],
+    "responsive": [
+      "Below 640px (stackBelow) it shows your column beside one competitor with a picker above.",
+      "Column widths are fractions, so it never scrolls sideways."
+    ],
+    "performance": [
+      "A width observer switches layouts; no per frame work while scrolling.",
+      "Row collapses animate height only on rows that change."
+    ],
+    "keywords": [
+      "comparison table",
+      "us vs them",
+      "competitor comparison",
+      "feature comparison",
+      "alternatives page",
+      "sticky header table",
+      "react comparison table"
+    ]
+  }
+}

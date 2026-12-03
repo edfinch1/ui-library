@@ -1,0 +1,249 @@
+{
+  "id": "beeswarm",
+  "kind": "component",
+  "name": "Beeswarm",
+  "description": "Every item as a dot, packed without overlap, that flows to its new place when the metric or rows change, with a brush to select a range.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "beeswarm chart",
+    "swarm plot",
+    "dot plot react",
+    "strip plot",
+    "customer distribution chart",
+    "brushable scatter",
+    "jitter plot",
+    "animated beeswarm"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/beeswarm",
+  "markdown": "https://uiarc.dev/components/beeswarm/markdown",
+  "registry": "https://uiarc.dev/r/pro/beeswarm.json",
+  "install": "npx shadcn@latest add @uiarc-pro/beeswarm",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/beeswarm/beeswarm.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from \"react\";\nimport { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useSpring } from \"motion/react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./beeswarm.module.css\";\n\nexport interface BeeswarmMetric {\n  /** Key into each datum's values. */\n  key: string;\n  /** Name on the axis, in the tooltip, and in the data table, such as \"MRR\". */\n  label: string;\n  /** Log spreads values that span several orders of magnitude, such as revenue. */\n  scale?: \"linear\" | \"log\";\n  /** Formats values in the tooltip, table, and summary. */\n  format?: (value: number) => string;\n  /** Formats axis ticks. Defaults to format, then a compact number. */\n  formatTick?: (value: number) => string;\n}\n\nexport interface BeeswarmCategory {\n  /** Matches each datum's category. Colors follow the category, never its rank. */\n  key: string;\n  label: string;\n  /** Any CSS color. Defaults to the chart series in order, the first in the accent. */\n  color?: string;\n}\n\nexport interface BeeswarmDatum {\n  /** Stable identity. A dot keeps its identity across metrics and groupings, so it flows to its new place. */\n  id: string;\n  /** Name in the tooltip and the data table. */\n  label: string;\n  /** Category key, which sets the dot's color and legend entry. */\n  category: string;\n  /** One value per metric key. */\n  values: Record<string, number>;\n  /** Attributes the swarm can be split into rows by, such as { region: \"Europe\" }. */\n  groups?: Record<string, string>;\n}\n\n/** Use a beeswarm to show every item in a distribution at once, when individual outliers and clusters matter as much as the overall shape. */\nexport interface BeeswarmProps {\n  data: BeeswarmDatum[];\n  metrics: BeeswarmMetric[];\n  /** Key of the metric on the x axis. Changing it re-sorts the swarm. */\n  metric: string;\n  categories: BeeswarmCategory[];\n  /** Attribute key to split the swarm into rows, or null for one swarm. */\n  groupBy?: string | null;\n  /** Row order for each attribute. Unlisted values follow in order of appearance. */\n  groupOrder?: Record<string, string[]>;\n  /** What the dots are, such as \"Customers by MRR\". Names the chart for assistive technology. */\n  label: string;\n  /** Controlled selection as [low, high] in metric units, or null. */\n  brush?: [number, number] | null;\n  defaultBrush?: [number, number] | null;\n  /** Called while a range is brushed, and with null when it clears. */\n  onBrushChange?: (range: [number, number] | null, selected: BeeswarmDatum[]) => void;\n  /** Controlled hidden category keys. */\n  hiddenCategories?: string[];\n  defaultHiddenCategories?: string[];\n  onHiddenCategoriesChange?: (hidden: string[]) => void;\n  /** The line above the plot. Receives the brushed items, or every shown item when nothing is brushed. */\n  summarize?: (items: BeeswarmDatum[], brushed: boolean) => string;\n  /** Plot height in pixels, shared by the rows. */\n  height?: number;\n  emptyLabel?: string;\n  ref?: Ref<HTMLElement>;\n  className?: string;\n}\n\ntype Body = { x: number; y: number; s: number; vx: number; vy: number; vs: number; tx: number; ty: number; ts: number; at: number };\ntype Row = { key: string; label: string; top: number; bottom: number; center: number; count: number };\ntype Scale = { x: (value: number) => number; invert: (px: number) => number; ticks: number[] };\ntype Drag = { mode: \"new\" | \"pan\"; x0: number; from: [number, number] | null; anchor: number; moved: boolean };\n\nconst { spring, duration, ease, blur } = motionTokens;\nconst physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .01) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: \"spring\" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };\nconst glide = physical(spring.snappy);\nconst follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };\n/** Every dot runs its own spring with a little life, released left to right so a re-sort reads as one sweeping wave. */\nconst K = 190, C = 2 * Math.sqrt(K) * .82, SWEEP = .3;\n/** Categories take the chart series in order (the first in the accent). Past four they fall back to neutral steps. */\nconst SHADES = [46, 30];\nconst colorOf = (category: BeeswarmCategory | undefined, index: number) => category?.color ?? (index >= 0 && index < 4 ? `var(--series-${index + 1})` : `color-mix(in oklab, var(--foreground) ${SHADES[Math.max(0, index) % SHADES.length]}%, var(--surface))`);\nconst AXIS = 28, ROW_LABEL = 22, GAP = 12, HIT = 24;\nconst compact = new Intl.NumberFormat(\"en-US\", { notation: \"compact\", maximumFractionDigits: 1 });\nconst clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));\n\n/** A log axis on 1, 2, 5 steps, or a linear one on clean steps from zero, spanning the values with a little air. */\nfunction makeScale(values: number[], type: \"linear\" | \"log\", left: number, right: number): Scale {\n  const span = Math.max(1, right - left);\n  if (type === \"log\") {\n    const positive = values.filter(value => value > 0);\n    const low = positive.length ? Math.min(...positive) : 1, high = positive.length ? Math.max(...positive, low * 10) : 10;\n    const steps = [1, 2, 5];\n    const down = (value: number) => { const e = Math.floor(Math.log10(value)); for (const step of [...steps].reverse()) if (step * 10 ** e <= value) return step * 10 ** e; return 10 ** e; };\n    const up = (value: number) => { const e = Math.floor(Math.log10(value)); for (const step of [...steps, 10]) if (step * 10 ** e >= value) return step * 10 ** e; return 10 ** (e + 1); };\n    const lo = Math.log10(down(low)), hi = Math.log10(up(high));\n    const x = (value: number) => left + ((Math.log10(Math.max(value, 1e-9)) - lo) / (hi - lo || 1)) * span;\n    const invert = (px: number) => 10 ** (lo + ((px - left) / span) * (hi - lo));\n    const decades = hi - lo, ticks: number[] = [];\n    for (let e = Math.floor(lo); e <= Math.ceil(hi); e++) for (const step of decades <= 2.2 ? steps : [1]) { const value = step * 10 ** e; if (Math.log10(value) >= lo - 1e-9 && Math.log10(value) <= hi + 1e-9) ticks.push(value); }\n    return { x, invert, ticks };\n  }\n  const high = Math.max(...values, 1), magnitude = 10 ** Math.floor(Math.log10(high / 5));\n  let step = magnitude, top = high;\n  for (const factor of [1, 2, 2.5, 5, 10]) { step = factor * magnitude; top = Math.ceil(high / step) * step; if (top / step <= 6) break; }\n  const x = (value: number) => left + (value / top) * span;\n  const invert = (px: number) => ((px - left) / span) * top;\n  return { x, invert, ticks: Array.from({ length: Math.round(top / step) + 1 }, (_, index) => Number((index * step).toPrecision(12))) };\n}\n\n/** Places each dot, in x order, at the free height nearest its row's centre line. Neighbours closer than a diameter rule out a band of heights. */\nfunction swarm(xs: { id: string; x: number }[], r: number) {\n  const d = 2 * r + 1, placed: { x: number; y: number }[] = [], out = new Map<string, number>();\n  let start = 0, extent = 0;\n  for (const item of [...xs].sort((a, b) => a.x - b.x)) {\n    while (start < placed.length && placed[start].x < item.x - d) start++;\n    const blocked: [number, number][] = [];\n    for (let at = start; at < placed.length; at++) { const dx = item.x - placed[at].x, reach = Math.sqrt(Math.max(0, d * d - dx * dx)); blocked.push([placed[at].y - reach, placed[at].y + reach]); }\n    const candidates = [0, ...blocked.flatMap(([low, high]) => [low - .001, high + .001])].sort((a, b) => Math.abs(a) - Math.abs(b));\n    const y = candidates.find(value => blocked.every(([low, high]) => value <= low || value >= high)) ?? 0;\n    placed.push({ x: item.x, y });\n    out.set(item.id, y);\n    extent = Math.max(extent, Math.abs(y));\n  }\n  return { offsets: out, extent };\n}\n\nconst subscribeNothing = () => () => {};\nfunction useReducedMotionSafe() {\n  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);\n  return !!useReducedMotion() && hydrated;\n}\n\nexport function Beeswarm({ data, metrics, metric, categories, groupBy = null, groupOrder, label, brush, defaultBrush = null, onBrushChange, hiddenCategories, defaultHiddenCategories, onHiddenCategoriesChange, summarize, height = 340, emptyLabel = \"Nothing to show\", ref, className }: BeeswarmProps) {\n  const reduced = useReducedMotionSafe();\n  const figure = useRef<HTMLElement>(null);\n  const plot = useRef<HTMLDivElement>(null);\n  const tip = useRef<HTMLDivElement>(null);\n  const circles = useRef(new Map<string, SVGCircleElement>());\n  const bodies = useRef(new Map<string, Body>());\n  useImperativeHandle(ref, () => figure.current as HTMLElement);\n  const inView = useInView(figure, { once: true, amount: .25 });\n  const [width, setWidth] = useState(0);\n  useLayoutEffect(() => {\n    const node = plot.current;\n    if (!node) return;\n    setWidth(node.clientWidth);\n    if (typeof ResizeObserver === \"undefined\") return;\n    const observer = new ResizeObserver(() => setWidth(node.clientWidth));\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, []);\n\n  const [ownHidden, setOwnHidden] = useState<string[]>(defaultHiddenCategories ?? []);\n  const hidden = hiddenCategories ?? ownHidden;\n  const toggle = (key: string) => {\n    const next = hidden.includes(key) ? hidden.filter(item => item !== key) : [...hidden, key];\n    if (hiddenCategories === undefined) setOwnHidden(next);\n    onHiddenCategoriesChange?.(next);\n  };\n  const [ownBrush, setOwnBrush] = useState<[number, number] | null>(defaultBrush);\n  const range = brush !== undefined ? brush : ownBrush;\n  const current = metrics.find(item => item.key === metric) ?? metrics[0];\n  const shown = useMemo(() => data.filter(item => !hidden.includes(item.category) && Number.isFinite(item.values[current?.key ?? \"\"])), [data, hidden, current]);\n  const setRange = (next: [number, number] | null) => {\n    if (brush === undefined) setOwnBrush(next);\n    onBrushChange?.(next, next ? shown.filter(item => { const value = item.values[current.key]; return value >= next[0] && value <= next[1]; }) : []);\n  };\n  // A new metric speaks in other units, so its brush lets go.\n  const [seenMetric, setSeenMetric] = useState(metric);\n  if (seenMetric !== metric) { setSeenMetric(metric); if (brush === undefined) setOwnBrush(null); }\n  const onBrush = useRef(onBrushChange);\n  useLayoutEffect(() => { onBrush.current = onBrushChange; });\n  const metricMounted = useRef(false);\n  useEffect(() => { if (metricMounted.current && brush) onBrush.current?.(null, []); metricMounted.current = true; }, [metric]); // eslint-disable-line react-hooks/exhaustive-deps\n\n  // Rows, the scale, and every dot's resting place. Radius shrinks until the densest row fits its band.\n  const layout = useMemo(() => {\n    if (!width || !current) return null;\n    const rowKeys: string[] = [];\n    if (groupBy) {\n      for (const key of groupOrder?.[groupBy] ?? []) if (data.some(item => item.groups?.[groupBy] === key)) rowKeys.push(key);\n      for (const item of data) { const key = item.groups?.[groupBy]; if (key && !rowKeys.includes(key)) rowKeys.push(key); }\n    }\n    if (!rowKeys.length) rowKeys.push(\"\");\n    const plotH = height - AXIS;\n    const band = plotH / rowKeys.length;\n    let r = clamp(width / 128, 2.4, 4.6);\n    const scale = makeScale(data.map(item => item.values[current.key]).filter(Number.isFinite), current.scale ?? \"linear\", 8, width - 8);\n    const members = rowKeys.map(key => shown.filter(item => !groupBy || item.groups?.[groupBy] === key));\n    let placed = members.map(list => swarm(list.map(item => ({ id: item.id, x: scale.x(item.values[current.key]) })), r));\n    const room = (band - (groupBy ? ROW_LABEL : 8)) / 2 - 2;\n    for (let tries = 0; tries < 8 && placed.some(result => result.extent + r > room); tries++) { r = Math.max(1.4, r * .88); placed = members.map(list => swarm(list.map(item => ({ id: item.id, x: scale.x(item.values[current.key]) })), r)); }\n    const positions = new Map<string, { x: number; y: number }>();\n    const rows: Row[] = rowKeys.map((key, at) => {\n      const top = at * band, center = top + (groupBy ? ROW_LABEL : 0) + (band - (groupBy ? ROW_LABEL : 0)) / 2;\n      for (const item of members[at]) positions.set(item.id, { x: scale.x(item.values[current.key]), y: center + clamp(placed[at].offsets.get(item.id) ?? 0, -room + r, room - r) });\n      return { key, label: key, top, bottom: top + band, center, count: members[at].length };\n    });\n    return { positions, rows, r, scale, plotH };\n  }, [width, current, groupBy, groupOrder, data, shown, height]);\n\n  // The physics loop: every dot springs to its place, starting when the sweep reaches its new x.\n  const frame = useRef(0);\n  /** The shared dot radius springs too, without overshoot, so a denser grouping shrinks every dot together instead of snapping. */\n  const radius = useRef({ r: 3, v: 0, t: 3 });\n  const tick = useCallback(() => {\n    let last = performance.now();\n    const step = (now: number) => {\n      const dt = Math.min(.032, (now - last) / 1000);\n      last = now;\n      let moving = false;\n      const size = radius.current;\n      if (size.r !== size.t) {\n        size.v += (K * (size.t - size.r) - 2 * Math.sqrt(K) * size.v) * dt;\n        size.r += size.v * dt;\n        if (Math.abs(size.t - size.r) < .005 && Math.abs(size.v) < .01) { size.r = size.t; size.v = 0; } else moving = true;\n      }\n      for (const [id, body] of bodies.current) {\n        if (now < body.at) { moving = true; const node = circles.current.get(id); if (node && body.s > 0) node.setAttribute(\"r\", Math.max(0, size.r * body.s).toFixed(2)); continue; }\n        const ax = K * (body.tx - body.x) - C * body.vx, ay = K * (body.ty - body.y) - C * body.vy, as = K * (body.ts - body.s) - C * body.vs;\n        body.vx += ax * dt; body.vy += ay * dt; body.vs += as * dt;\n        body.x += body.vx * dt; body.y += body.vy * dt; body.s += body.vs * dt;\n        if (Math.abs(body.tx - body.x) + Math.abs(body.ty - body.y) > .05 || Math.abs(body.vx) + Math.abs(body.vy) > .05 || Math.abs(body.ts - body.s) > .002 || Math.abs(body.vs) > .01) moving = true;\n        else { body.x = body.tx; body.y = body.ty; body.s = body.ts; body.vx = body.vy = body.vs = 0; }\n        const node = circles.current.get(id);\n        if (node) { node.setAttribute(\"cx\", body.x.toFixed(2)); node.setAttribute(\"cy\", body.y.toFixed(2)); node.setAttribute(\"r\", Math.max(0, size.r * body.s).toFixed(2)); }\n      }\n      frame.current = moving ? requestAnimationFrame(step) : 0;\n    };\n    cancelAnimationFrame(frame.current);\n    frame.current = requestAnimationFrame(step);\n  }, []);\n  useEffect(() => () => cancelAnimationFrame(frame.current), []);\n\n  const started = useRef(false);\n  useEffect(() => {\n    if (!layout || (!inView && !reduced)) return;\n    const now = performance.now(), first = !started.current;\n    radius.current.t = layout.r;\n    if (first || reduced) { radius.current.r = layout.r; radius.current.v = 0; }\n    started.current = true;\n    const ids = new Set(data.map(item => item.id));\n    for (const id of [...bodies.current.keys()]) if (!ids.has(id)) bodies.current.delete(id);\n    for (const item of data) {\n      const target = layout.positions.get(item.id);\n      let body = bodies.current.get(item.id);\n      if (!body) {\n        // The first time, dots unfurl from their row's centre line; later arrivals grow in place.\n        const row = target ? layout.rows.find(item => target.y >= item.top && target.y < item.bottom) : undefined;\n        body = { x: target?.x ?? width / 2, y: first && row ? row.center : target?.y ?? 0, s: 0, vx: 0, vy: 0, vs: 0, tx: 0, ty: 0, ts: 0, at: 0 };\n        bodies.current.set(item.id, body);\n      }\n      if (target) { body.tx = target.x; body.ty = target.y; body.ts = 1; } else { body.ts = 0; }\n      body.at = reduced ? 0 : now + (target ? target.x / Math.max(1, width) : .5) * SWEEP * 1000 * (first ? 1.6 : 1);\n      if (reduced) { body.x = body.tx; body.y = body.ty; body.s = body.ts; body.vx = body.vy = body.vs = 0; }\n    }\n    tick();\n  }, [layout, inView, reduced, data, tick, width]);\n\n  // Hover and keyboard focus pick one dot; the tooltip glides to it and never leaves the plot.\n  const [active, setActive] = useState<string | null>(null);\n  const [legendKey, setLegendKey] = useState<string | null>(null);\n  const activeItem = active ? shown.find(item => item.id === active) ?? null : null;\n  const nearest = (px: number, py: number) => {\n    let best: string | null = null, distance = HIT;\n    for (const item of shown) { const body = bodies.current.get(item.id); if (!body) continue; const d = Math.hypot(body.tx - px, body.ty - py); if (d < distance) { distance = d; best = item.id; } }\n    return best;\n  };\n  const tipX = useMotionValue(0), tipY = useMotionValue(0);\n  const tipSpringX = useSpring(tipX, follow), tipSpringY = useSpring(tipY, follow);\n  const wasActive = useRef(false);\n  useLayoutEffect(() => {\n    const bubble = tip.current, target = activeItem && layout?.positions.get(activeItem.id);\n    if (!bubble || !target || !layout) { wasActive.current = false; return; }\n    const tw = bubble.offsetWidth, th = bubble.offsetHeight;\n    let left = target.x + GAP;\n    if (left + tw > width) left = target.x - GAP - tw;\n    let top = target.y - th - GAP;\n    if (top < 0) top = target.y + GAP;\n    tipX.set(clamp(left, 0, Math.max(0, width - tw))); tipY.set(clamp(top, 0, Math.max(0, height - th)));\n    if (!wasActive.current || reduced) { tipSpringX.jump(tipX.get()); tipSpringY.jump(tipY.get()); }\n    wasActive.current = true;\n  });\n\n  // Brushing: drag across the plot to select a range, drag inside it to move it, tap outside to clear.\n  const drag = useRef<Drag | null>(null);\n  const local = (clientX: number, clientY: number) => { const rect = plot.current?.getBoundingClientRect(); return rect ? { x: clientX - rect.left, y: clientY - rect.top } : { x: 0, y: 0 }; };\n  const toValue = (px: number) => layout ? layout.scale.invert(clamp(px, 8, width - 8)) : 0;\n  const brushPx = range && layout ? [layout.scale.x(range[0]), layout.scale.x(range[1])] as const : null;\n  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {\n    if (!layout || event.button > 0) return;\n    const { x, y } = local(event.clientX, event.clientY);\n    const inside = brushPx && x >= brushPx[0] && x <= brushPx[1];\n    drag.current = { mode: inside ? \"pan\" : \"new\", x0: x, from: range, anchor: x, moved: false };\n    event.currentTarget.setPointerCapture?.(event.pointerId);\n    if (event.pointerType !== \"mouse\") setActive(nearest(x, y));\n  };\n  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {\n    const { x, y } = local(event.clientX, event.clientY);\n    const current = drag.current;\n    if (!current) { if (event.pointerType === \"mouse\") setActive(nearest(x, y)); return; }\n    if (!current.moved && Math.abs(x - current.x0) < 4) return;\n    current.moved = true;\n    setActive(null);\n    if (current.mode === \"pan\" && current.from && brushPx && layout) {\n      const a = layout.scale.x(current.from[0]), b = layout.scale.x(current.from[1]), shift = clamp(x - current.x0, 8 - a, width - 8 - b);\n      setRange([toValue(a + shift), toValue(b + shift)]);\n    } else setRange([toValue(Math.min(current.anchor, x)), toValue(Math.max(current.anchor, x))]);\n  };\n  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {\n    const current = drag.current;\n    drag.current = null;\n    if (!current || current.moved) return;\n    const { x, y } = local(event.clientX, event.clientY);\n    if (range && current.mode === \"new\") setRange(null);\n    if (event.pointerType !== \"mouse\") setActive(nearest(x, y));\n  };\n\n  // Keyboard: arrows walk the dots in x order, up and down switch rows, Shift extends a brush from where it started.\n  const order = useMemo(() => layout ? [...shown].sort((a, b) => a.values[current.key] - b.values[current.key]) : [], [layout, shown, current]);\n  const keyAnchor = useRef<number | null>(null);\n  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {\n    if (!layout || !order.length) return;\n    if (event.key === \"Escape\") { if (active || range) { event.preventDefault(); setActive(null); if (range) setRange(null); keyAnchor.current = null; } return; }\n    const at = active ? order.findIndex(item => item.id === active) : -1;\n    let next = at;\n    if (event.key === \"ArrowRight\") next = at < 0 ? 0 : Math.min(order.length - 1, at + 1);\n    else if (event.key === \"ArrowLeft\") next = at < 0 ? order.length - 1 : Math.max(0, at - 1);\n    else if (event.key === \"Home\") next = 0;\n    else if (event.key === \"End\") next = order.length - 1;\n    else if ((event.key === \"ArrowUp\" || event.key === \"ArrowDown\") && at >= 0) {\n      const here = layout.positions.get(order[at].id)!, rowIndex = layout.rows.findIndex(row => here.y >= row.top && here.y < row.bottom);\n      const target = layout.rows[rowIndex + (event.key === \"ArrowDown\" ? 1 : -1)];\n      if (target) { let best = at, distance = Infinity; order.forEach((item, index) => { const p = layout.positions.get(item.id)!; if (p.y >= target.top && p.y < target.bottom && Math.abs(p.x - here.x) < distance) { distance = Math.abs(p.x - here.x); best = index; } }); next = best; }\n    } else return;\n    event.preventDefault();\n    const item = order[next];\n    setActive(item.id);\n    if (event.shiftKey && (event.key === \"ArrowLeft\" || event.key === \"ArrowRight\")) {\n      if (keyAnchor.current === null) keyAnchor.current = at >= 0 ? order[at].values[current.key] : item.values[current.key];\n      const value = item.values[current.key];\n      setRange([Math.min(keyAnchor.current, value), Math.max(keyAnchor.current, value)]);\n    } else keyAnchor.current = null;\n  };\n\n  const format = (value: number, item: BeeswarmMetric = current) => item.format ? item.format(value) : compact.format(value);\n  const tickFormat = (value: number) => current.formatTick ? current.formatTick(value) : format(value);\n  const inBrush = (item: BeeswarmDatum) => !range || (item.values[current.key] >= range[0] && item.values[current.key] <= range[1]);\n  const selected = range ? shown.filter(inBrush) : shown;\n  const readout = summarize ? summarize(selected, !!range) : `${selected.length} ${range ? \"selected\" : \"shown\"}`;\n  const catIndex = (key: string) => categories.findIndex(item => item.key === key);\n  const focusCategory = legendKey ?? null;\n  const describe = (item: BeeswarmDatum) => `${item.label}, ${current.label} ${format(item.values[current.key])}, ${categories.find(category => category.key === item.category)?.label ?? item.category}${groupBy && item.groups?.[groupBy] ? `, ${item.groups[groupBy]}` : \"\"}`;\n\n  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(\" \")} aria-label={label}>\n    <div className={styles.header}>\n      <div className={styles.legend} role=\"group\" aria-label={`${label} categories`} onPointerLeave={() => setLegendKey(null)}>\n        {categories.map((category, at) => <button key={category.key} type=\"button\" className={styles.toggle} aria-pressed={!hidden.includes(category.key)} data-dim={(focusCategory !== null && focusCategory !== category.key) || undefined} onClick={() => toggle(category.key)}\n          onPointerEnter={event => { if (event.pointerType === \"mouse\") setLegendKey(category.key); }} onFocus={event => { if (event.currentTarget.matches(\":focus-visible\")) setLegendKey(category.key); }} onBlur={() => setLegendKey(null)}\n          style={{ \"--dot\": colorOf(category, at) } as CSSProperties}>\n          <span className={styles.swatch} aria-hidden=\"true\" />\n          <span className={styles.toggleLabel}>{category.label}</span>\n          <span className={styles.count}>{data.filter(item => item.category === category.key).length}</span>\n        </button>)}\n      </div>\n      <p className={styles.readout} aria-live=\"polite\">\n        <AnimatePresence mode=\"popLayout\" initial={false}>\n          <motion.span key={readout} className={styles.readoutText} initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6, filter: `blur(${blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: \"blur(0px)\" }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: `blur(${blur.subtle}px)` }} transition={{ duration: duration.exit, ease: [...ease.standard] }}>{readout}</motion.span>\n        </AnimatePresence>\n      </p>\n    </div>\n    <div className={styles.chart} data-active={activeItem ? true : undefined} data-brushing={range ? true : undefined} data-focus={focusCategory ? true : undefined}>\n      <div ref={plot} className={styles.plot} style={{ height }} role=\"group\" tabIndex={shown.length ? 0 : -1} aria-roledescription=\"beeswarm\" aria-label={`${label}. Arrow keys move between items, Shift with an arrow selects a range, Escape clears.`}\n        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = null; }} onPointerLeave={event => { if (event.pointerType === \"mouse\" && !drag.current) setActive(null); }}\n        onKeyDown={onKeyDown} onBlur={() => setActive(null)} onDoubleClick={() => setRange(null)}>\n        <svg className={styles.svg} width=\"100%\" height={height} aria-hidden=\"true\" focusable=\"false\">\n          {layout?.rows.map((row, at) => at > 0 && <line key={`${groupBy}:${row.key}`} className={styles.rowRule} x1={0} x2=\"100%\" y1={Math.round(row.top) + .5} y2={Math.round(row.top) + .5} />)}\n          <AnimatePresence initial={false}>\n            {layout?.scale.ticks.map(value => { const x = Math.round(layout.scale.x(value)) + .5; return <motion.line key={`${current.key}:${value}`} className={styles.grid} x1={x} x2={x} y1={0} y2={layout.plotH} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: duration.standard, ease: [...ease.standard] }} />; })}\n          </AnimatePresence>\n          {brushPx && <rect className={styles.brush} x={brushPx[0]} y={0} width={Math.max(1, brushPx[1] - brushPx[0])} height={layout!.plotH} rx={6} />}\n          <g className={styles.dots} style={{ strokeWidth: layout && layout.r < 3 ? .75 : 1.25 }}>\n            {data.map(item => { const at = catIndex(item.category); return <circle key={item.id} ref={node => { if (node) circles.current.set(item.id, node); else circles.current.delete(item.id); }} className={styles.dot} r={0} data-active={active === item.id || undefined} data-out={!inBrush(item) || undefined} data-dim={(focusCategory !== null && focusCategory !== item.category) || undefined} style={{ \"--dot\": colorOf(categories[at], at) } as CSSProperties} />; })}\n          </g>\n          {activeItem && layout?.positions.get(activeItem.id) && <circle className={styles.halo} style={{ \"--dot\": colorOf(categories[catIndex(activeItem.category)], catIndex(activeItem.category)) } as CSSProperties} cx={layout.positions.get(activeItem.id)!.x} cy={layout.positions.get(activeItem.id)!.y} r={layout.r + 4} />}\n        </svg>\n        {groupBy && layout?.rows.map(row => <span key={`${groupBy}:${row.key}`} className={styles.rowLabel} style={{ top: row.top + 4 }}>{row.label}<span className={styles.rowCount}>{row.count}</span></span>)}\n        <div className={styles.axis} aria-hidden=\"true\">\n          <AnimatePresence initial={false}>\n            {layout?.scale.ticks.map((value, at, list) => { const x = layout.scale.x(value); return <motion.span key={`${current.key}:${value}`} className={styles.tick} style={{ left: x, translate: at === 0 ? \"0 0\" : at === list.length - 1 ? \"-100% 0\" : \"-50% 0\" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: duration.standard, ease: [...ease.standard] }}>{tickFormat(value)}</motion.span>; })}\n          </AnimatePresence>\n        </div>\n        <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden=\"true\">\n          {activeItem && <>\n            <p className={styles.tipTitle}>{activeItem.label}</p>\n            <p className={styles.tipValue}>{`${format(activeItem.values[current.key])} ${current.label}`}</p>\n            <p className={styles.tipMeta} style={{ \"--dot\": colorOf(categories[catIndex(activeItem.category)], catIndex(activeItem.category)) } as CSSProperties}><span className={styles.tipDot} />{[...new Set([categories[catIndex(activeItem.category)]?.label, ...Object.values(activeItem.groups ?? {})].filter(Boolean))].join(\", \")}</p>\n            {metrics.filter(item => item.key !== current.key).map(item => <p key={item.key} className={styles.tipRow}><span>{item.label}</span><span className={styles.tipRowValue}>{format(activeItem.values[item.key], item)}</span></p>)}\n          </>}\n        </motion.div>\n        {!shown.length && <p className={styles.message}>{emptyLabel}</p>}\n      </div>\n    </div>\n    <p className={styles.srOnly} aria-live=\"polite\" aria-atomic=\"true\">{activeItem ? describe(activeItem) : \"\"}</p>\n    <div className={styles.srOnly}><table>\n      <caption>{label}</caption>\n      <thead><tr><th scope=\"col\">Name</th><th scope=\"col\">Category</th>{groupBy && <th scope=\"col\">{groupBy}</th>}{metrics.map(item => <th key={item.key} scope=\"col\">{item.label}</th>)}</tr></thead>\n      <tbody>{order.map(item => <tr key={item.id}><th scope=\"row\">{item.label}</th><td>{categories.find(category => category.key === item.category)?.label ?? item.category}</td>{groupBy && <td>{item.groups?.[groupBy] ?? \"\"}</td>}{metrics.map(metricItem => <td key={metricItem.key}>{format(item.values[metricItem.key], metricItem)}</td>)}</tr>)}</tbody>\n    </table></div>\n  </figure>;\n}\n\nexport default Beeswarm;\n"
+    },
+    {
+      "path": "registry/components/beeswarm/beeswarm.module.css",
+      "content": ".figure { display: grid; min-width: 0; gap: var(--space-3); margin: 0; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }\n\n/* Series colors (--series-1 to --series-4) come from registry/foundation.css. */\n\n.header { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }\n.legend { display: flex; min-width: 0; flex-wrap: wrap; gap: 2px 4px; margin-inline: -8px; }\n.toggle { display: inline-flex; min-height: 32px; align-items: center; gap: 8px; padding: 0 10px 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }\n.toggle:active { transform: scale(.97); }\n.toggle[data-dim] { opacity: .5; }\n.toggle[aria-pressed=\"false\"] { color: var(--text-muted); }\n.toggle[aria-pressed=\"false\"] .toggleLabel { opacity: .72; text-decoration: line-through; text-decoration-color: color-mix(in oklab, currentColor 55%, transparent); }\n.swatch { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--dot); transition: transform var(--duration-standard) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }\n.toggle[aria-pressed=\"false\"] .swatch { opacity: .35; transform: scale(.6); }\n.toggleLabel { white-space: nowrap; }\n.count { color: var(--text-muted); font-variant-numeric: tabular-nums; }\n@media (hover: hover) and (pointer: fine) { .toggle:hover { color: var(--foreground); } }\n\n.readout { position: relative; display: flex; min-width: 0; min-height: 20px; justify-content: flex-end; margin: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); font-variant-numeric: tabular-nums; white-space: nowrap; }\n.readoutText { display: block; }\n\n.chart { position: relative; min-width: 0; }\n.plot { position: relative; min-width: 0; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: crosshair; }\n.svg { display: block; overflow: visible; }\n.grid { stroke: var(--border-subtle); stroke-width: 1; shape-rendering: crispEdges; }\n.rowRule { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }\n.brush { fill: color-mix(in oklab, var(--accent) 8%, transparent); stroke: color-mix(in oklab, var(--accent) 45%, transparent); stroke-width: 1; cursor: grab; }\n\n/* Dots wear a thin surface ring, set on the group by radius, so neighbours stay distinct where they touch. */\n.dot { fill: var(--dot); stroke: var(--surface); transition: opacity var(--duration-fast) var(--ease-standard), fill var(--duration-fast) var(--ease-standard); }\n.dot[data-out] { opacity: .2; }\n.chart[data-focus] .dot[data-dim] { opacity: .14; }\n.halo { fill: none; stroke: var(--dot); stroke-width: 1.5; pointer-events: none; }\n\n.rowLabel { position: absolute; left: 0; display: flex; align-items: baseline; gap: 6px; color: var(--text-secondary); font-size: var(--text-xs); line-height: 1.3; pointer-events: none; animation: rise var(--duration-standard) var(--ease-standard); }\n.rowCount { color: var(--text-muted); font-variant-numeric: tabular-nums; }\n\n.axis { position: absolute; right: 0; bottom: 0; left: 0; height: 28px; border-top: 1px solid var(--border-strong); pointer-events: none; }\n.tick { position: absolute; top: 8px; color: var(--text-muted); font-size: var(--text-xs); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }\n\n.tooltip { position: absolute; top: 0; left: 0; z-index: 2; display: grid; min-width: 164px; max-width: min(232px, 100%); gap: 3px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }\n.chart[data-active] .tooltip { opacity: 1; scale: 1; }\n.tipTitle { margin: 0; overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }\n.tipValue { margin: 0; color: var(--foreground); font-size: var(--text-base); font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }\n.tipMeta { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); }\n.tipDot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--dot); }\n.tipRow { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }\n.tipRowValue { color: var(--foreground); font-variant-numeric: tabular-nums; }\n\n.message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); pointer-events: none; }\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n@keyframes rise { from { opacity: 0; transform: translateY(4px); } }\n@media (prefers-reduced-motion: reduce) {\n  .toggle, .swatch, .dot, .tooltip { transition: none; }\n  .rowLabel { animation: none; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Showing all customers, deals, or requests by one measure, with the option to split into rows.",
+    "Finding outliers and selecting a band of items to act on.",
+    "Explaining how a population re-sorts when the lens changes."
+  ],
+  "whenNotToUse": [
+    "Use bar-chart when only the aggregate per group matters.",
+    "Use a histogram for tens of thousands of items; dots stop being individually visible.",
+    "Use data-grid when people need to compare several fields at once."
+  ],
+  "responsive": [
+    "The dot radius follows the width and shrinks until the densest row fits its band, down to 1.4px.",
+    "Hover targets are the nearest dot within 24px, so small dots stay easy to hit.",
+    "Touch taps a dot for details and drags horizontally to brush, while vertical page scroll stays free."
+  ],
+  "performance": [
+    "Packing runs once per metric, grouping, filter, and width change, scanning only neighbours within a diameter.",
+    "One requestAnimationFrame loop integrates every dot's spring and stops when all settle.",
+    "Dots are plain SVG circles updated by attribute; about 1,000 stay smooth on laptops."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Beeswarm",
+        "description": "Every item as a dot, packed without overlap along one axis. Switching the metric or the rows sends each dot on its own spring to its new place in one sweeping wave. Drag to brush a range.",
+        "props": [
+          {
+            "name": "data",
+            "type": "{ id: string; label: string; category: string; values: Record<string, number>; groups?: Record<string, string> }[]",
+            "required": true,
+            "description": "One entry per dot. Stable ids let dots flow between layouts."
+          },
+          {
+            "name": "metrics",
+            "type": "{ key: string; label: string; scale?: \"linear\" | \"log\"; format?; formatTick? }[]",
+            "required": true,
+            "description": "The measures the x axis can show."
+          },
+          {
+            "name": "metric",
+            "type": "string",
+            "required": true,
+            "description": "Key of the metric on the x axis."
+          },
+          {
+            "name": "categories",
+            "type": "{ key: string; label: string; color?: string }[]",
+            "required": true,
+            "description": "Legend entries and dot colors. Colors follow the category, never its rank."
+          },
+          {
+            "name": "groupBy",
+            "type": "string | null",
+            "default": "null",
+            "description": "Attribute key in groups to split the swarm into rows."
+          },
+          {
+            "name": "groupOrder",
+            "type": "Record<string, string[]>",
+            "description": "Row order per attribute; unlisted values follow in order of appearance."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Names the chart for assistive technology."
+          },
+          {
+            "name": "brush",
+            "type": "[number, number] | null",
+            "description": "Controlled selection in metric units."
+          },
+          {
+            "name": "defaultBrush",
+            "type": "[number, number] | null",
+            "default": "null",
+            "description": "Initial selection when uncontrolled."
+          },
+          {
+            "name": "onBrushChange",
+            "type": "(range, selected) => void",
+            "description": "Called while brushing and with null when cleared. Changing the metric clears it."
+          },
+          {
+            "name": "hiddenCategories",
+            "type": "string[]",
+            "description": "Controlled hidden categories. Hidden dots shrink away and the rest re-pack."
+          },
+          {
+            "name": "defaultHiddenCategories",
+            "type": "string[]",
+            "description": "Initial hidden categories when uncontrolled."
+          },
+          {
+            "name": "onHiddenCategoriesChange",
+            "type": "(hidden: string[]) => void",
+            "description": "Called when a legend toggle is pressed."
+          },
+          {
+            "name": "summarize",
+            "type": "(items, brushed) => string",
+            "description": "The live line above the plot. Receives the brushed items, or every shown item."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "340",
+            "description": "Plot height in pixels, shared by the rows."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"Nothing to show\"",
+            "description": "Shown when every category is hidden."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { Beeswarm } from \"@/components/arc/beeswarm/beeswarm\";\n\nconst metrics = [{ key: \"mrr\", label: \"MRR\", scale: \"log\" as const, format: (v: number) => `$${v.toLocaleString()}` }, { key: \"seats\", label: \"Seats\", scale: \"log\" as const }];\nconst categories = [{ key: \"enterprise\", label: \"Enterprise\" }, { key: \"mid\", label: \"Mid-market\" }, { key: \"self\", label: \"Self-serve\" }];\n\nexport function Customers({ customers }: { customers: { id: string; name: string; plan: string; mrr: number; seats: number; region: string }[] }) {\n  const [metric, setMetric] = useState(\"mrr\");\n  const data = customers.map(c => ({ id: c.id, label: c.name, category: c.plan, values: { mrr: c.mrr, seats: c.seats }, groups: { region: c.region } }));\n  return <Beeswarm data={data} metrics={metrics} metric={metric} categories={categories} groupBy=\"region\" label=\"Customers by MRR\" />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focuses the plot."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves to the previous or next dot in value order."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Moves to the nearest dot in the row above or below."
+      },
+      {
+        "keys": "Shift + ArrowLeft / ArrowRight",
+        "description": "Extends a brush from where the selection started."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the lowest or highest value."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the highlighted dot and the brush."
+      }
+    ],
+    "accessibility": [
+      "The plot is a focusable group; the dot in focus is announced with its name, value, category, and row.",
+      "The summary line above the plot is a polite live region, so brushing reads its count and total.",
+      "Legend toggles are buttons with aria-pressed and a count; hovering or focusing one isolates its dots.",
+      "A visually hidden table lists every item with all metrics, in value order."
+    ],
+    "motion": [
+      "On first view the dots unfurl from each row's centre line, left to right.",
+      "Every dot runs its own interruptible spring, released left to right by its new x so a re-sort reads as one wave.",
+      "Hidden categories shrink away while the rest re-pack; the tooltip glides between dots.",
+      "Reduced motion places dots directly and swaps the summary with a fade."
+    ],
+    "aiNotes": [
+      "Choose it to show every item in a distribution, up to about 1,000 dots, when outliers and clusters matter.",
+      "Use a log scale for money and counts that span orders of magnitude.",
+      "Pass summarize to make the live line speak your domain, such as count and total revenue.",
+      "Keep categories to three; each takes a series hue derived from the accent, and a ring in the same hue marks the dot in focus."
+    ],
+    "related": [
+      "range-histogram-slider",
+      "data-grid",
+      "bar-chart",
+      "brush-chart"
+    ],
+    "whenToUse": [
+      "Showing all customers, deals, or requests by one measure, with the option to split into rows.",
+      "Finding outliers and selecting a band of items to act on.",
+      "Explaining how a population re-sorts when the lens changes."
+    ],
+    "whenNotToUse": [
+      "Use bar-chart when only the aggregate per group matters.",
+      "Use a histogram for tens of thousands of items; dots stop being individually visible.",
+      "Use data-grid when people need to compare several fields at once."
+    ],
+    "responsive": [
+      "The dot radius follows the width and shrinks until the densest row fits its band, down to 1.4px.",
+      "Hover targets are the nearest dot within 24px, so small dots stay easy to hit.",
+      "Touch taps a dot for details and drags horizontally to brush, while vertical page scroll stays free."
+    ],
+    "performance": [
+      "Packing runs once per metric, grouping, filter, and width change, scanning only neighbours within a diameter.",
+      "One requestAnimationFrame loop integrates every dot's spring and stops when all settle.",
+      "Dots are plain SVG circles updated by attribute; about 1,000 stay smooth on laptops."
+    ],
+    "keywords": [
+      "beeswarm chart",
+      "swarm plot",
+      "dot plot react",
+      "strip plot",
+      "customer distribution chart",
+      "brushable scatter",
+      "jitter plot",
+      "animated beeswarm"
+    ]
+  }
+}

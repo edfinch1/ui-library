@@ -1,0 +1,159 @@
+{
+  "id": "badge",
+  "kind": "component",
+  "name": "Badge",
+  "description": "A small label for status, category, or metadata.",
+  "category": "Data",
+  "tags": [
+    "label",
+    "status"
+  ],
+  "keywords": [
+    "react badge",
+    "status badge",
+    "status pill",
+    "animated badge",
+    "tag component",
+    "label pill",
+    "badge with icon"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/badge",
+  "markdown": "https://uiarc.dev/components/badge/markdown",
+  "registry": "https://uiarc.dev/r/badge.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/badge.json",
+  "installNote": null,
+  "whenToUse": [
+    "Short statuses next to titles or in table cells, such as Live, Draft, or Failed.",
+    "Counts or states that change in place and should morph instead of jump.",
+    "Tagging a row with one tone plus an optional icon."
+  ],
+  "whenNotToUse": [
+    "Use alert or toast when the message needs a full sentence.",
+    "Use chip-group when people toggle the values.",
+    "Use stat-card for a headline number with a trend."
+  ],
+  "responsive": [
+    "The pill sizes to its label and never wraps, so keep labels to a word or two in narrow cells.",
+    "Hover styles apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "Each badge has a ResizeObserver for the width spring; fine per row, but avoid thousands in one table.",
+    "Font swaps and passive reflows resize instantly; only content changes animate."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Badge",
+        "description": "A small status label in five status tones and six categorical colours whose label and icon morph in place when they change.",
+        "props": [
+          {
+            "name": "tone",
+            "type": "\"neutral\" | \"success\" | \"info\" | \"warning\" | \"danger\"",
+            "default": "\"neutral\"",
+            "description": "Status role. Every tone is a soft tint of its semantic token (--success, --info, --warning, --danger) with the tone as text."
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\"",
+            "default": "\"md\"",
+            "description": "Height 20, 24 or 28 px with 11, 12 or 14 px text."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "Leading icon, sized to the badge (12, 14 or 16 px) and drawn in the tone colour. A different icon component crossfades in."
+          },
+          {
+            "name": "dot",
+            "type": "boolean",
+            "default": "false",
+            "description": "Leading status dot in the tone colour. Ignored when icon is set."
+          },
+          {
+            "name": "color",
+            "type": "\"teal\" | \"sky\" | \"orchid\" | \"violet\" | \"rose\" | \"amber\"",
+            "description": "Categorical colour from the shared --tone-* palette, for labels such as method tags. Overrides tone."
+          },
+          {
+            "name": "outline",
+            "type": "boolean",
+            "default": "false",
+            "description": "Hairline border in the tone colour. Off by default."
+          },
+          {
+            "name": "pill",
+            "type": "boolean",
+            "default": "false",
+            "description": "Fully rounded ends instead of the default 5, 6 or 7 px corners."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Label. String or number children get the rolling text swap; other nodes render as is."
+          },
+          {
+            "name": "...props",
+            "type": "HTMLAttributes<HTMLSpanElement>",
+            "description": "Forwarded to the root span."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Check } from \"lucide-react\";\nimport { Badge } from \"@/components/arc/badge/badge\";\n\nexport function DeployStatus({ live }: { live: boolean }) {\n  return (\n    <Badge tone={live ? \"success\" : \"neutral\"} icon={live ? <Check size={12} /> : undefined}>\n      {live ? \"Live\" : \"Draft\"}\n    </Badge>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "Renders a plain span, so it is read inline with surrounding text.",
+      "The icon is aria-hidden; the label must state the status on its own, not rely on tone color.",
+      "Outgoing labels are hidden from assistive tech while they fade, so only the current text is read.",
+      "It does not announce changes. Put it inside a live region if a status update must be spoken."
+    ],
+    "motion": [
+      "A new label rises in with a short blur while the old one lifts away, and the pill width springs to fit.",
+      "Passive reflows such as font swaps resize instantly; only a content change springs.",
+      "Reduced motion swaps the label with a quick fade and snaps the width."
+    ],
+    "aiNotes": [
+      "Use for short statuses and counts next to titles or in table cells. Use alert or toast for messages with sentences.",
+      "Use dot for live states (online, syncing, down) and an icon when the shape adds meaning; the label is optically centred either way.",
+      "Use tone for status and color for categories (GET teal, POST sky, PUT orchid, PATCH violet, DELETE rose); never use a categorical colour to mean success or failure.",
+      "Keep the badge mounted and change its children to get the morph; remounting with a new key loses it."
+    ],
+    "related": [
+      "alert",
+      "sortable-data-table"
+    ],
+    "whenToUse": [
+      "Short statuses next to titles or in table cells, such as Live, Draft, or Failed.",
+      "Counts or states that change in place and should morph instead of jump.",
+      "Tagging a row with one tone plus an optional icon."
+    ],
+    "whenNotToUse": [
+      "Use alert or toast when the message needs a full sentence.",
+      "Use chip-group when people toggle the values.",
+      "Use stat-card for a headline number with a trend."
+    ],
+    "responsive": [
+      "The pill sizes to its label and never wraps, so keep labels to a word or two in narrow cells.",
+      "Hover styles apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "Each badge has a ResizeObserver for the width spring; fine per row, but avoid thousands in one table.",
+      "Font swaps and passive reflows resize instantly; only content changes animate."
+    ],
+    "keywords": [
+      "react badge",
+      "status badge",
+      "status pill",
+      "animated badge",
+      "tag component",
+      "label pill",
+      "badge with icon"
+    ]
+  }
+}

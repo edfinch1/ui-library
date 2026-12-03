@@ -1,0 +1,38 @@
+{
+  "id": "undo-toast",
+  "kind": "component",
+  "name": "Undo toast",
+  "description": "Archive or delete rows with a second chance: the gap closes, a countdown toast merges repeat actions, and Undo or \u2318Z puts every row back exactly where it was.",
+  "category": "Feedback",
+  "tags": [
+    "feedback",
+    "toast",
+    "undo",
+    "new"
+  ],
+  "keywords": [
+    "undo",
+    "toast",
+    "snackbar",
+    "archive",
+    "delete",
+    "trash",
+    "inbox",
+    "list",
+    "remove",
+    "restore",
+    "countdown",
+    "cmd z",
+    "ctrl z",
+    "optimistic",
+    "batch",
+    "gmail undo"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/undo-toast",
+  "markdown": "https://uiarc.dev/components/undo-toast/markdown",
+  "registry": "https://uiarc.dev/r/pro/undo-toast.json",
+  "install": "npx shadcn@latest add @uiarc-pro/undo-toast"
+}

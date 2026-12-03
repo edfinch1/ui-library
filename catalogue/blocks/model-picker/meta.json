@@ -1,0 +1,30 @@
+{
+  "id": "model-picker",
+  "kind": "block",
+  "name": "Model picker",
+  "description": "A model picker in one quiet pill: open it to choose from featured models with a one line note each, set the reasoning effort, or browse every other model by provider, and the pill swaps to your choice in place.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "model picker",
+    "model selector",
+    "llm model switcher",
+    "ai model dropdown",
+    "reasoning effort",
+    "claude",
+    "gpt",
+    "gemini",
+    "choose model",
+    "ai settings"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/model-picker",
+  "markdown": "https://uiarc.dev/components/blocks/model-picker/markdown",
+  "registry": "https://uiarc.dev/r/pro/model-picker.json",
+  "install": "npx shadcn@latest add @uiarc-pro/model-picker"
+}

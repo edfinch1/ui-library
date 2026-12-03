@@ -1,0 +1,29 @@
+{
+  "id": "invoice-studio",
+  "kind": "block",
+  "name": "Invoice studio",
+  "description": "A full invoicing app: invoices grouped by status beside the invoice itself, edited in place on the page with live totals, with client, terms, tax and payment methods in a details panel and a send dialog. Drag lines to reorder them, record payments or send reminders, and undo any change.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "input",
+    "button",
+    "motion"
+  ],
+  "keywords": [
+    "react invoicing app",
+    "invoice editor with live preview",
+    "invoice list screen",
+    "send invoice dialog",
+    "line items drag reorder",
+    "billing app ui"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/invoice-studio",
+  "markdown": "https://uiarc.dev/components/screens/invoice-studio/markdown",
+  "registry": "https://uiarc.dev/r/pro/invoice-studio.json",
+  "install": "npx shadcn@latest add @uiarc-pro/invoice-studio"
+}

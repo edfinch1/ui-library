@@ -1,0 +1,25 @@
+{
+  "id": "reorderable-list",
+  "kind": "component",
+  "name": "Reorderable list",
+  "description": "Organize items with direct drag and drop.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "interaction"
+  ],
+  "keywords": [
+    "react reorderable list",
+    "drag and drop list",
+    "sortable list",
+    "drag to reorder",
+    "keyboard reorder",
+    "framer motion reorder"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/reorderable-list",
+  "markdown": "https://uiarc.dev/components/reorderable-list/markdown",
+  "registry": "https://uiarc.dev/r/reorderable-list.json"
+}

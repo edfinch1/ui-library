@@ -1,0 +1,99 @@
+/* The root is exactly the trigger. Position it where the button should sit; bubbles travel outside it. */
+.root {
+  --goo-color: var(--accent);
+  --goo-ink: var(--accent-foreground);
+  position: relative;
+  display: inline-block;
+  width: var(--goo-size);
+  height: var(--goo-size);
+  flex: none;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Big enough that the blur never touches its edge, so the liquid is never clipped by the filter region. */
+.goo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--goo-reach) * 2 + var(--goo-size) * 2);
+  height: calc(var(--goo-reach) * 2 + var(--goo-size) * 2);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.blob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--goo-size);
+  height: var(--goo-size);
+  margin: calc(var(--goo-size) / -2) 0 0 calc(var(--goo-size) / -2);
+  border-radius: 50%;
+  background: var(--goo-color);
+  will-change: transform;
+}
+.blob[data-item] { width: var(--goo-item); height: var(--goo-item); margin: calc(var(--goo-item) / -2) 0 0 calc(var(--goo-item) / -2); }
+.root[data-reduced] .blob { box-shadow: var(--shadow-raised); }
+
+.menu { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: var(--goo-item);
+  height: var(--goo-item);
+  margin: calc(var(--goo-item) / -2) 0 0 calc(var(--goo-item) / -2);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--goo-ink);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.root:not([data-open]) .item { pointer-events: none; }
+.item:disabled { cursor: default; opacity: .4; }
+.icon { display: grid; place-items: center; }
+.icon :is(svg) { width: 20px; height: 20px; }
+
+.label {
+  position: absolute;
+  top: 50%;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+.label[data-side="start"] { right: calc(100% + 12px); }
+.label[data-side="end"] { left: calc(100% + 12px); }
+.label[data-side="above"] { bottom: calc(100% + 10px); top: auto; left: 50%; translate: -50% 0; }
+
+.trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--goo-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.triggerIcon { display: grid; place-items: center; }

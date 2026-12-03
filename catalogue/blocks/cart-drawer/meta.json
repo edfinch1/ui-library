@@ -1,0 +1,29 @@
+{
+  "id": "cart-drawer",
+  "kind": "block",
+  "name": "Cart drawer",
+  "description": "Products fly into the cart, counts roll, and a drawer handles quantities, shipping progress, and checkout.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react cart drawer",
+    "shopping cart drawer",
+    "add to cart animation",
+    "slide out cart",
+    "ecommerce cart",
+    "free shipping progress bar",
+    "swipe to remove cart item",
+    "promo code field"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/cart-drawer",
+  "markdown": "https://uiarc.dev/components/blocks/cart-drawer/markdown",
+  "registry": "https://uiarc.dev/r/pro/cart-drawer.json",
+  "install": "npx shadcn@latest add @uiarc-pro/cart-drawer"
+}

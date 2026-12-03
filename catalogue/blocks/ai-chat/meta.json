@@ -1,0 +1,43 @@
+{
+  "id": "ai-chat",
+  "kind": "block",
+  "name": "AI chat",
+  "description": "A full-screen AI chat where answers stream in as markdown with folding reasoning, tool chips and cited sources. People can switch chats and models, edit or retry a message into versions, rate replies and stop a reply mid-stream.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "copy button",
+    "hover card",
+    "tooltip",
+    "text shimmer"
+  ],
+  "keywords": [
+    "ai chat",
+    "chatbot",
+    "llm chat",
+    "assistant",
+    "streaming",
+    "markdown",
+    "reasoning",
+    "thinking",
+    "tool calls",
+    "citations",
+    "model switcher",
+    "regenerate",
+    "message versions",
+    "chat history",
+    "stop generating",
+    "claude",
+    "gpt",
+    "gemini"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-chat",
+  "markdown": "https://uiarc.dev/components/blocks/ai-chat/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-chat.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-chat"
+}

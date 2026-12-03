@@ -1,0 +1,29 @@
+{
+  "id": "command-palette",
+  "kind": "block",
+  "name": "Command palette",
+  "description": "A complete keyboard driven action surface with search, grouped results, and shortcuts.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "search",
+    "keyboard navigation",
+    "action list"
+  ],
+  "keywords": [
+    "react command palette",
+    "cmd k menu",
+    "command menu",
+    "spotlight search",
+    "cmdk alternative",
+    "keyboard command palette",
+    "quick actions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/command-palette",
+  "markdown": "https://uiarc.dev/components/blocks/command-palette/markdown",
+  "registry": "https://uiarc.dev/r/command-palette.json"
+}

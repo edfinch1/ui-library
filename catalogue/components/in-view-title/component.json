@@ -1,0 +1,144 @@
+{
+  "id": "in-view-title",
+  "kind": "component",
+  "name": "In-view title",
+  "description": "Bring a section title in as it scrolls into view.",
+  "category": "Text",
+  "tags": [
+    "text",
+    "motion",
+    "heading"
+  ],
+  "keywords": [
+    "react scroll animation title",
+    "animate on scroll heading",
+    "in view text animation",
+    "section title reveal",
+    "scroll reveal text",
+    "framer motion heading"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/in-view-title",
+  "markdown": "https://uiarc.dev/components/in-view-title/markdown",
+  "registry": "https://uiarc.dev/r/in-view-title.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/in-view-title.json",
+  "installNote": null,
+  "whenToUse": [
+    "Section headings that should animate once they scroll into view.",
+    "Feature pages where each section title needs a consistent entrance style.",
+    "Headings that should replay on each entry, via once={false}."
+  ],
+  "whenNotToUse": [
+    "Use text-reveal for hero copy that animates on load.",
+    "Use scroll-highlight for a paragraph that follows scroll progress.",
+    "Use text-shimmer for status lines, not headings."
+  ],
+  "responsive": [
+    "Word, blur, and tracking variants wrap naturally at any width.",
+    "The line variant uses your explicit lines, which do not rewrap, so keep each line short enough for mobile."
+  ],
+  "performance": [
+    "One IntersectionObserver per title via useInView, triggering at 45% visibility.",
+    "Each word or line is a motion span with blur and transform; fine for headings, not for long body text."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "InViewTitle",
+        "description": "A section title that reveals itself once it scrolls into view, with five reveal styles.",
+        "props": [
+          {
+            "name": "text",
+            "type": "string",
+            "required": true,
+            "description": "The title copy."
+          },
+          {
+            "name": "variant",
+            "type": "\"word\" | \"line\" | \"blur\" | \"tracking\" | \"wipe\"",
+            "default": "\"blur\"",
+            "description": "Reveal style. blur suits most headings; word and line rise from a clip; tracking opens letter spacing; wipe uncovers left to right."
+          },
+          {
+            "name": "as",
+            "type": "\"h1\" | \"h2\" | \"h3\"",
+            "default": "\"h2\"",
+            "description": "Heading level."
+          },
+          {
+            "name": "lines",
+            "type": "string[]",
+            "description": "Explicit line breaks for the line variant. Falls back to one line of text."
+          },
+          {
+            "name": "once",
+            "type": "boolean",
+            "default": "true",
+            "description": "Set false to replay the reveal on every entry."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Merged onto the wrapper."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Forwarded to the heading."
+          }
+        ]
+      }
+    ],
+    "usage": "import { InViewTitle } from \"@/components/arc/in-view-title/in-view-title\";\n\nexport function FeaturesHeader() {\n  return (\n    <InViewTitle\n      variant=\"line\"\n      text=\"Everything your team needs to ship\"\n      lines={[\"Everything your team\", \"needs to ship\"]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "The heading carries aria-label with the full text; the animated parts are aria-hidden.",
+      "Titles already scrolled past show immediately, and server-rendered titles appear on their own if scripts are slow.",
+      "Choose as to match the page's heading outline."
+    ],
+    "motion": [
+      "Triggers when 45% of the title is visible. Opacity leads, blur clears next, and the transform settles last, so text is readable before it fully arrives.",
+      "Hiding (with once={false}) is a quick fade with no stagger.",
+      "Reduced motion shows the title instantly with no transform, blur, or mask."
+    ],
+    "aiNotes": [
+      "Default choice for section headings that should animate on scroll. Use text-reveal for on-load hero copy and scroll-highlight for a key paragraph.",
+      "Pass lines only with variant=\"line\"; the other variants split on words."
+    ],
+    "related": [
+      "text-reveal",
+      "text-shimmer"
+    ],
+    "whenToUse": [
+      "Section headings that should animate once they scroll into view.",
+      "Feature pages where each section title needs a consistent entrance style.",
+      "Headings that should replay on each entry, via once={false}."
+    ],
+    "whenNotToUse": [
+      "Use text-reveal for hero copy that animates on load.",
+      "Use scroll-highlight for a paragraph that follows scroll progress.",
+      "Use text-shimmer for status lines, not headings."
+    ],
+    "responsive": [
+      "Word, blur, and tracking variants wrap naturally at any width.",
+      "The line variant uses your explicit lines, which do not rewrap, so keep each line short enough for mobile."
+    ],
+    "performance": [
+      "One IntersectionObserver per title via useInView, triggering at 45% visibility.",
+      "Each word or line is a motion span with blur and transform; fine for headings, not for long body text."
+    ],
+    "keywords": [
+      "react scroll animation title",
+      "animate on scroll heading",
+      "in view text animation",
+      "section title reveal",
+      "scroll reveal text",
+      "framer motion heading"
+    ]
+  }
+}

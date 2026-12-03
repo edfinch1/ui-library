@@ -1,0 +1,202 @@
+{
+  "id": "filter-toolbar",
+  "kind": "component",
+  "name": "Filter toolbar",
+  "description": "Keep collection filters close and easy to reset.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "filter"
+  ],
+  "keywords": [
+    "react filter toolbar",
+    "filter chips",
+    "add filter menu",
+    "faceted filters",
+    "filter bar",
+    "removable chips",
+    "table filters"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/filter-toolbar",
+  "markdown": "https://uiarc.dev/components/filter-toolbar/markdown",
+  "registry": "https://uiarc.dev/r/filter-toolbar.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/filter-toolbar.json",
+  "installNote": null,
+  "whenToUse": [
+    "Faceted filtering above tables and lists, with removable chips.",
+    "Adding filters through a two step field then value menu.",
+    "Views that pair with sortable-data-table and pagination for a full list page."
+  ],
+  "whenNotToUse": [
+    "Use chip-group for a fixed set of toggles.",
+    "Use search-field for free text search.",
+    "Use multi-select when one field takes several values in a form."
+  ],
+  "responsive": [
+    "Below 520px the toolbar stacks into a column with actions aligned to the end.",
+    "The menu panel is min(16rem, 100vw minus a gutter) wide, flips its edge when there is no room, and its list caps at min(20rem, 55vh).",
+    "Hover highlights apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "Several ResizeObservers measure chips and the menu for morphs; menu options are not virtualized, so keep value lists short."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "FilterToolbar",
+        "description": "A row of removable filter chips with Clear all and an optional Add filter menu.",
+        "props": [
+          {
+            "name": "filters",
+            "type": "{ id: string; label: string; value?: string }[]",
+            "required": true,
+            "description": "Applied filters, shown as chips."
+          },
+          {
+            "name": "onRemove",
+            "type": "(id: string) => void",
+            "required": true,
+            "description": "Called when a chip's remove button is pressed."
+          },
+          {
+            "name": "onClearAll",
+            "type": "() => void",
+            "description": "Called by Clear all, which appears while any filter is applied."
+          },
+          {
+            "name": "addFilter",
+            "type": "{ fields: FilterField[]; onAdd: (filter: FilterChip, field: FilterField) => void; label?: string; align?: \"start\" | \"end\" }",
+            "description": "Adds an Add filter trigger that opens a two step field and value menu."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "description": "Extra actions next to the Add filter trigger."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Active filters\"",
+            "description": "Accessible name for the toolbar group."
+          }
+        ]
+      },
+      {
+        "name": "FilterMenu",
+        "description": "The Add filter trigger and its two step menu, usable on its own.",
+        "props": [
+          {
+            "name": "fields",
+            "type": "{ id: string; label: string; icon?: ReactNode; options: (string | { value: string; label?: string; hint?: string | number; icon?: ReactNode })[] }[]",
+            "required": true,
+            "description": "Filterable fields and their values."
+          },
+          {
+            "name": "onSelect",
+            "type": "(filter: FilterChip, field: FilterField) => void",
+            "required": true,
+            "description": "Receives a chip whose id is the field id, so a second pick for a field replaces the first."
+          },
+          {
+            "name": "active",
+            "type": "FilterChip[]",
+            "default": "[]",
+            "description": "Applied filters, used to mark current values."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Add filter\"",
+            "description": "Trigger text."
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"end\"",
+            "default": "\"end\"",
+            "description": "Trigger edge the panel lines up with. Flips when there is no room."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { FilterToolbar, type FilterChip } from \"@/components/arc/filter-toolbar/filter-toolbar\";\n\nconst fields = [\n  { id: \"status\", label: \"Status\", options: [\"Open\", \"Closed\"] },\n  { id: \"owner\", label: \"Owner\", options: [\"Maya\", \"Leo\"] },\n];\n\nexport function IssueFilters() {\n  const [filters, setFilters] = useState<FilterChip[]>([]);\n  return (\n    <FilterToolbar\n      filters={filters}\n      onRemove={id => setFilters(f => f.filter(x => x.id !== id))}\n      onClearAll={() => setFilters([])}\n      addFilter={{ fields, onAdd: chip => setFilters(f => [...f.filter(x => x.id !== chip.id), chip]) }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "On the trigger, opens the menu at the first or last item; inside, moves between items."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves to the first or last menu item."
+      },
+      {
+        "keys": "ArrowRight / ArrowLeft",
+        "description": "Drills into a field's values, or goes back to fields."
+      },
+      {
+        "keys": "Letters",
+        "description": "Typeahead jumps to the matching item."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the menu and returns focus to the trigger."
+      }
+    ],
+    "accessibility": [
+      "The toolbar is role=\"group\"; the menu panel is a labelled role=\"dialog\" holding a role=\"menu\" of checkable items.",
+      "Remove buttons are labelled like \"Remove Status: Open\", and removing a chip moves focus to its neighbor or the Add filter trigger.",
+      "Additions and removals are announced through a role=\"status\" region."
+    ],
+    "motion": [
+      "Chips open and close their slot on a spring so neighbors glide; values morph in place.",
+      "The Add filter trigger morphs into the menu surface and steps slide between fields and values.",
+      "Reduced motion replaces the morphs and slides with instant changes and short fades."
+    ],
+    "aiNotes": [
+      "Use above tables and lists for faceted filtering. Use chip-group for a fixed set of toggles and search-field for free text.",
+      "Keep one chip per field: onAdd receives a chip keyed by field id, so replace any existing chip with that id.",
+      "Pair with sortable-data-table and pagination for a full list view."
+    ],
+    "related": [
+      "sortable-data-table",
+      "chip-group",
+      "search-field",
+      "multi-select",
+      "pagination"
+    ],
+    "whenToUse": [
+      "Faceted filtering above tables and lists, with removable chips.",
+      "Adding filters through a two step field then value menu.",
+      "Views that pair with sortable-data-table and pagination for a full list page."
+    ],
+    "whenNotToUse": [
+      "Use chip-group for a fixed set of toggles.",
+      "Use search-field for free text search.",
+      "Use multi-select when one field takes several values in a form."
+    ],
+    "responsive": [
+      "Below 520px the toolbar stacks into a column with actions aligned to the end.",
+      "The menu panel is min(16rem, 100vw minus a gutter) wide, flips its edge when there is no room, and its list caps at min(20rem, 55vh).",
+      "Hover highlights apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "Several ResizeObservers measure chips and the menu for morphs; menu options are not virtualized, so keep value lists short."
+    ],
+    "keywords": [
+      "react filter toolbar",
+      "filter chips",
+      "add filter menu",
+      "faceted filters",
+      "filter bar",
+      "removable chips",
+      "table filters"
+    ]
+  }
+}

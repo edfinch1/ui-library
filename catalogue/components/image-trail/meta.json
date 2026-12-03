@@ -1,0 +1,29 @@
+{
+  "id": "image-trail",
+  "kind": "component",
+  "name": "Image trail",
+  "description": "Moving the pointer leaves a curated trail of photos that pop in, lean, and fade away.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "media",
+    "cursor",
+    "new"
+  ],
+  "keywords": [
+    "image trail",
+    "cursor image trail",
+    "mouse trail photos",
+    "hover photo trail",
+    "portfolio hero effect",
+    "image cursor follow",
+    "react image trail"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/image-trail",
+  "markdown": "https://uiarc.dev/components/image-trail/markdown",
+  "registry": "https://uiarc.dev/r/pro/image-trail.json",
+  "install": "npx shadcn@latest add @uiarc-pro/image-trail"
+}

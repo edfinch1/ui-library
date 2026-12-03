@@ -1,0 +1,202 @@
+{
+  "id": "sortable-data-table",
+  "kind": "component",
+  "name": "Sortable data table",
+  "description": "Compare structured records with sortable columns.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "table"
+  ],
+  "keywords": [
+    "react data table",
+    "sortable table",
+    "table with row selection",
+    "animated table sort",
+    "responsive table",
+    "checkbox table"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sortable-data-table",
+  "markdown": "https://uiarc.dev/components/sortable-data-table/markdown",
+  "registry": "https://uiarc.dev/r/sortable-data-table.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/sortable-data-table.json",
+  "installNote": null,
+  "whenToUse": [
+    "Tabular records people sort and select, such as projects, invoices, or users.",
+    "Tables that need Shift-click range selection and a count line with Clear."
+  ],
+  "whenNotToUse": [
+    "Use data-grid when people edit cells like a spreadsheet.",
+    "Use timeline for chronological activity.",
+    "Use reorderable-list when people set the order by hand."
+  ],
+  "responsive": [
+    "Wider layouts scroll horizontally inside the table instead of the page.",
+    "Below 620px each row folds into two lines, and the header becomes a scrolling strip of sort buttons with Select all pinned.",
+    "Hover row fills apply only on hover-capable fine pointers."
+  ],
+  "performance": [
+    "Rows are not virtualized and each uses position layout animation for re-sorts; paginate long lists with pagination.",
+    "Sorting runs client side over the rows you pass."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SortableDataTable",
+        "description": "A generic table with sortable columns, optional row selection, and rows that glide when re-sorted.",
+        "props": [
+          {
+            "name": "rows",
+            "type": "T[]",
+            "required": true,
+            "description": "Row objects."
+          },
+          {
+            "name": "columns",
+            "type": "{ key: string; label: string; sortable?: boolean; render?: (value: unknown, row: T) => ReactNode; numeric?: boolean; width?: number | string }[]",
+            "required": true,
+            "description": "Column definitions. Columns are sortable unless sortable is false; numeric is detected when every value is a number."
+          },
+          {
+            "name": "rowKey",
+            "type": "keyof T | ((row: T) => string)",
+            "required": true,
+            "description": "Stable key per row."
+          },
+          {
+            "name": "caption",
+            "type": "string",
+            "default": "\"Data table\"",
+            "description": "Table caption, used as its accessible name."
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string",
+            "default": "\"No rows to show\"",
+            "description": "Shown when rows is empty."
+          },
+          {
+            "name": "defaultSort",
+            "type": "{ key: string; direction: \"asc\" | \"desc\" }",
+            "description": "Sort applied on first render."
+          },
+          {
+            "name": "onSortChange",
+            "type": "(sort: SortState) => void",
+            "description": "Called when a header is pressed."
+          },
+          {
+            "name": "selectable",
+            "type": "boolean",
+            "default": "false",
+            "description": "Adds a checkbox column, row click selection, and a count line with Clear."
+          },
+          {
+            "name": "selectedKeys",
+            "type": "string[]",
+            "description": "Controlled selection."
+          },
+          {
+            "name": "defaultSelectedKeys",
+            "type": "string[]",
+            "description": "Initial selection when uncontrolled."
+          },
+          {
+            "name": "onSelectionChange",
+            "type": "(keys: string[]) => void",
+            "description": "Called with the new selection."
+          },
+          {
+            "name": "itemName",
+            "type": "{ one: string; other: string }",
+            "default": "{ one: \"row\", other: \"rows\" }",
+            "description": "Noun for the count line, as in \"6 projects\"."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SortableDataTable } from \"@/components/arc/sortable-data-table/sortable-data-table\";\n\nconst projects = [\n  { id: \"p1\", name: \"Harbour\", owner: \"Maya\", budget: 42000 },\n  { id: \"p2\", name: \"Atlas\", owner: \"Leo\", budget: 18500 },\n];\n\nexport function Projects() {\n  return (\n    <SortableDataTable\n      rows={projects}\n      rowKey=\"id\"\n      caption=\"Projects\"\n      columns={[{ key: \"name\", label: \"Name\" }, { key: \"owner\", label: \"Owner\" }, { key: \"budget\", label: \"Budget\" }]}\n      defaultSort={{ key: \"name\", direction: \"asc\" }}\n      selectable\n      itemName={{ one: \"project\", other: \"projects\" }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Moves between sortable headers."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Moves between row checkboxes; down from Select all enters the rows."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last header or row checkbox."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Sorts by a header or toggles a checkbox."
+      },
+      {
+        "keys": "Shift + click",
+        "description": "Selects a range of rows."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the selection."
+      }
+    ],
+    "accessibility": [
+      "A native table with caption, scoped headers, and aria-sort on sortable columns.",
+      "Sort buttons are labelled like \"Sort by Budget, currently ascending\"; the select all checkbox shows a mixed state.",
+      "Sort and selection changes are announced through a role=\"status\" region."
+    ],
+    "motion": [
+      "Rows glide to their new positions on a spring when the sort changes; the sort arrow flips.",
+      "The selection count rolls and Clear fades in with a short blur.",
+      "Reduced motion reorders instantly and fades the count."
+    ],
+    "aiNotes": [
+      "Use for tabular records people sort and select. Use timeline for chronological activity and a plain list for simple items.",
+      "Sorting is client side over the given rows; for server sorting, control defaultSort per fetch and page with pagination.",
+      "Use render for badges, avatars, or formatted numbers inside cells."
+    ],
+    "related": [
+      "filter-toolbar",
+      "pagination",
+      "badge",
+      "empty-state",
+      "checkbox"
+    ],
+    "whenToUse": [
+      "Tabular records people sort and select, such as projects, invoices, or users.",
+      "Tables that need Shift-click range selection and a count line with Clear."
+    ],
+    "whenNotToUse": [
+      "Use data-grid when people edit cells like a spreadsheet.",
+      "Use timeline for chronological activity.",
+      "Use reorderable-list when people set the order by hand."
+    ],
+    "responsive": [
+      "Wider layouts scroll horizontally inside the table instead of the page.",
+      "Below 620px each row folds into two lines, and the header becomes a scrolling strip of sort buttons with Select all pinned.",
+      "Hover row fills apply only on hover-capable fine pointers."
+    ],
+    "performance": [
+      "Rows are not virtualized and each uses position layout animation for re-sorts; paginate long lists with pagination.",
+      "Sorting runs client side over the rows you pass."
+    ],
+    "keywords": [
+      "react data table",
+      "sortable table",
+      "table with row selection",
+      "animated table sort",
+      "responsive table",
+      "checkbox table"
+    ]
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "id": "announcement-bar",
+  "kind": "component",
+  "name": "Announcement bar",
+  "description": "A top banner that rotates messages, counts down, and collapses smoothly when dismissed.",
+  "category": "Feedback",
+  "tags": [
+    "feedback",
+    "new"
+  ],
+  "keywords": [
+    "react announcement bar",
+    "top banner",
+    "promo banner",
+    "site notice bar",
+    "dismissible banner",
+    "rotating announcements",
+    "sale countdown banner"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/announcement-bar",
+  "markdown": "https://uiarc.dev/components/announcement-bar/markdown",
+  "registry": "https://uiarc.dev/r/announcement-bar.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/announcement-bar.json",
+  "installNote": null,
+  "whenToUse": [
+    "Site-wide promotions, launches, or maintenance notices at the top of every page.",
+    "Rotating two to four short announcements in one slim bar.",
+    "A sale banner with a live countdown to its end."
+  ],
+  "whenNotToUse": [
+    "Use alert for a message tied to one section or form.",
+    "Use toast for feedback on something the visitor just did.",
+    "Use cookie-consent for consent choices."
+  ],
+  "responsive": [
+    "Wide bars mirror the controls with an empty column so the message stays centered on the page.",
+    "The bar is an inline-size container; at 560px and below messages align to the start edge instead of centering.",
+    "Messages wrap on small screens and the viewport springs to the wrapped height; icon buttons are 32px."
+  ],
+  "performance": [
+    "One linear motion value drives the ring; it stops while paused, hidden, or dismissed.",
+    "A countdown ticks with one timeout per second, waking just after each whole second."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "AnnouncementBar",
+        "description": "A slim top-of-page bar that rotates messages with a timer ring, supports a call to action and live countdown, and remembers dismissal.",
+        "props": [
+          {
+            "name": "messages",
+            "type": "Announcement[]",
+            "required": true,
+            "description": "Messages: { id, message, action?, countdown? }. action is { label, href?, onClick? }; countdown is { to, label? }."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Remembers dismissal in localStorage under arc-announcement:<id>. Change it to show a new campaign again."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled visibility. Stored dismissal is ignored when set."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "true",
+            "description": "Starting visibility when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called with false when the visitor dismisses the bar."
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "description": "Controlled index of the visible message."
+          },
+          {
+            "name": "defaultIndex",
+            "type": "number",
+            "default": "0",
+            "description": "Starting message when uncontrolled."
+          },
+          {
+            "name": "onIndexChange",
+            "type": "(index: number) => void",
+            "description": "Called when rotation or the arrows change the message."
+          },
+          {
+            "name": "interval",
+            "type": "number",
+            "default": "6000",
+            "description": "Milliseconds each message stays before the next one."
+          },
+          {
+            "name": "autoPlay",
+            "type": "boolean",
+            "default": "true",
+            "description": "Rotates automatically. Off when the visitor prefers reduced motion."
+          },
+          {
+            "name": "controls",
+            "type": "boolean",
+            "default": "false",
+            "description": "Shows previous, next, and the pause ring when there are several messages. Off by default: only the close button shows and messages still rotate."
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the dismiss button."
+          },
+          {
+            "name": "tone",
+            "type": "\"neutral\" | \"inverted\"",
+            "default": "\"neutral\"",
+            "description": "Muted surface, or foreground-colored bar with background text."
+          },
+          {
+            "name": "onAction",
+            "type": "(announcement: Announcement) => void",
+            "description": "Called when a message's call to action is pressed, after its own onClick."
+          },
+          {
+            "name": "onCountdownEnd",
+            "type": "(announcement: Announcement) => void",
+            "description": "Called once when a message's countdown reaches zero."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Announcements\"",
+            "description": "Accessible name of the region."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the section."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "description": "The section element."
+          }
+        ]
+      },
+      {
+        "name": "clearAnnouncementDismissal",
+        "description": "Forgets a remembered dismissal so the bar with this id shows again.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "The id passed to AnnouncementBar."
+          }
+        ]
+      }
+    ],
+    "usage": "import { AnnouncementBar } from \"@/components/arc/announcement-bar/announcement-bar\";\n\nexport function SiteBanner() {\n  return (\n    <AnnouncementBar\n      id=\"fall-sale-2026\"\n      tone=\"inverted\"\n      messages={[\n        { id: \"sale\", message: \"Fall sale: 30% off annual plans.\", countdown: { to: \"2026-10-01T00:00:00Z\", label: \"Ends in\" }, action: { label: \"See plans\", href: \"/pricing\" } },\n        { id: \"launch\", message: \"Workflows are now in beta.\", action: { label: \"Read more\", href: \"/blog/workflows\" } },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Moves through the call to action and dismiss button, plus previous, pause, and next when controls is on. Focus inside pauses rotation."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Presses the focused control."
+      }
+    ],
+    "accessibility": [
+      "The bar is a labelled section; with several messages it is a carousel and each message a slide labelled n of total.",
+      "The viewport is aria-live off while rotating and polite while paused, so auto-rotation is not read aloud.",
+      "With controls, the pause ring is a toggle button with aria-pressed and previous and next buttons control the slides region. Without controls, rotation still pauses on hover and focus.",
+      "Countdowns are role=\"timer\" with aria-live off and a spoken label in hours and minutes.",
+      "Rotation pauses on hover, keyboard focus inside, or a hidden tab."
+    ],
+    "motion": [
+      "Next messages rise from below and leave upward (previous runs the other way) while the viewport springs to the new height.",
+      "With controls, the ring around the pause button fills linearly over the interval, stops where it is on pause, and finishes the rest on resume.",
+      "Countdown digits drop in from above; dismissing collapses the bar's height so the page below eases up.",
+      "Reduced motion turns rotation off, swaps messages and digits with fades, and removes the height collapse."
+    ],
+    "aiNotes": [
+      "Place it above the site header. With an id, dismissal persists; call clearAnnouncementDismissal(id) or change the id to show it again.",
+      "Keep messages to one short sentence; the call to action is a link when href is set, a button otherwise.",
+      "For a standalone countdown elsewhere on the page use countdown; this bar has its own lighter timer."
+    ],
+    "related": [
+      "countdown",
+      "cookie-consent",
+      "alert",
+      "toast",
+      "badge"
+    ],
+    "whenToUse": [
+      "Site-wide promotions, launches, or maintenance notices at the top of every page.",
+      "Rotating two to four short announcements in one slim bar.",
+      "A sale banner with a live countdown to its end."
+    ],
+    "whenNotToUse": [
+      "Use alert for a message tied to one section or form.",
+      "Use toast for feedback on something the visitor just did.",
+      "Use cookie-consent for consent choices."
+    ],
+    "responsive": [
+      "Wide bars mirror the controls with an empty column so the message stays centered on the page.",
+      "The bar is an inline-size container; at 560px and below messages align to the start edge instead of centering.",
+      "Messages wrap on small screens and the viewport springs to the wrapped height; icon buttons are 32px."
+    ],
+    "performance": [
+      "One linear motion value drives the ring; it stops while paused, hidden, or dismissed.",
+      "A countdown ticks with one timeout per second, waking just after each whole second."
+    ],
+    "keywords": [
+      "react announcement bar",
+      "top banner",
+      "promo banner",
+      "site notice bar",
+      "dismissible banner",
+      "rotating announcements",
+      "sale countdown banner"
+    ],
+    "examples": []
+  }
+}

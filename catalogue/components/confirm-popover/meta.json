@@ -1,0 +1,36 @@
+{
+  "id": "confirm-popover",
+  "kind": "component",
+  "name": "Confirm popover",
+  "description": "A destructive button that grows into a small confirmation card, with the consequence, optional type-to-confirm, progress on the Confirm button, and a check or error before folding back.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "confirm",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "confirm",
+    "confirmation",
+    "popover",
+    "delete",
+    "destructive",
+    "danger zone",
+    "are you sure",
+    "type to confirm",
+    "progress",
+    "inline confirm",
+    "morph",
+    "revoke",
+    "remove",
+    "alertdialog"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/confirm-popover",
+  "markdown": "https://uiarc.dev/components/confirm-popover/markdown",
+  "registry": "https://uiarc.dev/r/pro/confirm-popover.json",
+  "install": "npx shadcn@latest add @uiarc-pro/confirm-popover"
+}

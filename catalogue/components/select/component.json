@@ -1,0 +1,167 @@
+{
+  "id": "select",
+  "kind": "component",
+  "name": "Select",
+  "description": "A compact choice field with a keyboard friendly menu.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react select",
+    "dropdown select",
+    "radix select",
+    "animated select",
+    "select menu",
+    "form select field"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/select",
+  "markdown": "https://uiarc.dev/components/select/markdown",
+  "registry": "https://uiarc.dev/r/select.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/select.json",
+  "installNote": null,
+  "whenToUse": [
+    "A short fixed list where typing is not needed, such as region or sort order.",
+    "Form fields that should submit natively through Radix's hidden select via name."
+  ],
+  "whenNotToUse": [
+    "Use combobox for long or searchable lists.",
+    "Use multi-select when several values can be chosen.",
+    "Use segmented-control for two to four choices that should stay visible."
+  ],
+  "responsive": [
+    "The menu matches the trigger width, caps at min(24rem, 100vw minus 20px), and at 320px or the available height, then scrolls.",
+    "Long labels ellipsize in the trigger instead of widening it.",
+    "The trigger never scales on press, so Radix measures a stable anchor on touch."
+  ],
+  "performance": [
+    "The menu renders in a Radix portal only while open; items are not virtualized, so keep the list short.",
+    "The translucent menu drops its backdrop blur under prefers-reduced-transparency."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Select",
+        "description": "A labelled Radix select whose shown value rolls in the direction of the list.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label for the trigger."
+          },
+          {
+            "name": "options",
+            "type": "{ value: string; label: string; disabled?: boolean }[]",
+            "required": true,
+            "description": "Items in list order."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Select an option\"",
+            "description": "Shown when no value is selected."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the trigger, linked through aria-describedby."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Trigger id. Generated when omitted."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the trigger."
+          },
+          {
+            "name": "...props",
+            "type": "Omit<SelectPrimitive.SelectProps, \"children\">",
+            "description": "Radix Select root props: value, defaultValue, onValueChange, open, onOpenChange, name, required, disabled. ref goes to the trigger button."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Select } from \"@/components/arc/select/select\";\n\nexport function RegionSelect() {\n  const [region, setRegion] = useState(\"eu\");\n  return (\n    <Select\n      label=\"Region\"\n      value={region}\n      onValueChange={setRegion}\n      options={[\n        { value: \"us\", label: \"United States\" },\n        { value: \"eu\", label: \"Europe\" },\n        { value: \"ap\", label: \"Asia Pacific\", disabled: true },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-select",
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / ArrowDown",
+        "description": "Opens the list from the trigger."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Moves between enabled items."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Selects the highlighted item and closes."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes without changing the value."
+      },
+      {
+        "keys": "Type a letter",
+        "description": "Jumps to the next item starting with it (Radix typeahead)."
+      }
+    ],
+    "accessibility": [
+      "Built on Radix Select, so the trigger, listbox, and options get the right roles and focus handling.",
+      "The real value renders in a visually hidden Radix Value; the animated copy is aria-hidden.",
+      "Label is linked with htmlFor, and description through aria-describedby."
+    ],
+    "motion": [
+      "A later option rises in from below and an earlier one drops from above, with a soft blur.",
+      "Reduced motion swaps the value with an instant crossfade."
+    ],
+    "aiNotes": [
+      "Pick for a short fixed list where typing is not needed. Use combobox for long or searchable lists, multi-select for several values, and segmented-control for two to four visible choices.",
+      "Controlled with value and onValueChange, or uncontrolled with defaultValue; pass name to submit with a form."
+    ],
+    "related": [
+      "combobox",
+      "multi-select",
+      "segmented-control",
+      "radio-group"
+    ],
+    "whenToUse": [
+      "A short fixed list where typing is not needed, such as region or sort order.",
+      "Form fields that should submit natively through Radix's hidden select via name."
+    ],
+    "whenNotToUse": [
+      "Use combobox for long or searchable lists.",
+      "Use multi-select when several values can be chosen.",
+      "Use segmented-control for two to four choices that should stay visible."
+    ],
+    "responsive": [
+      "The menu matches the trigger width, caps at min(24rem, 100vw minus 20px), and at 320px or the available height, then scrolls.",
+      "Long labels ellipsize in the trigger instead of widening it.",
+      "The trigger never scales on press, so Radix measures a stable anchor on touch."
+    ],
+    "performance": [
+      "The menu renders in a Radix portal only while open; items are not virtualized, so keep the list short.",
+      "The translucent menu drops its backdrop blur under prefers-reduced-transparency."
+    ],
+    "keywords": [
+      "react select",
+      "dropdown select",
+      "radix select",
+      "animated select",
+      "select menu",
+      "form select field"
+    ]
+  }
+}

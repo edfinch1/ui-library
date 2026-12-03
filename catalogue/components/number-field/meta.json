@@ -1,0 +1,26 @@
+{
+  "id": "number-field",
+  "kind": "component",
+  "name": "Number field",
+  "description": "Enter a bounded number with clear increment controls.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "numeric"
+  ],
+  "keywords": [
+    "react number input",
+    "number field",
+    "stepper input",
+    "quantity selector",
+    "numeric input with buttons",
+    "scrub input",
+    "odometer number input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/number-field",
+  "markdown": "https://uiarc.dev/components/number-field/markdown",
+  "registry": "https://uiarc.dev/r/number-field.json"
+}

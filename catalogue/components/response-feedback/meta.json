@@ -1,0 +1,32 @@
+{
+  "id": "response-feedback",
+  "kind": "component",
+  "name": "Response feedback",
+  "description": "A feedback control for AI replies where thumbs down opens an inline panel with reason chips and an optional note, thumbs up fills and asks what was good, and a submit shows a short thank-you before folding back into the row.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "thumbs up",
+    "thumbs down",
+    "feedback",
+    "ai feedback",
+    "response rating",
+    "message actions",
+    "rlhf",
+    "helpful",
+    "chat feedback",
+    "reasons",
+    "llm evaluation"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/response-feedback",
+  "markdown": "https://uiarc.dev/components/response-feedback/markdown",
+  "registry": "https://uiarc.dev/r/pro/response-feedback.json",
+  "install": "npx shadcn@latest add @uiarc-pro/response-feedback"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "reactions",
+  "kind": "component",
+  "name": "Reactions",
+  "description": "Acknowledge a post in one tap, with counts that roll.",
+  "category": "Actions",
+  "tags": [
+    "reactions",
+    "social",
+    "comments"
+  ],
+  "keywords": [
+    "react reactions",
+    "emoji reactions",
+    "reaction picker",
+    "like button with count",
+    "slack reactions",
+    "comment reactions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/reactions",
+  "markdown": "https://uiarc.dev/components/reactions/markdown",
+  "registry": "https://uiarc.dev/r/reactions.json"
+}

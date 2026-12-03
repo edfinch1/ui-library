@@ -1,0 +1,194 @@
+{
+  "id": "icon-morph",
+  "kind": "component",
+  "name": "Icon morph",
+  "description": "Icons that morph between states: menu to close, play to pause, copy to check, and more.",
+  "category": "Actions",
+  "tags": [
+    "actions",
+    "new"
+  ],
+  "keywords": [
+    "react icon morph",
+    "animated icon",
+    "hamburger to close",
+    "play pause morph",
+    "copy check icon",
+    "sun moon toggle icon",
+    "like heart animation",
+    "morphing svg icon"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/icon-morph",
+  "markdown": "https://uiarc.dev/components/icon-morph/markdown",
+  "registry": "https://uiarc.dev/r/icon-morph.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/icon-morph.json",
+  "installNote": null,
+  "whenToUse": [
+    "Icon buttons that toggle between two states, such as a hamburger menu or a play control.",
+    "Copy and add actions that should confirm with a check in place.",
+    "Like and notify toggles that deserve a small moment of delight."
+  ],
+  "whenNotToUse": [
+    "Use copy-button for a complete copy-to-clipboard control with its own feedback.",
+    "Use theme-switch for a labelled light and dark toggle wired to the page theme.",
+    "Use a plain lucide icon when the icon never changes state."
+  ],
+  "responsive": [
+    "Icons are fixed-size SVGs on a 24 unit grid; set size per breakpoint from the parent.",
+    "Pair with a hit area of at least 40px on touch; the icon itself adds none."
+  ],
+  "performance": [
+    "Each icon animates a few SVG attributes with motion; many on one screen are cheap.",
+    "SunMoonIcon and BellIcon use an SVG mask with a per-instance id from useId."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "IconMorph",
+        "description": "One entry point for eight two-state icons that morph instead of swapping. Pick one by name and drive it with state.",
+        "props": [
+          {
+            "name": "name",
+            "type": "\"menu\" | \"play\" | \"plus\" | \"copy\" | \"theme\" | \"chevron\" | \"bell\" | \"heart\"",
+            "required": true,
+            "description": "Which icon to render."
+          },
+          {
+            "name": "state",
+            "type": "boolean",
+            "default": "false",
+            "description": "The second state: menu to close, play to pause, plus or copy to check, sun to moon, chevron turned, bell on, heart liked."
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "default": "24",
+            "description": "Rendered size in px."
+          },
+          {
+            "name": "strokeWidth",
+            "type": "number",
+            "default": "1.75",
+            "description": "Stroke width in the 24 unit grid."
+          },
+          {
+            "name": "...props",
+            "type": "Omit<SVGProps<SVGSVGElement>, \"ref\" | \"children\">",
+            "description": "Forwarded to the svg."
+          }
+        ]
+      },
+      {
+        "name": "MenuIcon",
+        "description": "Menu to close: outer lines rotate into an X and the middle line folds away. Takes the same props as IconMorph without name.",
+        "props": []
+      },
+      {
+        "name": "PlayPauseIcon",
+        "description": "Play to pause: the triangle splits into two halves that straighten into bars.",
+        "props": []
+      },
+      {
+        "name": "PlusCheckIcon",
+        "description": "Plus to check: each bar swings its ends into one leg of the check.",
+        "props": []
+      },
+      {
+        "name": "CopyCheckIcon",
+        "description": "Copy to check: the sheets tuck away and a check draws in.",
+        "props": []
+      },
+      {
+        "name": "SunMoonIcon",
+        "description": "Sun to moon: the disc grows while a shadow carves the crescent and the rays fold in.",
+        "props": []
+      },
+      {
+        "name": "ChevronIcon",
+        "description": "A chevron that turns on a spring, for disclosure and sort controls.",
+        "props": [
+          {
+            "name": "turn",
+            "type": "number",
+            "default": "180",
+            "description": "Degrees the chevron turns when state is true. 180 flips down to up; 90 turns right to down."
+          },
+          {
+            "name": "pointing",
+            "type": "\"down\" | \"right\"",
+            "default": "\"down\"",
+            "description": "Where the chevron points at rest."
+          }
+        ]
+      },
+      {
+        "name": "BellIcon",
+        "description": "Notifications: turning on rings the bell with a lagging clapper; turning off strikes it through.",
+        "props": []
+      },
+      {
+        "name": "HeartIcon",
+        "description": "Like: the heart fills with a pop and a ring and sparks burst once. Liked color is --icon-morph-like, default --danger.",
+        "props": []
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { IconMorph } from \"@/components/arc/icon-morph/icon-morph\";\n\nexport function MenuToggle() {\n  const [open, setOpen] = useState(false);\n  return (\n    <button type=\"button\" aria-label=\"Menu\" aria-expanded={open} onClick={() => setOpen(value => !value)}>\n      <IconMorph name=\"menu\" state={open} size={20} />\n    </button>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "Every icon renders aria-hidden and focusable=\"false\"; put it inside a button that carries the accessible name.",
+      "Reflect the state on the button with aria-pressed, aria-expanded, or a changing label, since the icon itself says nothing."
+    ],
+    "motion": [
+      "Lines rotate and slide, and shapes interpolate their path data, all on interruptible springs, so fast toggling reverses from wherever the icon is.",
+      "The bell ring and heart burst are one-shot moments that replay on each turn on.",
+      "Reduced motion makes every morph instant and skips the ring and burst."
+    ],
+    "aiNotes": [
+      "Use inside icon buttons whose meaning flips between two states: menu and close, play and pause, copy and copied, like and liked.",
+      "Import the specific icon (HeartIcon, ChevronIcon) when only one is needed; IconMorph is a name switch over the same components.",
+      "Icons use currentColor, so color them from the parent button.",
+      "For a whole button that changes label and state use action-swap; for theme switching with a label use theme-switch."
+    ],
+    "related": [
+      "action-swap",
+      "copy-button",
+      "theme-switch",
+      "reactions",
+      "button"
+    ],
+    "whenToUse": [
+      "Icon buttons that toggle between two states, such as a hamburger menu or a play control.",
+      "Copy and add actions that should confirm with a check in place.",
+      "Like and notify toggles that deserve a small moment of delight."
+    ],
+    "whenNotToUse": [
+      "Use copy-button for a complete copy-to-clipboard control with its own feedback.",
+      "Use theme-switch for a labelled light and dark toggle wired to the page theme.",
+      "Use a plain lucide icon when the icon never changes state."
+    ],
+    "responsive": [
+      "Icons are fixed-size SVGs on a 24 unit grid; set size per breakpoint from the parent.",
+      "Pair with a hit area of at least 40px on touch; the icon itself adds none."
+    ],
+    "performance": [
+      "Each icon animates a few SVG attributes with motion; many on one screen are cheap.",
+      "SunMoonIcon and BellIcon use an SVG mask with a per-instance id from useId."
+    ],
+    "keywords": [
+      "react icon morph",
+      "animated icon",
+      "hamburger to close",
+      "play pause morph",
+      "copy check icon",
+      "sun moon toggle icon",
+      "like heart animation",
+      "morphing svg icon"
+    ]
+  }
+}

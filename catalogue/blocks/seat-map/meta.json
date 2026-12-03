@@ -1,0 +1,37 @@
+{
+  "id": "seat-map",
+  "kind": "block",
+  "name": "Seat map",
+  "description": "An event seat picker with a curved concert hall map, price tiers, zoom and pan, sold, held and wheelchair seats, and a live summary with fees and a hold countdown.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "animated counter"
+  ],
+  "keywords": [
+    "seat map",
+    "seat picker",
+    "seat selection",
+    "venue map",
+    "event tickets",
+    "ticketing",
+    "theatre seating",
+    "concert tickets",
+    "price tiers",
+    "zoom and pan",
+    "pinch zoom",
+    "wheelchair seats",
+    "accessible seating",
+    "hold timer",
+    "checkout"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/seat-map",
+  "markdown": "https://uiarc.dev/components/blocks/seat-map/markdown",
+  "registry": "https://uiarc.dev/r/pro/seat-map.json",
+  "install": "npx shadcn@latest add @uiarc-pro/seat-map"
+}

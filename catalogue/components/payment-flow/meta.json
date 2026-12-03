@@ -1,0 +1,33 @@
+{
+  "id": "payment-flow",
+  "kind": "component",
+  "name": "Payment flow",
+  "description": "A card tap goes to a processor, then the network, then the bank and back with authorization, then settlement; each hop lights up with a status label and the amount travels as a chip.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "illustration",
+    "new"
+  ],
+  "keywords": [
+    "payment",
+    "card payment",
+    "authorization",
+    "settlement",
+    "payout",
+    "processor",
+    "card network",
+    "issuer",
+    "fees",
+    "animated diagram",
+    "illustration"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/payment-flow",
+  "markdown": "https://uiarc.dev/components/payment-flow/markdown",
+  "registry": "https://uiarc.dev/r/pro/payment-flow.json",
+  "install": "npx shadcn@latest add @uiarc-pro/payment-flow"
+}

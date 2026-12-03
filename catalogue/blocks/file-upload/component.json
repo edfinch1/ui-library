@@ -1,0 +1,171 @@
+{
+  "id": "file-upload",
+  "kind": "block",
+  "name": "File upload",
+  "description": "A complete file selection flow with constraints, progress, and error feedback.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "file picker",
+    "progress",
+    "feedback"
+  ],
+  "keywords": [
+    "react file upload",
+    "drag and drop upload",
+    "upload progress",
+    "file dropzone",
+    "multiple file upload",
+    "upload with retry"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/file-upload",
+  "markdown": "https://uiarc.dev/components/blocks/file-upload/markdown",
+  "registry": "https://uiarc.dev/r/file-upload.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/file-upload.json",
+  "installNote": null,
+  "whenToUse": [
+    "Uploading files with per-file progress, retry, and remove.",
+    "Attachments that must be validated by type and size before upload.",
+    "Uploads that should abort when a file is removed, via the AbortSignal."
+  ],
+  "whenNotToUse": [
+    "Use file-dropzone when you only need to pick files without upload state.",
+    "Use import-mapper when uploaded data needs column mapping."
+  ],
+  "responsive": [
+    "The dropzone and list fill their container; file names ellipsize on one line.",
+    "On touch devices the dropzone opens the native file picker, since drag and drop is desktop only."
+  ],
+  "performance": [
+    "Uploads run through your onUpload, one call per valid file; there is no concurrency limit, so queue large batches yourself.",
+    "The file list is not virtualized; keep it to a reasonable number of files."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "FileUpload",
+        "description": "A dropzone with a file list that validates type and size, runs your upload per file with progress, and supports retry and remove.",
+        "props": [
+          {
+            "name": "accept",
+            "type": "string",
+            "description": "Comma-separated extensions or MIME types, including wildcards like image/*. Rejected files stay listed with an error."
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "description": "Maximum size in bytes. Larger files are listed with an error."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "default": "true",
+            "description": "Allows several files. When false a new file replaces the old one."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the dropzone and input."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Upload files\"",
+            "description": "Dropzone heading."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "default": "\"Drop files here or browse from your device.\"",
+            "description": "Helper text, linked with aria-describedby."
+          },
+          {
+            "name": "value",
+            "type": "FileUploadItem[]",
+            "description": "Controlled file list."
+          },
+          {
+            "name": "onChange",
+            "type": "(files: FileUploadItem[]) => void",
+            "description": "Called when files are added or removed."
+          },
+          {
+            "name": "onUpload",
+            "type": "(file: File, options: { onProgress: (percent: number) => void; signal: AbortSignal }) => Promise<void>",
+            "description": "Uploads each valid file. Report 0-100 through onProgress, resolve when done, reject to mark it failed. Removing a file aborts its signal."
+          }
+        ]
+      },
+      {
+        "name": "FileUploadItem",
+        "description": "Item type: { id: string; file: File; error?: string }.",
+        "props": []
+      }
+    ],
+    "usage": "import { FileUpload } from \"@/components/arc/file-upload/file-upload\";\n\nexport function Attachments() {\n  return (\n    <FileUpload\n      accept=\"image/*,.pdf\"\n      maxSize={10 * 1024 * 1024}\n      onUpload={async (file, { onProgress, signal }) => {\n        await uploadWithProgress(file, onProgress, signal);\n      }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens the file picker from the dropzone."
+      },
+      {
+        "keys": "Tab",
+        "description": "Moves through the dropzone and each row's retry and remove buttons."
+      }
+    ],
+    "accessibility": [
+      "The dropzone is role=button with aria-disabled and aria-describedby for the helper text.",
+      "An aria-live polite status line announces added, rejected, uploaded, failed, and removed files.",
+      "Retry and remove buttons are labelled with the file name.",
+      "After removing a file, focus moves to the neighbouring remove button or back to the dropzone."
+    ],
+    "motion": [
+      "The dropzone label swaps to Drop to add files while dragging; rows open and close their height on a spring.",
+      "One spring drives the progress bar and the counted percentage, the bar folds away once the file lands, and a check draws in.",
+      "Reduced motion jumps progress and replaces height and blur swaps with fades."
+    ],
+    "aiNotes": [
+      "Use when files are uploaded with progress. Use file-dropzone when you only need to pick files without upload state.",
+      "Wire onUpload to fetch or XHR and honour the AbortSignal; without onUpload files are only listed and validated."
+    ],
+    "related": [
+      "file-dropzone",
+      "progress"
+    ],
+    "whenToUse": [
+      "Uploading files with per-file progress, retry, and remove.",
+      "Attachments that must be validated by type and size before upload.",
+      "Uploads that should abort when a file is removed, via the AbortSignal."
+    ],
+    "whenNotToUse": [
+      "Use file-dropzone when you only need to pick files without upload state.",
+      "Use import-mapper when uploaded data needs column mapping."
+    ],
+    "responsive": [
+      "The dropzone and list fill their container; file names ellipsize on one line.",
+      "On touch devices the dropzone opens the native file picker, since drag and drop is desktop only."
+    ],
+    "performance": [
+      "Uploads run through your onUpload, one call per valid file; there is no concurrency limit, so queue large batches yourself.",
+      "The file list is not virtualized; keep it to a reasonable number of files."
+    ],
+    "keywords": [
+      "react file upload",
+      "drag and drop upload",
+      "upload progress",
+      "file dropzone",
+      "multiple file upload",
+      "upload with retry"
+    ]
+  }
+}

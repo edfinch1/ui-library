@@ -1,0 +1,26 @@
+{
+  "id": "drawer",
+  "kind": "component",
+  "name": "Drawer",
+  "description": "A temporary side surface for focused work.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "surface"
+  ],
+  "keywords": [
+    "react drawer",
+    "side panel",
+    "slide over panel",
+    "sheet component",
+    "draggable drawer",
+    "radix dialog drawer",
+    "filters drawer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/drawer",
+  "markdown": "https://uiarc.dev/components/drawer/markdown",
+  "registry": "https://uiarc.dev/r/drawer.json"
+}

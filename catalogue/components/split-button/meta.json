@@ -1,0 +1,25 @@
+{
+  "id": "split-button",
+  "kind": "component",
+  "name": "Split button",
+  "description": "A primary action with a menu of nearby alternatives.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "menu"
+  ],
+  "keywords": [
+    "react split button",
+    "button with dropdown",
+    "split button menu",
+    "merge button",
+    "dropdown button",
+    "primary action with options"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/split-button",
+  "markdown": "https://uiarc.dev/components/split-button/markdown",
+  "registry": "https://uiarc.dev/r/split-button.json"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "user-menu",
+  "kind": "component",
+  "name": "User menu",
+  "description": "Your account, settings, theme, and sign out behind the avatar. Opens as a bottom sheet on phones.",
+  "category": "Actions",
+  "tags": [
+    "motion",
+    "product"
+  ],
+  "keywords": [
+    "react user menu",
+    "account menu",
+    "avatar dropdown",
+    "profile menu",
+    "user menu with status",
+    "sign out menu",
+    "presence indicator"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/user-menu",
+  "markdown": "https://uiarc.dev/components/user-menu/markdown",
+  "registry": "https://uiarc.dev/r/user-menu.json"
+}

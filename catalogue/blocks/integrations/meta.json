@@ -1,0 +1,32 @@
+{
+  "id": "integrations",
+  "kind": "block",
+  "name": "Integrations",
+  "description": "An integrations directory where Connect morphs to Connected and the filters recount as you go.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "search field",
+    "drawer",
+    "select",
+    "hold to confirm",
+    "avatar",
+    "button"
+  ],
+  "keywords": [
+    "react integrations page",
+    "app marketplace",
+    "connect apps ui",
+    "integrations directory",
+    "oauth connect button",
+    "third party integrations"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/integrations",
+  "markdown": "https://uiarc.dev/components/blocks/integrations/markdown",
+  "registry": "https://uiarc.dev/r/pro/integrations.json",
+  "install": "npx shadcn@latest add @uiarc-pro/integrations"
+}

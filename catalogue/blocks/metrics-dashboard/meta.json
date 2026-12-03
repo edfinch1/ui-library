@@ -1,0 +1,30 @@
+{
+  "id": "metrics-dashboard",
+  "kind": "block",
+  "name": "Metrics dashboard",
+  "description": "A complete product analytics app on the screen shell, with sites, saved views, a date range and filters. It has KPI tabs over one chart you can drag to zoom, breakdowns by page, source, location and device, goals, sortable tables, and a detail panel for any row.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "charts",
+    "motion"
+  ],
+  "keywords": [
+    "react analytics dashboard",
+    "web analytics screen",
+    "plausible style dashboard",
+    "vercel analytics ui",
+    "kpi dashboard with filters",
+    "saas analytics app screen",
+    "traffic dashboard"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/metrics-dashboard",
+  "markdown": "https://uiarc.dev/components/screens/metrics-dashboard/markdown",
+  "registry": "https://uiarc.dev/r/pro/metrics-dashboard.json",
+  "install": "npx shadcn@latest add @uiarc-pro/metrics-dashboard"
+}

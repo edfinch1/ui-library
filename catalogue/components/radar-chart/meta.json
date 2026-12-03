@@ -1,0 +1,29 @@
+{
+  "id": "radar-chart",
+  "kind": "component",
+  "name": "Radar chart",
+  "description": "Two or three profiles on one web: shapes morph when you swap a profile, and a sweep across the axes compares values in place.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "radar chart",
+    "spider chart",
+    "web chart",
+    "react radar chart",
+    "comparison chart",
+    "animated radar chart",
+    "profile comparison",
+    "polar chart"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/radar-chart",
+  "markdown": "https://uiarc.dev/components/radar-chart/markdown",
+  "registry": "https://uiarc.dev/r/pro/radar-chart.json",
+  "install": "npx shadcn@latest add @uiarc-pro/radar-chart"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "onboarding-checklist",
+  "kind": "component",
+  "name": "Onboarding checklist",
+  "description": "Guide a new workspace through setup, one step at a time.",
+  "category": "Feedback",
+  "tags": [
+    "onboarding",
+    "checklist",
+    "getting started"
+  ],
+  "keywords": [
+    "react onboarding checklist",
+    "getting started checklist",
+    "setup checklist",
+    "user onboarding",
+    "progress checklist",
+    "task list onboarding"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/onboarding-checklist",
+  "markdown": "https://uiarc.dev/components/onboarding-checklist/markdown",
+  "registry": "https://uiarc.dev/r/onboarding-checklist.json"
+}

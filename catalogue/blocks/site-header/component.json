@@ -1,0 +1,221 @@
+{
+  "id": "site-header",
+  "kind": "block",
+  "name": "Site header",
+  "description": "A sticky website header that turns solid on scroll, with a gliding active link, mega menu panels, and a mobile sheet.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react site header",
+    "marketing navbar",
+    "mega menu",
+    "responsive navbar",
+    "sticky header",
+    "mobile menu sheet",
+    "landing page header"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/site-header",
+  "markdown": "https://uiarc.dev/components/blocks/site-header/markdown",
+  "registry": "https://uiarc.dev/r/site-header.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/site-header.json",
+  "installNote": null,
+  "whenToUse": [
+    "The top bar of a marketing site, landing page, or docs site.",
+    "Product sites with grouped destinations that deserve a mega menu with a feature card.",
+    "Pages that need one clear sign-up action in the header."
+  ],
+  "whenNotToUse": [
+    "Use workspace-sidebar or sidebar-rail inside a signed-in app.",
+    "Use morph-nav for a single-surface animated navigation with built-in search.",
+    "Use menubar for application commands."
+  ],
+  "responsive": [
+    "It is a container-query component: below 760px of its own width the links, panels, and wide actions hide and a menu button opens a sheet.",
+    "From 760px the sheet and scrim are removed; widening the container closes an open sheet.",
+    "Hover-to-open panels only apply to fine pointers."
+  ],
+  "performance": [
+    "Panels mount only while open; the scroll listener updates a single solid-state attribute.",
+    "Feature images use next/image with sizes set, so they load only when a panel opens."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SiteHeader",
+        "description": "A marketing site header in three variants. It turns solid once the page scrolls, and on narrow containers the links move into a sheet.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"simple\" | \"centered\" | \"mega\"",
+            "default": "\"mega\"",
+            "description": "`simple` puts links beside the brand, `centered` centers them in a quiet capsule, `mega` opens panels for items with links."
+          },
+          {
+            "name": "brand",
+            "type": "{ name: string; href?: string; mark?: ReactNode }",
+            "default": "{ name: \"Arc\" }",
+            "description": "Brand at the start of the bar."
+          },
+          {
+            "name": "items",
+            "type": "SiteHeaderItem[]",
+            "default": "siteHeaderExampleItems",
+            "description": "Top level destinations: { value, label, href?, links?, feature? }. Items with links open a panel in the mega variant."
+          },
+          {
+            "name": "current",
+            "type": "string",
+            "description": "Value of the item that holds the current page (controlled)."
+          },
+          {
+            "name": "defaultCurrent",
+            "type": "string",
+            "description": "Initial current item when uncontrolled."
+          },
+          {
+            "name": "onCurrentChange",
+            "type": "(value: string) => void",
+            "description": "Called when a destination inside an item is chosen, with that item's value."
+          },
+          {
+            "name": "onNavigate",
+            "type": "(destination: { label: string; href?: string; section?: string }) => void",
+            "description": "Called for every destination: items, panel links, the brand, and actions with an href."
+          },
+          {
+            "name": "secondaryAction",
+            "type": "{ label: string; href?: string; onClick?: () => void } | null",
+            "default": "{ label: \"Sign in\" }",
+            "description": "A quiet action before the primary one. Pass null to hide it."
+          },
+          {
+            "name": "primaryAction",
+            "type": "{ label: string; href?: string; onClick?: () => void } | null",
+            "default": "{ label: \"Get Arc\" }",
+            "description": "The one primary action. Pass null to hide it."
+          },
+          {
+            "name": "sticky",
+            "type": "boolean",
+            "default": "true",
+            "description": "Sticks to the top of its scroll container."
+          },
+          {
+            "name": "scrollContainer",
+            "type": "RefObject<HTMLElement | null>",
+            "description": "The element that scrolls, when it is not the window."
+          },
+          {
+            "name": "scrollThreshold",
+            "type": "number",
+            "default": "8",
+            "description": "Pixels of scroll before the background turns solid."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name of the navigation landmark."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the header."
+          }
+        ]
+      },
+      {
+        "name": "SiteHeaderBlock",
+        "description": "Default export: a preview with a variant switcher over a small scrolling page.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "SiteHeaderVariant",
+            "default": "\"mega\"",
+            "description": "Initial variant."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SiteHeader } from \"@/components/arc/blocks/site-header/site-header\";\n\nexport function MarketingHeader() {\n  return (\n    <SiteHeader\n      variant=\"simple\"\n      brand={{ name: \"Acme\", href: \"/\", mark: <Logo /> }}\n      items={[\n        { value: \"product\", label: \"Product\", href: \"/product\" },\n        { value: \"pricing\", label: \"Pricing\", href: \"/pricing\" },\n        { value: \"docs\", label: \"Docs\", href: \"/docs\" },\n      ]}\n      current=\"pricing\"\n      secondaryAction={{ label: \"Sign in\", href: \"/sign-in\" }}\n      primaryAction={{ label: \"Start free\", href: \"/sign-up\" }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Move between top level items in the mega variant."
+      },
+      {
+        "keys": "ArrowDown",
+        "description": "On an item with links, opens its panel and focuses the first link."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown / Home / End",
+        "description": "Move between links inside an open panel."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the open panel or the mobile sheet and returns focus to its trigger."
+      }
+    ],
+    "accessibility": [
+      "A labelled nav landmark; the current item is marked with aria-current.",
+      "Panel triggers expose aria-expanded; outside presses and Escape close whichever layer is open.",
+      "The mobile sheet locks page scroll while open and returns focus to the menu button when closed."
+    ],
+    "motion": [
+      "Mega panels open on hover after a short intent delay and close after a leave grace; switching items morphs the panel to the new content.",
+      "The header background turns solid past scrollThreshold.",
+      "Reduced motion removes panel travel and uses fades."
+    ],
+    "aiNotes": [
+      "Choose it for marketing and docs sites. For in-app navigation use workspace-sidebar or sidebar-rail.",
+      "The defaults are Arc sample content; always pass brand, items, and actions for real sites.",
+      "Links render as anchors when an href is set; wire onNavigate for client-side routing or analytics.",
+      "The mega variant uses next/image for feature images; allow their host in your image config."
+    ],
+    "related": [
+      "morph-nav",
+      "site-footer",
+      "hero-section",
+      "breadcrumb"
+    ],
+    "whenToUse": [
+      "The top bar of a marketing site, landing page, or docs site.",
+      "Product sites with grouped destinations that deserve a mega menu with a feature card.",
+      "Pages that need one clear sign-up action in the header."
+    ],
+    "whenNotToUse": [
+      "Use workspace-sidebar or sidebar-rail inside a signed-in app.",
+      "Use morph-nav for a single-surface animated navigation with built-in search.",
+      "Use menubar for application commands."
+    ],
+    "responsive": [
+      "It is a container-query component: below 760px of its own width the links, panels, and wide actions hide and a menu button opens a sheet.",
+      "From 760px the sheet and scrim are removed; widening the container closes an open sheet.",
+      "Hover-to-open panels only apply to fine pointers."
+    ],
+    "performance": [
+      "Panels mount only while open; the scroll listener updates a single solid-state attribute.",
+      "Feature images use next/image with sizes set, so they load only when a panel opens."
+    ],
+    "keywords": [
+      "react site header",
+      "marketing navbar",
+      "mega menu",
+      "responsive navbar",
+      "sticky header",
+      "mobile menu sheet",
+      "landing page header"
+    ]
+  }
+}

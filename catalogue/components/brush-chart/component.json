@@ -1,0 +1,228 @@
+{
+  "id": "brush-chart",
+  "kind": "component",
+  "name": "Brush chart",
+  "description": "A dense time series with an overview strip: drag a window to zoom, resize it by its handles, and read events in place.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "brush chart",
+    "zoomable time series",
+    "chart with overview",
+    "range selector chart",
+    "focus and context chart",
+    "stock chart brush",
+    "d3 brush react",
+    "annotated line chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/brush-chart",
+  "markdown": "https://uiarc.dev/components/brush-chart/markdown",
+  "registry": "https://uiarc.dev/r/brush-chart.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/brush-chart.json",
+  "installNote": null,
+  "whenToUse": [
+    "Product analytics with a year or more of daily data.",
+    "Incident reviews where events need to be read against a metric.",
+    "Any chart where people ask to zoom into a stretch without losing context."
+  ],
+  "whenNotToUse": [
+    "Use line-chart for a few weeks of data or several series.",
+    "Use sparkline for a small inline trend without interaction.",
+    "Avoid it for data that dips below zero or needs a log scale."
+  ],
+  "responsive": [
+    "Both charts fill their container; date ticks pick days, weeks, months, or years to fit the width.",
+    "Handles have a 28 by 44px hit area for touch, and the strip keeps vertical page scroll free.",
+    "Event labels are placed left to right and skip themselves when they would collide."
+  ],
+  "performance": [
+    "Past two points per pixel, each pixel column keeps only its low and high, so spikes survive and paths stay small.",
+    "The overview path is built once per width; the rolling average is computed once per data change.",
+    "Window moves re-render one component; a few thousand points stay smooth."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "BrushChart",
+        "description": "A detailed time series with an overview strip. Drag the window to pan, its handles to resize, or across empty track to draw a new one; double click resets. Zoomed out, a seven point average and band replace the raw line.",
+        "props": [
+          {
+            "name": "data",
+            "type": "{ date: Date | number; value: number }[]",
+            "required": true,
+            "description": "Points in ascending time order."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Names the chart for assistive technology."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Unit after values in the tooltip and table."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number) => string",
+            "description": "Formats values in the tooltip and table."
+          },
+          {
+            "name": "formatTick",
+            "type": "(value: number) => string",
+            "description": "Formats the value axis. Defaults to a compact number."
+          },
+          {
+            "name": "formatDate",
+            "type": "(date: Date) => string",
+            "description": "Formats dates in the tooltip and announcements."
+          },
+          {
+            "name": "annotations",
+            "type": "{ date: Date | number; label: string; description?: string }[]",
+            "default": "[]",
+            "description": "Events drawn as markers on both charts; labels show where they fit."
+          },
+          {
+            "name": "range",
+            "type": "[number, number]",
+            "description": "Controlled window as epoch milliseconds. A new value glides the window there."
+          },
+          {
+            "name": "defaultRange",
+            "type": "[number, number]",
+            "description": "Initial window when uncontrolled. Defaults to the whole series."
+          },
+          {
+            "name": "onRangeChange",
+            "type": "(range: [number, number]) => void",
+            "description": "Called while the window is dragged, resized, stepped, or reset."
+          },
+          {
+            "name": "minSpan",
+            "type": "number",
+            "default": "7 days",
+            "description": "Smallest window in milliseconds."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "240",
+            "description": "Main plot height in pixels."
+          },
+          {
+            "name": "overviewHeight",
+            "type": "number",
+            "default": "52",
+            "description": "Overview strip height in pixels."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"No data yet\"",
+            "description": "Shown with fewer than two points."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { BrushChart } from \"@/components/arc/brush-chart/brush-chart\";\n\nexport function ActiveUsers({ days }: { days: { date: number; value: number }[] }) {\n  const [range, setRange] = useState<[number, number]>([days[days.length - 90].date, days[days.length - 1].date]);\n  return <BrushChart data={days} label=\"Daily active users\" unit=\"users\" range={range} onRangeChange={setRange}\n    annotations={[{ date: Date.UTC(2026, 2, 24), label: \"v2\", description: \"Offline mode and shared spaces\" }]} />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowRight (plot)",
+        "description": "Moves the crosshair between points in view."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight (window)",
+        "description": "Pans by a tenth of the window; Shift or PageUp and PageDown pan by half."
+      },
+      {
+        "keys": "+ / - (window)",
+        "description": "Zooms in or out around the window's centre."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight (handles)",
+        "description": "Moves that edge by one point; Shift moves by ten."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves the window or edge to the start or end."
+      },
+      {
+        "keys": "Escape / 0",
+        "description": "Resets the window to the whole series."
+      }
+    ],
+    "accessibility": [
+      "The window and both handles are sliders with dates as aria-valuetext.",
+      "The plot is a focusable group; each reading is announced with its date, value, and any event on that day.",
+      "A visually hidden table lists every point in the window with its event.",
+      "Event markers pair the second series hue with a text label or tooltip; they never rely on color alone."
+    ],
+    "motion": [
+      "The line draws in from the left once, the first time it is seen.",
+      "Dragging tracks the pointer 1:1; presets, resets, and controlled changes glide the window on a spring.",
+      "The value axis springs to the tallest point in view, and the raw line crossfades with the smoothed trend as density changes.",
+      "Reduced motion places the window directly and keeps the crosshair without travel."
+    ],
+    "aiNotes": [
+      "Choose it for long daily or hourly series where people need both the whole history and a close look.",
+      "Control range to sync presets (30D, 90D, 1Y) or other charts with the window.",
+      "Use annotations for launches, incidents, and pricing changes; keep labels to a word or two.",
+      "The value axis starts at zero, so it suits counts and totals rather than prices that hover far from zero."
+    ],
+    "related": [
+      "line-chart",
+      "streamgraph",
+      "sparkline",
+      "date-range-picker"
+    ],
+    "whenToUse": [
+      "Product analytics with a year or more of daily data.",
+      "Incident reviews where events need to be read against a metric.",
+      "Any chart where people ask to zoom into a stretch without losing context."
+    ],
+    "whenNotToUse": [
+      "Use line-chart for a few weeks of data or several series.",
+      "Use sparkline for a small inline trend without interaction.",
+      "Avoid it for data that dips below zero or needs a log scale."
+    ],
+    "responsive": [
+      "Both charts fill their container; date ticks pick days, weeks, months, or years to fit the width.",
+      "Handles have a 28 by 44px hit area for touch, and the strip keeps vertical page scroll free.",
+      "Event labels are placed left to right and skip themselves when they would collide."
+    ],
+    "performance": [
+      "Past two points per pixel, each pixel column keeps only its low and high, so spikes survive and paths stay small.",
+      "The overview path is built once per width; the rolling average is computed once per data change.",
+      "Window moves re-render one component; a few thousand points stay smooth."
+    ],
+    "keywords": [
+      "brush chart",
+      "zoomable time series",
+      "chart with overview",
+      "range selector chart",
+      "focus and context chart",
+      "stock chart brush",
+      "d3 brush react",
+      "annotated line chart"
+    ]
+  }
+}

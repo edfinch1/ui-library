@@ -1,0 +1,110 @@
+{
+  "id": "plan-comparison",
+  "kind": "block",
+  "name": "Plan comparison",
+  "description": "Compare meaningful differences between plans and billing periods.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "button",
+    "motion"
+  ],
+  "keywords": [
+    "react pricing comparison",
+    "plan comparison table",
+    "pricing table",
+    "monthly yearly toggle",
+    "feature matrix",
+    "saas pricing page"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/plan-comparison",
+  "markdown": "https://uiarc.dev/components/blocks/plan-comparison/markdown",
+  "registry": "https://uiarc.dev/r/plan-comparison.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/plan-comparison.json",
+  "installNote": null,
+  "whenToUse": [
+    "Comparing two tiers side by side with a feature matrix.",
+    "Pricing pages that switch between monthly and yearly prices.",
+    "Long feature lists where people want to see only the differences."
+  ],
+  "whenNotToUse": [
+    "Use usage-pricing when price depends on seats or volume.",
+    "Use segmented-control alone for a simple billing toggle.",
+    "Use cancel-flow for downgrade or cancellation decisions."
+  ],
+  "responsive": [
+    "Below 640px the feature header column hides and each feature name spans the row above its two values.",
+    "Below 365px plan and value padding tighten so both plans still fit side by side."
+  ],
+  "performance": [
+    "Prices tween with a single animate call per value; the selection highlight uses one layoutId.",
+    "Showing extra rows animates height, so keep the matrix to a few dozen features."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "PlanComparison",
+        "description": "A Team vs Studio comparison with a monthly or yearly toggle, animated prices, and a feature matrix. Takes no props; plans, prices, and features are sample data in the file.",
+        "props": []
+      }
+    ],
+    "usage": "import { PlanComparison } from \"@/components/arc/blocks/plan-comparison/plan-comparison\";\n\nexport function PricingPage() {\n  return <PlanComparison />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "accessibility": [
+      "The matrix uses table, row, columnheader, rowheader, and cell roles.",
+      "Prices are aria-live with aria-atomic so the full value is read.",
+      "The chosen plan is announced in a role=\"status\" footer."
+    ],
+    "motion": [
+      "Prices count between billing periods and the selection highlight moves with layoutId.",
+      "Extra feature rows expand in height with a light blur.",
+      "Reduced motion jumps to the final values and disables height animation."
+    ],
+    "aiNotes": [
+      "Use when people compare two tiers side by side.",
+      "Edit the pricing and features constants; there is no selection callback, so wire the Button onClick yourself.",
+      "Composes Arc Button, SegmentedControl, and Switch."
+    ],
+    "related": [
+      "usage-pricing",
+      "segmented-control",
+      "animated-counter",
+      "cancel-flow"
+    ],
+    "whenToUse": [
+      "Comparing two tiers side by side with a feature matrix.",
+      "Pricing pages that switch between monthly and yearly prices.",
+      "Long feature lists where people want to see only the differences."
+    ],
+    "whenNotToUse": [
+      "Use usage-pricing when price depends on seats or volume.",
+      "Use segmented-control alone for a simple billing toggle.",
+      "Use cancel-flow for downgrade or cancellation decisions."
+    ],
+    "responsive": [
+      "Below 640px the feature header column hides and each feature name spans the row above its two values.",
+      "Below 365px plan and value padding tighten so both plans still fit side by side."
+    ],
+    "performance": [
+      "Prices tween with a single animate call per value; the selection highlight uses one layoutId.",
+      "Showing extra rows animates height, so keep the matrix to a few dozen features."
+    ],
+    "keywords": [
+      "react pricing comparison",
+      "plan comparison table",
+      "pricing table",
+      "monthly yearly toggle",
+      "feature matrix",
+      "saas pricing page"
+    ]
+  }
+}

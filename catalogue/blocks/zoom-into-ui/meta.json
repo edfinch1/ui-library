@@ -1,0 +1,27 @@
+{
+  "id": "zoom-into-ui",
+  "kind": "block",
+  "name": "Zoom into UI",
+  "description": "A scroll section that flies into a live product screen, from the whole dashboard down to one data point, with captions per level.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition"
+  ],
+  "keywords": [
+    "scroll zoom",
+    "product tour",
+    "camera",
+    "zoom into UI",
+    "feature section",
+    "scrollytelling",
+    "marketing"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/zoom-into-ui",
+  "markdown": "https://uiarc.dev/components/blocks/zoom-into-ui/markdown",
+  "registry": "https://uiarc.dev/r/pro/zoom-into-ui.json",
+  "install": "npx shadcn@latest add @uiarc-pro/zoom-into-ui"
+}

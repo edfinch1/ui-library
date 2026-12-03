@@ -1,0 +1,32 @@
+{
+  "id": "spend-alert",
+  "kind": "block",
+  "name": "Spend alert",
+  "description": "A budget and spend alert card where the threshold is set right on the live spend bar, with forecast, Email, Slack and PagerDuty toggles, a hard stop and a live preview of the Slack message the alert will post.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "switch",
+    "button"
+  ],
+  "keywords": [
+    "spend alert",
+    "budget alert",
+    "billing threshold",
+    "usage alert",
+    "cost alert",
+    "AI spend",
+    "slack notification preview",
+    "pagerduty",
+    "hard stop",
+    "budget settings"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/spend-alert",
+  "markdown": "https://uiarc.dev/components/blocks/spend-alert/markdown",
+  "registry": "https://uiarc.dev/r/pro/spend-alert.json",
+  "install": "npx shadcn@latest add @uiarc-pro/spend-alert"
+}

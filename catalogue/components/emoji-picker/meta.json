@@ -1,0 +1,34 @@
+{
+  "id": "emoji-picker",
+  "kind": "component",
+  "name": "Emoji picker",
+  "description": "A full emoji picker with instant search, scroll-synced categories, skin tones, recently used emoji, and a virtualized, keyboard-navigable grid.",
+  "category": "Inputs",
+  "tags": [
+    "input",
+    "picker",
+    "emoji",
+    "new"
+  ],
+  "keywords": [
+    "emoji",
+    "emoji picker",
+    "emoji keyboard",
+    "smiley",
+    "emoticon",
+    "skin tone",
+    "recent emoji",
+    "frequently used",
+    "chat",
+    "composer",
+    "insert emoji",
+    "reaction picker"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/emoji-picker",
+  "markdown": "https://uiarc.dev/components/emoji-picker/markdown",
+  "registry": "https://uiarc.dev/r/pro/emoji-picker.json",
+  "install": "npx shadcn@latest add @uiarc-pro/emoji-picker"
+}

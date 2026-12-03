@@ -1,0 +1,25 @@
+{
+  "id": "popover",
+  "kind": "component",
+  "name": "Popover",
+  "description": "A small anchored surface for contextual information.",
+  "category": "Disclosure",
+  "tags": [
+    "overlay",
+    "menu"
+  ],
+  "keywords": [
+    "react popover",
+    "radix popover",
+    "floating panel",
+    "click popover",
+    "animated popover",
+    "anchored popup"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/popover",
+  "markdown": "https://uiarc.dev/components/popover/markdown",
+  "registry": "https://uiarc.dev/r/popover.json"
+}

@@ -1,0 +1,167 @@
+{
+  "id": "login-centered",
+  "kind": "block",
+  "name": "Centered login",
+  "description": "A passkey-first login card on a quiet ring backdrop that morphs through email and code.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "input",
+    "otp input"
+  ],
+  "keywords": [
+    "react login page",
+    "passkey login",
+    "sign in page",
+    "otp email login",
+    "webauthn sign in ui",
+    "sign up page",
+    "auth card"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/login-centered",
+  "markdown": "https://uiarc.dev/components/blocks/login-centered/markdown",
+  "registry": "https://uiarc.dev/r/login-centered.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/login-centered.json",
+  "installNote": null,
+  "whenToUse": [
+    "A full screen sign in or sign up page where passkeys are the main method.",
+    "Auth flows that fall back to a six digit email code.",
+    "Products that want one card for both sign in and sign up."
+  ],
+  "whenNotToUse": [
+    "Use login-split for password sign in beside a brand photo.",
+    "Use login-immersive for magic link auth over a full-bleed photo.",
+    "Use sign-in for a simpler embedded sign in form."
+  ],
+  "responsive": [
+    "Below a 520px container the stage and card padding shrink, and below 400px the SSO buttons tighten to small text.",
+    "Pass fullScreen to fill 100dvh; without it the block sits in a framed card.",
+    "The ring backdrop drifts with the pointer only while it moves over the screen, and stays still on touch and under reduced motion."
+  ],
+  "performance": [
+    "The backdrop is a light SVG ring set moved by CSS variables from motion values, with no re-render per pointer move.",
+    "Only the active step is mounted; the card height animates as steps change."
+  ],
+  "examples": [
+    {
+      "title": "Route sign ups to onboarding",
+      "code": "<LoginCentered\n  fullScreen\n  onSignIn={(email, method, mode) =>\n    router.push(mode === \"sign-up\" ? \"/welcome\" : \"/app\")\n  }\n/>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "LoginCentered",
+        "description": "A passkey-first sign in and sign up card on a ring backdrop that morphs through email and a six digit code. Passkey, email delivery and SSO are simulated.",
+        "props": [
+          {
+            "name": "fullScreen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Fill the viewport (100dvh, no frame) when the block is the whole page."
+          },
+          {
+            "name": "onSignIn",
+            "type": "(email: string, method: LoginMethod, mode: \"sign-in\" | \"sign-up\") => void",
+            "description": "Called once the simulated sign in or sign up succeeds. LoginMethod is \"Passkey\" | \"Email code\" | \"Google\" | \"Apple\" | \"GitHub\"."
+          },
+          {
+            "name": "demoCode",
+            "type": "string",
+            "default": "\"482913\"",
+            "description": "The code the simulated email contains."
+          },
+          {
+            "name": "demoEmail",
+            "type": "string",
+            "default": "\"maya@northwind.studio\"",
+            "description": "The account a simulated passkey or single sign-on resolves to."
+          },
+          {
+            "name": "termsHref",
+            "type": "string",
+            "default": "\"#terms\"",
+            "description": "Terms link in the footer."
+          },
+          {
+            "name": "privacyHref",
+            "type": "string",
+            "default": "\"#privacy\"",
+            "description": "Privacy link in the footer."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Appended to the root element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { LoginCentered } from \"@/components/arc/blocks/login-centered/login-centered\";\nimport { useRouter } from \"next/navigation\";\n\nexport default function SignInPage() {\n  const router = useRouter();\n  return (\n    <LoginCentered\n      fullScreen\n      termsHref=\"/terms\"\n      privacyHref=\"/privacy\"\n      onSignIn={() => router.push(\"/app\")}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "accessibility": [
+      "The email field uses autoComplete=\"email\" and the code step uses the OTP input group.",
+      "Busy buttons use aria-busy and aria-disabled so focus stays put during simulated requests.",
+      "A polite role=\"status\" region announces step changes and errors."
+    ],
+    "motion": [
+      "Steps slide and blur between passkey, email, code and done while the card height follows; the resend label rolls.",
+      "Reduced motion swaps slides for fades and shows the passkey check without drawing its stroke."
+    ],
+    "aiNotes": [
+      "Use as a full screen sign in page (pass fullScreen) when passkeys are the primary method.",
+      "Connect the passkey button to WebAuthn, the email step to your code sender, the code step to verification and SSO buttons to OAuth routes; demoCode and demoEmail exist only for the simulation.",
+      "onSignIn receives the email, method and mode; redirect from there.",
+      "Composes Arc Button, Input and OTP input."
+    ],
+    "related": [
+      "sign-in",
+      "login-split",
+      "login-immersive",
+      "signup-form",
+      "otp-input"
+    ],
+    "whenToUse": [
+      "A full screen sign in or sign up page where passkeys are the main method.",
+      "Auth flows that fall back to a six digit email code.",
+      "Products that want one card for both sign in and sign up."
+    ],
+    "whenNotToUse": [
+      "Use login-split for password sign in beside a brand photo.",
+      "Use login-immersive for magic link auth over a full-bleed photo.",
+      "Use sign-in for a simpler embedded sign in form."
+    ],
+    "responsive": [
+      "Below a 520px container the stage and card padding shrink, and below 400px the SSO buttons tighten to small text.",
+      "Pass fullScreen to fill 100dvh; without it the block sits in a framed card.",
+      "The ring backdrop drifts with the pointer only while it moves over the screen, and stays still on touch and under reduced motion."
+    ],
+    "performance": [
+      "The backdrop is a light SVG ring set moved by CSS variables from motion values, with no re-render per pointer move.",
+      "Only the active step is mounted; the card height animates as steps change."
+    ],
+    "keywords": [
+      "react login page",
+      "passkey login",
+      "sign in page",
+      "otp email login",
+      "webauthn sign in ui",
+      "sign up page",
+      "auth card"
+    ],
+    "examples": [
+      {
+        "title": "Route sign ups to onboarding",
+        "code": "<LoginCentered\n  fullScreen\n  onSignIn={(email, method, mode) =>\n    router.push(mode === \"sign-up\" ? \"/welcome\" : \"/app\")\n  }\n/>"
+      }
+    ]
+  }
+}

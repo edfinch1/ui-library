@@ -1,0 +1,36 @@
+{
+  "id": "date-reel",
+  "kind": "component",
+  "name": "Date reel",
+  "description": "A 3D wheel date and time picker (like iOS reels) with momentum scrolling, snapping, curved perspective, and full keyboard support.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "input",
+    "date",
+    "gesture",
+    "new"
+  ],
+  "keywords": [
+    "date picker",
+    "time picker",
+    "wheel picker",
+    "reel",
+    "drum picker",
+    "ios picker",
+    "scroll picker",
+    "momentum",
+    "snap",
+    "schedule send",
+    "reminder",
+    "birthday",
+    "3d"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/date-reel",
+  "markdown": "https://uiarc.dev/components/date-reel/markdown",
+  "registry": "https://uiarc.dev/r/pro/date-reel.json",
+  "install": "npx shadcn@latest add @uiarc-pro/date-reel"
+}

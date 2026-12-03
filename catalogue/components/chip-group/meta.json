@@ -1,0 +1,26 @@
+{
+  "id": "chip-group",
+  "kind": "component",
+  "name": "Chip group",
+  "description": "Filter by a few facets with chips that morph as you pick them.",
+  "category": "Inputs",
+  "tags": [
+    "chips",
+    "filter",
+    "toggle"
+  ],
+  "keywords": [
+    "react chip group",
+    "filter chips",
+    "toggle chips",
+    "tag filter",
+    "selectable chips",
+    "chip select"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/chip-group",
+  "markdown": "https://uiarc.dev/components/chip-group/markdown",
+  "registry": "https://uiarc.dev/r/chip-group.json"
+}

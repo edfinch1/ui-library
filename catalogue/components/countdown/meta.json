@@ -1,0 +1,26 @@
+{
+  "id": "countdown",
+  "kind": "component",
+  "name": "Countdown",
+  "description": "A launch countdown with rolling digits that morphs into a live state at zero.",
+  "category": "Feedback",
+  "tags": [
+    "feedback",
+    "new"
+  ],
+  "keywords": [
+    "react countdown",
+    "countdown timer",
+    "launch countdown",
+    "event timer",
+    "digit roll animation",
+    "deadline timer",
+    "time zone countdown"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/countdown",
+  "markdown": "https://uiarc.dev/components/countdown/markdown",
+  "registry": "https://uiarc.dev/r/countdown.json"
+}

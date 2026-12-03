@@ -1,0 +1,289 @@
+{
+  "id": "glass-menu",
+  "kind": "component",
+  "name": "Glass menu",
+  "description": "A glass action menu whose trigger morphs into the panel, with a highlight pill that glides between rows, one in-place submenu, and full keyboard support.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "glass",
+    "menu",
+    "new"
+  ],
+  "keywords": [
+    "glass menu",
+    "dropdown",
+    "context menu",
+    "action menu",
+    "liquid glass",
+    "frosted",
+    "shared layout",
+    "morph",
+    "submenu"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/glass-menu",
+  "markdown": "https://uiarc.dev/components/glass-menu/markdown",
+  "registry": "https://uiarc.dev/r/pro/glass-menu.json",
+  "install": "npx shadcn@latest add @uiarc-pro/glass-menu",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/glass-menu/glass-menu.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from \"react\";\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\";\nimport type { Transition, Variants } from \"motion/react\";\nimport { Check, ChevronLeft, ChevronRight } from \"lucide-react\";\nimport { motionTokens } from \"../lib/motion-tokens\";\nimport styles from \"./glass-menu.module.css\";\n\n/** One row in the menu. Give it `items` to make it open a submenu. */\nexport interface GlassMenuItem {\n  id: string;\n  label: string;\n  icon?: ReactNode;\n  /** Shortcut hint shown on the right, such as \"\u2318D\". Display only; wire the real shortcut yourself. */\n  shortcut?: string;\n  /** Renders a checkable row with a check mark when true. Leave undefined for plain actions. */\n  checked?: boolean;\n  /** Tints the row with the danger color, for destructive actions. */\n  danger?: boolean;\n  disabled?: boolean;\n  /** Nested rows. The submenu slides in place of the menu, one level deep. */\n  items?: GlassMenuItem[];\n  /** Keeps the menu open after this row is chosen. Handy for checkable rows. */\n  keepOpen?: boolean;\n}\n\n/** A labelled cluster of rows. Groups are separated by a hairline. */\nexport interface GlassMenuGroup {\n  id: string;\n  /** Optional quiet heading above the group. */\n  label?: string;\n  items: GlassMenuItem[];\n}\n\n/**\n * A glass action menu. The trigger morphs into the panel on a spring, a glass pill slides between the rows under the\n * pointer or the keyboard, one level of submenu slides in place, and the panel morphs back into the trigger on close.\n */\nexport interface GlassMenuProps {\n  /** Rows, in groups. */\n  groups: GlassMenuGroup[];\n  /** Trigger content, usually an icon and a short label. */\n  children: ReactNode;\n  /** Accessible name of the menu. Defaults to \"Actions\". */\n  label?: string;\n  /** Accessible name of the trigger when it only shows an icon. */\n  triggerLabel?: string;\n  /** Controlled open state. */\n  open?: boolean;\n  /** Initial open state when uncontrolled. */\n  defaultOpen?: boolean;\n  onOpenChange?: (open: boolean) => void;\n  /** Called with the chosen row. Rows with a submenu open it instead. */\n  onSelect?: (id: string, item: GlassMenuItem) => void;\n  /** Which edge of the trigger the panel grows from. Defaults to \"start\". */\n  align?: \"start\" | \"end\";\n  /** Panel width in px. Defaults to 256; it never exceeds the viewport. */\n  width?: number;\n  className?: string;\n  style?: CSSProperties;\n}\n\ntype Row = { item: GlassMenuItem; groupIndex: number; groupLabel?: string } | { back: GlassMenuItem };\nconst BACK = \"__glass-menu-back\";\nconst isBack = (row: Row): row is { back: GlassMenuItem } => \"back\" in row;\nconst rowId = (row: Row) => isBack(row) ? BACK : row.item.id;\nconst rowItem = (row: Row) => isBack(row) ? row.back : row.item;\n\nexport function GlassMenu({ groups, children, label = \"Actions\", triggerLabel, open: openProp, defaultOpen = false, onOpenChange, onSelect, align = \"start\", width = 256, className, style }: GlassMenuProps) {\n  const reduced = !!useReducedMotion();\n  const uid = useId().replace(/:/g, \"\");\n  const rootRef = useRef<HTMLDivElement>(null);\n  const triggerRef = useRef<HTMLButtonElement>(null);\n  const menuRef = useRef<HTMLDivElement>(null);\n  const itemRefs = useRef(new Map<string, HTMLButtonElement>());\n  const typeahead = useRef({ text: \"\", at: 0 });\n  /** True after a key moves the highlight, until the pointer moves again. */\n  const [keyboardNav, setKeyboardNav] = useState(false);\n  const [innerOpen, setInnerOpen] = useState(defaultOpen);\n  const open = openProp ?? innerOpen;\n  const [view, setView] = useState<string | null>(null);\n  const [direction, setDirection] = useState(1);\n  const [active, setActive] = useState<string | null>(null);\n  const [height, setHeight] = useState<number | \"auto\">(\"auto\");\n  const [triggerBox, setTriggerBox] = useState({ w: 0, h: 40 });\n\n  const setOpen = useCallback((next: boolean) => {\n    if (openProp === undefined) setInnerOpen(next);\n    onOpenChange?.(next);\n  }, [openProp, onOpenChange]);\n\n  const parent = useMemo(() => {\n    if (!view) return null;\n    for (const group of groups) for (const item of group.items) if (item.id === view && item.items) return item;\n    return null;\n  }, [groups, view]);\n\n  const rows = useMemo<Row[]>(() => {\n    if (parent) return [{ back: { id: BACK, label: parent.label, icon: <ChevronLeft size={16} strokeWidth={1.75} aria-hidden /> } }, ...(parent.items ?? []).map(item => ({ item, groupIndex: 1 }))];\n    return groups.flatMap((group, groupIndex) => group.items.map(item => ({ item, groupIndex, groupLabel: group.label })));\n  }, [groups, parent]);\n  const enabled = useMemo(() => rows.filter(row => !rowItem(row).disabled).map(rowId), [rows]);\n  const viewKey = view ?? \"root\";\n  // Reserve the icon and trailing columns across a view so labels and shortcuts line up row to row.\n  const leading = rows.some(row => !!rowItem(row).icon);\n  const trailing = rows.some(row => rowItem(row).checked !== undefined || !!rowItem(row).items?.length);\n\n  // The panel is placed at the trigger, so its first frame is the trigger's box.\n  useLayoutEffect(() => {\n    const trigger = triggerRef.current;\n    if (!trigger) return;\n    const measure = () => setTriggerBox(box => box.w === trigger.offsetWidth && box.h === trigger.offsetHeight ? box : { w: trigger.offsetWidth, h: trigger.offsetHeight });\n    measure();\n    const ro = new ResizeObserver(measure);\n    ro.observe(trigger);\n    return () => ro.disconnect();\n  }, []);\n\n  const close = useCallback((returnFocus: boolean) => {\n    setOpen(false);\n    if (returnFocus) requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));\n  }, [setOpen]);\n\n  const openMenu = (withKeyboard: boolean, last = false) => {\n    setView(null);\n    setDirection(1);\n    setHeight(\"auto\");\n    const ids = groups.flatMap(group => group.items).filter(item => !item.disabled).map(item => item.id);\n    setActive(withKeyboard ? (last ? ids.at(-1) : ids[0]) ?? null : null);\n    setOpen(true);\n  };\n\n  // Reset to the top level whenever the menu closes, including from outside.\n  const [wasOpen, setWasOpen] = useState(open);\n  if (wasOpen !== open) {\n    setWasOpen(open);\n    if (!open) { setView(null); setActive(null); }\n  }\n\n  // Focus follows the highlighted row; with no row, the menu itself holds focus so the keys still work.\n  useEffect(() => {\n    if (!open) return;\n    const frame = requestAnimationFrame(() => {\n      const target = active ? itemRefs.current.get(`${viewKey}:${active}`) : menuRef.current;\n      if (target && document.activeElement !== target) target.focus({ preventScroll: true });\n    });\n    return () => cancelAnimationFrame(frame);\n  }, [open, active, viewKey]);\n\n  // Outside press closes without stealing focus from whatever was pressed.\n  useEffect(() => {\n    if (!open) return;\n    const onDown = (event: PointerEvent) => {\n      if (rootRef.current && !rootRef.current.contains(event.target as Node)) close(false);\n    };\n    document.addEventListener(\"pointerdown\", onDown, true);\n    return () => document.removeEventListener(\"pointerdown\", onDown, true);\n  }, [open, close]);\n\n  const measureView = useCallback((node: HTMLDivElement | null) => {\n    if (!node) return;\n    const set = () => setHeight(node.offsetHeight);\n    set();\n    const ro = new ResizeObserver(set);\n    ro.observe(node);\n    return () => ro.disconnect();\n  }, []);\n\n  const enter = (item: GlassMenuItem) => {\n    setDirection(1);\n    setView(item.id);\n    setActive(item.items?.find(child => !child.disabled)?.id ?? BACK);\n  };\n  const back = () => {\n    const from = view;\n    setDirection(-1);\n    setView(null);\n    setActive(from);\n  };\n\n  const choose = (row: Row) => {\n    const item = rowItem(row);\n    if (item.disabled) return;\n    if (isBack(row)) { back(); return; }\n    if (item.items?.length) { enter(item); return; }\n    onSelect?.(item.id, item);\n    if (!item.keepOpen) close(true);\n  };\n\n  const move = (to: \"next\" | \"prev\" | \"first\" | \"last\") => {\n    if (!enabled.length) return;\n    const index = active ? enabled.indexOf(active) : -1;\n    const next = to === \"first\" ? 0 : to === \"last\" ? enabled.length - 1\n      : to === \"next\" ? (index < 0 ? 0 : (index + 1) % enabled.length)\n      : (index < 0 ? enabled.length - 1 : (index - 1 + enabled.length) % enabled.length);\n    setActive(enabled[next]);\n  };\n\n  const onMenuKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {\n    setKeyboardNav(true);\n    const row = rows.find(entry => rowId(entry) === active);\n    switch (event.key) {\n      case \"ArrowDown\": event.preventDefault(); move(\"next\"); return;\n      case \"ArrowUp\": event.preventDefault(); move(\"prev\"); return;\n      case \"Home\": case \"PageUp\": event.preventDefault(); move(\"first\"); return;\n      case \"End\": case \"PageDown\": event.preventDefault(); move(\"last\"); return;\n      case \"Enter\": case \" \":\n        event.preventDefault();\n        if (row) choose(row);\n        return;\n      case \"ArrowRight\":\n        if (row && !isBack(row) && row.item.items?.length && !row.item.disabled) { event.preventDefault(); enter(row.item); }\n        return;\n      case \"ArrowLeft\":\n        if (view) { event.preventDefault(); back(); }\n        return;\n      case \"Escape\":\n        event.preventDefault();\n        if (view) back(); else close(true);\n        return;\n      case \"Tab\":\n        event.preventDefault();\n        close(true);\n        return;\n    }\n    // Typeahead: typed letters jump to the next row whose label starts with them.\n    if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {\n      const now = performance.now();\n      const text = (now - typeahead.current.at < 700 ? typeahead.current.text : \"\") + event.key.toLowerCase();\n      typeahead.current = { text, at: now };\n      const start = active ? enabled.indexOf(active) + (text.length === 1 ? 1 : 0) : 0;\n      const ordered = [...enabled.slice(start), ...enabled.slice(0, start)];\n      const hit = ordered.find(id => rowItem(rows.find(entry => rowId(entry) === id)!).label.toLowerCase().startsWith(text));\n      if (hit) setActive(hit);\n    }\n  };\n\n  const onTriggerKey = (event: ReactKeyboardEvent<HTMLButtonElement>) => {\n    if (event.key === \"ArrowDown\" || event.key === \"Enter\" || event.key === \" \") { event.preventDefault(); openMenu(true); }\n    else if (event.key === \"ArrowUp\") { event.preventDefault(); openMenu(true, true); }\n  };\n\n  const morph: Transition = reduced ? { duration: 0 } : motionTokens.spring.morph;\n  // Keyboard moves land the highlight instantly; only pointer moves glide.\n  const glide: Transition = reduced || keyboardNav ? { duration: 0 } : motionTokens.spring.morph;\n  const slide: Transition = reduced ? { duration: 0 } : motionTokens.spring.smooth;\n  const variants: Variants = {\n    enter: (dir: number) => reduced ? { opacity: 1 } : { x: dir * 36, opacity: 0 },\n    center: { x: 0, opacity: 1 },\n    exit: (dir: number) => reduced ? { opacity: 0 } : { x: dir * -36, opacity: 0 },\n  };\n  const shellId = `${uid}-shell`;\n  const menuId = `${uid}-menu`;\n  const panelWidth = `min(${width}px, calc(100vw - 24px))`;\n  const radius = Math.min(triggerBox.h / 2, 22);\n  // The rows are clipped to the shell as it grows out of the trigger, so nothing shows outside the glass mid-morph.\n  const clipFrom = align === \"end\"\n    ? `inset(0px 0px calc(100% - ${triggerBox.h}px) calc(100% - ${triggerBox.w}px) round ${radius}px)`\n    : `inset(0px calc(100% - ${triggerBox.w}px) calc(100% - ${triggerBox.h}px) 0px round ${radius}px)`;\n  const clipTo = align === \"end\" ? \"inset(0px 0px calc(0% - 0px) calc(0% - 0px) round 22px)\" : \"inset(0px calc(0% - 0px) calc(0% - 0px) 0px round 22px)\";\n\n  const renderRow = (row: Row, index: number) => {\n    const item = rowItem(row);\n    const id = rowId(row);\n    const isActive = active === id;\n    const previous = index > 0 ? rows[index - 1] : null;\n    const newGroup = !isBack(row) && previous && !isBack(previous) && previous.groupIndex !== row.groupIndex;\n    const heading = !isBack(row) && row.groupLabel && (!previous || isBack(previous) || previous.groupIndex !== row.groupIndex) ? row.groupLabel : null;\n    const checkable = item.checked !== undefined;\n    return <div key={id} role=\"none\" className={styles.rowWrap}>\n      {(newGroup || (isBack(previous ?? row) && index === 1)) && <div role=\"separator\" className={styles.separator} />}\n      {heading && <div role=\"presentation\" className={styles.heading}>{heading}</div>}\n      <button\n        ref={node => { const key = `${viewKey}:${id}`; if (node) itemRefs.current.set(key, node); else itemRefs.current.delete(key); }}\n        type=\"button\"\n        role={checkable ? \"menuitemcheckbox\" : \"menuitem\"}\n        aria-checked={checkable ? !!item.checked : undefined}\n        aria-haspopup={item.items?.length ? \"menu\" : undefined}\n        aria-disabled={item.disabled || undefined}\n        tabIndex={-1}\n        className={styles.item}\n        data-active={isActive ? \"\" : undefined}\n        data-danger={item.danger ? \"\" : undefined}\n        data-back={isBack(row) ? \"\" : undefined}\n        onPointerMove={() => { if (keyboardNav) setKeyboardNav(false); if (!item.disabled && active !== id) setActive(id); }}\n        onClick={() => choose(row)}\n      >\n        {isActive && <motion.span layoutId={`${uid}-glide-${viewKey}`} className={styles.highlight} transition={glide} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} aria-hidden />}\n        {(item.icon || leading) && <span className={styles.icon} aria-hidden>{item.icon}</span>}\n        <span className={styles.label}>{item.label}</span>\n        {item.shortcut && <kbd className={styles.shortcut}>{item.shortcut}</kbd>}\n        {checkable && <Check className={styles.check} data-on={item.checked ? \"\" : undefined} size={16} strokeWidth={2} aria-hidden />}\n        {item.items?.length ? <ChevronRight className={styles.chevron} size={16} strokeWidth={1.75} aria-hidden /> : !checkable && trailing ? <span className={styles.trail} aria-hidden /> : null}\n      </button>\n    </div>;\n  };\n\n  return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(\" \")} style={style} data-open={open ? \"\" : undefined}>\n    <button\n      ref={triggerRef}\n      type=\"button\"\n      className={styles.trigger}\n      aria-haspopup=\"menu\"\n      aria-expanded={open}\n      aria-controls={open ? menuId : undefined}\n      aria-label={triggerLabel}\n      onClick={() => open ? close(true) : openMenu(false)}\n      onKeyDown={onTriggerKey}\n    >\n      {!open && <motion.span layoutId={shellId} className={styles.shell} style={{ borderRadius: radius }} transition={morph} aria-hidden />}\n      <span className={styles.triggerContent}>{children}</span>\n    </button>\n\n    <AnimatePresence>\n      {open && <div key=\"panel\" className={styles.panel} data-align={align} style={{ width: panelWidth, minHeight: triggerBox.h }}>\n        <motion.div layoutId={shellId} className={styles.shell} style={{ borderRadius: 22 }} transition={morph} aria-hidden />\n        <motion.div\n          ref={menuRef}\n          id={menuId}\n          role=\"menu\"\n          aria-label={parent ? parent.label : label}\n          tabIndex={-1}\n          className={styles.menu}\n          onKeyDown={onMenuKey}\n          onPointerLeave={() => setActive(null)}\n          initial={reduced ? { opacity: 0 } : { opacity: 0, clipPath: clipFrom, filter: `blur(${motionTokens.blur.soft}px)` }}\n          animate={{ opacity: 1, clipPath: reduced ? \"none\" : clipTo, filter: \"blur(0px)\", transition: reduced ? { duration: 0 } : { opacity: { duration: motionTokens.duration.fast, delay: .06 }, filter: { duration: motionTokens.duration.standard, delay: .06 }, clipPath: morph } }}\n          exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, clipPath: clipFrom, filter: `blur(${motionTokens.blur.soft}px)`, transition: { opacity: { duration: motionTokens.duration.instant }, filter: { duration: motionTokens.duration.instant }, clipPath: morph } }}\n        >\n          <motion.div className={styles.viewport} initial={false} animate={{ height }} transition={slide}>\n            <AnimatePresence initial={false} mode=\"popLayout\" custom={direction}>\n              <motion.div key={viewKey} className={styles.view} custom={direction} variants={variants} initial=\"enter\" animate=\"center\" exit=\"exit\" transition={slide}>\n                <div ref={measureView} className={styles.list}>\n                  {rows.map(renderRow)}\n                </div>\n              </motion.div>\n            </AnimatePresence>\n          </motion.div>\n        </motion.div>\n      </div>}\n    </AnimatePresence>\n  </div>;\n}\n\nexport default GlassMenu;\n"
+    },
+    {
+      "path": "registry/components/glass-menu/glass-menu.module.css",
+      "content": ".root {\n  --glass-fill: color-mix(in oklab, var(--surface) 62%, transparent);\n  --glass-edge: color-mix(in oklab, var(--foreground) 10%, transparent);\n  --glass-shine: rgb(255 255 255 / .5);\n  --glass-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 10px 28px -8px rgb(0 0 0 / .2), 0 28px 60px -20px rgb(0 0 0 / .24);\n  --glass-pill: color-mix(in oklab, var(--accent) 16%, rgb(255 255 255 / .55));\n  --glass-pill-shine: rgb(255 255 255 / .7);\n  position: relative; display: inline-block; font-family: var(--font-body); letter-spacing: var(--tracking-body);\n}\n:global(:root[data-theme=\"dark\"]) .root {\n  --glass-fill: color-mix(in oklab, var(--surface) 56%, transparent);\n  --glass-edge: rgb(255 255 255 / .1);\n  --glass-shine: rgb(255 255 255 / .12);\n  --glass-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -8px rgb(0 0 0 / .5), 0 28px 64px -20px rgb(0 0 0 / .55);\n  --glass-pill: color-mix(in oklab, var(--accent) 26%, rgb(255 255 255 / .08));\n  --glass-pill-shine: rgb(255 255 255 / .14);\n}\n\n.shell {\n  position: absolute; inset: 0; z-index: 0; pointer-events: none;\n  border: 1px solid var(--glass-edge); background: var(--glass-fill);\n  box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-shadow);\n  -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7);\n}\n\n.trigger {\n  position: relative; display: inline-flex; height: 40px; align-items: center; padding: 0; border: 0; background: none;\n  color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent;\n}\n.triggerContent {\n  position: relative; z-index: 1; display: inline-flex; height: 100%; align-items: center; gap: 8px; padding: 0 14px 0 12px; white-space: nowrap;\n  transition: opacity var(--duration-fast) var(--ease-standard);\n}\n.triggerContent svg { flex: none; }\n.root[data-open] .triggerContent { opacity: 0; }\n\n.panel { position: absolute; top: 0; left: 0; z-index: 30; }\n.panel[data-align=\"end\"] { right: 0; left: auto; }\n.menu { position: relative; z-index: 1; padding: 6px; }\n.viewport { position: relative; overflow: hidden; margin: -2px; padding: 2px; }\n.view { width: 100%; }\n.list { display: grid; }\n.rowWrap { display: grid; }\n\n.heading { padding: 8px 10px 4px; color: var(--text-muted); font-size: var(--text-xs); }\n.separator { height: 1px; margin: 5px 10px; background: color-mix(in oklab, var(--foreground) 9%, transparent); }\n\n.item {\n  position: relative; display: flex; height: 36px; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 16px;\n  background: none; color: var(--foreground); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer;\n  -webkit-tap-highlight-color: transparent; user-select: none;\n}\n.item[aria-disabled] { cursor: default; opacity: .4; }\n.item[data-danger] { color: var(--danger); }\n.item[data-back] { color: var(--text-secondary); }\n.highlight {\n  position: absolute; inset: 0; z-index: 0; border-radius: 16px; pointer-events: none;\n  background: var(--glass-pill); box-shadow: inset 0 1px 0 var(--glass-pill-shine), 0 1px 2px rgb(0 0 0 / .06);\n}\n.item[data-danger] .highlight { background: color-mix(in oklab, var(--danger) 14%, rgb(255 255 255 / .5)); }\n:global(:root[data-theme=\"dark\"]) .item[data-danger] .highlight { background: color-mix(in oklab, var(--danger) 24%, rgb(255 255 255 / .06)); }\n.icon, .label, .shortcut, .check, .chevron { position: relative; z-index: 1; }\n.icon { display: grid; width: 16px; flex: none; place-items: center; color: var(--text-secondary); transition: color var(--duration-fast) var(--ease-standard); }\n.icon svg { width: 16px; height: 16px; }\n.item[data-active] .icon { color: color-mix(in oklab, var(--accent) 88%, var(--foreground)); }\n.item[data-danger] .icon { color: var(--danger); }\n.label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.shortcut { color: var(--text-muted); font-family: var(--font-body); font-size: var(--text-xs); font-variant-numeric: tabular-nums; letter-spacing: .02em; }\n.check { color: var(--accent); opacity: 0; transform: scale(.6); transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-spring, .3s) var(--ease-spring, ease); }\n.check[data-on] { opacity: 1; transform: none; }\n.chevron { margin-right: -2px; color: var(--text-muted); }\n.trail { width: 16px; flex: none; }\n\n@media (prefers-reduced-motion: reduce) {\n  .triggerContent, .check, .icon { transition: none; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "Actions for a photo, file, or card shown over an image or a colorful canvas.",
+    "A title menu in an editor or viewer, where the title itself opens the actions."
+  ],
+  "whenNotToUse": [
+    "Plain settings pages with no imagery behind the menu. Use dropdown-menu on a neutral surface.",
+    "Navigation between pages. Use morph-nav or tabs.",
+    "Deep hierarchies. Use a command palette or a dedicated screen."
+  ],
+  "responsive": [
+    "The panel width is capped to the viewport, and the submenu slides in place instead of flying out to the side.",
+    "Touch opens on tap; rows are 36px tall with a full width hit area."
+  ],
+  "performance": [
+    "The open and close morph is a transform on one element; the backdrop blur is the main paint cost, on a single layer.",
+    "The menu mounts only while open."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "GlassMenu",
+        "description": "A glass action menu. The trigger morphs into the panel on a spring, a glass pill slides between rows, one submenu slides in place, and the panel morphs back into the trigger on close.",
+        "props": [
+          {
+            "name": "groups",
+            "type": "GlassMenuGroup[]",
+            "required": true,
+            "description": "Rows in groups: `{ id, label?, items }`. Groups are separated by a hairline; `label` adds a quiet heading."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Trigger content, usually a short label and a chevron or an icon."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Actions\"",
+            "description": "Accessible name of the menu."
+          },
+          {
+            "name": "triggerLabel",
+            "type": "string",
+            "description": "Accessible name of the trigger when it only shows an icon."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial open state when uncontrolled."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the menu opens or closes."
+          },
+          {
+            "name": "onSelect",
+            "type": "(id: string, item: GlassMenuItem) => void",
+            "description": "Called with the chosen row. Rows with `items` open their submenu instead."
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"end\"",
+            "default": "\"start\"",
+            "description": "Which edge of the trigger the panel grows from."
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "default": "256",
+            "description": "Panel width in px, capped to the viewport."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root."
+          }
+        ]
+      },
+      {
+        "name": "GlassMenuItem",
+        "description": "One row.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id passed to `onSelect`."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Row text. Also used for typeahead."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "description": "A 16px icon. It takes the accent color while the row is highlighted."
+          },
+          {
+            "name": "shortcut",
+            "type": "string",
+            "description": "Shortcut hint on the right, such as \"\u2318D\". Display only."
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "description": "Makes the row a checkbox item with an accent check. Leave undefined for plain actions."
+          },
+          {
+            "name": "danger",
+            "type": "boolean",
+            "description": "Uses the danger color for destructive actions."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Skipped by the keyboard and ignores clicks."
+          },
+          {
+            "name": "items",
+            "type": "GlassMenuItem[]",
+            "description": "Nested rows. The submenu slides in place with a back row, one level deep."
+          },
+          {
+            "name": "keepOpen",
+            "type": "boolean",
+            "description": "Keeps the menu open after the row is chosen. Handy for checkable rows."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Copy, FolderInput, Trash2 } from \"lucide-react\";\nimport { GlassMenu } from \"@/components/arc/glass-menu/glass-menu\";\n\nexport function PhotoActions() {\n  return (\n    <GlassMenu\n      label=\"Photo actions\"\n      onSelect={id => console.log(id)}\n      groups={[\n        { id: \"edit\", items: [\n          { id: \"duplicate\", label: \"Duplicate\", icon: <Copy size={16} />, shortcut: \"\u2318D\" },\n          { id: \"move\", label: \"Move to\", icon: <FolderInput size={16} />, items: [\n            { id: \"lisbon\", label: \"Lisbon trip\" },\n            { id: \"archive\", label: \"Archive\" },\n          ] },\n        ] },\n        { id: \"danger\", items: [{ id: \"delete\", label: \"Delete\", icon: <Trash2 size={16} />, danger: true }] },\n      ]}\n    >\n      Pool house\n    </GlassMenu>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / ArrowDown",
+        "description": "On the trigger, open the menu with the first row highlighted."
+      },
+      {
+        "keys": "ArrowUp",
+        "description": "On the trigger, open the menu with the last row highlighted."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Move the highlight, skipping disabled rows and wrapping at the ends."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jump to the first or last row."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Choose the highlighted row, or open its submenu."
+      },
+      {
+        "keys": "ArrowRight",
+        "description": "Open the submenu of the highlighted row."
+      },
+      {
+        "keys": "ArrowLeft",
+        "description": "In a submenu, go back to the parent row."
+      },
+      {
+        "keys": "Escape",
+        "description": "Leave the submenu, or close the menu and return focus to the trigger."
+      },
+      {
+        "keys": "Tab",
+        "description": "Close the menu and return focus to the trigger."
+      },
+      {
+        "keys": "Letters",
+        "description": "Typeahead: jump to the next row whose label starts with what you type."
+      }
+    ],
+    "accessibility": [
+      "The trigger has `aria-haspopup=\"menu\"`, `aria-expanded`, and `aria-controls` pointing at the open menu.",
+      "Rows are `menuitem`, or `menuitemcheckbox` with `aria-checked` when `checked` is set; rows with a submenu carry `aria-haspopup`.",
+      "Focus moves to the highlighted row, so screen readers announce it; with no row highlighted the menu itself holds focus.",
+      "Pressing outside closes the menu without stealing focus from what was pressed.",
+      "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. The highlight pill marks the active row for keyboard and pointer alike."
+    ],
+    "motion": [
+      "The trigger's glass and the panel's glass share a layout id, so opening is one spring morph from the trigger's box to the panel's, and closing morphs back.",
+      "Rows fade and sharpen in a beat after the glass starts to grow, so text never shows outside the glass.",
+      "The highlight pill glides between rows on the shared morph spring.",
+      "The submenu slides in the direction of travel while the panel height follows on a critically damped spring.",
+      "With reduced motion the panel and submenu appear in place and the pill jumps."
+    ],
+    "aiNotes": [
+      "Use for a compact action menu on media, cards, or toolbars that sit over imagery, where the glass reads against the content behind it.",
+      "Put the most common actions first, keep shortcuts accurate, and put destructive rows in their own last group with `danger`.",
+      "Only one submenu level is supported, by design; it slides in place so it works at 320px.",
+      "For checkable rows, pass `checked` from your state and `keepOpen` so people can toggle without reopening."
+    ],
+    "related": [
+      "dropdown-menu",
+      "orbit-menu",
+      "morph-nav"
+    ],
+    "whenToUse": [
+      "Actions for a photo, file, or card shown over an image or a colorful canvas.",
+      "A title menu in an editor or viewer, where the title itself opens the actions."
+    ],
+    "whenNotToUse": [
+      "Plain settings pages with no imagery behind the menu. Use dropdown-menu on a neutral surface.",
+      "Navigation between pages. Use morph-nav or tabs.",
+      "Deep hierarchies. Use a command palette or a dedicated screen."
+    ],
+    "responsive": [
+      "The panel width is capped to the viewport, and the submenu slides in place instead of flying out to the side.",
+      "Touch opens on tap; rows are 36px tall with a full width hit area."
+    ],
+    "performance": [
+      "The open and close morph is a transform on one element; the backdrop blur is the main paint cost, on a single layer.",
+      "The menu mounts only while open."
+    ],
+    "keywords": [
+      "glass menu",
+      "dropdown",
+      "context menu",
+      "action menu",
+      "liquid glass",
+      "frosted",
+      "shared layout",
+      "morph",
+      "submenu"
+    ]
+  }
+}

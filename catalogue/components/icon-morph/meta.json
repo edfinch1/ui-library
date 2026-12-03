@@ -1,0 +1,27 @@
+{
+  "id": "icon-morph",
+  "kind": "component",
+  "name": "Icon morph",
+  "description": "Icons that morph between states: menu to close, play to pause, copy to check, and more.",
+  "category": "Actions",
+  "tags": [
+    "actions",
+    "new"
+  ],
+  "keywords": [
+    "react icon morph",
+    "animated icon",
+    "hamburger to close",
+    "play pause morph",
+    "copy check icon",
+    "sun moon toggle icon",
+    "like heart animation",
+    "morphing svg icon"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/icon-morph",
+  "markdown": "https://uiarc.dev/components/icon-morph/markdown",
+  "registry": "https://uiarc.dev/r/icon-morph.json"
+}

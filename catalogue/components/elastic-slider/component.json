@@ -1,0 +1,227 @@
+{
+  "id": "elastic-slider",
+  "kind": "component",
+  "name": "Elastic slider",
+  "description": "A slider that stretches like rubber past its ends, with a swaying value tag and detents the thumb clicks into.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "elastic slider",
+    "rubber band slider",
+    "react slider",
+    "volume slider",
+    "slider with detents",
+    "stretchy slider",
+    "ios slider",
+    "animated range input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/elastic-slider",
+  "markdown": "https://uiarc.dev/components/elastic-slider/markdown",
+  "registry": "https://uiarc.dev/r/elastic-slider.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/elastic-slider.json",
+  "installNote": null,
+  "whenToUse": [
+    "A single setting people drag to taste, such as volume, brightness, or opacity.",
+    "Media and creative tools where a physical, tactile control fits the product.",
+    "Values with a few common stops that should feel like detents."
+  ],
+  "whenNotToUse": [
+    "Use slider for dense forms and settings pages where a quiet control fits better.",
+    "Use range-histogram-slider to pick a min and max over data.",
+    "Use number-field or ruler-slider when the exact number matters more than the feel."
+  ],
+  "responsive": [
+    "The track fills its container; icons and the header stay on one row at any width.",
+    "Touch drags use pointer capture, and detents add a short vibration where supported.",
+    "Mark labels at the ends align to the track edges so they stay inside narrow containers."
+  ],
+  "performance": [
+    "Thumb, fill, stretch, and tag are driven by motion values, so dragging does not re-render React per frame.",
+    "Track width is measured with one ResizeObserver."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ElasticSlider",
+        "description": "A single value slider that stretches like rubber past either end, swells the thumb under the finger, hangs a value tag that sways with speed, and treats marks as detents the thumb clicks into.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label. It also names the thumb."
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "description": "Controlled value. Leave it out for uncontrolled use."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "default": "min",
+            "description": "Initial value when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: number) => void",
+            "description": "Called on every change while dragging or pressing keys."
+          },
+          {
+            "name": "onValueCommit",
+            "type": "(value: number) => void",
+            "description": "Called once a drag is released, a key changes the value, or a mark label is clicked."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Lowest value."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Highest value."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "1",
+            "description": "Value increment. Values snap to it."
+          },
+          {
+            "name": "largeStep",
+            "type": "number",
+            "description": "Distance for PageUp, PageDown, and Shift with an arrow. Defaults to a tenth of the range."
+          },
+          {
+            "name": "marks",
+            "type": "(number | { value: number; label?: string })[]",
+            "description": "Detents. A dragged thumb clicks into each one and holds for about 7px. Labelled marks print under the track and can be clicked."
+          },
+          {
+            "name": "format",
+            "type": "(value: number) => string",
+            "description": "Formats the readout, the value tag, and aria-valuetext."
+          },
+          {
+            "name": "showValue",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the value beside the label. The tag over the thumb still appears while dragging or using keys."
+          },
+          {
+            "name": "startIcon",
+            "type": "ReactNode",
+            "description": "Icon before the track. It is pushed outward when the track is pulled past the start."
+          },
+          {
+            "name": "endIcon",
+            "type": "ReactNode",
+            "description": "Icon after the track. It is pushed outward when the track is pulled past the end."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Submits the value with a form through a hidden input."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Blocks pointer and keyboard input and removes the thumb from the tab order."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ElasticSlider } from \"@/components/arc/elastic-slider/elastic-slider\";\nimport { Volume1, Volume2 } from \"lucide-react\";\n\nexport function VolumeControl() {\n  const [volume, setVolume] = useState(60);\n  return (\n    <ElasticSlider\n      label=\"Volume\"\n      value={volume}\n      onValueChange={setVolume}\n      marks={[0, { value: 50, label: \"50%\" }, 100]}\n      format={value => `${value}%`}\n      startIcon={<Volume1 size={16} />}\n      endIcon={<Volume2 size={16} />}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowRight / ArrowUp",
+        "description": "Increases by one step."
+      },
+      {
+        "keys": "ArrowLeft / ArrowDown",
+        "description": "Decreases by one step."
+      },
+      {
+        "keys": "Shift + Arrow / PageUp / PageDown",
+        "description": "Moves by largeStep."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Goes to min or max. At a limit, the track stretches toward the press and snaps back."
+      }
+    ],
+    "accessibility": [
+      "The thumb is role=\"slider\" with aria-valuemin, aria-valuemax, aria-valuenow, and aria-valuetext from format.",
+      "The thumb is labelled by the visible label through aria-labelledby.",
+      "The readout, value tag, icons, and mark labels are aria-hidden; the slider carries the value for assistive tech.",
+      "Clicking a mark label is a pointer shortcut; the same values are reachable with keys."
+    ],
+    "motion": [
+      "The track rubber-bands past either end with iOS-style resistance and springs back with the release velocity.",
+      "The thumb swells to 1.28x while dragged; the value tag trails it on a soft spring and tilts with its speed.",
+      "Detents pop their tick and, on touch devices that support it, give a short vibration.",
+      "Reduced motion removes the stretch, sway, and tick pop; the thumb jumps to its value and the tag fades."
+    ],
+    "aiNotes": [
+      "Choose it for one continuous value where the feel matters: volume, brightness, zoom, playback speed.",
+      "Pass marks for values people aim for (0, 50, 100); they act as soft snaps without blocking values in between.",
+      "Use onValueChange for live previews and onValueCommit for saves or network requests.",
+      "For two thumbs or a range, use slider or range-histogram-slider instead."
+    ],
+    "related": [
+      "slider",
+      "range-histogram-slider",
+      "ruler-slider",
+      "scrub-input",
+      "number-field"
+    ],
+    "whenToUse": [
+      "A single setting people drag to taste, such as volume, brightness, or opacity.",
+      "Media and creative tools where a physical, tactile control fits the product.",
+      "Values with a few common stops that should feel like detents."
+    ],
+    "whenNotToUse": [
+      "Use slider for dense forms and settings pages where a quiet control fits better.",
+      "Use range-histogram-slider to pick a min and max over data.",
+      "Use number-field or ruler-slider when the exact number matters more than the feel."
+    ],
+    "responsive": [
+      "The track fills its container; icons and the header stay on one row at any width.",
+      "Touch drags use pointer capture, and detents add a short vibration where supported.",
+      "Mark labels at the ends align to the track edges so they stay inside narrow containers."
+    ],
+    "performance": [
+      "Thumb, fill, stretch, and tag are driven by motion values, so dragging does not re-render React per frame.",
+      "Track width is measured with one ResizeObserver."
+    ],
+    "keywords": [
+      "elastic slider",
+      "rubber band slider",
+      "react slider",
+      "volume slider",
+      "slider with detents",
+      "stretchy slider",
+      "ios slider",
+      "animated range input"
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "id": "theme-switch-split",
+  "kind": "component",
+  "name": "Split",
+  "description": "The next appearance opens from a slim center seam.",
+  "category": "Actions",
+  "tags": [
+    "theme",
+    "appearance",
+    "motion"
+  ],
+  "keywords": [
+    "react theme switch",
+    "split theme transition",
+    "dark mode toggle",
+    "view transition split",
+    "theme toggle animation"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/theme-switch-split",
+  "markdown": "https://uiarc.dev/components/theme-switch-split/markdown",
+  "registry": "https://uiarc.dev/r/theme-switch-split.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/theme-switch-split.json",
+  "installNote": null,
+  "whenToUse": [
+    "Centered layouts where the theme should open symmetrically from a middle seam.",
+    "Pages where the switch position varies, since the split does not depend on where the button sits."
+  ],
+  "whenNotToUse": [
+    "Use theme-switch for a reveal that grows from the button itself.",
+    "Use theme-switch-rise for the calmest option in product UI."
+  ],
+  "responsive": [
+    "The labelled button fits a desktop top bar; pass iconOnly for a fixed 38px square on narrow headers and mobile.",
+    "Hover styles apply only on hover-capable fine pointers, so touch taps do not leave a stuck hover state."
+  ],
+  "performance": [
+    "The button itself is tiny: one icon swap on a spring, and the first theme after hydration applies without animating.",
+    "The page transition is yours; a full-page view transition snapshots the whole document, so keep it short and skip it for reduced motion."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ThemeSwitch",
+        "description": "A secondary Button that swaps a sun and moon icon and reports the next theme. The page transition itself is yours to run.",
+        "props": [
+          {
+            "name": "theme",
+            "type": "\"light\" | \"dark\"",
+            "required": true,
+            "description": "The current theme. Drives the icon and aria-pressed."
+          },
+          {
+            "name": "onThemeChange",
+            "type": "(next: Theme, variant: ThemeSwitchVariant, trigger: HTMLElement) => void",
+            "required": true,
+            "description": "Called on press with the opposite theme, the variant, and the button, so the page transition can start from it."
+          },
+          {
+            "name": "variant",
+            "type": "\"reveal\" | \"eclipse\" | \"split\" | \"rise\"",
+            "default": "\"reveal\"",
+            "description": "Names the page transition and sets the small icon nudge that matches it."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name. Defaults to \"Switch to dark mode\" or \"Switch to light mode\"."
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "default": "false",
+            "description": "Hides the \"Switch theme\" text and renders a 38px square button."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ThemeSwitch } from \"@/components/arc/theme-switch/theme-switch\";\n\n<ThemeSwitch\n  theme={theme}\n  variant=\"split\"\n  onThemeChange={(next, variant, trigger) => runThemeTransition(next, variant, trigger)}\n/>",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Toggles the theme."
+      }
+    ],
+    "accessibility": [
+      "Same button as theme-switch: aria-pressed reflects dark mode and the label names the next theme.",
+      "Keep the split reveal off for reduced motion and swap the theme directly."
+    ],
+    "motion": [
+      "variant=\"split\": the next appearance opens from a slim center seam; run it in onThemeChange with a view transition.",
+      "The icon shifts 1px right in dark mode.",
+      "Reduced motion removes the nudge and swaps the icon with a fade."
+    ],
+    "aiNotes": [
+      "Select with variant=\"split\". The prop only styles the icon nudge and is passed back to onThemeChange; the page animation is your code.",
+      "Split is symmetric and does not depend on where the button sits, so it suits centered layouts."
+    ],
+    "related": [
+      "theme-switch",
+      "theme-switch-eclipse",
+      "theme-switch-rise"
+    ],
+    "whenToUse": [
+      "Centered layouts where the theme should open symmetrically from a middle seam.",
+      "Pages where the switch position varies, since the split does not depend on where the button sits."
+    ],
+    "whenNotToUse": [
+      "Use theme-switch for a reveal that grows from the button itself.",
+      "Use theme-switch-rise for the calmest option in product UI."
+    ],
+    "responsive": [
+      "The labelled button fits a desktop top bar; pass iconOnly for a fixed 38px square on narrow headers and mobile.",
+      "Hover styles apply only on hover-capable fine pointers, so touch taps do not leave a stuck hover state."
+    ],
+    "performance": [
+      "The button itself is tiny: one icon swap on a spring, and the first theme after hydration applies without animating.",
+      "The page transition is yours; a full-page view transition snapshots the whole document, so keep it short and skip it for reduced motion."
+    ],
+    "keywords": [
+      "react theme switch",
+      "split theme transition",
+      "dark mode toggle",
+      "view transition split",
+      "theme toggle animation"
+    ]
+  }
+}

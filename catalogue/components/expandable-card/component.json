@@ -1,0 +1,150 @@
+{
+  "id": "expandable-card",
+  "kind": "component",
+  "name": "Expandable card",
+  "description": "Give a dense card more room when requested.",
+  "category": "Disclosure",
+  "tags": [
+    "disclosure",
+    "layout"
+  ],
+  "keywords": [
+    "react expandable card",
+    "collapsible card",
+    "expand card animation",
+    "disclosure card",
+    "show more card",
+    "card with details"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/expandable-card",
+  "markdown": "https://uiarc.dev/components/expandable-card/markdown",
+  "registry": "https://uiarc.dev/r/expandable-card.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/expandable-card.json",
+  "installNote": null,
+  "whenToUse": [
+    "A single summary card with optional details, like a plan, order, or log entry.",
+    "Cards whose summary line updates and should roll changed words in place."
+  ],
+  "whenNotToUse": [
+    "Use accordion for a list of mutually exclusive sections.",
+    "Use card when there is nothing to reveal.",
+    "Use card-stack for browsing several cards in one spot."
+  ],
+  "responsive": [
+    "Without width caps the card fills its container. With width and expandedWidth it stays centered and grows sideways to the open cap, never wider than its container, so on a phone it simply uses the full width.",
+    "The whole header is the toggle with a 64px minimum height, so it is an easy touch target."
+  ],
+  "performance": [
+    "The panel stays mounted but inert at zero height when collapsed, so a second click mid-animation reverses smoothly.",
+    "Width and height are animated for real on one spring rather than scaled, so text and corners never stretch; keep the details short.",
+    "The description splits into one span per word for the roll; keep it to a short line."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ExpandableCard",
+        "description": "A card whose header toggles a details panel beneath it.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Card heading, shown in the toggle."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Summary line. Changed words roll in when it updates."
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Details revealed when expanded."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "boolean",
+            "default": "false",
+            "description": "Starts expanded."
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "description": "Collapsed width cap in px. The card is centered and never wider than its container. Fills the container when omitted."
+          },
+          {
+            "name": "expandedWidth",
+            "type": "number",
+            "description": "Expanded width cap in px, so the card grows sideways into more room when opened. Defaults to width."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ExpandableCard } from \"@/components/arc/expandable-card/expandable-card\";\n\nexport function PlanDetails() {\n  return (\n    <ExpandableCard title=\"Pro plan\" description=\"Billed yearly, renews March 4\" width={400} expandedWidth={600}>\n      <ul>\n        <li>Unlimited projects</li>\n        <li>Priority support</li>\n      </ul>\n    </ExpandableCard>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Toggles the card from its header button."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the card while focus is inside it and returns focus to the header."
+      }
+    ],
+    "accessibility": [
+      "The header is a native button with aria-expanded and aria-controls pointing at the panel.",
+      "The rolling description keeps a screen-reader-only copy of the full text; animated words are aria-hidden.",
+      "The collapsed panel is inert, so its content is not reachable by keyboard or screen readers while closed."
+    ],
+    "motion": [
+      "Open and close are one morph: width and height move together on the smooth spring, which never overshoots, and the arrow turns on the same spring.",
+      "Details fade in once the box has made room and fade out before it shrinks. They are laid out at their open width throughout, so text never reflows or stretches.",
+      "Clicking again mid-animation reverses from the current size with its velocity. Changed words in the description rise in; unchanged words hold still.",
+      "Reduced motion applies end states instantly and swaps the description without animation."
+    ],
+    "aiNotes": [
+      "Use for a single standalone expandable summary such as a plan, order, or log entry. Use accordion for a list of mutually exclusive sections.",
+      "State is internal; there is no controlled prop."
+    ],
+    "related": [
+      "accordion",
+      "card",
+      "card-stack"
+    ],
+    "whenToUse": [
+      "A single summary card with optional details, like a plan, order, or log entry.",
+      "Cards whose summary line updates and should roll changed words in place."
+    ],
+    "whenNotToUse": [
+      "Use accordion for a list of mutually exclusive sections.",
+      "Use card when there is nothing to reveal.",
+      "Use card-stack for browsing several cards in one spot."
+    ],
+    "responsive": [
+      "Without width caps the card fills its container. With width and expandedWidth it stays centered and grows sideways to the open cap, never wider than its container, so on a phone it simply uses the full width.",
+      "The whole header is the toggle with a 64px minimum height, so it is an easy touch target."
+    ],
+    "performance": [
+      "The panel stays mounted but inert at zero height when collapsed, so a second click mid-animation reverses smoothly.",
+      "Width and height are animated for real on one spring rather than scaled, so text and corners never stretch; keep the details short.",
+      "The description splits into one span per word for the roll; keep it to a short line."
+    ],
+    "keywords": [
+      "react expandable card",
+      "collapsible card",
+      "expand card animation",
+      "disclosure card",
+      "show more card",
+      "card with details"
+    ]
+  }
+}

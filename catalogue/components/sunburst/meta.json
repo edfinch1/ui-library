@@ -1,0 +1,29 @@
+{
+  "id": "sunburst",
+  "kind": "component",
+  "name": "Sunburst",
+  "description": "A hierarchy in rings: click a segment and every arc swings around it as the new centre, with a breadcrumb back and a rolling total.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "sunburst chart",
+    "zoomable sunburst",
+    "hierarchical pie chart",
+    "radial treemap",
+    "drill down chart",
+    "multi level donut",
+    "cloud cost breakdown",
+    "react sunburst"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/sunburst",
+  "markdown": "https://uiarc.dev/components/sunburst/markdown",
+  "registry": "https://uiarc.dev/r/pro/sunburst.json",
+  "install": "npx shadcn@latest add @uiarc-pro/sunburst"
+}

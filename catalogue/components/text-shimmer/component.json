@@ -1,0 +1,135 @@
+{
+  "id": "text-shimmer",
+  "kind": "component",
+  "name": "Text shimmer",
+  "description": "Show ongoing work with a calm light across the words.",
+  "category": "Text",
+  "tags": [
+    "text",
+    "motion",
+    "loading"
+  ],
+  "keywords": [
+    "react text shimmer",
+    "shimmer text",
+    "ai thinking text",
+    "loading text animation",
+    "shiny text",
+    "gradient text sweep"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/text-shimmer",
+  "markdown": "https://uiarc.dev/components/text-shimmer/markdown",
+  "registry": "https://uiarc.dev/r/text-shimmer.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/text-shimmer.json",
+  "installNote": null,
+  "whenToUse": [
+    "AI thinking or loading labels such as Generating summary.",
+    "Short status lines that should show ongoing work and settle when done."
+  ],
+  "whenNotToUse": [
+    "Use text-stream for the response text itself.",
+    "Use skeleton for content placeholders and progress for measurable progress."
+  ],
+  "responsive": [
+    "Keeps max-width 100%, but the band is tuned for one short line, so avoid wrapping text.",
+    "In forced-colors mode the gradient is removed and the text renders in the system color."
+  ],
+  "performance": [
+    "The sweep runs only while active, within 64px of the viewport, and while the page is visible.",
+    "It animates a background-clip gradient on one element, with no per-letter spans."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "TextShimmer",
+        "description": "A calm light sweep across a short status line to show that work is ongoing. When active turns false the band glides off and the text settles to solid.",
+        "props": [
+          {
+            "name": "children",
+            "type": "string",
+            "required": true,
+            "description": "The status text. Keep it to one short line. A new value rises in place."
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "default": "true",
+            "description": "Sweep while work is ongoing."
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "default": "1.8",
+            "description": "Seconds for one sweep across the text."
+          },
+          {
+            "name": "as",
+            "type": "\"span\" | \"p\" | \"div\" | \"h2\" | \"h3\" | \"h4\"",
+            "default": "\"span\"",
+            "description": "Rendered element."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Merged onto the rendered element."
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "description": "Forwarded to the rendered element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { TextShimmer } from \"@/components/arc/text-shimmer/text-shimmer\";\n\nexport function AssistantStatus({ busy }: { busy: boolean }) {\n  return (\n    <TextShimmer active={busy}>\n      {busy ? \"Generating summary\" : \"Summary ready\"}\n    </TextShimmer>\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "Sets aria-busy while active; the text itself stays real, readable text.",
+      "Announce completion from your own aria-live region; the component does not."
+    ],
+    "motion": [
+      "A bell-shaped highlight band in the current text color sweeps linearly over a muted base, pausing briefly between passes.",
+      "The sweep only runs while active, in view, and the page is visible; a paused band resumes where it stopped. A changed label rises in with a soft blur.",
+      "Reduced motion stops the sweep and swaps labels with a plain fade."
+    ],
+    "aiNotes": [
+      "Use for AI thinking or loading labels. Pair with text-stream for the response itself, and use skeleton or progress for content placeholders.",
+      "Flip active to false when work finishes instead of unmounting, so the text settles smoothly."
+    ],
+    "related": [
+      "text-morph",
+      "skeleton",
+      "progress"
+    ],
+    "whenToUse": [
+      "AI thinking or loading labels such as Generating summary.",
+      "Short status lines that should show ongoing work and settle when done."
+    ],
+    "whenNotToUse": [
+      "Use text-stream for the response text itself.",
+      "Use skeleton for content placeholders and progress for measurable progress."
+    ],
+    "responsive": [
+      "Keeps max-width 100%, but the band is tuned for one short line, so avoid wrapping text.",
+      "In forced-colors mode the gradient is removed and the text renders in the system color."
+    ],
+    "performance": [
+      "The sweep runs only while active, within 64px of the viewport, and while the page is visible.",
+      "It animates a background-clip gradient on one element, with no per-letter spans."
+    ],
+    "keywords": [
+      "react text shimmer",
+      "shimmer text",
+      "ai thinking text",
+      "loading text animation",
+      "shiny text",
+      "gradient text sweep"
+    ]
+  }
+}

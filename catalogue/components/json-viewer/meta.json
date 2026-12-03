@@ -1,0 +1,27 @@
+{
+  "id": "json-viewer",
+  "kind": "component",
+  "name": "JSON viewer",
+  "description": "A collapsible JSON tree with search, paging for long arrays, and copy value or path.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react json viewer",
+    "json tree",
+    "json inspector",
+    "collapsible json",
+    "json explorer",
+    "copy json path",
+    "search json",
+    "api response viewer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/json-viewer",
+  "markdown": "https://uiarc.dev/components/json-viewer/markdown",
+  "registry": "https://uiarc.dev/r/json-viewer.json"
+}

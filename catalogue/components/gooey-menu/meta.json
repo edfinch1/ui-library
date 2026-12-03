@@ -1,0 +1,29 @@
+{
+  "id": "gooey-menu",
+  "kind": "component",
+  "name": "Gooey menu",
+  "description": "A floating action button whose actions bud off like liquid and merge back in.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "gooey menu",
+    "metaball menu",
+    "liquid button",
+    "floating action button",
+    "fab menu",
+    "speed dial",
+    "svg goo filter",
+    "blob menu"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/gooey-menu",
+  "markdown": "https://uiarc.dev/components/gooey-menu/markdown",
+  "registry": "https://uiarc.dev/r/pro/gooey-menu.json",
+  "install": "npx shadcn@latest add @uiarc-pro/gooey-menu"
+}

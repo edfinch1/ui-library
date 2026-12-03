@@ -1,0 +1,38 @@
+{
+  "id": "catch-up",
+  "kind": "block",
+  "name": "Catch up",
+  "description": "A catch me up digest for when you return, where one button reads Slack, Linear, GitHub and Gmail for the range you pick and streams back a short ranked summary: Needs you, Decisions made, Shipped and FYI. Each item is one sentence with its source mark, people and a jump link, and marking items as read clears them with a smooth collapse.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "segmentedcontrol",
+    "textshimmer",
+    "tooltip"
+  ],
+  "keywords": [
+    "catch up",
+    "catch me up",
+    "digest",
+    "ai summary",
+    "chief of staff",
+    "while you were away",
+    "inbox summary",
+    "slack summary",
+    "notifications digest",
+    "linear",
+    "github",
+    "gmail",
+    "prioritized summary",
+    "mark as read"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/catch-up",
+  "markdown": "https://uiarc.dev/components/blocks/catch-up/markdown",
+  "registry": "https://uiarc.dev/r/pro/catch-up.json",
+  "install": "npx shadcn@latest add @uiarc-pro/catch-up"
+}

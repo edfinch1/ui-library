@@ -1,0 +1,27 @@
+{
+  "id": "range-histogram-slider",
+  "kind": "component",
+  "name": "Range histogram slider",
+  "description": "A price range over a live histogram of the data, lighting the bars inside the range and settling on bar edges.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "range slider with histogram",
+    "price range filter",
+    "airbnb price slider",
+    "dual thumb slider",
+    "histogram slider",
+    "react range slider",
+    "min max slider",
+    "distribution filter"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/range-histogram-slider",
+  "markdown": "https://uiarc.dev/components/range-histogram-slider/markdown",
+  "registry": "https://uiarc.dev/r/range-histogram-slider.json"
+}

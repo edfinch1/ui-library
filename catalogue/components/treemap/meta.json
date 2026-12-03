@@ -1,0 +1,27 @@
+{
+  "id": "treemap",
+  "kind": "component",
+  "name": "Treemap",
+  "description": "A squarified treemap: click to drill and the tiles grow to fill the view, with a breadcrumb back and metrics that morph every tile.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "treemap",
+    "tree map",
+    "squarified",
+    "hierarchy",
+    "part to whole",
+    "drill down",
+    "zoomable treemap"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/treemap",
+  "markdown": "https://uiarc.dev/components/treemap/markdown",
+  "registry": "https://uiarc.dev/r/treemap.json"
+}

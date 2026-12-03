@@ -1,0 +1,43 @@
+{
+  "id": "dot-matrix-loader",
+  "kind": "component",
+  "name": "Dot matrix loader",
+  "description": "Six dot grid loaders that play a pattern while waiting, fill in their own order as progress arrives and resolve into a check or cross drawn in dots.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "loading",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "loader",
+    "spinner",
+    "dot matrix",
+    "dots",
+    "grid",
+    "progress",
+    "determinate",
+    "indeterminate",
+    "upload",
+    "led",
+    "pixel",
+    "success",
+    "error",
+    "check",
+    "cross",
+    "wave",
+    "spiral",
+    "rain",
+    "ripple",
+    "snake",
+    "scan"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/dot-matrix-loader",
+  "markdown": "https://uiarc.dev/components/dot-matrix-loader/markdown",
+  "registry": "https://uiarc.dev/r/pro/dot-matrix-loader.json",
+  "install": "npx shadcn@latest add @uiarc-pro/dot-matrix-loader"
+}

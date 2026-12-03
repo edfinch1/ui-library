@@ -1,0 +1,25 @@
+{
+  "id": "code-block",
+  "kind": "component",
+  "name": "Code block",
+  "description": "Present code with legible hierarchy and copy access.",
+  "category": "Data",
+  "tags": [
+    "content",
+    "developer"
+  ],
+  "keywords": [
+    "react code block",
+    "syntax highlighting",
+    "code snippet component",
+    "copy code block",
+    "collapsible code",
+    "code viewer"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/code-block",
+  "markdown": "https://uiarc.dev/components/code-block/markdown",
+  "registry": "https://uiarc.dev/r/code-block.json"
+}

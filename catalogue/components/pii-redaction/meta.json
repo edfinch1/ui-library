@@ -1,0 +1,36 @@
+{
+  "id": "pii-redaction",
+  "kind": "component",
+  "name": "PII redaction",
+  "description": "A guardrail card where personal data is redacted before the prompt reaches the model. Scan marks each name, email, phone number and card with its type and swaps it for a placeholder like [EMAIL_1]. The safe prompt travels to Claude, and the reply comes back with the original values put back for the person.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "new"
+  ],
+  "keywords": [
+    "pii",
+    "redaction",
+    "guardrail",
+    "privacy",
+    "data loss prevention",
+    "dlp",
+    "anonymize",
+    "mask",
+    "placeholder",
+    "llm safety",
+    "prompt",
+    "claude",
+    "personal data",
+    "gdpr",
+    "support assistant"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/pii-redaction",
+  "markdown": "https://uiarc.dev/components/pii-redaction/markdown",
+  "registry": "https://uiarc.dev/r/pro/pii-redaction.json",
+  "install": "npx shadcn@latest add @uiarc-pro/pii-redaction"
+}

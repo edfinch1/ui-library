@@ -1,0 +1,29 @@
+{
+  "id": "usage-forecast",
+  "kind": "block",
+  "name": "Usage forecast",
+  "description": "A billing period usage chart with a forecast cone and a draggable budget that dates the crossing.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "animated counter",
+    "text morph"
+  ],
+  "keywords": [
+    "react usage chart",
+    "usage forecast",
+    "budget alert chart",
+    "billing usage graph",
+    "metered billing dashboard",
+    "spend forecast"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/usage-forecast",
+  "markdown": "https://uiarc.dev/components/blocks/usage-forecast/markdown",
+  "registry": "https://uiarc.dev/r/pro/usage-forecast.json",
+  "install": "npx shadcn@latest add @uiarc-pro/usage-forecast"
+}

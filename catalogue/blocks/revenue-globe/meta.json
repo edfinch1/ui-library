@@ -1,0 +1,27 @@
+{
+  "id": "revenue-globe",
+  "kind": "block",
+  "name": "Revenue globe",
+  "description": "A dotted globe where live payments arc home to headquarters, with a replayable day.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "animated counter"
+  ],
+  "keywords": [
+    "react globe",
+    "revenue globe",
+    "payments map animation",
+    "3d globe canvas",
+    "live transactions map",
+    "dotted globe"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/revenue-globe",
+  "markdown": "https://uiarc.dev/components/blocks/revenue-globe/markdown",
+  "registry": "https://uiarc.dev/r/pro/revenue-globe.json",
+  "install": "npx shadcn@latest add @uiarc-pro/revenue-globe"
+}

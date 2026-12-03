@@ -1,0 +1,25 @@
+{
+  "id": "calendar",
+  "kind": "component",
+  "name": "Calendar",
+  "description": "Browse dates in a clear, compact month view.",
+  "category": "Inputs",
+  "tags": [
+    "date",
+    "field"
+  ],
+  "keywords": [
+    "react calendar",
+    "date calendar",
+    "month calendar",
+    "inline date picker",
+    "booking calendar",
+    "animated calendar"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/calendar",
+  "markdown": "https://uiarc.dev/components/calendar/markdown",
+  "registry": "https://uiarc.dev/r/calendar.json"
+}

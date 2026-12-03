@@ -1,0 +1,28 @@
+{
+  "id": "slope-chart",
+  "kind": "component",
+  "name": "Slope chart",
+  "description": "Before and after on two axes: lines draw in, rank moves sit beside each value, and switching datasets slides every line to its new slope.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "slope chart",
+    "slopegraph",
+    "before after chart",
+    "react slope chart",
+    "rank change chart",
+    "two period comparison",
+    "bump chart",
+    "animated slope chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/slope-chart",
+  "markdown": "https://uiarc.dev/components/slope-chart/markdown",
+  "registry": "https://uiarc.dev/r/slope-chart.json"
+}

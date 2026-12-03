@@ -1,0 +1,26 @@
+{
+  "id": "billing-toggle",
+  "kind": "component",
+  "name": "Billing toggle",
+  "description": "A monthly and yearly switch with a savings badge and prices that roll to the new amount.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react billing toggle",
+    "monthly yearly switch",
+    "pricing period toggle",
+    "annual billing discount",
+    "save 20 percent badge",
+    "animated price",
+    "pricing toggle"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/billing-toggle",
+  "markdown": "https://uiarc.dev/components/billing-toggle/markdown",
+  "registry": "https://uiarc.dev/r/billing-toggle.json"
+}

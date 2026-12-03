@@ -1,0 +1,224 @@
+{
+  "id": "slider",
+  "kind": "component",
+  "name": "Slider",
+  "description": "Pick a value or a range on a track that follows your finger.",
+  "category": "Inputs",
+  "tags": [
+    "slider",
+    "range",
+    "input"
+  ],
+  "keywords": [
+    "react slider",
+    "range slider",
+    "dual thumb slider",
+    "price range slider",
+    "slider with marks",
+    "animated slider"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/slider",
+  "markdown": "https://uiarc.dev/components/slider/markdown",
+  "registry": "https://uiarc.dev/r/slider.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/slider.json",
+  "installNote": null,
+  "whenToUse": [
+    "Approximate values like volume, opacity, or a price range.",
+    "Ranges with two thumbs, labelled marks, and a formatted readout."
+  ],
+  "whenNotToUse": [
+    "Use number-field when the exact number matters.",
+    "Use progress to show a value people cannot change."
+  ],
+  "responsive": [
+    "It fills its column; the track uses touch-action pan-y, so horizontal drags move the thumb while vertical swipes scroll the page.",
+    "On coarse pointers the value bubble sits higher so the finger does not cover it.",
+    "The bubble and end mark labels clamp inside the track so they never overflow the edges."
+  ],
+  "performance": [
+    "Drags write motion values with pointer capture, so the thumb follows 1:1 without React re-renders per frame.",
+    "onValueChange fires on every step; put fetching or heavy work in onValueCommit."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Slider",
+        "description": "A single or range slider with momentum dragging, marks, a value bubble, and a rolling readout.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label; names the thumbs unless thumbLabels is set."
+          },
+          {
+            "name": "value",
+            "type": "number | [number, number]",
+            "description": "Controlled value. A pair renders a range with two thumbs."
+          },
+          {
+            "name": "defaultValue",
+            "type": "number | [number, number]",
+            "description": "Initial value when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: T) => void",
+            "description": "Called on every step while dragging or pressing keys."
+          },
+          {
+            "name": "onValueCommit",
+            "type": "(value: T) => void",
+            "description": "Called once when a drag is released or a key changes the value."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Lower bound."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Upper bound."
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "1",
+            "description": "Increment."
+          },
+          {
+            "name": "largeStep",
+            "type": "number",
+            "default": "a tenth of the range",
+            "description": "Distance for PageUp, PageDown, and Shift with an arrow."
+          },
+          {
+            "name": "marks",
+            "type": "(number | { value: number; label?: string })[]",
+            "description": "Ticks on the track; labelled marks print under it and are clickable."
+          },
+          {
+            "name": "minStepsBetweenThumbs",
+            "type": "number",
+            "default": "0",
+            "description": "Closest two range thumbs may sit, in steps."
+          },
+          {
+            "name": "format",
+            "type": "(value: number) => string",
+            "description": "Formats the readout, bubble, and spoken value."
+          },
+          {
+            "name": "showValue",
+            "type": "boolean",
+            "default": "true",
+            "description": "Show the readout beside the label."
+          },
+          {
+            "name": "thumbLabels",
+            "type": "[string, string]",
+            "description": "Accessible names for the two range thumbs."
+          },
+          {
+            "name": "start",
+            "type": "ReactNode",
+            "description": "Content before the track, such as an icon."
+          },
+          {
+            "name": "end",
+            "type": "ReactNode",
+            "description": "Content after the track."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Submits the value with a form, one hidden input per thumb."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables dragging and keys."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Slider } from \"@/components/arc/slider/slider\";\n\nexport function PriceFilter() {\n  const [range, setRange] = useState<[number, number]>([20, 80]);\n  return (\n    <Slider\n      label=\"Price\"\n      value={range}\n      onValueChange={setRange}\n      step={5}\n      format={(v) => `$${v}`}\n      thumbLabels={[\"Minimum price\", \"Maximum price\"]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowRight / ArrowUp",
+        "description": "Increases by step."
+      },
+      {
+        "keys": "ArrowLeft / ArrowDown",
+        "description": "Decreases by step."
+      },
+      {
+        "keys": "Shift + Arrow / PageUp / PageDown",
+        "description": "Moves by largeStep."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves to the lowest or highest allowed value for that thumb."
+      }
+    ],
+    "accessibility": [
+      "Each thumb is role=\"slider\" with aria-valuemin, aria-valuemax, aria-valuenow, aria-valuetext from format, and aria-orientation.",
+      "Thumbs are named by label, or by thumbLabels for ranges.",
+      "The readout, bubble, and marks are aria-hidden because the thumbs carry the value."
+    ],
+    "motion": [
+      "Released drags carry a little momentum before snapping; the bubble springs up over an active thumb and digits roll in the readout. At a limit the thumb strains toward the key press and springs back.",
+      "Reduced motion removes momentum, the strain, and digit rolling, and turns off CSS transitions."
+    ],
+    "aiNotes": [
+      "Use for approximate values and ranges like volume, price filters, or opacity. Use number-field when the exact number matters.",
+      "Controlled or uncontrolled; pass a tuple for a range. Put heavy work such as fetching in onValueCommit, not onValueChange.",
+      "Pass name to submit through hidden inputs. Exported as both named and default."
+    ],
+    "related": [
+      "number-field",
+      "progress",
+      "filter-toolbar"
+    ],
+    "whenToUse": [
+      "Approximate values like volume, opacity, or a price range.",
+      "Ranges with two thumbs, labelled marks, and a formatted readout."
+    ],
+    "whenNotToUse": [
+      "Use number-field when the exact number matters.",
+      "Use progress to show a value people cannot change."
+    ],
+    "responsive": [
+      "It fills its column; the track uses touch-action pan-y, so horizontal drags move the thumb while vertical swipes scroll the page.",
+      "On coarse pointers the value bubble sits higher so the finger does not cover it.",
+      "The bubble and end mark labels clamp inside the track so they never overflow the edges."
+    ],
+    "performance": [
+      "Drags write motion values with pointer capture, so the thumb follows 1:1 without React re-renders per frame.",
+      "onValueChange fires on every step; put fetching or heavy work in onValueCommit."
+    ],
+    "keywords": [
+      "react slider",
+      "range slider",
+      "dual thumb slider",
+      "price range slider",
+      "slider with marks",
+      "animated slider"
+    ]
+  }
+}

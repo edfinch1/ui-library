@@ -1,0 +1,175 @@
+{
+  "id": "multi-select",
+  "kind": "component",
+  "name": "Multi-select",
+  "description": "Select several values while keeping the field readable.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "choice"
+  ],
+  "keywords": [
+    "react multi select",
+    "multiselect dropdown",
+    "select multiple options",
+    "multi select chips",
+    "tag select",
+    "checkbox dropdown"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/multi-select",
+  "markdown": "https://uiarc.dev/components/multi-select/markdown",
+  "registry": "https://uiarc.dev/r/multi-select.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/multi-select.json",
+  "installNote": null,
+  "whenToUse": [
+    "Picking several values from a fixed list in a compact field, such as labels or assignees.",
+    "Filters where the chosen values should show in the field with a +N overflow."
+  ],
+  "whenNotToUse": [
+    "Use chip-group when every option should stay visible.",
+    "Use tag-input for free-form values.",
+    "Use select for a single value."
+  ],
+  "responsive": [
+    "Chips cap at 9rem and ellipsize, and maxVisible limits how many show before +N, so the trigger holds one line.",
+    "The menu spans the field width and has no max height or scroll, so keep option lists short on small screens."
+  ],
+  "performance": [
+    "Options are not virtualized and the menu does not scroll; for long lists use combobox instead.",
+    "Chips animate slot width and scale per change; fine for a few selections."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "MultiSelect",
+        "description": "A dropdown that picks several values, showing them as chips with a rolling +N overflow count.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label, also names the listbox."
+          },
+          {
+            "name": "options",
+            "type": "MultiSelectOption[]",
+            "required": true,
+            "description": "{ value, label, disabled? } in list order."
+          },
+          {
+            "name": "value",
+            "type": "string[]",
+            "description": "Controlled selected values."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Initial values when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string[]) => void",
+            "description": "Called with the full new selection."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Select options\"",
+            "description": "Shown when nothing is selected."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field."
+          },
+          {
+            "name": "maxVisible",
+            "type": "number",
+            "default": "2",
+            "description": "Chips shown in the trigger before the rest collapse into +N."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the trigger and hides the clear button."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { MultiSelect } from \"@/components/arc/multi-select/multi-select\";\n\nexport function LabelPicker() {\n  const [labels, setLabels] = useState<string[]>([\"bug\"]);\n  return (\n    <MultiSelect\n      label=\"Labels\"\n      value={labels}\n      onValueChange={setLabels}\n      options={[\n        { value: \"bug\", label: \"Bug\" },\n        { value: \"feature\", label: \"Feature\" },\n        { value: \"docs\", label: \"Docs\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens or closes the list; Enter toggles the active option while open."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Opens the list and moves through enabled options, wrapping."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the list."
+      }
+    ],
+    "accessibility": [
+      "Trigger has aria-haspopup=\"listbox\", aria-expanded, and aria-labelledby combining the label and a hidden list of selected labels.",
+      "The menu is role=\"listbox\" with aria-multiselectable; options carry aria-selected and aria-disabled.",
+      "Clear button is labelled \"Clear selections\"; chips are aria-hidden in favor of the spoken summary."
+    ],
+    "motion": [
+      "Chips open their slot width on a smooth spring and grow in from 0.9 with a blur; the +N count rolls up or down.",
+      "Checks draw in the menu; the menu springs in from slightly above.",
+      "Reduced motion turns every change into a short crossfade with no scale or width travel."
+    ],
+    "aiNotes": [
+      "Use for picking several values from a fixed list in a compact field. Use chip-group when all options should stay visible and tag-input for free-form values.",
+      "Controlled with value and onValueChange or uncontrolled with defaultValue. There is no name prop, so serialize the array yourself for forms."
+    ],
+    "related": [
+      "select",
+      "combobox",
+      "chip-group",
+      "tag-input"
+    ],
+    "whenToUse": [
+      "Picking several values from a fixed list in a compact field, such as labels or assignees.",
+      "Filters where the chosen values should show in the field with a +N overflow."
+    ],
+    "whenNotToUse": [
+      "Use chip-group when every option should stay visible.",
+      "Use tag-input for free-form values.",
+      "Use select for a single value."
+    ],
+    "responsive": [
+      "Chips cap at 9rem and ellipsize, and maxVisible limits how many show before +N, so the trigger holds one line.",
+      "The menu spans the field width and has no max height or scroll, so keep option lists short on small screens."
+    ],
+    "performance": [
+      "Options are not virtualized and the menu does not scroll; for long lists use combobox instead.",
+      "Chips animate slot width and scale per change; fine for a few selections."
+    ],
+    "keywords": [
+      "react multi select",
+      "multiselect dropdown",
+      "select multiple options",
+      "multi select chips",
+      "tag select",
+      "checkbox dropdown"
+    ]
+  }
+}

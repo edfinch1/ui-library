@@ -1,0 +1,27 @@
+{
+  "id": "resizable-panels",
+  "kind": "component",
+  "name": "Resizable panels",
+  "description": "Trade space between panes by dragging the divider between them.",
+  "category": "Disclosure",
+  "tags": [
+    "split view",
+    "resizable",
+    "panes"
+  ],
+  "keywords": [
+    "react resizable panels",
+    "split view",
+    "resizable sidebar",
+    "draggable divider",
+    "split pane",
+    "collapsible panel",
+    "resizable layout"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/resizable-panels",
+  "markdown": "https://uiarc.dev/components/resizable-panels/markdown",
+  "registry": "https://uiarc.dev/r/resizable-panels.json"
+}

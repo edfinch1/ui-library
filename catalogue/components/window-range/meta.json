@@ -1,0 +1,37 @@
+{
+  "id": "window-range",
+  "kind": "component",
+  "name": "Window range",
+  "description": "A time window over a live area chart: drag its edges to resize, drag or flick it to pan with momentum, and the dates roll to their new values.",
+  "category": "Inputs",
+  "tags": [
+    "input",
+    "slider",
+    "range",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "date range",
+    "time window",
+    "brush",
+    "range selector",
+    "timeline",
+    "analytics",
+    "sparkline",
+    "area chart",
+    "trimmer",
+    "scrubber",
+    "zoom window",
+    "report period",
+    "momentum",
+    "pan"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/window-range",
+  "markdown": "https://uiarc.dev/components/window-range/markdown",
+  "registry": "https://uiarc.dev/r/pro/window-range.json",
+  "install": "npx shadcn@latest add @uiarc-pro/window-range"
+}

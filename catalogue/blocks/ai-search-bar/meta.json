@@ -1,0 +1,37 @@
+{
+  "id": "ai-search-bar",
+  "kind": "block",
+  "name": "AI search bar",
+  "description": "A search card for an app or docs, where typing lists grouped results right away (Docs, Customers, Issues) and pressing Tab streams a short AI answer on top. The answer's numbered citations point to the results below it.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "kbd",
+    "textshimmer"
+  ],
+  "keywords": [
+    "ai search",
+    "search bar",
+    "ask ai",
+    "command palette",
+    "docs search",
+    "instant search",
+    "grouped results",
+    "keyboard navigation",
+    "citations",
+    "streaming answer",
+    "algolia ask ai",
+    "mintlify search",
+    "linear search",
+    "combobox",
+    "rag"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/ai-search-bar",
+  "markdown": "https://uiarc.dev/components/blocks/ai-search-bar/markdown",
+  "registry": "https://uiarc.dev/r/pro/ai-search-bar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ai-search-bar"
+}

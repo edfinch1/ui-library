@@ -1,0 +1,26 @@
+{
+  "id": "hover-card",
+  "kind": "component",
+  "name": "Hover card",
+  "description": "Preview a person or link on hover or focus without leaving the page.",
+  "category": "Disclosure",
+  "tags": [
+    "preview",
+    "people",
+    "popover"
+  ],
+  "keywords": [
+    "react hover card",
+    "profile preview",
+    "user hover card",
+    "mention preview",
+    "link preview popup",
+    "radix hover card"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/hover-card",
+  "markdown": "https://uiarc.dev/components/hover-card/markdown",
+  "registry": "https://uiarc.dev/r/hover-card.json"
+}

@@ -1,0 +1,134 @@
+{
+  "id": "tooltip",
+  "kind": "component",
+  "name": "Tooltip",
+  "description": "Short supporting text for unfamiliar controls.",
+  "category": "Disclosure",
+  "tags": [
+    "hint",
+    "overlay"
+  ],
+  "keywords": [
+    "react tooltip",
+    "radix tooltip",
+    "icon button tooltip",
+    "hover label",
+    "animated tooltip",
+    "tooltip component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/tooltip",
+  "markdown": "https://uiarc.dev/components/tooltip/markdown",
+  "registry": "https://uiarc.dev/r/tooltip.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/tooltip.json",
+  "installNote": null,
+  "whenToUse": [
+    "One-line labels on icon-only buttons in toolbars.",
+    "Revealing the full text of truncated labels on hover or focus.",
+    "Dense toolbars where moving between icons should show labels instantly after the first one."
+  ],
+  "whenNotToUse": [
+    "Use popover for anything with links or controls inside.",
+    "Use hover-card for rich previews such as a person or link.",
+    "Avoid it for information people must see on touch devices, where hover does not exist."
+  ],
+  "responsive": [
+    "The bubble caps at 15rem and wraps longer text; Radix flips it to the other side near viewport edges.",
+    "It opens on hover and keyboard focus, so touch users rarely see it; never hide essential information in one."
+  ],
+  "performance": [
+    "Each tooltip brings its own provider and mounts content in a portal only while open.",
+    "A ResizeObserver measures the text only to spring the bubble size when content changes while open."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Tooltip",
+        "description": "A short label on hover or focus that opens without delay when moving between tooltips.",
+        "props": [
+          {
+            "name": "content",
+            "type": "ReactNode",
+            "required": true,
+            "description": "Tooltip content. Strings and numbers crossfade and resize when they change while open."
+          },
+          {
+            "name": "children",
+            "type": "ReactElement",
+            "required": true,
+            "description": "The trigger. Rendered with asChild, so it must accept a ref and be focusable."
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"bottom\"",
+            "default": "\"top\"",
+            "description": "Preferred side of the trigger."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Tooltip } from \"@/components/arc/tooltip/tooltip\";\n\nexport function ArchiveButton() {\n  return (\n    <Tooltip content=\"Archive\">\n      <button type=\"button\" aria-label=\"Archive\">\n        <ArchiveIcon />\n      </button>\n    </Tooltip>\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-tooltip",
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "description": "Focusing the trigger opens the tooltip."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the tooltip."
+      }
+    ],
+    "accessibility": [
+      "Radix links the content to the trigger with aria-describedby and renders role=\"tooltip\".",
+      "Content is supplemental: icon-only triggers still need their own aria-label.",
+      "Do not put interactive elements inside; use popover instead."
+    ],
+    "motion": [
+      "Opens after 250ms with a 3px rise from 0.97 scale; within 300ms of another tooltip it opens instantly with a fade only.",
+      "Changing string content rises in with a blur while the bubble springs to the new size.",
+      "Reduced motion removes the transform and keeps a 90ms opacity fade."
+    ],
+    "aiNotes": [
+      "Use for one-line labels on icon buttons and truncated text. Use hover-card for rich previews and popover for anything interactive.",
+      "Each Tooltip brings its own provider; no app-level wrapper is needed."
+    ],
+    "related": [
+      "popover",
+      "hover-card",
+      "action-button"
+    ],
+    "whenToUse": [
+      "One-line labels on icon-only buttons in toolbars.",
+      "Revealing the full text of truncated labels on hover or focus.",
+      "Dense toolbars where moving between icons should show labels instantly after the first one."
+    ],
+    "whenNotToUse": [
+      "Use popover for anything with links or controls inside.",
+      "Use hover-card for rich previews such as a person or link.",
+      "Avoid it for information people must see on touch devices, where hover does not exist."
+    ],
+    "responsive": [
+      "The bubble caps at 15rem and wraps longer text; Radix flips it to the other side near viewport edges.",
+      "It opens on hover and keyboard focus, so touch users rarely see it; never hide essential information in one."
+    ],
+    "performance": [
+      "Each tooltip brings its own provider and mounts content in a portal only while open.",
+      "A ResizeObserver measures the text only to spring the bubble size when content changes while open."
+    ],
+    "keywords": [
+      "react tooltip",
+      "radix tooltip",
+      "icon button tooltip",
+      "hover label",
+      "animated tooltip",
+      "tooltip component"
+    ]
+  }
+}

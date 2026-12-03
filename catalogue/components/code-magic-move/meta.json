@@ -1,0 +1,34 @@
+{
+  "id": "code-magic-move",
+  "kind": "component",
+  "name": "Code magic move",
+  "description": "A code block that animates between versions of a snippet: unchanged tokens glide to their new line and column, removed tokens fade and lift out, added tokens type in behind an accent caret. Step dots, arrow keys, and a sideways drag walk a tutorial or changelog through each change.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "code",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "code magic move",
+    "magic move",
+    "code animation",
+    "code transition",
+    "animated code",
+    "code diff",
+    "tutorial",
+    "walkthrough",
+    "changelog",
+    "typing",
+    "keynote",
+    "shiki"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/code-magic-move",
+  "markdown": "https://uiarc.dev/components/code-magic-move/markdown",
+  "registry": "https://uiarc.dev/r/pro/code-magic-move.json",
+  "install": "npx shadcn@latest add @uiarc-pro/code-magic-move"
+}

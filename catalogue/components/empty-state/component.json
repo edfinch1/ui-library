@@ -1,0 +1,136 @@
+{
+  "id": "empty-state",
+  "kind": "component",
+  "name": "Empty state",
+  "description": "A useful next step when there is nothing to show yet.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "guidance"
+  ],
+  "keywords": [
+    "react empty state",
+    "no results",
+    "empty list placeholder",
+    "zero state",
+    "blank slate",
+    "first run empty view"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/empty-state",
+  "markdown": "https://uiarc.dev/components/empty-state/markdown",
+  "registry": "https://uiarc.dev/r/empty-state.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/empty-state.json",
+  "installNote": null,
+  "whenToUse": [
+    "Empty lists, zero search results, and first-run views.",
+    "A view that should morph between states, such as empty and success, by changing props."
+  ],
+  "whenNotToUse": [
+    "Use skeleton while data is still loading.",
+    "Use alert for errors inside a page that still has content.",
+    "Use onboarding-checklist when first-run needs several steps."
+  ],
+  "responsive": [
+    "Padding scales with the viewport between fixed bounds, and the description caps at 18rem so lines stay short.",
+    "Actions wrap and center, so two buttons stack on narrow screens."
+  ],
+  "performance": [
+    "One ResizeObserver drives the height spring; the icon's idle animation is CSS and stops under reduced motion."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "EmptyState",
+        "description": "A centered icon, title, description, and optional action for empty views.",
+        "props": [
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": "Headline. A new title rises in while the old one leaves."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "required": true,
+            "description": "One or two sentences on why it is empty and what to do."
+          },
+          {
+            "name": "action",
+            "type": "ReactNode",
+            "description": "Call to action, usually a button."
+          },
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "default": "<Folder />",
+            "description": "Leading icon. A different icon component crossfades in."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class for the root section."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name for the section region."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Search } from \"lucide-react\";\nimport { Button } from \"@/components/arc/button/button\";\nimport { EmptyState } from \"@/components/arc/empty-state/empty-state\";\n\nexport function NoResults({ onClear }: { onClear: () => void }) {\n  return (\n    <EmptyState\n      icon={<Search size={24} />}\n      title=\"No matches\"\n      description=\"Try a shorter search or clear the filters.\"\n      action={<Button variant=\"secondary\" onClick={onClear}>Clear filters</Button>}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "accessibility": [
+      "Renders a section with an h3 title; pass label to name the region.",
+      "The icon is aria-hidden.",
+      "Outgoing copy is hidden from assistive tech while it fades."
+    ],
+    "motion": [
+      "Changing title or description rolls the copy in place while the block height springs to fit.",
+      "A new icon pops in with a short blur.",
+      "Reduced motion swaps copy with a fade and snaps height; the icon's idle animation stops."
+    ],
+    "aiNotes": [
+      "Use for empty lists, zero search results, and first-run views. Use skeleton while data is loading.",
+      "Keep it mounted and change its props to morph between states such as empty and success."
+    ],
+    "related": [
+      "skeleton",
+      "alert",
+      "onboarding-checklist",
+      "sortable-data-table"
+    ],
+    "whenToUse": [
+      "Empty lists, zero search results, and first-run views.",
+      "A view that should morph between states, such as empty and success, by changing props."
+    ],
+    "whenNotToUse": [
+      "Use skeleton while data is still loading.",
+      "Use alert for errors inside a page that still has content.",
+      "Use onboarding-checklist when first-run needs several steps."
+    ],
+    "responsive": [
+      "Padding scales with the viewport between fixed bounds, and the description caps at 18rem so lines stay short.",
+      "Actions wrap and center, so two buttons stack on narrow screens."
+    ],
+    "performance": [
+      "One ResizeObserver drives the height spring; the icon's idle animation is CSS and stops under reduced motion."
+    ],
+    "keywords": [
+      "react empty state",
+      "no results",
+      "empty list placeholder",
+      "zero state",
+      "blank slate",
+      "first run empty view"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "agent-tasks",
+  "kind": "block",
+  "name": "Agent tasks",
+  "description": "A home for background coding agents: start a task on a repository and branch, watch each card move from queued to running to ready for review, and open a pull request from the result.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "kbd",
+    "segmented control",
+    "tooltip"
+  ],
+  "keywords": [
+    "background agents",
+    "coding agent",
+    "agent tasks",
+    "task queue",
+    "cloud agent",
+    "pull request",
+    "diff stat",
+    "ci checks",
+    "step log",
+    "changed files",
+    "retry",
+    "cancel",
+    "archive",
+    "repository picker",
+    "branch picker",
+    "model picker",
+    "ai agent dashboard"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-tasks",
+  "markdown": "https://uiarc.dev/components/blocks/agent-tasks/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-tasks.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-tasks"
+}

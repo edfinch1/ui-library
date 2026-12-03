@@ -1,0 +1,26 @@
+{
+  "id": "button",
+  "kind": "component",
+  "name": "Button",
+  "description": "A clear, responsive action with quiet secondary states.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "control"
+  ],
+  "keywords": [
+    "react button",
+    "animated button",
+    "loading button",
+    "button with spinner",
+    "button press animation",
+    "morphing button label",
+    "primary button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/button",
+  "markdown": "https://uiarc.dev/components/button/markdown",
+  "registry": "https://uiarc.dev/r/button.json"
+}

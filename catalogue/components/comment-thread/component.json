@@ -1,0 +1,270 @@
+{
+  "id": "comment-thread",
+  "kind": "component",
+  "name": "Comment thread",
+  "description": "Threaded comments with replies, reactions, mentions, inline edit, and resolve.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react comment thread",
+    "threaded comments",
+    "comment replies",
+    "resolve thread",
+    "mentions in comments",
+    "comment reactions",
+    "review comments component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/comment-thread",
+  "markdown": "https://uiarc.dev/components/comment-thread/markdown",
+  "registry": "https://uiarc.dev/r/comment-thread.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/comment-thread.json",
+  "installNote": null,
+  "whenToUse": [
+    "Review threads on documents, designs, tickets, or pull requests.",
+    "Discussions that need replies, reactions, mentions, and a resolved state.",
+    "Sidebars of feedback attached to one object."
+  ],
+  "whenNotToUse": [
+    "Use chat-thread for real-time back-and-forth conversation.",
+    "Use ai-chat for assistant conversations with streaming replies.",
+    "Use mention-input alone when you only need a composer."
+  ],
+  "responsive": [
+    "Below 420px the composer hides its avatar and nested replies indent less (12px).",
+    "Hover styles only apply on fine pointers; every action is a visible button on touch."
+  ],
+  "performance": [
+    "Each change rebuilds the tree immutably and renders every comment; paginate or collapse very long threads.",
+    "Reply nesting is capped by maxDepth, which keeps indentation and render depth bounded."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "CommentThread",
+        "description": "A threaded discussion: nested replies that collapse, reactions with rolling counts, in-place edit and delete, @mention autocomplete, and resolving that folds the thread into a chip.",
+        "props": [
+          {
+            "name": "comments",
+            "type": "ThreadComment[]",
+            "description": "The comment tree (controlled)."
+          },
+          {
+            "name": "defaultComments",
+            "type": "ThreadComment[]",
+            "default": "[]",
+            "description": "Initial tree when uncontrolled."
+          },
+          {
+            "name": "onCommentsChange",
+            "type": "(comments: ThreadComment[], event: CommentThreadEvent) => void",
+            "description": "Called with the full next tree and what changed: reply, edit, delete, or react."
+          },
+          {
+            "name": "currentUser",
+            "type": "CommentAuthor",
+            "required": true,
+            "description": "The person writing. Their comments can be edited and deleted."
+          },
+          {
+            "name": "people",
+            "type": "CommentAuthor[]",
+            "description": "People who can be mentioned. Defaults to everyone in the thread."
+          },
+          {
+            "name": "resolved",
+            "type": "boolean",
+            "description": "Resolved state (controlled)."
+          },
+          {
+            "name": "defaultResolved",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial resolved state."
+          },
+          {
+            "name": "onResolvedChange",
+            "type": "(resolved: boolean) => void",
+            "description": "Called on Resolve and Reopen."
+          },
+          {
+            "name": "title",
+            "type": "ReactNode",
+            "description": "What the thread is about, shown in the header, such as \"Hero headline\"."
+          },
+          {
+            "name": "reactions",
+            "type": "string[]",
+            "default": "[\"\ud83d\udc4d\", \"\u2764\ufe0f\", \"\ud83c\udf89\", \"\ud83d\udc40\", \"\ud83d\ude80\", \"\u2705\"]",
+            "description": "Emoji offered by the reaction picker."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "description": "Composer placeholder."
+          },
+          {
+            "name": "maxDepth",
+            "type": "number",
+            "default": "2",
+            "description": "Replies deeper than this attach to the deepest allowed parent."
+          },
+          {
+            "name": "nowLabel",
+            "type": "string",
+            "description": "createdAt label for comments written now."
+          },
+          {
+            "name": "labels",
+            "type": "CommentThreadLabels",
+            "description": "Words for localization, every visible word and accessible name: reply, edit, delete, cancel, send, save, resolve, resolved, reopen, empty, edited, deleteConfirm, deletedText, deletedComment, editComment, hideReplies, cancelReply, addReaction, closeReactions, reactions, mentions and thread. Words with a count or a name are functions: commentCount, peopleCount, showReplies, replyingTo, reactWith and reactionCount. Any key left out keeps its English default."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the section."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "description": "The section element."
+          }
+        ]
+      },
+      {
+        "name": "ThreadComment",
+        "description": "One comment in the tree.",
+        "props": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": "Stable id."
+          },
+          {
+            "name": "author",
+            "type": "{ id: string; name: string; avatar?: string }",
+            "required": true,
+            "description": "Author. Initials show without an avatar."
+          },
+          {
+            "name": "body",
+            "type": "string",
+            "required": true,
+            "description": "Plain text. \"@Full Name\" mentions of known people are highlighted."
+          },
+          {
+            "name": "createdAt",
+            "type": "string",
+            "required": true,
+            "description": "Display label such as \"2h\" or \"Sep 18\"."
+          },
+          {
+            "name": "edited",
+            "type": "boolean",
+            "description": "Shows an edited mark."
+          },
+          {
+            "name": "deleted",
+            "type": "boolean",
+            "description": "A deleted comment with replies stays as a quiet placeholder."
+          },
+          {
+            "name": "reactions",
+            "type": "{ emoji: string; users: string[] }[]",
+            "description": "Reactions and who gave them."
+          },
+          {
+            "name": "replies",
+            "type": "ThreadComment[]",
+            "description": "Nested replies."
+          }
+        ]
+      }
+    ],
+    "usage": "import { CommentThread, type ThreadComment } from \"@/components/arc/comment-thread/comment-thread\";\n\nexport function HeadlineDiscussion({ initial, me }: { initial: ThreadComment[]; me: { id: string; name: string; avatar?: string } }) {\n  return (\n    <CommentThread\n      title=\"Hero headline\"\n      currentUser={me}\n      defaultComments={initial}\n      onCommentsChange={(_, event) => syncComment(event)}\n      onResolvedChange={resolved => setThreadResolved(\"hero\", resolved)}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "\u2318 + Enter / Ctrl + Enter",
+        "description": "Sends the composer."
+      },
+      {
+        "keys": "@",
+        "description": "Opens mention suggestions in the composer."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Move through mention suggestions."
+      },
+      {
+        "keys": "Enter / Tab",
+        "description": "Insert the active mention."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes suggestions, then cancels an edit or reply; also closes the reaction picker or delete confirmation."
+      }
+    ],
+    "accessibility": [
+      "The composer is a combobox with a listbox of people and aria-activedescendant.",
+      "Each comment is an article labelled with author and time; deleted ones read \"Deleted comment\".",
+      "Reaction chips are toggle buttons with aria-pressed and a label like \"\ud83d\udc4d 3, including you\".",
+      "Reply toggles expose aria-expanded; icon-only actions have specific labels."
+    ],
+    "motion": [
+      "The thread height springs when replies expand, comments arrive, or the thread folds into the resolved chip.",
+      "Reaction counts roll to the new value; chips move with layout animation as they are added or removed.",
+      "Edit, confirm, and picker rows slide in from the side.",
+      "Reduced motion swaps content without travel and turns off transitions."
+    ],
+    "aiNotes": [
+      "Choose it for comments attached to a document, design, or record. Persist changes with the event passed to onCommentsChange rather than diffing trees.",
+      "currentUser decides which comments show Edit and Delete; enforce the same rule on your server.",
+      "Deleting a comment with replies keeps a placeholder so the thread structure survives."
+    ],
+    "related": [
+      "chat-thread",
+      "mention-input",
+      "reactions",
+      "avatar",
+      "inline-edit"
+    ],
+    "whenToUse": [
+      "Review threads on documents, designs, tickets, or pull requests.",
+      "Discussions that need replies, reactions, mentions, and a resolved state.",
+      "Sidebars of feedback attached to one object."
+    ],
+    "whenNotToUse": [
+      "Use chat-thread for real-time back-and-forth conversation.",
+      "Use ai-chat for assistant conversations with streaming replies.",
+      "Use mention-input alone when you only need a composer."
+    ],
+    "responsive": [
+      "Below 420px the composer hides its avatar and nested replies indent less (12px).",
+      "Hover styles only apply on fine pointers; every action is a visible button on touch."
+    ],
+    "performance": [
+      "Each change rebuilds the tree immutably and renders every comment; paginate or collapse very long threads.",
+      "Reply nesting is capped by maxDepth, which keeps indentation and render depth bounded."
+    ],
+    "keywords": [
+      "react comment thread",
+      "threaded comments",
+      "comment replies",
+      "resolve thread",
+      "mentions in comments",
+      "comment reactions",
+      "review comments component"
+    ]
+  }
+}

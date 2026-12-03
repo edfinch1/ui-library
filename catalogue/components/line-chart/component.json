@@ -1,0 +1,251 @@
+{
+  "id": "line-chart",
+  "kind": "component",
+  "name": "Line chart",
+  "description": "A multi-series line chart with a gliding crosshair, legend toggles, and paths that morph between ranges.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "new"
+  ],
+  "keywords": [
+    "react line chart",
+    "time series chart",
+    "animated line chart",
+    "chart with crosshair",
+    "trend chart",
+    "multi series line chart",
+    "dashboard chart",
+    "accessible chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/line-chart",
+  "markdown": "https://uiarc.dev/components/line-chart/markdown",
+  "registry": "https://uiarc.dev/r/line-chart.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/line-chart.json",
+  "installNote": null,
+  "whenToUse": [
+    "Traffic, revenue, or latency over days or weeks in a dashboard card.",
+    "Comparing this period against a previous period or target with a dashed series.",
+    "Charts that switch ranges (7d, 30d, 90d) and should morph rather than redraw."
+  ],
+  "whenNotToUse": [
+    "Use sparkline for a tiny inline trend with no axes or tooltip.",
+    "Use bar-chart for discrete categories or counts per bucket.",
+    "Use donut-chart when the question is the share of a whole, not change over time."
+  ],
+  "responsive": [
+    "Width follows the container through a ResizeObserver; the plot redraws in its own pixels, and axis labels thin to one per 76px.",
+    "Touch scrubs with pointer capture and releases on lift; touch-action: pan-y keeps vertical page scroll working over the plot.",
+    "A mouse scrubs on hover and releases on leave. The value gutter is a fixed 48px column."
+  ],
+  "performance": [
+    "Paths are written straight to the DOM from motion values, not React state, so scrubbing and morphs do not re-render the tree.",
+    "Smooth curves are sampled up to 16 points per segment (about 192 per line); keep data to a few hundred points per series.",
+    "One ResizeObserver per chart; the draw-in waits for useInView."
+  ],
+  "examples": [
+    {
+      "title": "Headline readout driven by the crosshair",
+      "code": "const [active, setActive] = useState<LineChartDatum | null>(null);\n\n<p>{(active ?? data[data.length - 1]).values.signups}</p>\n<LineChart label=\"Signups\" data={data} series={series} onActiveChange={(_, datum) => setActive(datum)} />"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "LineChart",
+        "description": "An SVG line chart with a scrubbable crosshair, series toggles, morphing data changes, and a screen reader data table.",
+        "props": [
+          {
+            "name": "data",
+            "type": "LineChartDatum[]",
+            "required": true,
+            "description": "Points: { key, label, axisLabel?, values }. values maps series keys to numbers; a missing value counts as zero."
+          },
+          {
+            "name": "series",
+            "type": "LineChartSeries[]",
+            "required": true,
+            "description": "Lines: { key, label, color?, dashed?, area? }. area defaults to true for the first series."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What is measured, such as \"Signups\". Names the chart for assistive technology."
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Unit after each value in the tooltip and table, such as \"ms\"."
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "220",
+            "description": "Plot height in pixels. The width follows the container."
+          },
+          {
+            "name": "formatValue",
+            "type": "(value: number, series: LineChartSeries) => string",
+            "description": "Formats values in the tooltip and data table. Defaults to grouped numbers with one decimal."
+          },
+          {
+            "name": "formatTick",
+            "type": "(value: number) => string",
+            "default": "compact format",
+            "description": "Formats the value axis, such as 1.2K."
+          },
+          {
+            "name": "hiddenSeries",
+            "type": "string[]",
+            "description": "Controlled hidden series keys."
+          },
+          {
+            "name": "defaultHiddenSeries",
+            "type": "string[]",
+            "description": "Hidden series keys on first render when uncontrolled."
+          },
+          {
+            "name": "onHiddenSeriesChange",
+            "type": "(hidden: string[]) => void",
+            "description": "Called when a legend toggle changes the hidden keys."
+          },
+          {
+            "name": "onActiveChange",
+            "type": "(index: number | null, datum: LineChartDatum | null) => void",
+            "description": "Called as the crosshair moves, and with null when it leaves. Use it to drive a headline readout."
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "default": "false",
+            "description": "Dims the current lines while the next range loads, or shows a skeleton when there is no data."
+          },
+          {
+            "name": "emptyLabel",
+            "type": "string",
+            "default": "\"No data for this range\"",
+            "description": "Shown when there are no points."
+          },
+          {
+            "name": "legend",
+            "type": "boolean",
+            "description": "Series toggles above the plot. Shown by default when there is more than one series."
+          },
+          {
+            "name": "categoryLabel",
+            "type": "string",
+            "default": "\"Date\"",
+            "description": "Header of the first column in the screen reader table, and part of the plot's slider label."
+          },
+          {
+            "name": "curve",
+            "type": "\"smooth\" | \"linear\"",
+            "default": "\"smooth\"",
+            "description": "Monotone curves that never swing past the data, or straight segments."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "description": "The figure element."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class on the figure."
+          }
+        ]
+      }
+    ],
+    "usage": "import { LineChart } from \"@/components/arc/line-chart/line-chart\";\n\nconst data = [\n  { key: \"2026-09-01\", label: \"Tue, Sep 1\", axisLabel: \"Sep 1\", values: { signups: 120, previous: 98 } },\n  { key: \"2026-09-02\", label: \"Wed, Sep 2\", values: { signups: 142, previous: 104 } },\n  { key: \"2026-09-03\", label: \"Thu, Sep 3\", axisLabel: \"Sep 3\", values: { signups: 131, previous: 110 } },\n];\n\nexport function SignupsChart() {\n  return (\n    <LineChart\n      label=\"Signups\"\n      data={data}\n      series={[\n        { key: \"signups\", label: \"This period\" },\n        { key: \"previous\", label: \"Previous period\", dashed: true },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowLeft / ArrowDown",
+        "description": "Moves the crosshair to the previous point."
+      },
+      {
+        "keys": "ArrowRight / ArrowUp",
+        "description": "Moves to the next point; from rest it starts on the latest point."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "Jumps about a sixth of the range."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last point."
+      },
+      {
+        "keys": "Escape",
+        "description": "Lets go of the crosshair."
+      }
+    ],
+    "accessibility": [
+      "The figure is named by label; the plot is a role=\"slider\" whose aria-valuetext reads the date and every visible series value.",
+      "A visually hidden summary gives the range and latest values, and a hidden table lists every point for screen readers.",
+      "Legend toggles are buttons with aria-pressed; a hidden live region says Loading while loading is true.",
+      "The SVG and tooltip are aria-hidden, so values are never read twice."
+    ],
+    "motion": [
+      "Lines draw left to right the first time the chart scrolls into view.",
+      "New data morphs every line from the shape on screen, sampled on shared x positions, and the value scale springs to its new range while gridlines slide.",
+      "A hidden series flattens into the baseline as it fades; the crosshair glides between points and the tooltip follows on its own spring, flipping sides near the edge.",
+      "Reduced motion skips the draw, morphs, and glides, and stops the loading pulse."
+    ],
+    "aiNotes": [
+      "Use for one to three measures over time when the trend shape matters. For category comparison use bar-chart; for parts of a whole use donut-chart.",
+      "Keep series and datum keys stable across range changes so lines morph instead of redrawing.",
+      "Set axisLabel only on the dates you want on the axis; the chart thins them further to one per 76px, always keeping the newest.",
+      "Drive a headline number from onActiveChange, as in metric-card or stat-card layouts."
+    ],
+    "related": [
+      "bar-chart",
+      "sparkline",
+      "donut-chart",
+      "metric-card"
+    ],
+    "whenToUse": [
+      "Traffic, revenue, or latency over days or weeks in a dashboard card.",
+      "Comparing this period against a previous period or target with a dashed series.",
+      "Charts that switch ranges (7d, 30d, 90d) and should morph rather than redraw."
+    ],
+    "whenNotToUse": [
+      "Use sparkline for a tiny inline trend with no axes or tooltip.",
+      "Use bar-chart for discrete categories or counts per bucket.",
+      "Use donut-chart when the question is the share of a whole, not change over time."
+    ],
+    "responsive": [
+      "Width follows the container through a ResizeObserver; the plot redraws in its own pixels, and axis labels thin to one per 76px.",
+      "Touch scrubs with pointer capture and releases on lift; touch-action: pan-y keeps vertical page scroll working over the plot.",
+      "A mouse scrubs on hover and releases on leave. The value gutter is a fixed 48px column."
+    ],
+    "performance": [
+      "Paths are written straight to the DOM from motion values, not React state, so scrubbing and morphs do not re-render the tree.",
+      "Smooth curves are sampled up to 16 points per segment (about 192 per line); keep data to a few hundred points per series.",
+      "One ResizeObserver per chart; the draw-in waits for useInView."
+    ],
+    "keywords": [
+      "react line chart",
+      "time series chart",
+      "animated line chart",
+      "chart with crosshair",
+      "trend chart",
+      "multi series line chart",
+      "dashboard chart",
+      "accessible chart"
+    ],
+    "examples": [
+      {
+        "title": "Headline readout driven by the crosshair",
+        "code": "const [active, setActive] = useState<LineChartDatum | null>(null);\n\n<p>{(active ?? data[data.length - 1]).values.signups}</p>\n<LineChart label=\"Signups\" data={data} series={series} onActiveChange={(_, datum) => setActive(datum)} />"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "action-button",
+  "kind": "component",
+  "name": "Action button",
+  "description": "A compact button for frequent toolbar actions.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "toolbar"
+  ],
+  "keywords": [
+    "react action button",
+    "async button",
+    "submit button with success state",
+    "save button animation",
+    "loading to success button",
+    "cta button with arrow",
+    "publish button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/action-button",
+  "markdown": "https://uiarc.dev/components/action-button/markdown",
+  "registry": "https://uiarc.dev/r/action-button.json"
+}

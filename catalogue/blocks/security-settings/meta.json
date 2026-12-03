@@ -1,0 +1,35 @@
+{
+  "id": "security-settings",
+  "kind": "block",
+  "name": "Security settings",
+  "description": "An account security page with guided two-factor setup, password change and active sessions.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "badge",
+    "checkbox",
+    "copy button",
+    "hold to confirm",
+    "otp input",
+    "password field",
+    "password strength"
+  ],
+  "keywords": [
+    "react security settings",
+    "two factor setup",
+    "2fa setup flow",
+    "totp qr code setup",
+    "active sessions list",
+    "change password form",
+    "backup codes"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/security-settings",
+  "markdown": "https://uiarc.dev/components/blocks/security-settings/markdown",
+  "registry": "https://uiarc.dev/r/pro/security-settings.json",
+  "install": "npx shadcn@latest add @uiarc-pro/security-settings"
+}

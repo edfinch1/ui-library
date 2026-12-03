@@ -1,0 +1,30 @@
+{
+  "id": "glass-card",
+  "kind": "component",
+  "name": "Glass card",
+  "description": "A glass info panel over a photo whose rim catches a pointer-following highlight while the card tilts; tap to morph it into a detail sheet.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "glass",
+    "card",
+    "new"
+  ],
+  "keywords": [
+    "glass card",
+    "glassmorphism card",
+    "profile card",
+    "tilt card",
+    "specular highlight",
+    "frosted glass",
+    "expandable card",
+    "shared layout"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/glass-card",
+  "markdown": "https://uiarc.dev/components/glass-card/markdown",
+  "registry": "https://uiarc.dev/r/pro/glass-card.json",
+  "install": "npx shadcn@latest add @uiarc-pro/glass-card"
+}

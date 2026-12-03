@@ -1,0 +1,150 @@
+{
+  "id": "context-menu",
+  "kind": "component",
+  "name": "Context menu",
+  "description": "Secondary actions kept close to the selected object.",
+  "category": "Actions",
+  "tags": [
+    "menu",
+    "action"
+  ],
+  "keywords": [
+    "react context menu",
+    "right click menu",
+    "custom context menu",
+    "file actions menu",
+    "shift f10 menu",
+    "animated context menu"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/context-menu",
+  "markdown": "https://uiarc.dev/components/context-menu/markdown",
+  "registry": "https://uiarc.dev/r/context-menu.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/context-menu.json",
+  "installNote": null,
+  "whenToUse": [
+    "Secondary actions on a file, card, or row where a visible menu button would add clutter.",
+    "Desktop-style right-click menus that also open from the keyboard with Shift+F10 or the ContextMenu key.",
+    "Short flat lists of item actions with one destructive option."
+  ],
+  "whenNotToUse": [
+    "Use dropdown-menu when the actions deserve a visible trigger.",
+    "Use swipe-actions for touch-first lists like an inbox.",
+    "Avoid it on targets that need their own click action, since a plain click on the target also opens the menu."
+  ],
+  "responsive": [
+    "The menu is clamped 8px inside the viewport and capped at the viewport width minus 16px, with a max height of 300px and scrolling beyond that.",
+    "On touch, a tap on the target opens the menu under it, so it works without a right mouse button.",
+    "The menu closes on any scroll or resize instead of repositioning."
+  ],
+  "performance": [
+    "The menu mounts only while open and is positioned once from the pointer, with no scroll tracking loop.",
+    "Items are plain buttons with one shared highlight element; there is no virtualization, so keep the list short."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ContextMenu",
+        "description": "Wraps content and opens a menu at the pointer on right-click, or under the target on click and keyboard.",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "description": "The target area."
+          },
+          {
+            "name": "items",
+            "type": "ContextMenuItem[]",
+            "required": true,
+            "description": "Items: { id, label, icon?, onSelect?, disabled?, destructive?, checked? }."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Context menu\"",
+            "description": "Accessible name for both the target and the menu."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ContextMenu } from \"@/components/arc/context-menu/context-menu\";\nimport { Copy, Trash2 } from \"lucide-react\";\n\nexport function FileTile({ file }: { file: File }) {\n  return (\n    <ContextMenu\n      label={`Actions for ${file.name}`}\n      items={[\n        { id: \"copy\", label: \"Copy link\", icon: <Copy size={15} />, onSelect: () => copyLink(file) },\n        { id: \"delete\", label: \"Delete file\", icon: <Trash2 size={15} />, destructive: true, onSelect: () => remove(file) },\n      ]}\n    >\n      <FilePreview file={file} />\n    </ContextMenu>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ContextMenu / Shift+F10",
+        "description": "Opens the menu under the focused target."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves between enabled items, wrapping at the ends."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last enabled item."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Selects the focused item and closes the menu."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the menu and returns focus to the target."
+      }
+    ],
+    "accessibility": [
+      "The target is focusable with aria-haspopup=\"menu\" and aria-expanded; the menu has role=\"menu\" and items role=\"menuitem\".",
+      "Opening focuses the first enabled item; closing returns focus to the target.",
+      "Items without an icon show a check when checked, but checked state is not exposed to assistive tech, so say it in the label if it matters."
+    ],
+    "motion": [
+      "The menu grows from the pointer on a snappy spring, even when clamped away from a viewport edge; reopening fades the old one out in place.",
+      "A shared highlight glides between rows for the pointer and jumps for the keyboard.",
+      "Reduced motion drops the scale and glide and uses a short opacity fade."
+    ],
+    "aiNotes": [
+      "Use for secondary actions on a content object (file, card, row) where a visible menu button would add clutter. Use dropdown-menu when the commands deserve a visible trigger.",
+      "A plain click on the target also opens the menu, so do not wrap targets that need their own click action.",
+      "The menu closes on scroll, resize, and outside press; keep items to a short flat list."
+    ],
+    "related": [
+      "dropdown-menu",
+      "swipe-actions",
+      "popover",
+      "command-palette"
+    ],
+    "whenToUse": [
+      "Secondary actions on a file, card, or row where a visible menu button would add clutter.",
+      "Desktop-style right-click menus that also open from the keyboard with Shift+F10 or the ContextMenu key.",
+      "Short flat lists of item actions with one destructive option."
+    ],
+    "whenNotToUse": [
+      "Use dropdown-menu when the actions deserve a visible trigger.",
+      "Use swipe-actions for touch-first lists like an inbox.",
+      "Avoid it on targets that need their own click action, since a plain click on the target also opens the menu."
+    ],
+    "responsive": [
+      "The menu is clamped 8px inside the viewport and capped at the viewport width minus 16px, with a max height of 300px and scrolling beyond that.",
+      "On touch, a tap on the target opens the menu under it, so it works without a right mouse button.",
+      "The menu closes on any scroll or resize instead of repositioning."
+    ],
+    "performance": [
+      "The menu mounts only while open and is positioned once from the pointer, with no scroll tracking loop.",
+      "Items are plain buttons with one shared highlight element; there is no virtualization, so keep the list short."
+    ],
+    "keywords": [
+      "react context menu",
+      "right click menu",
+      "custom context menu",
+      "file actions menu",
+      "shift f10 menu",
+      "animated context menu"
+    ]
+  }
+}

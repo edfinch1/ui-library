@@ -1,0 +1,138 @@
+{
+  "id": "radio-group",
+  "kind": "component",
+  "name": "Radio group",
+  "description": "Choose one option from a visible set.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "choice"
+  ],
+  "keywords": [
+    "react radio group",
+    "radio buttons",
+    "radio cards",
+    "plan picker",
+    "animated radio",
+    "radio with description"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/radio-group",
+  "markdown": "https://uiarc.dev/components/radio-group/markdown",
+  "registry": "https://uiarc.dev/r/radio-group.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/radio-group.json",
+  "installNote": null,
+  "whenToUse": [
+    "Two to six mutually exclusive options that need descriptions, such as plans.",
+    "Form choices that should submit natively through name."
+  ],
+  "whenNotToUse": [
+    "Use segmented-control for short inline view options.",
+    "Use select for longer lists.",
+    "Use checkbox when several options can be on at once."
+  ],
+  "responsive": [
+    "Rows stack vertically and stretch to the column, so long descriptions wrap cleanly on narrow screens.",
+    "A ResizeObserver re-places the highlight on resize without animating it."
+  ],
+  "performance": [
+    "One shared highlight moves between rows instead of a layout animation per row."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "RadioGroup",
+        "description": "A fieldset of native radios where one highlight glides to the chosen row.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Rendered as the fieldset legend."
+          },
+          {
+            "name": "options",
+            "type": "{ value: string; label: string; description?: string }[]",
+            "required": true,
+            "description": "Rows in order, each with optional secondary copy."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "Selected value."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": "Called with the chosen value."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Native radio name for form submission. Generated when omitted."
+          }
+        ]
+      }
+    ],
+    "usage": "import { RadioGroup } from \"@/components/arc/radio-group/radio-group\";\n\nexport function PlanPicker() {\n  const [plan, setPlan] = useState(\"team\");\n  return (\n    <RadioGroup\n      label=\"Plan\"\n      name=\"plan\"\n      value={plan}\n      onValueChange={setPlan}\n      options={[\n        { value: \"solo\", label: \"Solo\", description: \"One seat\" },\n        { value: \"team\", label: \"Team\", description: \"Up to 20 seats\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Arrow keys",
+        "description": "Move the selection between options (native radio behavior)."
+      },
+      {
+        "keys": "Tab",
+        "description": "Enters and leaves the group at the selected option."
+      }
+    ],
+    "accessibility": [
+      "Uses a fieldset and legend with native radio inputs wrapped in labels.",
+      "The highlight and dot are aria-hidden decoration."
+    ],
+    "motion": [
+      "One highlight glides to the chosen row on the morph spring while the new dot springs in and the old one shrinks away.",
+      "Reduced motion places the highlight and dot instantly; resizes never animate."
+    ],
+    "aiNotes": [
+      "Use for two to six mutually exclusive options that need descriptions. Use segmented-control for short inline choices and select for longer lists.",
+      "Always controlled: value and onValueChange are required. Pass name to submit with a form."
+    ],
+    "related": [
+      "segmented-control",
+      "select",
+      "checkbox"
+    ],
+    "whenToUse": [
+      "Two to six mutually exclusive options that need descriptions, such as plans.",
+      "Form choices that should submit natively through name."
+    ],
+    "whenNotToUse": [
+      "Use segmented-control for short inline view options.",
+      "Use select for longer lists.",
+      "Use checkbox when several options can be on at once."
+    ],
+    "responsive": [
+      "Rows stack vertically and stretch to the column, so long descriptions wrap cleanly on narrow screens.",
+      "A ResizeObserver re-places the highlight on resize without animating it."
+    ],
+    "performance": [
+      "One shared highlight moves between rows instead of a layout animation per row."
+    ],
+    "keywords": [
+      "react radio group",
+      "radio buttons",
+      "radio cards",
+      "plan picker",
+      "animated radio",
+      "radio with description"
+    ]
+  }
+}

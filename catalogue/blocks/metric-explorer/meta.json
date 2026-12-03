@@ -1,0 +1,28 @@
+{
+  "id": "metric-explorer",
+  "kind": "block",
+  "name": "Metric explorer",
+  "description": "KPI cards that open into a scrubbable chart and morph between metrics and ranges.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "segmented control",
+    "animated counter"
+  ],
+  "keywords": [
+    "react kpi cards",
+    "metric explorer",
+    "analytics dashboard chart",
+    "expandable stat card",
+    "kpi to chart",
+    "saas metrics"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/metric-explorer",
+  "markdown": "https://uiarc.dev/components/blocks/metric-explorer/markdown",
+  "registry": "https://uiarc.dev/r/pro/metric-explorer.json",
+  "install": "npx shadcn@latest add @uiarc-pro/metric-explorer"
+}

@@ -1,0 +1,199 @@
+{
+  "id": "faq-section",
+  "kind": "block",
+  "name": "FAQ section",
+  "description": "FAQs as an accordion, a topic rail, or a searchable list that highlights matches.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "motion"
+  ],
+  "keywords": [
+    "react faq section",
+    "faq accordion",
+    "searchable faq",
+    "faq with categories",
+    "frequently asked questions component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/faq-section",
+  "markdown": "https://uiarc.dev/components/blocks/faq-section/markdown",
+  "registry": "https://uiarc.dev/r/faq-section.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/faq-section.json",
+  "installNote": null,
+  "whenToUse": [
+    "FAQ sections on pricing, product, and support pages.",
+    "Long FAQs that benefit from categories or live search."
+  ],
+  "whenNotToUse": [
+    "Use accordion for generic collapsible content that is not a question list.",
+    "Use a docs page when answers need code, images, or long structure."
+  ],
+  "responsive": [
+    "Container queries: below 760px the category rail becomes a horizontal scrolling row above the questions; below 480px padding tightens."
+  ],
+  "performance": [
+    "Search filters in memory on each keystroke; fine for dozens of items, not thousands."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "FaqSection",
+        "description": "An FAQ in three layouts: one centered accordion, questions grouped beside a category rail, or a list that filters as you type.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "\"accordion\" | \"columns\" | \"search\"",
+            "default": "\"accordion\"",
+            "description": "Layout."
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "default": "\"Frequently asked questions\"",
+            "description": "Section heading."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "One line under the heading."
+          },
+          {
+            "name": "items",
+            "type": "{ id?: string; question: string; answer: string; category?: string }[]",
+            "default": "faqExampleItems",
+            "description": "Questions. answer is plain text and is what search matches. category groups the columns variant."
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "default": "false",
+            "description": "Allow several answers open at once."
+          },
+          {
+            "name": "value",
+            "type": "string[]",
+            "description": "Open item ids (controlled). Ids default to the question."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string[]",
+            "description": "Initially open ids when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string[]) => void",
+            "description": "Called when answers open or close."
+          },
+          {
+            "name": "category",
+            "type": "string",
+            "description": "Active category in the columns variant (controlled)."
+          },
+          {
+            "name": "onCategoryChange",
+            "type": "(category: string) => void",
+            "description": "Called when the category changes."
+          },
+          {
+            "name": "query",
+            "type": "string",
+            "description": "Search text in the search variant (controlled)."
+          },
+          {
+            "name": "onQueryChange",
+            "type": "(query: string) => void",
+            "description": "Called as the search text changes."
+          },
+          {
+            "name": "contact",
+            "type": "{ label: string; description?: string; href?: string; onClick?: () => void } | null",
+            "description": "A way to reach a person when the answer isn't here. Pass null to hide it."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the section."
+          }
+        ]
+      },
+      {
+        "name": "FaqSectionBlock",
+        "description": "Default export: a preview with a layout switcher.",
+        "props": [
+          {
+            "name": "variant",
+            "type": "FaqSectionVariant",
+            "default": "\"accordion\"",
+            "description": "Initial variant."
+          }
+        ]
+      }
+    ],
+    "usage": "import { FaqSection } from \"@/components/arc/blocks/faq-section/faq-section\";\n\nexport function PricingFaq() {\n  return (\n    <FaqSection\n      variant=\"search\"\n      title=\"Questions about billing\"\n      items={[\n        { question: \"Can I cancel anytime?\", answer: \"Yes. Your plan stays active until the end of the billing period.\" },\n        { question: \"Do you offer refunds?\", answer: \"We refund annual plans within 14 days of purchase.\" },\n      ]}\n      contact={{ label: \"Talk to billing\", href: \"mailto:billing@example.com\" }}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Move between questions in one list."
+      },
+      {
+        "keys": "Home / End",
+        "description": "First or last question."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Opens or closes the focused answer."
+      }
+    ],
+    "accessibility": [
+      "Questions are buttons with aria-expanded controlling their answer region.",
+      "Search matches are wrapped in mark elements; closed items that match only in the answer show a short excerpt.",
+      "The search variant uses Arc SearchField with a real label."
+    ],
+    "motion": [
+      "Answers open with height and opacity together and the plus icon turns.",
+      "Filtering and category changes move remaining items with layout animation.",
+      "Reduced motion opens and filters instantly."
+    ],
+    "aiNotes": [
+      "Keep answers plain text; the search variant matches and highlights inside them.",
+      "Pass stable ids when questions may be reworded, so controlled open state survives edits.",
+      "Composes Arc SearchField and SegmentedControl."
+    ],
+    "related": [
+      "accordion",
+      "search-field",
+      "contact-section",
+      "hero-section"
+    ],
+    "whenToUse": [
+      "FAQ sections on pricing, product, and support pages.",
+      "Long FAQs that benefit from categories or live search."
+    ],
+    "whenNotToUse": [
+      "Use accordion for generic collapsible content that is not a question list.",
+      "Use a docs page when answers need code, images, or long structure."
+    ],
+    "responsive": [
+      "Container queries: below 760px the category rail becomes a horizontal scrolling row above the questions; below 480px padding tightens."
+    ],
+    "performance": [
+      "Search filters in memory on each keystroke; fine for dozens of items, not thousands."
+    ],
+    "keywords": [
+      "react faq section",
+      "faq accordion",
+      "searchable faq",
+      "faq with categories",
+      "frequently asked questions component"
+    ]
+  }
+}

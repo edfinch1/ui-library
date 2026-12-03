@@ -1,0 +1,25 @@
+{
+  "id": "empty-state",
+  "kind": "component",
+  "name": "Empty state",
+  "description": "A useful next step when there is nothing to show yet.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "guidance"
+  ],
+  "keywords": [
+    "react empty state",
+    "no results",
+    "empty list placeholder",
+    "zero state",
+    "blank slate",
+    "first run empty view"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/empty-state",
+  "markdown": "https://uiarc.dev/components/empty-state/markdown",
+  "registry": "https://uiarc.dev/r/empty-state.json"
+}

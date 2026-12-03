@@ -1,0 +1,33 @@
+{
+  "id": "team-switcher",
+  "kind": "component",
+  "name": "Team switcher",
+  "description": "A workspace switcher like Linear, Vercel or Slack. The trigger shows the current workspace's logo and plan. The menu has search, your role in each workspace and a Cmd+1 to 9 shortcut for each, and lets you create or join a workspace inline. A highlight glides between rows, and switching crossfades the trigger through a short loading state.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "saas",
+    "new"
+  ],
+  "keywords": [
+    "team switcher",
+    "workspace switcher",
+    "organization switcher",
+    "org picker",
+    "account switcher",
+    "tenant switcher",
+    "project switcher",
+    "multi-tenant",
+    "linear",
+    "vercel",
+    "slack",
+    "dropdown"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/team-switcher",
+  "markdown": "https://uiarc.dev/components/team-switcher/markdown",
+  "registry": "https://uiarc.dev/r/pro/team-switcher.json",
+  "install": "npx shadcn@latest add @uiarc-pro/team-switcher"
+}

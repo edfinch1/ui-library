@@ -1,0 +1,26 @@
+{
+  "id": "card-stack",
+  "kind": "component",
+  "name": "Card stack",
+  "description": "Review a deck one card at a time, with a throw and an undo.",
+  "category": "Data",
+  "tags": [
+    "gesture",
+    "motion",
+    "triage"
+  ],
+  "keywords": [
+    "react card stack",
+    "swipe cards",
+    "tinder swipe",
+    "swipeable card deck",
+    "card triage",
+    "swipe left right"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/card-stack",
+  "markdown": "https://uiarc.dev/components/card-stack/markdown",
+  "registry": "https://uiarc.dev/r/card-stack.json"
+}

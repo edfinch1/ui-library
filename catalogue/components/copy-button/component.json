@@ -1,0 +1,151 @@
+{
+  "id": "copy-button",
+  "kind": "component",
+  "name": "Copy button",
+  "description": "Copy a value with immediate confirmation.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "utility"
+  ],
+  "keywords": [
+    "react copy button",
+    "copy to clipboard",
+    "copy button animation",
+    "clipboard button",
+    "copy code button",
+    "copied feedback"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/copy-button",
+  "markdown": "https://uiarc.dev/components/copy-button/markdown",
+  "registry": "https://uiarc.dev/r/copy-button.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/copy-button.json",
+  "installNote": null,
+  "whenToUse": [
+    "Next to API keys, install commands, links, or code snippets.",
+    "Icon-only copy controls in dense rows, with an accessible label.",
+    "Any copy action that should confirm Copied or Could not copy in place."
+  ],
+  "whenNotToUse": [
+    "Use split-button when copying has alternatives, such as Copy link and Copy as Markdown.",
+    "Use code-block for full code samples, which include their own copy control."
+  ],
+  "responsive": [
+    "The label reserves the width of its widest state, so the button never shifts its neighbours when it changes.",
+    "It sizes to max-content with max-width 100%, so it stays compact in narrow rows."
+  ],
+  "performance": [
+    "Each copy is one short crossfade of the icon and the word (about 160ms) plus a quick stroke draw on the check; nothing animates per letter.",
+    "Clipboard access is async and needs a secure context; failures show the Failed state rather than throwing."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "CopyButton",
+        "description": "Copies a string to the clipboard. The two sheets of the copy glyph slide together and a tick is stamped inside, the shared start of the label stays while its ending rolls to Copied, and copying again replays it. Failures shake the glyph and read Failed. Press works on touch, with a light haptic tick where supported.",
+        "props": [
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": "The text to copy."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Copy\"",
+            "description": "Idle label and accessible name."
+          },
+          {
+            "name": "iconOnly",
+            "type": "boolean",
+            "default": "false",
+            "description": "Hides the text and shows only the icon."
+          },
+          {
+            "name": "variant",
+            "type": "\"outline\" | \"plain\"",
+            "default": "\"outline\"",
+            "description": "Bordered or borderless."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables the button."
+          },
+          {
+            "name": "onCopied",
+            "type": "() => void",
+            "description": "Called after a successful copy."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the button."
+          }
+        ]
+      }
+    ],
+    "usage": "import { CopyButton } from \"@/components/arc/copy-button/copy-button\";\n\nexport function ApiKeyRow({ apiKey }: { apiKey: string }) {\n  return (\n    <div className=\"row\">\n      <code>{apiKey}</code>\n      <CopyButton value={apiKey} label=\"Copy key\" iconOnly />\n    </div>\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Copies the value."
+      }
+    ],
+    "accessibility": [
+      "Native button named by label, including when iconOnly.",
+      "A polite role=\"status\" region announces \"<label>: Copied\" or \"<label>: Could not copy\".",
+      "The label cell reserves the widest of its three states, so the layout never shifts."
+    ],
+    "motion": [
+      "The old icon and word fade out in about 100ms while the new ones fade in over about 160ms, with no blur; the check draws its stroke in.",
+      "The label changes as one word, never letter by letter, and the same crossfade plays when it resets.",
+      "Reduced motion swaps icon and text with an instant fade and skips the stroke draw."
+    ],
+    "aiNotes": [
+      "Use next to any copyable value: API keys, install commands, links, code. For a copy action that also has alternatives use split-button.",
+      "Named export only; there is no default export.",
+      "Clipboard state and reset timing come from lib/use-copy-feedback, so copy that file along with the component."
+    ],
+    "related": [
+      "button",
+      "code-block",
+      "split-button",
+      "action-button"
+    ],
+    "whenToUse": [
+      "Next to API keys, install commands, links, or code snippets.",
+      "Icon-only copy controls in dense rows, with an accessible label.",
+      "Any copy action that should confirm Copied or Could not copy in place."
+    ],
+    "whenNotToUse": [
+      "Use split-button when copying has alternatives, such as Copy link and Copy as Markdown.",
+      "Use code-block for full code samples, which include their own copy control."
+    ],
+    "responsive": [
+      "The label reserves the width of its widest state, so the button never shifts its neighbours when it changes.",
+      "It sizes to max-content with max-width 100%, so it stays compact in narrow rows."
+    ],
+    "performance": [
+      "Each copy is one short crossfade of the icon and the word (about 160ms) plus a quick stroke draw on the check; nothing animates per letter.",
+      "Clipboard access is async and needs a secure context; failures show the Failed state rather than throwing."
+    ],
+    "keywords": [
+      "react copy button",
+      "copy to clipboard",
+      "copy button animation",
+      "clipboard button",
+      "copy code button",
+      "copied feedback"
+    ]
+  }
+}

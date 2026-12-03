@@ -1,0 +1,26 @@
+{
+  "id": "carousel",
+  "kind": "component",
+  "name": "Carousel",
+  "description": "Browse a row of slides by dragging, flicking, or arrowing through them.",
+  "category": "Data",
+  "tags": [
+    "carousel",
+    "slider",
+    "gallery"
+  ],
+  "keywords": [
+    "react carousel",
+    "image slider",
+    "swipe carousel",
+    "autoplay carousel",
+    "accessible carousel",
+    "slideshow component"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/carousel",
+  "markdown": "https://uiarc.dev/components/carousel/markdown",
+  "registry": "https://uiarc.dev/r/carousel.json"
+}

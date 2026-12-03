@@ -1,0 +1,175 @@
+{
+  "id": "combobox",
+  "kind": "component",
+  "name": "Combobox",
+  "description": "Search and select from a list without leaving the field.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "search"
+  ],
+  "keywords": [
+    "react combobox",
+    "autocomplete",
+    "searchable select",
+    "typeahead dropdown",
+    "filterable select",
+    "autocomplete input"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/combobox",
+  "markdown": "https://uiarc.dev/components/combobox/markdown",
+  "registry": "https://uiarc.dev/r/combobox.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/combobox.json",
+  "installNote": null,
+  "whenToUse": [
+    "Single-choice fields with long lists, such as time zones or countries.",
+    "Lists where people know the name and want to type, including aliases via keywords."
+  ],
+  "whenNotToUse": [
+    "Use select for a short list where typing adds nothing.",
+    "Use multi-select when several values can be chosen.",
+    "Use expanding-search when the search navigates instead of setting a value."
+  ],
+  "responsive": [
+    "The popover spans the field width and the listbox caps at min(300px, 40vh), scrolling with contained overscroll.",
+    "It closes on any pointerdown outside, so a tap elsewhere dismisses it on touch."
+  ],
+  "performance": [
+    "Filtering is memoized and runs on every keystroke across all options; results are not virtualized, so pre-filter very large lists.",
+    "A ResizeObserver drives the listbox height spring while filtering."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Combobox",
+        "description": "A searchable single-select field: type to filter, pick from a listbox that follows its height on a spring.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label, also used to name the listbox."
+          },
+          {
+            "name": "options",
+            "type": "ComboboxOption[]",
+            "required": true,
+            "description": "{ value, label, disabled?, keywords? }. Keywords also match the query."
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Controlled selected value. Empty string means none."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "default": "\"\"",
+            "description": "Initial value when uncontrolled."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "description": "Called with the new value, or an empty string when cleared."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Helper copy under the field, linked through aria-describedby."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Search or select\u2026\"",
+            "description": "Shown when nothing is selected. While searching, the chosen label shows here instead."
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string",
+            "default": "\"No matches found\"",
+            "description": "Shown in a status row when the filter matches nothing."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Added to the control wrapper."
+          },
+          {
+            "name": "...props",
+            "type": "Omit<InputHTMLAttributes<HTMLInputElement>, \"value\" | \"defaultValue\" | \"onChange\" | \"placeholder\">",
+            "description": "Forwarded to the input, including ref, id, name, disabled, and onFocus."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Combobox } from \"@/components/arc/combobox/combobox\";\n\nconst timezones = [\n  { value: \"utc\", label: \"UTC\" },\n  { value: \"cet\", label: \"Central European\", keywords: [\"zurich\", \"berlin\"] },\n  { value: \"pst\", label: \"Pacific\", keywords: [\"san francisco\"] },\n];\n\nexport function TimezoneField() {\n  const [zone, setZone] = useState(\"\");\n  return <Combobox label=\"Time zone\" options={timezones} value={zone} onValueChange={setZone} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Opens the list, then moves through enabled options, wrapping at the ends."
+      },
+      {
+        "keys": "Enter",
+        "description": "Selects the active option."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes the list and discards the query."
+      }
+    ],
+    "accessibility": [
+      "Input has role=\"combobox\" with aria-expanded, aria-controls, aria-autocomplete=\"list\", and aria-activedescendant.",
+      "Options use role=\"option\" with aria-selected and aria-disabled; the list is labelled \"<label> options\".",
+      "The empty state is a role=\"status\" row; the clear button is labelled \"Clear selection\"."
+    ],
+    "motion": [
+      "The popover springs in from slightly above and the listbox height follows filtering on a smooth spring.",
+      "A chosen label rises into the field with a soft blur; the clear button scales in.",
+      "Reduced motion keeps opacity-only fades and instant height changes."
+    ],
+    "aiNotes": [
+      "Use for long or searchable single-choice lists. Use select for short lists, multi-select for several values, and expanding-search for search that navigates.",
+      "Controlled with value and onValueChange, or uncontrolled with defaultValue. The input shows the label, not the value, so pair name with a hidden input if you post a form.",
+      "Add keywords to options for synonyms and aliases."
+    ],
+    "related": [
+      "select",
+      "multi-select",
+      "expanding-search",
+      "search-field"
+    ],
+    "whenToUse": [
+      "Single-choice fields with long lists, such as time zones or countries.",
+      "Lists where people know the name and want to type, including aliases via keywords."
+    ],
+    "whenNotToUse": [
+      "Use select for a short list where typing adds nothing.",
+      "Use multi-select when several values can be chosen.",
+      "Use expanding-search when the search navigates instead of setting a value."
+    ],
+    "responsive": [
+      "The popover spans the field width and the listbox caps at min(300px, 40vh), scrolling with contained overscroll.",
+      "It closes on any pointerdown outside, so a tap elsewhere dismisses it on touch."
+    ],
+    "performance": [
+      "Filtering is memoized and runs on every keystroke across all options; results are not virtualized, so pre-filter very large lists.",
+      "A ResizeObserver drives the listbox height spring while filtering."
+    ],
+    "keywords": [
+      "react combobox",
+      "autocomplete",
+      "searchable select",
+      "typeahead dropdown",
+      "filterable select",
+      "autocomplete input"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "product-detail",
+  "kind": "block",
+  "name": "Product detail",
+  "description": "A product page in a store admin. You edit photos, variants and stock per location, open any variant in a side panel to change price, cost and stock, follow sales by day, and preview the unsaved draft in the store.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "carousel",
+    "radio group",
+    "number field",
+    "accordion",
+    "button"
+  ],
+  "keywords": [
+    "product detail",
+    "product admin",
+    "store admin",
+    "ecommerce",
+    "inventory",
+    "variants",
+    "product analytics",
+    "storefront preview",
+    "shop"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/screens/product-detail",
+  "markdown": "https://uiarc.dev/components/screens/product-detail/markdown",
+  "registry": "https://uiarc.dev/r/pro/product-detail.json",
+  "install": "npx shadcn@latest add @uiarc-pro/product-detail"
+}

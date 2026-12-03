@@ -1,0 +1,270 @@
+{
+  "id": "user-menu",
+  "kind": "component",
+  "name": "User menu",
+  "description": "Your account, settings, theme, and sign out behind the avatar. Opens as a bottom sheet on phones.",
+  "category": "Actions",
+  "tags": [
+    "motion",
+    "product"
+  ],
+  "keywords": [
+    "react user menu",
+    "account menu",
+    "avatar dropdown",
+    "profile menu",
+    "user menu with status",
+    "sign out menu",
+    "presence indicator"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/user-menu",
+  "markdown": "https://uiarc.dev/components/user-menu/markdown",
+  "registry": "https://uiarc.dev/r/user-menu.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/user-menu.json",
+  "installNote": null,
+  "whenToUse": [
+    "The single account entry point in an app top bar.",
+    "Menus that combine presence status, theme preference, account links, and sign out.",
+    "Apps that want async sign out with a spinner in the menu."
+  ],
+  "whenNotToUse": [
+    "Use dropdown-menu for generic command lists.",
+    "Use theme-switch for a standalone light and dark toggle.",
+    "Use workspace-sidebar when account and workspace switching live in a side navigation."
+  ],
+  "responsive": [
+    "The menu is 17.5rem wide, capped at the viewport width minus 24px, with 12px collision padding.",
+    "Long names and emails ellipsize instead of widening the menu.",
+    "The trigger is a fixed 40px avatar, and the theme row keeps a 44px minimum height for touch."
+  ],
+  "performance": [
+    "Content renders only while open; each opening gets a fresh layout namespace so shared indicators do not animate from stale positions.",
+    "The avatar image decodes async and falls back to initials on error."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "UserMenu",
+        "description": "Account menu behind an avatar trigger: a compact identity header, a short group of account links, an inline theme switch, and sign out. Below 640px it opens as a bottom sheet.",
+        "props": [
+          {
+            "name": "user",
+            "type": "UserMenuUser",
+            "required": true,
+            "description": "{ name, email, plan?, avatarSrc?, avatarSrcSet? }. Falls back to initials without a photo. plan shows as a small accent badge."
+          },
+          {
+            "name": "items",
+            "type": "UserMenuItem[]",
+            "default": "[]",
+            "description": "Account destinations: { label, icon?, keys?, onSelect? }. Keep it to three or four. keys show quiet shortcut hints such as [\"\u2318\", \",\"]."
+          },
+          {
+            "name": "showName",
+            "type": "boolean",
+            "default": "false",
+            "description": "Shows the name and a chevron beside the avatar from 640px up. Phones always show the avatar alone."
+          },
+          {
+            "name": "theme",
+            "type": "\"light\" | \"dark\" | \"system\"",
+            "description": "Controlled theme preference."
+          },
+          {
+            "name": "defaultTheme",
+            "type": "\"light\" | \"dark\" | \"system\"",
+            "default": "\"system\"",
+            "description": "Initial theme when uncontrolled."
+          },
+          {
+            "name": "onThemeChange",
+            "type": "(theme: ThemePreference) => void",
+            "description": "Reports the choice. Applying it to the page is up to the app. The menu stays open."
+          },
+          {
+            "name": "showTheme",
+            "type": "boolean",
+            "default": "true",
+            "description": "Shows the inline light, dark, and system switch."
+          },
+          {
+            "name": "status",
+            "type": "\"available\" | \"busy\" | \"away\"",
+            "description": "Controlled presence status. Passing status or onStatusChange adds the presence dot and an inline status switch."
+          },
+          {
+            "name": "defaultStatus",
+            "type": "\"available\" | \"busy\" | \"away\"",
+            "default": "\"available\"",
+            "description": "Initial status when uncontrolled."
+          },
+          {
+            "name": "onStatusChange",
+            "type": "(status: UserStatus) => void",
+            "description": "Called when a status is chosen. The menu stays open."
+          },
+          {
+            "name": "onSignOut",
+            "type": "() => void | Promise<unknown>",
+            "description": "Sign out handler. A returned promise keeps the menu open with a spinner until it settles."
+          },
+          {
+            "name": "signOutKeys",
+            "type": "string[]",
+            "description": "Shortcut hint for the sign out item."
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "description": "Controlled open state."
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "default": "false",
+            "description": "Initial open state when uncontrolled. A menu that starts open does not take focus."
+          },
+          {
+            "name": "onOpenChange",
+            "type": "(open: boolean) => void",
+            "description": "Called when the menu opens or closes."
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"center\" | \"end\"",
+            "default": "\"end\"",
+            "description": "Panel alignment against the trigger."
+          },
+          {
+            "name": "portal",
+            "type": "boolean",
+            "default": "true",
+            "description": "Renders the desktop panel on the body. Pass false to keep it inside the trigger wrapper, for example in a contained preview. The mobile sheet always uses the body."
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "description": "The trigger button, for returning focus."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the trigger."
+          }
+        ]
+      },
+      {
+        "name": "PresenceDot",
+        "description": "The status mark on its own, for avatars elsewhere in the app. Each status has its own shape as well as color.",
+        "props": [
+          {
+            "name": "status",
+            "type": "\"available\" | \"busy\" | \"away\" | \"offline\"",
+            "required": true,
+            "description": "Status to show."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class for positioning."
+          }
+        ]
+      }
+    ],
+    "usage": "import { UserMenu } from \"@/components/arc/user-menu/user-menu\";\nimport { CreditCard, Settings, UserRound } from \"lucide-react\";\n\nexport function TopBarAccount({ user }: { user: { name: string; email: string } }) {\n  return (\n    <UserMenu\n      user={{ ...user, plan: \"Pro\" }}\n      showName\n      onThemeChange={setThemePreference}\n      items={[\n        { label: \"Profile\", icon: <UserRound size={16} />, onSelect: openProfile },\n        { label: \"Settings\", icon: <Settings size={16} />, keys: [\"\u2318\", \",\"], onSelect: openSettings },\n        { label: \"Billing\", icon: <CreditCard size={16} />, onSelect: openBilling },\n      ]}\n      onSignOut={() => signOut()}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / ArrowDown",
+        "description": "Opens the menu from the avatar and moves to the first row."
+      },
+      {
+        "keys": "ArrowUp",
+        "description": "Opens the menu from the avatar and moves to the last row."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves between rows, looping at the ends. The highlight follows."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves to the first or last row."
+      },
+      {
+        "keys": "A to Z",
+        "description": "Typeahead jumps to the next row starting with the typed letters."
+      },
+      {
+        "keys": "ArrowLeft / ArrowRight",
+        "description": "Chooses the previous or next option in the theme or status switch."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Activates the row, or chooses a theme or status without closing."
+      },
+      {
+        "keys": "Escape / Tab",
+        "description": "Closes the menu and returns focus to the avatar."
+      }
+    ],
+    "accessibility": [
+      "The trigger has aria-haspopup=\"menu\" and aria-expanded, and is labelled \"Account menu, <name>\" plus the status when one is shown.",
+      "Rows are menuitem buttons; the theme and status switches are labelled groups of menuitemradio buttons with aria-checked.",
+      "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. The highlight marks the keyboard position. Outside press, the scrim, and swipe down close the menu.",
+      "Sign out sets aria-busy while an async handler runs; shortcut hints are aria-hidden."
+    ],
+    "motion": [
+      "The panel scales and fades out of the avatar on a spring that never overshoots; rows fade in with a short stagger, and closing is a quick fade.",
+      "One highlight glides between rows for the pointer and the keyboard; the switch thumb slides between options.",
+      "On phones the sheet rises from the bottom edge and follows a downward drag, closing past a short distance or a quick flick.",
+      "Reduced motion opens and closes with a short fade, jumps the highlight, and turns off dragging."
+    ],
+    "aiNotes": [
+      "Use as the single account entry point in an app top bar. For generic command lists use dropdown-menu; for a standalone light/dark toggle use theme-switch.",
+      "Keep items to three or four account destinations; the theme switch and sign out are built in.",
+      "onThemeChange only reports; apply the theme to the document yourself, optionally with a view transition.",
+      "Return the sign out promise so the item shows progress and the menu closes when it settles."
+    ],
+    "related": [
+      "dropdown-menu",
+      "avatar",
+      "theme-switch",
+      "workspace-sidebar"
+    ],
+    "whenToUse": [
+      "The single account entry point in an app top bar.",
+      "Menus that combine presence status, theme preference, account links, and sign out.",
+      "Apps that want async sign out with a spinner in the menu."
+    ],
+    "whenNotToUse": [
+      "Use dropdown-menu for generic command lists.",
+      "Use theme-switch for a standalone light and dark toggle.",
+      "Use workspace-sidebar when account and workspace switching live in a side navigation."
+    ],
+    "responsive": [
+      "The menu is 17.5rem wide, capped at the viewport width minus 24px, with 12px collision padding.",
+      "Long names and emails ellipsize instead of widening the menu.",
+      "The trigger is a fixed 40px avatar, and the theme row keeps a 44px minimum height for touch."
+    ],
+    "performance": [
+      "Content renders only while open; each opening gets a fresh layout namespace so shared indicators do not animate from stale positions.",
+      "The avatar image decodes async and falls back to initials on error."
+    ],
+    "keywords": [
+      "react user menu",
+      "account menu",
+      "avatar dropdown",
+      "profile menu",
+      "user menu with status",
+      "sign out menu",
+      "presence indicator"
+    ]
+  }
+}

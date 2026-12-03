@@ -1,0 +1,25 @@
+{
+  "id": "theme-switch-eclipse",
+  "kind": "component",
+  "name": "Eclipse",
+  "description": "The next appearance crosses the page like an eclipse.",
+  "category": "Actions",
+  "tags": [
+    "theme",
+    "appearance",
+    "motion"
+  ],
+  "keywords": [
+    "react theme switch",
+    "eclipse theme transition",
+    "dark mode toggle animation",
+    "view transition dark mode",
+    "theme sweep"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/theme-switch-eclipse",
+  "markdown": "https://uiarc.dev/components/theme-switch-eclipse/markdown",
+  "registry": "https://uiarc.dev/r/theme-switch-eclipse.json"
+}

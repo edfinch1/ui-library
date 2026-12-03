@@ -1,0 +1,37 @@
+{
+  "id": "credit-topup",
+  "kind": "block",
+  "name": "Credit top-up",
+  "description": "A card for buying AI credits. It shows the balance with a 14 day usage chart and how many days are left, three preset packs with bonus badges, a custom amount slider with a live price, auto top-up with a threshold and the saved Visa or Mastercard. When you buy, the new balance rolls in like an odometer.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "slider",
+    "switch"
+  ],
+  "keywords": [
+    "credits",
+    "top up",
+    "buy credits",
+    "AI credits",
+    "prepaid",
+    "token balance",
+    "auto recharge",
+    "auto top-up",
+    "usage based billing",
+    "wallet",
+    "balance",
+    "odometer",
+    "rolling numbers",
+    "billing"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/credit-topup",
+  "markdown": "https://uiarc.dev/components/blocks/credit-topup/markdown",
+  "registry": "https://uiarc.dev/r/pro/credit-topup.json",
+  "install": "npx shadcn@latest add @uiarc-pro/credit-topup"
+}

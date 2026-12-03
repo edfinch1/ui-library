@@ -1,0 +1,221 @@
+{
+  "id": "date-range-picker",
+  "kind": "component",
+  "name": "Date range picker",
+  "description": "A range picker that grows from its trigger into two months with presets and a stretching range highlight.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react date range picker",
+    "date range",
+    "calendar range selection",
+    "analytics date filter",
+    "start and end date",
+    "date presets",
+    "booking date picker"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/date-range-picker",
+  "markdown": "https://uiarc.dev/components/date-range-picker/markdown",
+  "registry": "https://uiarc.dev/r/date-range-picker.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/date-range-picker.json",
+  "installNote": null,
+  "whenToUse": [
+    "Analytics and reporting filters that need presets like Last 7 days or This quarter.",
+    "Booking or leave requests where a start and end day are picked together.",
+    "Toolbars where the picker must stay compact until opened."
+  ],
+  "whenNotToUse": [
+    "Use date-picker for a single date.",
+    "Use calendar when the month should stay visible on the page.",
+    "Use time-picker when the user chooses a time of day rather than days."
+  ],
+  "responsive": [
+    "months=\"auto\" shows two months beside a vertical preset rail when the boundary is at least 712px wide, otherwise one month under a scrolling preset row.",
+    "In compact mode the panel width is min(352px, available) and day cells size between 32 and 42px to fit.",
+    "The panel shifts horizontally to stay 8px inside the boundary, and recomputes on window resize."
+  ],
+  "performance": [
+    "ResizeObservers on the trigger and panel feed the size springs; updates are batched through a microtask.",
+    "Each week's highlight and each end is a motion value animation, so hovering does not re-render the grid beyond the range change.",
+    "Intl.DateTimeFormat instances are memoized per locale."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "DateRangePicker",
+        "description": "A trigger that grows into a panel with one or two months and a preset rail, then shrinks back with the applied range.",
+        "props": [
+          {
+            "name": "value",
+            "type": "DateRange | null",
+            "description": "Controlled value, { start, end } as inclusive whole days. Pass null for no selection."
+          },
+          {
+            "name": "defaultValue",
+            "type": "DateRange | null",
+            "default": "null",
+            "description": "Uncontrolled starting value."
+          },
+          {
+            "name": "onChange",
+            "type": "(range: DateRange) => void",
+            "description": "Called with the range on Apply."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Date range\"",
+            "description": "Accessible name of the trigger and the dialog."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Select dates\"",
+            "description": "Trigger text with no selection."
+          },
+          {
+            "name": "presets",
+            "type": "DateRangePreset[]",
+            "default": "defaultDateRangePresets",
+            "description": "Shortcuts: { label, range: (today) => DateRange }. Defaults to Today through Year to date."
+          },
+          {
+            "name": "minDate",
+            "type": "Date",
+            "description": "Earliest selectable day."
+          },
+          {
+            "name": "maxDate",
+            "type": "Date",
+            "description": "Latest selectable day."
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "0 | 1",
+            "default": "0",
+            "description": "0 is Sunday, 1 is Monday."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Locale for Intl.DateTimeFormat labels and month titles."
+          },
+          {
+            "name": "months",
+            "type": "\"auto\" | 1 | 2",
+            "default": "\"auto\"",
+            "description": "Force one or two months. auto shows two when the boundary is at least 712px wide."
+          },
+          {
+            "name": "boundary",
+            "type": "() => HTMLElement | null",
+            "description": "Element the panel should stay inside. Defaults to the viewport."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      },
+      {
+        "name": "useToday",
+        "description": "Hook returning the viewer's local date, or undefined during server render and hydration. Updates at local midnight and when the tab becomes visible.",
+        "props": []
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { DateRangePicker } from \"@/components/arc/date-range-picker/date-range-picker\";\nimport type { DateRange } from \"@/components/arc/date-range-picker/date-range-picker\";\n\nexport function ReportRange() {\n  const [range, setRange] = useState<DateRange | null>(null);\n  return (\n    <DateRangePicker\n      label=\"Report period\"\n      value={range}\n      onChange={setRange}\n      weekStartsOn={1}\n      maxDate={new Date()}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Opens the panel from the trigger; picks a start or end day in the grid."
+      },
+      {
+        "keys": "Arrow keys",
+        "description": "Move by day or week in the grid, extending the range preview once a start is picked."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jump to the start or end of the week."
+      },
+      {
+        "keys": "PageUp / PageDown",
+        "description": "Move by month; add Shift to move by year."
+      },
+      {
+        "keys": "ArrowUp / ArrowDown",
+        "description": "Move between presets in the rail; ArrowLeft and ArrowRight in the compact row."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes without applying and returns focus to the trigger."
+      }
+    ],
+    "accessibility": [
+      "The trigger has aria-haspopup=\"dialog\", aria-expanded, and a label that includes the current range.",
+      "Each month is a role=\"grid\" labelled by its title, with columnheaders and gridcells using aria-selected for days in range and aria-current=\"date\" for today.",
+      "Days have full date labels and a roving tabindex; months that are leaving turn inert so focus only finds the current set.",
+      "A polite live region announces the start day, then the range and its length."
+    ],
+    "motion": [
+      "The trigger surface grows into the panel on a physical spring and shrinks back on Apply while the formatted label flies into the trigger with a shared layoutId.",
+      "The range highlight is one bar per week that stretches as you hover, and the two ends glide between days.",
+      "Months slide in the direction of travel, and label words roll up or down with time's direction.",
+      "Reduced motion jumps the surface size, drops the shared layout and slide, and uses short opacity fades."
+    ],
+    "aiNotes": [
+      "Use when a start and end date are chosen together: report filters, analytics periods, bookings.",
+      "Selection is draft until Apply; onChange fires only on Apply. Cancel, Escape, or an outside click discards the draft.",
+      "Pass custom presets as { label, range: today => ({ start, end }) }; today is the viewer's local date.",
+      "The trigger is disabled until hydration because today is unknown on the server.",
+      "For a single date use date-picker; for an always-visible month use calendar."
+    ],
+    "related": [
+      "date-picker",
+      "calendar",
+      "time-picker",
+      "filter-toolbar"
+    ],
+    "whenToUse": [
+      "Analytics and reporting filters that need presets like Last 7 days or This quarter.",
+      "Booking or leave requests where a start and end day are picked together.",
+      "Toolbars where the picker must stay compact until opened."
+    ],
+    "whenNotToUse": [
+      "Use date-picker for a single date.",
+      "Use calendar when the month should stay visible on the page.",
+      "Use time-picker when the user chooses a time of day rather than days."
+    ],
+    "responsive": [
+      "months=\"auto\" shows two months beside a vertical preset rail when the boundary is at least 712px wide, otherwise one month under a scrolling preset row.",
+      "In compact mode the panel width is min(352px, available) and day cells size between 32 and 42px to fit.",
+      "The panel shifts horizontally to stay 8px inside the boundary, and recomputes on window resize."
+    ],
+    "performance": [
+      "ResizeObservers on the trigger and panel feed the size springs; updates are batched through a microtask.",
+      "Each week's highlight and each end is a motion value animation, so hovering does not re-render the grid beyond the range change.",
+      "Intl.DateTimeFormat instances are memoized per locale."
+    ],
+    "keywords": [
+      "react date range picker",
+      "date range",
+      "calendar range selection",
+      "analytics date filter",
+      "start and end date",
+      "date presets",
+      "booking date picker"
+    ]
+  }
+}

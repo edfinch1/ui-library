@@ -1,0 +1,25 @@
+{
+  "id": "animated-counter",
+  "kind": "component",
+  "name": "Animated counter",
+  "description": "Give changing totals a clear sense of movement.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "motion"
+  ],
+  "keywords": [
+    "react animated counter",
+    "number ticker",
+    "odometer counter",
+    "rolling digits",
+    "count up animation",
+    "animated number"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/animated-counter",
+  "markdown": "https://uiarc.dev/components/animated-counter/markdown",
+  "registry": "https://uiarc.dev/r/animated-counter.json"
+}

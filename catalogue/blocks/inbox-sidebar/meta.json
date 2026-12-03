@@ -1,0 +1,31 @@
+{
+  "id": "inbox-sidebar",
+  "kind": "block",
+  "name": "Inbox sidebar",
+  "description": "A mail sidebar whose Compose button grows into a composer and whose folders take dropped mail.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "avatar",
+    "animated counter",
+    "tooltip",
+    "button"
+  ],
+  "keywords": [
+    "react email client",
+    "inbox ui",
+    "mail sidebar",
+    "gmail clone",
+    "drag to folder",
+    "compose window",
+    "mail app layout"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/inbox-sidebar",
+  "markdown": "https://uiarc.dev/components/blocks/inbox-sidebar/markdown",
+  "registry": "https://uiarc.dev/r/pro/inbox-sidebar.json",
+  "install": "npx shadcn@latest add @uiarc-pro/inbox-sidebar"
+}

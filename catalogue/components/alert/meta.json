@@ -1,0 +1,26 @@
+{
+  "id": "alert",
+  "kind": "component",
+  "name": "Alert",
+  "description": "A persistent message that helps people recover or continue.",
+  "category": "Feedback",
+  "tags": [
+    "status",
+    "message"
+  ],
+  "keywords": [
+    "react alert",
+    "alert banner",
+    "inline notification",
+    "warning message",
+    "animated alert",
+    "dismissible alert",
+    "callout"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/alert",
+  "markdown": "https://uiarc.dev/components/alert/markdown",
+  "registry": "https://uiarc.dev/r/alert.json"
+}

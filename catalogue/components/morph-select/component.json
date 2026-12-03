@@ -1,0 +1,238 @@
+{
+  "id": "morph-select",
+  "kind": "component",
+  "name": "Morph select",
+  "description": "A select whose trigger grows into the list, with a gliding highlight and type-ahead.",
+  "category": "Inputs",
+  "tags": [
+    "inputs",
+    "new"
+  ],
+  "keywords": [
+    "react select",
+    "animated select",
+    "morphing dropdown",
+    "listbox",
+    "select with search",
+    "grouped select",
+    "custom select component",
+    "type-ahead select"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/morph-select",
+  "markdown": "https://uiarc.dev/components/morph-select/markdown",
+  "registry": "https://uiarc.dev/r/morph-select.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/morph-select.json",
+  "installNote": null,
+  "whenToUse": [
+    "Form fields and property panels where one value is picked from a known list.",
+    "Grouped lists like time zones, assignees, or projects, with optional icons and meta.",
+    "Compact toolbars where the picker should look like a pill until opened."
+  ],
+  "whenNotToUse": [
+    "Use combobox when users type free text or the list is very long and remote.",
+    "Use multi-select when more than one value can be chosen.",
+    "Use dropdown-menu for actions rather than a stored value."
+  ],
+  "responsive": [
+    "The closed trigger sizes to its label up to min(20rem, 100vw - 2rem); the open list is max(trigger width, min(panelWidth, 100vw - 2rem)).",
+    "Set align=\"end\" for triggers near the right edge so the surface grows leftward.",
+    "Hover highlight follows the mouse only; on touch a tap picks directly, and hover styles apply only on fine pointers."
+  ],
+  "performance": [
+    "A hidden measuring copy and a ResizeObserver size the trigger and list; the surface animates width, height, and radius through motion values.",
+    "All options render; there is no virtualization, so keep lists to a few hundred items.",
+    "Search filters in memory on label, meta, and keywords."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "MorphSelect",
+        "description": "A select whose trigger grows into the option list, with groups, type-ahead, optional search, and a label that flies back into the trigger.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Visible label, also the accessible name of the trigger and the list."
+          },
+          {
+            "name": "hideLabel",
+            "type": "boolean",
+            "default": "false",
+            "description": "Keeps the label for assistive technology only."
+          },
+          {
+            "name": "items",
+            "type": "MorphSelectItem[]",
+            "required": true,
+            "description": "Options { value, label, icon?, meta?, keywords?, disabled? } or groups { label, options }, in display order."
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "description": "Controlled selected value."
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | null",
+            "default": "null",
+            "description": "Uncontrolled starting value."
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string, option: MorphSelectOption) => void",
+            "description": "Called with the new value and its option."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Select\"",
+            "description": "Trigger text with no selection."
+          },
+          {
+            "name": "searchable",
+            "type": "boolean | \"auto\"",
+            "default": "\"auto\"",
+            "description": "Shows a search field in place of the trigger when open. auto turns it on above eight options."
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string",
+            "description": "Search field placeholder. Defaults to the selected label, then \"Search\"."
+          },
+          {
+            "name": "panelWidth",
+            "type": "number",
+            "default": "272",
+            "description": "Width of the open surface in px. Never narrower than the trigger."
+          },
+          {
+            "name": "maxListHeight",
+            "type": "number",
+            "default": "296",
+            "description": "Tallest the option list gets before it scrolls, in px."
+          },
+          {
+            "name": "align",
+            "type": "\"start\" | \"end\"",
+            "default": "\"start\"",
+            "description": "Which edge of the trigger stays put while the surface grows."
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Adds a hidden input for native form submission."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Disables the trigger."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { useState } from \"react\";\nimport { MorphSelect } from \"@/components/arc/morph-select/morph-select\";\n\nexport function TimezoneField() {\n  const [zone, setZone] = useState<string | null>(\"europe/zurich\");\n  return (\n    <MorphSelect\n      label=\"Time zone\"\n      name=\"timezone\"\n      value={zone}\n      onValueChange={setZone}\n      items={[\n        { label: \"Europe\", options: [\n          { value: \"europe/london\", label: \"London\", meta: \"UTC+0\" },\n          { value: \"europe/zurich\", label: \"Zurich\", meta: \"UTC+1\", keywords: \"switzerland\" },\n        ] },\n        { label: \"Americas\", options: [\n          { value: \"america/new_york\", label: \"New York\", meta: \"UTC\u22125\" },\n          { value: \"america/los_angeles\", label: \"Los Angeles\", meta: \"UTC\u22128\" },\n        ] },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space / ArrowDown / ArrowUp",
+        "description": "Opens the list on the selected option; Enter or Space picks the active option when open."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves the active option, skipping disabled ones."
+      },
+      {
+        "keys": "PageDown / PageUp",
+        "description": "Moves eight options at a time."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Moves to the first or last option; when closed, opens on it."
+      },
+      {
+        "keys": "Alt + ArrowUp",
+        "description": "Picks the active option and closes."
+      },
+      {
+        "keys": "Printable characters",
+        "description": "Type-ahead jumps to a matching label, or starts a search when search is on."
+      },
+      {
+        "keys": "Escape",
+        "description": "Closes and returns focus to the trigger."
+      },
+      {
+        "keys": "Tab",
+        "description": "Closes and moves focus on without picking."
+      }
+    ],
+    "accessibility": [
+      "The trigger is a role=\"combobox\" with aria-haspopup=\"listbox\", aria-expanded, and aria-activedescendant pointing at the active option.",
+      "With search on, the input takes over as the combobox with aria-autocomplete=\"list\", and the trigger turns inert.",
+      "Options are role=\"option\" with aria-selected and aria-disabled; groups are role=\"group\" labelled by their heading.",
+      "A polite status announces the number of search results or No matches."
+    ],
+    "motion": [
+      "The trigger surface grows into the list on a physical spring with slight bounce and folds back without overshoot; the corner radius morphs with it.",
+      "One highlight glides between options; the chosen label lifts out of the list and flies into the trigger while the trigger width springs.",
+      "Values in the trigger roll up or down depending on whether the new option is later or earlier in the list.",
+      "Reduced motion jumps the size, removes the fly and roll, and uses short fades."
+    ],
+    "aiNotes": [
+      "Use for compact property pickers and form fields with up to a few hundred options, including avatars or icons.",
+      "Add keywords to options so search matches synonyms; meta shows trailing detail like counts or offsets.",
+      "Pass name to submit with a native form; the hidden input carries the value.",
+      "Use combobox when people mostly type free text, and multi-select for several values."
+    ],
+    "related": [
+      "select",
+      "combobox",
+      "multi-select",
+      "dropdown-menu"
+    ],
+    "whenToUse": [
+      "Form fields and property panels where one value is picked from a known list.",
+      "Grouped lists like time zones, assignees, or projects, with optional icons and meta.",
+      "Compact toolbars where the picker should look like a pill until opened."
+    ],
+    "whenNotToUse": [
+      "Use combobox when users type free text or the list is very long and remote.",
+      "Use multi-select when more than one value can be chosen.",
+      "Use dropdown-menu for actions rather than a stored value."
+    ],
+    "responsive": [
+      "The closed trigger sizes to its label up to min(20rem, 100vw - 2rem); the open list is max(trigger width, min(panelWidth, 100vw - 2rem)).",
+      "Set align=\"end\" for triggers near the right edge so the surface grows leftward.",
+      "Hover highlight follows the mouse only; on touch a tap picks directly, and hover styles apply only on fine pointers."
+    ],
+    "performance": [
+      "A hidden measuring copy and a ResizeObserver size the trigger and list; the surface animates width, height, and radius through motion values.",
+      "All options render; there is no virtualization, so keep lists to a few hundred items.",
+      "Search filters in memory on label, meta, and keywords."
+    ],
+    "keywords": [
+      "react select",
+      "animated select",
+      "morphing dropdown",
+      "listbox",
+      "select with search",
+      "grouped select",
+      "custom select component",
+      "type-ahead select"
+    ]
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "domain-verify",
+  "kind": "block",
+  "name": "Domain verify",
+  "description": "A custom domain setup card where customers add a domain and copy the DNS records. A live checker then polls resolvers, marks each record valid, not found or misconfigured with a one-line fix, and finishes with the domain verified and the SSL certificate issued.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button",
+    "copybutton",
+    "textshimmer"
+  ],
+  "keywords": [
+    "custom domain",
+    "domain verification",
+    "dns records",
+    "cname",
+    "txt record",
+    "caa",
+    "ssl certificate",
+    "propagation",
+    "verify domain",
+    "sending domain",
+    "dkim",
+    "vercel domains",
+    "resend domains"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/domain-verify",
+  "markdown": "https://uiarc.dev/components/blocks/domain-verify/markdown",
+  "registry": "https://uiarc.dev/r/pro/domain-verify.json",
+  "install": "npx shadcn@latest add @uiarc-pro/domain-verify"
+}

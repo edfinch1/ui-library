@@ -1,0 +1,31 @@
+{
+  "id": "support-widget",
+  "kind": "block",
+  "name": "Support widget",
+  "description": "An in-app help launcher that grows into live article search, reading, and a chat with your team.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "search field",
+    "avatar",
+    "button",
+    "text morph",
+    "animated counter"
+  ],
+  "keywords": [
+    "react support widget",
+    "help center widget",
+    "intercom style chat",
+    "in-app help launcher",
+    "customer support chat",
+    "help article search"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/support-widget",
+  "markdown": "https://uiarc.dev/components/blocks/support-widget/markdown",
+  "registry": "https://uiarc.dev/r/pro/support-widget.json",
+  "install": "npx shadcn@latest add @uiarc-pro/support-widget"
+}

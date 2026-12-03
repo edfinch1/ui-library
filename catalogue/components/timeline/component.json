@@ -1,0 +1,179 @@
+{
+  "id": "timeline",
+  "kind": "component",
+  "name": "Timeline",
+  "description": "Follow what happened, newest first, grouped by day.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "feed",
+    "activity"
+  ],
+  "keywords": [
+    "react timeline",
+    "activity feed",
+    "audit log",
+    "vertical timeline",
+    "event feed",
+    "changelog timeline"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/timeline",
+  "markdown": "https://uiarc.dev/components/timeline/markdown",
+  "registry": "https://uiarc.dev/r/timeline.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/timeline.json",
+  "installNote": null,
+  "whenToUse": [
+    "Project history, audit logs, and deploy streams where recency matters.",
+    "Live feeds where new updates slide in at the top.",
+    "Rows that expand in place to show logs or detail."
+  ],
+  "whenNotToUse": [
+    "Use sortable-data-table when people sort or compare.",
+    "Use stepper for progress through fixed steps."
+  ],
+  "responsive": [
+    "Day labels stay pinned while updates scroll under them, inside maxHeight or the page.",
+    "Below 420px row padding tightens so text keeps its width."
+  ],
+  "performance": [
+    "Events are not virtualized; set maxHeight for long feeds and trim old events.",
+    "Pass a now that ticks about once a minute rather than every second, since it re-renders every row."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Timeline",
+        "description": "A vertical activity feed grouped by day with pinned day labels and rows that expand in place.",
+        "props": [
+          {
+            "name": "events",
+            "type": "{ id: string; at: string | number; actor?: string; title: string; meta?: string; detail?: ReactNode; avatar?: string; icon?: ReactNode; tone?: \"neutral\" | \"success\" | \"danger\" }[]",
+            "required": true,
+            "description": "Updates in any order; newest shows first. Rows with detail are expandable."
+          },
+          {
+            "name": "now",
+            "type": "number",
+            "required": true,
+            "description": "Reference time in epoch ms for relative labels and day groups. Pass a ticking clock to keep labels fresh."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Accessible name for the feed."
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "default": "\"UTC\"",
+            "description": "Time zone for day groups and clock times."
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "default": "\"en-US\"",
+            "description": "Formatting locale."
+          },
+          {
+            "name": "maxHeight",
+            "type": "number | string",
+            "description": "Height of the scrolling area. Without it the feed grows with the page."
+          },
+          {
+            "name": "scrollToNew",
+            "type": "boolean",
+            "default": "true",
+            "description": "Scrolls back to the top when a new update arrives."
+          },
+          {
+            "name": "defaultExpanded",
+            "type": "string[]",
+            "default": "[]",
+            "description": "Event ids expanded on mount."
+          },
+          {
+            "name": "headingLevel",
+            "type": "2 | 3 | 4 | 5 | 6",
+            "default": "3",
+            "description": "Heading level for day labels."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Class for the root."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Timeline } from \"@/components/arc/timeline/timeline\";\n\nconst events = [\n  { id: \"e1\", at: \"2026-09-22T09:12:00Z\", actor: \"Maya\", title: \"merged Checkout redesign into main\", meta: \"PR #482\" },\n  { id: \"e2\", at: \"2026-09-22T08:40:00Z\", title: \"Deploy failed\", tone: \"danger\" as const, detail: <pre>Build step exited 1</pre> },\n];\n\nexport function Activity({ now }: { now: number }) {\n  return <Timeline events={events} now={now} label=\"Project activity\" maxHeight={420} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves between expandable rows."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last expandable row."
+      },
+      {
+        "keys": "Enter / Space",
+        "description": "Expands or collapses the focused row."
+      }
+    ],
+    "accessibility": [
+      "The feed is a labelled role=\"region\"; day labels are headings at headingLevel with a hidden update count.",
+      "Expandable rows are buttons with aria-expanded and aria-controls; rows without detail are not interactive.",
+      "Times use a time element with the full date in hidden text, and new updates are announced in a status region.",
+      "Say the outcome in the title, since tone is color only."
+    ],
+    "motion": [
+      "The connecting line draws as rows come into view and markers pop in.",
+      "New updates slide in at the top while the rest glide down; details expand on a spring.",
+      "Reduced motion replaces travel with short fades and instant height changes."
+    ],
+    "aiNotes": [
+      "Use for project history, audit logs, and deploy streams where order and recency matter. Use sortable-data-table when people sort or compare.",
+      "Pass a ticking now (for example updated every minute) so relative times stay current, and a fixed timeZone to avoid hydration mismatches."
+    ],
+    "related": [
+      "sortable-data-table",
+      "avatar",
+      "badge",
+      "stepper"
+    ],
+    "whenToUse": [
+      "Project history, audit logs, and deploy streams where recency matters.",
+      "Live feeds where new updates slide in at the top.",
+      "Rows that expand in place to show logs or detail."
+    ],
+    "whenNotToUse": [
+      "Use sortable-data-table when people sort or compare.",
+      "Use stepper for progress through fixed steps."
+    ],
+    "responsive": [
+      "Day labels stay pinned while updates scroll under them, inside maxHeight or the page.",
+      "Below 420px row padding tightens so text keeps its width."
+    ],
+    "performance": [
+      "Events are not virtualized; set maxHeight for long feeds and trim old events.",
+      "Pass a now that ticks about once a minute rather than every second, since it re-renders every row."
+    ],
+    "keywords": [
+      "react timeline",
+      "activity feed",
+      "audit log",
+      "vertical timeline",
+      "event feed",
+      "changelog timeline"
+    ]
+  }
+}

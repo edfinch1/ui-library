@@ -1,0 +1,35 @@
+{
+  "id": "code-review",
+  "kind": "block",
+  "name": "Code review",
+  "description": "A pull request review in one card: file tabs with viewed progress, a syntax tinted diff with a comment mark on every line, threads that fold away when resolved, suggestions that rewrite the diff in place, and an approve button that morphs into the approved state.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "tabs",
+    "code block",
+    "comment thread",
+    "checkbox",
+    "button",
+    "animated counter"
+  ],
+  "keywords": [
+    "code review",
+    "pull request",
+    "diff viewer",
+    "suggested change",
+    "line comments",
+    "approve",
+    "request changes",
+    "file tree",
+    "github review"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/code-review",
+  "markdown": "https://uiarc.dev/components/blocks/code-review/markdown",
+  "registry": "https://uiarc.dev/r/pro/code-review.json",
+  "install": "npx shadcn@latest add @uiarc-pro/code-review"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "mega-menu-morph",
+  "kind": "component",
+  "name": "Mega menu morph",
+  "description": "A site header whose menus share one floating panel. Moving between sections morphs its size, slides the next menu in from that side and glides the caret under the new trigger, with hover intent, a safe triangle and an accordion sheet on narrow screens.",
+  "category": "Disclosure",
+  "tags": [
+    "navigation",
+    "menu",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "mega menu",
+    "site header",
+    "navigation bar",
+    "navbar",
+    "dropdown",
+    "morphing dropdown",
+    "shared layout",
+    "stripe menu",
+    "hover intent",
+    "safe triangle",
+    "menu aim",
+    "caret",
+    "accordion menu",
+    "mobile menu",
+    "marketing header"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/mega-menu-morph",
+  "markdown": "https://uiarc.dev/components/mega-menu-morph/markdown",
+  "registry": "https://uiarc.dev/r/pro/mega-menu-morph.json",
+  "install": "npx shadcn@latest add @uiarc-pro/mega-menu-morph"
+}

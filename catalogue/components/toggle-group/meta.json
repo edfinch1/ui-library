@@ -1,0 +1,31 @@
+{
+  "id": "toggle-group",
+  "kind": "component",
+  "name": "Toggle group",
+  "description": "A row of icon or text toggles, single or multiple: one pressed fill glides between options, or each fades in on its own and neighbours join, as in a formatting toolbar.",
+  "category": "Inputs",
+  "tags": [
+    "input",
+    "toggle",
+    "toolbar",
+    "new"
+  ],
+  "keywords": [
+    "toggle group",
+    "toggle buttons",
+    "toolbar",
+    "formatting",
+    "bold italic underline",
+    "text alignment",
+    "icon buttons",
+    "pressed",
+    "multi select",
+    "button group"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/toggle-group",
+  "markdown": "https://uiarc.dev/components/toggle-group/markdown",
+  "registry": "https://uiarc.dev/r/toggle-group.json"
+}

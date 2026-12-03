@@ -1,0 +1,139 @@
+{
+  "id": "checkbox",
+  "kind": "component",
+  "name": "Checkbox",
+  "description": "A binary choice with a precise, legible state.",
+  "category": "Inputs",
+  "tags": [
+    "field",
+    "form"
+  ],
+  "keywords": [
+    "react checkbox",
+    "animated checkbox",
+    "indeterminate checkbox",
+    "radix checkbox",
+    "checkbox with description",
+    "terms checkbox"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/checkbox",
+  "markdown": "https://uiarc.dev/components/checkbox/markdown",
+  "registry": "https://uiarc.dev/r/checkbox.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/checkbox.json",
+  "installNote": null,
+  "whenToUse": [
+    "Independent on and off choices confirmed by a submit, such as accepting terms.",
+    "Parent rows that show a partial selection through the indeterminate state."
+  ],
+  "whenNotToUse": [
+    "Use switch for settings that apply immediately.",
+    "Use radio-group when only one option can be chosen.",
+    "Use chip-group for filter facets people toggle often."
+  ],
+  "responsive": [
+    "The hit box is a full control-height square, so it stays easy to tap even though the drawn box is smaller.",
+    "The label and description wrap beside the box; the box stays top-aligned with the first line."
+  ],
+  "performance": [
+    "A single spring on the fill and a path draw per toggle; long lists of checkboxes are fine."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Checkbox",
+        "description": "A Radix checkbox whose check morphs into the indeterminate dash and back.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Visible label. Without it, pass aria-label; the fallback name is \"Checkbox\"."
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Secondary copy under the label, linked through aria-describedby."
+          },
+          {
+            "name": "checked",
+            "type": "boolean | \"indeterminate\"",
+            "description": "Controlled state."
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean | \"indeterminate\"",
+            "default": "false",
+            "description": "Initial state when uncontrolled."
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "(checked: boolean | \"indeterminate\") => void",
+            "description": "Called on every toggle."
+          },
+          {
+            "name": "...props",
+            "type": "ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>",
+            "description": "Radix Checkbox root props, including ref, name, value, required, and disabled."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Checkbox } from \"@/components/arc/checkbox/checkbox\";\n\nexport function TermsCheckbox() {\n  const [accepted, setAccepted] = useState(false);\n  return (\n    <Checkbox\n      label=\"I agree to the terms\"\n      description=\"You can export your data at any time.\"\n      checked={accepted}\n      onCheckedChange={(next) => setAccepted(next === true)}\n    />\n  );\n}",
+    "dependencies": [
+      "@radix-ui/react-checkbox",
+      "motion"
+    ],
+    "keyboard": [
+      {
+        "keys": "Space",
+        "description": "Toggles the checkbox."
+      }
+    ],
+    "accessibility": [
+      "Radix renders a button with role=\"checkbox\" and aria-checked, including \"mixed\" for indeterminate.",
+      "The label is a real label element tied by id; description is linked through aria-describedby.",
+      "The drawn mark is aria-hidden."
+    ],
+    "motion": [
+      "The fill scales in on a snappy spring while the check path draws; switching to indeterminate morphs the same path into a dash.",
+      "Reduced motion applies every state change instantly."
+    ],
+    "aiNotes": [
+      "Use for independent on/off choices in forms. Use switch for settings that apply immediately and chip-group for filter facets.",
+      "Set checked=\"indeterminate\" on a parent checkbox when only some children are selected.",
+      "Radix renders a hidden native input when name is set, so it submits with forms."
+    ],
+    "related": [
+      "switch",
+      "radio-group",
+      "chip-group"
+    ],
+    "whenToUse": [
+      "Independent on and off choices confirmed by a submit, such as accepting terms.",
+      "Parent rows that show a partial selection through the indeterminate state."
+    ],
+    "whenNotToUse": [
+      "Use switch for settings that apply immediately.",
+      "Use radio-group when only one option can be chosen.",
+      "Use chip-group for filter facets people toggle often."
+    ],
+    "responsive": [
+      "The hit box is a full control-height square, so it stays easy to tap even though the drawn box is smaller.",
+      "The label and description wrap beside the box; the box stays top-aligned with the first line."
+    ],
+    "performance": [
+      "A single spring on the fill and a path draw per toggle; long lists of checkboxes are fine."
+    ],
+    "keywords": [
+      "react checkbox",
+      "animated checkbox",
+      "indeterminate checkbox",
+      "radix checkbox",
+      "checkbox with description",
+      "terms checkbox"
+    ]
+  }
+}

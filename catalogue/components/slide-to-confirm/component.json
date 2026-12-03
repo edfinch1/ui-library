@@ -1,0 +1,201 @@
+{
+  "id": "slide-to-confirm",
+  "kind": "component",
+  "name": "Slide to confirm",
+  "description": "A slide-to-confirm control. The thumb pulls a liquid fill behind it and makes the track swell. It snaps back on a spring if released early. Past the threshold, the track draws into the thumb and the chevron morphs into a success check, with pending and error states.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "action",
+    "gesture",
+    "new"
+  ],
+  "keywords": [
+    "slide to confirm",
+    "slide to pay",
+    "slide to unlock",
+    "swipe to confirm",
+    "confirm",
+    "payment",
+    "transfer",
+    "liquid",
+    "gooey",
+    "gesture",
+    "slider"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/slide-to-confirm",
+  "markdown": "https://uiarc.dev/components/slide-to-confirm/markdown",
+  "registry": "https://uiarc.dev/r/pro/slide-to-confirm.json",
+  "install": "npx shadcn@latest add @uiarc-pro/slide-to-confirm",
+  "installNote": "Needs \"@uiarc-pro\": { \"url\": \"https://uiarc.dev/r/pro/{name}.json\", \"headers\": { \"Authorization\": \"Bearer ${ARC_PRO_TOKEN}\" } } in components.json and ARC_PRO_TOKEN in the environment.",
+  "files": [
+    {
+      "path": "registry/components/slide-to-confirm/slide-to-confirm.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useLayoutEffect, useRef, useState } from \"react\";\nimport type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from \"react\";\nimport { useReducedMotion } from \"motion/react\";\nimport styles from \"./slide-to-confirm.module.css\";\n\n/**\n * A slide to confirm control for payments, transfers, and other deliberate actions. The thumb pulls a liquid fill behind it: the fill lags, necks\n * down, and catches up, while the track swells around the pressed thumb. Pulling past the end stretches the track; letting go early snaps the thumb\n * back against a spring. Releasing past the threshold confirms: the track draws into the thumb and the arrow morphs into a success check.\n * Return a promise from onConfirm to show a pending spinner, a check on success, or an error label and a reset on failure.\n */\nexport interface SlideToConfirmProps {\n  /** The instruction and the action, for example \u201cSlide to send $240\u201d. It also names the slider. */\n  label?: string;\n  /** Shown beside the check once the action succeeds. */\n  confirmedLabel?: string;\n  /** Shown beside the spinner while a returned promise is pending. */\n  pendingLabel?: string;\n  /** Replaces the label after a returned promise rejects, until the next slide. */\n  errorLabel?: string;\n  /** Called once when the slide completes. Return a promise to show pending, success, and error states. */\n  onConfirm?: () => void | Promise<unknown>;\n  /** Fraction of the track, from 0.5 to 1, the thumb must pass before letting go confirms. */\n  threshold?: number;\n  /** Milliseconds after success before the control resets itself. Leave it out to stay confirmed. */\n  resetAfter?: number;\n  /** Gives the thumb a small nudge every few seconds while idle, so people see it moves. */\n  hint?: boolean;\n  disabled?: boolean;\n  /** Color of the liquid fill. Defaults to the slider fill token. */\n  accent?: string;\n  className?: string;\n  style?: CSSProperties;\n}\n\ntype Phase = \"idle\" | \"pending\" | \"done\" | \"error\";\ntype Spring = { x: number; v: number };\n\nconst PAD = 5;\nconst MARGIN = 8;\nconst CHEVRON = [-2.5, -6.5, 3.5, 0, -2.5, 6.5];\nconst CHECK = [-7, .5, -2, 5.5, 7.5, -5.5];\n\nconst clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));\nconst smooth = (a: number, b: number, value: number) => { const t = clamp((value - a) / (b - a)); return t * t * (3 - 2 * t); };\nconst rubber = (distance: number, limit: number) => Math.sign(distance) * limit * (1 - 1 / (Math.abs(distance) * .55 / limit + 1));\nconst f = (value: number) => (Math.round(value * 100) / 100).toString();\n\n/** Advances a damped spring with semi-implicit Euler in small substeps, so fast frames and slow frames settle the same way. */\nfunction step(spring: Spring, target: number, stiffness: number, ratio: number, dt: number) {\n  const damping = 2 * Math.sqrt(stiffness) * ratio;\n  let left = dt;\n  while (left > 0) {\n    const h = Math.min(left, 1 / 240);\n    spring.v += (-stiffness * (spring.x - target) - damping * spring.v) * h;\n    spring.x += spring.v * h;\n    left -= h;\n  }\n}\n\n/** A capsule outline sampled around its perimeter, pushed out along its normal by a soft bump at bumpX, then smoothed with Catmull-Rom curves. */\nfunction capsule(x0: number, x1: number, cy: number, r: number, amp: number, bumpX: number, sigma: number) {\n  const points: number[] = [];\n  const add = (x: number, y: number, nx: number, ny: number) => {\n    const bump = amp === 0 ? 0 : amp * Math.exp(-(((x - bumpX) / sigma) ** 2));\n    points.push(x + nx * bump, y + ny * bump);\n  };\n  const a = x0 + r;\n  const b = Math.max(a, x1 - r);\n  const straight = b - a;\n  const inner = straight < 2 ? 0 : Math.max(1, Math.round(straight / 16));\n  const arc = 10;\n  for (let i = 1; i <= inner; i++) add(a + straight * i / (inner + 1), cy - r, 0, -1);\n  for (let i = 0; i <= arc; i++) { const t = -Math.PI / 2 + Math.PI * i / arc; add(b + Math.cos(t) * r, cy + Math.sin(t) * r, Math.cos(t), Math.sin(t)); }\n  for (let i = inner; i >= 1; i--) add(a + straight * i / (inner + 1), cy + r, 0, 1);\n  for (let i = 0; i <= arc; i++) {\n    if (straight < 2 && (i === 0 || i === arc)) continue;\n    const t = Math.PI / 2 + Math.PI * i / arc;\n    add(a + Math.cos(t) * r, cy + Math.sin(t) * r, Math.cos(t), Math.sin(t));\n  }\n  const n = points.length / 2;\n  const px = (i: number) => points[((i + n) % n) * 2];\n  const py = (i: number) => points[((i + n) % n) * 2 + 1];\n  let d = `M${f(px(0))} ${f(py(0))}`;\n  for (let i = 0; i < n; i++) {\n    const c1x = px(i) + (px(i + 1) - px(i - 1)) / 6;\n    const c1y = py(i) + (py(i + 1) - py(i - 1)) / 6;\n    const c2x = px(i + 1) - (px(i + 2) - px(i)) / 6;\n    const c2y = py(i + 1) - (py(i + 2) - py(i)) / 6;\n    d += `C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(px(i + 1))} ${f(py(i + 1))}`;\n  }\n  return `${d}Z`;\n}\n\n/** The liquid bridge between the end of the fill and the thumb. It thins as the two pull apart, like a drop stretching before it lets go. */\nfunction neck(fromX: number, fromR: number, toX: number, toR: number, cy: number) {\n  const d = toX - fromX;\n  if (Math.abs(d) < .5) return \"\";\n  const n = fromR * Math.max(.26, 1 - Math.abs(d) / (fromR * 5));\n  const k = d * .5;\n  return `M${f(fromX)} ${f(cy - fromR)}C${f(fromX + k)} ${f(cy - n)} ${f(toX - k)} ${f(cy - n)} ${f(toX)} ${f(cy - toR)}`\n    + `L${f(toX)} ${f(cy + toR)}C${f(toX - k)} ${f(cy + n)} ${f(fromX + k)} ${f(cy + n)} ${f(fromX)} ${f(cy + fromR)}Z`;\n}\n\nfunction glyph(t: number) {\n  const p = CHEVRON.map((value, i) => value + (CHECK[i] - value) * t);\n  return `M${f(p[0])} ${f(p[1])}L${f(p[2])} ${f(p[3])}L${f(p[4])} ${f(p[5])}`;\n}\n\ntype Frame = { w: number; h: number; thumb: number; trail: number; bulge: number; speed: number; morph: number; check: number };\n\n/** Everything drawn for one frame, as a pure function of the simulation, so the first render and the loop agree. */\nfunction geometry({ w, h, thumb, trail, bulge, speed, morph, check }: Frame) {\n  const r = h / 2;\n  const cy = MARGIN + r;\n  const travel = Math.max(1, w - h);\n  const radius = r - PAD;\n  const thumbPx = thumb * travel;\n  const over = Math.max(0, thumbPx - travel);\n  const shown = thumbPx < 0 ? thumbPx * .3 : thumbPx;\n  const thumbX = r + shown;\n  const trailX = r + clamp(trail * travel, 0, travel + over);\n  const left = morph * travel;\n  const right = w + over * .7;\n  const amp = bulge * 2.4;\n  const sigma = radius * 1.35;\n  const squash = thumbPx < 0 ? clamp(-thumbPx / 60, 0, .2) : 0;\n  const stretch = clamp(Math.abs(speed) * travel / 5200, 0, .2) - squash;\n  const swell = radius + bulge * .9;\n  const fillStart = left + PAD;\n  const fillEnd = Math.max(fillStart + radius * 2, trailX + radius);\n  return {\n    cy,\n    track: capsule(left, right, cy, r, amp, thumbX, sigma),\n    fill: capsule(fillStart, fillEnd, cy, radius, amp * .8, thumbX, sigma),\n    neck: neck(Math.min(trailX, fillEnd - radius), radius, thumbX, swell * (1 - Math.abs(stretch) * .6), cy),\n    thumbX,\n    rx: swell * (1 + stretch),\n    ry: swell * (1 - stretch * .6),\n    progress: clamp(thumb),\n    glyph: glyph(smooth(.15, 1, check)),\n    labelX: r + w / 2 + clamp(thumb) * 12,\n    statusX: left - 14,\n  };\n}\n\nexport function SlideToConfirm({\n  label = \"Slide to pay\",\n  confirmedLabel = \"Paid\",\n  pendingLabel = \"Processing\",\n  errorLabel = \"Payment failed, slide to retry\",\n  onConfirm,\n  threshold = .9,\n  resetAfter,\n  hint = true,\n  disabled = false,\n  accent,\n  className,\n  style,\n}: SlideToConfirmProps) {\n  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, \"\");\n  const reduced = useReducedMotion() ?? false;\n  const [width, setWidth] = useState(360);\n  const [phase, setPhaseState] = useState<Phase>(\"idle\");\n  const height = width < 360 ? 56 : 64;\n\n  const rootRef = useRef<HTMLDivElement>(null);\n  const svgRef = useRef<SVGSVGElement>(null);\n  const phaseRef = useRef<Phase>(\"idle\");\n  const kickRef = useRef<() => void>(() => {});\n  const confirmRef = useRef<() => void>(() => {});\n  const sim = useRef({\n    thumb: { x: 0, v: 0 }, trail: { x: 0, v: 0 }, bulge: { x: 0, v: 0 }, morph: { x: 0, v: 0 }, check: { x: 0, v: 0 }, pend: { x: 0, v: 0 },\n    spin: 0, rest: 0, target: 0, grab: 0, dragging: false, keyHold: false, hovering: false, focused: false, hintClock: 0, armed: false,\n  });\n\n  function setPhase(next: Phase) {\n    phaseRef.current = next;\n    setPhaseState(next);\n    kickRef.current();\n  }\n\n  // Keep the latest callback and labels for the loop and event handlers without restarting the loop.\n  useEffect(() => {\n    confirmRef.current = () => {\n      const s = sim.current;\n      s.dragging = false;\n      s.keyHold = false;\n      s.rest = 0;\n      if (typeof navigator !== \"undefined\" && \"vibrate\" in navigator) navigator.vibrate?.(14);\n      let result: void | Promise<unknown> = undefined;\n      try { result = onConfirm?.(); } catch { setPhase(\"error\"); return; }\n      if (result && typeof (result as Promise<unknown>).then === \"function\") {\n        setPhase(\"pending\");\n        (result as Promise<unknown>).then(() => { if (phaseRef.current === \"pending\") setPhase(\"done\"); }, () => { if (phaseRef.current === \"pending\") setPhase(\"error\"); });\n      } else setPhase(\"done\");\n    };\n  });\n\n  useEffect(() => {\n    if (phase !== \"done\" || resetAfter === undefined) return;\n    const timer = window.setTimeout(() => setPhase(\"idle\"), resetAfter);\n    return () => window.clearTimeout(timer);\n  }, [phase, resetAfter]);\n\n  useLayoutEffect(() => {\n    const node = rootRef.current;\n    if (!node) return;\n    const measure = () => setWidth(Math.max(200, Math.round(node.getBoundingClientRect().width)));\n    measure();\n    const observer = new ResizeObserver(measure);\n    observer.observe(node);\n    return () => observer.disconnect();\n  }, []);\n\n  // One rAF loop integrates every spring and writes attributes straight to the SVG. It sleeps when everything has settled, off screen, and in hidden tabs.\n  useLayoutEffect(() => {\n    const svg = svgRef.current;\n    const root = rootRef.current;\n    if (!svg || !root) return;\n    const q = <T extends Element>(part: string) => svg.querySelector<T>(`[data-part=\"${part}\"]`);\n    const els = {\n      track: q<SVGPathElement>(\"track\"), inset: q<SVGPathElement>(\"inset\"), clipTrack: q<SVGPathElement>(\"clip-track\"),\n      fill: q<SVGPathElement>(\"fill\"), neck: q<SVGPathElement>(\"neck\"), clipFill: q<SVGPathElement>(\"clip-fill\"), clipNeck: q<SVGPathElement>(\"clip-neck\"),\n      success: q<SVGPathElement>(\"success\"), thumb: q<SVGGElement>(\"thumb\"), disc: q<SVGEllipseElement>(\"disc\"),\n      ink: q<SVGPathElement>(\"ink\"), inkDone: q<SVGPathElement>(\"ink-done\"), spinner: q<SVGCircleElement>(\"spinner\"),\n      label: q<SVGGElement>(\"label\"), labelCopy: q<SVGGElement>(\"label-copy\"), status: q<SVGTextElement>(\"status\"),\n    };\n    const cache = new Map<Element, Map<string, string>>();\n    const set = (el: Element | null, name: string, value: string) => {\n      if (!el) return;\n      let attrs = cache.get(el);\n      if (!attrs) { attrs = new Map(); cache.set(el, attrs); }\n      if (attrs.get(name) === value) return;\n      attrs.set(name, value);\n      el.setAttribute(name, value);\n    };\n    const s = sim.current;\n    const travel = Math.max(1, width - height);\n    let raf = 0;\n    let last = 0;\n    let visible = true;\n    let lastValue = \"\";\n\n    const draw = () => {\n      const g = geometry({ w: width, h: height, thumb: s.thumb.x, trail: s.trail.x, bulge: s.bulge.x, speed: s.thumb.v, morph: s.morph.x, check: s.check.x });\n      set(els.track, \"d\", g.track); set(els.inset, \"d\", g.track); set(els.clipTrack, \"d\", g.track);\n      set(els.fill, \"d\", g.fill); set(els.clipFill, \"d\", g.fill);\n      set(els.neck, \"d\", g.neck); set(els.clipNeck, \"d\", g.neck);\n      set(els.success, \"d\", g.track);\n      const done = s.check.x;\n      set(els.success, \"opacity\", f(smooth(0, .6, done)));\n      set(els.thumb, \"transform\", `translate(${f(g.thumbX)} ${f(g.cy)})`);\n      set(els.disc, \"rx\", f(g.rx)); set(els.disc, \"ry\", f(g.ry));\n      const disc = 1 - smooth(.1, .7, done);\n      set(els.disc, \"opacity\", f(disc));\n      set(els.ink, \"d\", g.glyph); set(els.inkDone, \"d\", g.glyph);\n      set(els.ink, \"opacity\", f(disc * (1 - s.pend.x)));\n      set(els.inkDone, \"opacity\", f(smooth(.3, .85, done)));\n      set(els.spinner, \"opacity\", f(clamp(s.pend.x) * disc));\n      set(els.spinner, \"transform\", `rotate(${f(s.spin % 360)})`);\n      const fade = (1 - .7 * g.progress) * (1 - smooth(0, .35, s.morph.x));\n      for (const el of [els.label, els.labelCopy]) {\n        set(el, \"opacity\", f(fade));\n        set(el, \"transform\", `translate(${f(g.labelX)} ${f(g.cy)})`);\n      }\n      const shown = smooth(.5, 1, s.morph.x);\n      set(els.status, \"opacity\", f(shown));\n      set(els.status, \"transform\", `translate(${f(g.statusX)} ${f(g.cy)})`);\n      const phaseNow = phaseRef.current;\n      const pct = Math.round(g.progress * 100);\n      const value = phaseNow === \"done\" ? confirmedLabel : phaseNow === \"pending\" ? pendingLabel : `${pct} percent`;\n      if (value !== lastValue) {\n        lastValue = value;\n        root.setAttribute(\"aria-valuenow\", String(phaseNow === \"done\" || phaseNow === \"pending\" ? 100 : pct));\n        root.setAttribute(\"aria-valuetext\", value);\n      }\n    };\n\n    const frame = (now: number) => {\n      raf = 0;\n      const dt = Math.min(.05, Math.max(0, (now - last) / 1000));\n      last = now;\n      const phaseNow = phaseRef.current;\n      const committed = phaseNow === \"pending\" || phaseNow === \"done\";\n\n      // Idle hint: a single nudge every few seconds, fed to the spring so the liquid reacts to it like to a finger.\n      let hintOffset = 0;\n      const hinting = hint && !reduced && !disabled && phaseNow === \"idle\" && !s.dragging && !s.keyHold && !s.hovering && !s.focused && s.rest === 0 && s.morph.x < .01;\n      if (hinting) {\n        s.hintClock += dt;\n        const u = (s.hintClock % 4.4 - 2.2) / .75;\n        if (u > 0 && u < 1) hintOffset = 18 / travel * Math.sin(Math.PI * u) ** 2;\n      } else s.hintClock = 0;\n\n      if (s.keyHold) {\n        s.target = Math.min(1, s.target + dt * 1.15);\n        if (s.target >= 1 && s.thumb.x > .985) confirmRef.current();\n      }\n      const held = s.dragging || s.keyHold;\n      const thumbTarget = held ? s.target : committed || s.morph.x > .12 ? 1 : s.rest + hintOffset;\n\n      if (reduced) {\n        s.thumb.x = thumbTarget; s.thumb.v = 0;\n        s.trail.x = s.thumb.x; s.trail.v = 0;\n        s.bulge.x = 0;\n        s.morph.x = committed ? 1 : 0;\n        s.check.x = phaseNow === \"done\" ? 1 : 0;\n        s.pend.x = phaseNow === \"pending\" ? 1 : 0;\n      } else {\n        if (held) step(s.thumb, thumbTarget, 1500, .92, dt);\n        else if (committed || s.morph.x > .12) step(s.thumb, thumbTarget, 320, 1, dt);\n        else step(s.thumb, thumbTarget, 300, .6, dt);\n        step(s.trail, s.thumb.x, 280, .8, dt);\n        const pull = held ? 1 + Math.min(1.3, Math.abs(s.thumb.v) * travel / 900) : 0;\n        step(s.bulge, pull, 520, .32, dt);\n        step(s.morph, committed && s.thumb.x > .96 ? 1 : 0, 170, 1, dt);\n        step(s.check, phaseNow === \"done\" && s.morph.x > .45 ? 1 : 0, 190, .95, dt);\n        step(s.pend, phaseNow === \"pending\" && s.morph.x > .6 ? 1 : 0, 300, 1, dt);\n        if (s.pend.x > .005) s.spin += dt * 380;\n      }\n\n      if (s.dragging) {\n        const armed = s.thumb.x >= threshold;\n        if (armed && !s.armed && typeof navigator !== \"undefined\" && \"vibrate\" in navigator) navigator.vibrate?.(6);\n        s.armed = armed;\n      }\n\n      draw();\n      const moving = [s.thumb, s.trail, s.bulge, s.morph, s.check, s.pend].some(sp => Math.abs(sp.v) > 1e-3)\n        || Math.abs(s.thumb.x - thumbTarget) > 1e-4 || Math.abs(s.trail.x - s.thumb.x) > 1e-4 || Math.abs(s.bulge.x) > 1e-3;\n      if ((moving || held || hinting || s.pend.x > .005) && visible) raf = requestAnimationFrame(frame);\n    };\n\n    const kick = () => {\n      if (raf || !visible) return;\n      last = performance.now();\n      raf = requestAnimationFrame(frame);\n    };\n    kickRef.current = kick;\n\n    const io = new IntersectionObserver(entries => {\n      const entry = entries[entries.length - 1];\n      visible = entry.isIntersecting && !document.hidden;\n      if (visible) kick(); else if (raf) { cancelAnimationFrame(raf); raf = 0; }\n    });\n    io.observe(root);\n    const onVisibility = () => {\n      if (document.hidden) { visible = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }\n      else { visible = true; kick(); }\n    };\n    document.addEventListener(\"visibilitychange\", onVisibility);\n    draw();\n    kick();\n    return () => {\n      io.disconnect();\n      document.removeEventListener(\"visibilitychange\", onVisibility);\n      if (raf) cancelAnimationFrame(raf);\n      kickRef.current = () => {};\n    };\n  }, [width, height, reduced, hint, disabled, threshold, confirmedLabel, pendingLabel]);\n\n  const interactive = !disabled && (phase === \"idle\" || phase === \"error\");\n\n  function localX(event: ReactPointerEvent<HTMLDivElement>) {\n    const box = event.currentTarget.getBoundingClientRect();\n    return (event.clientX - box.left) * (width / Math.max(1, box.width));\n  }\n\n  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {\n    if (!interactive || event.button !== 0) return;\n    const s = sim.current;\n    const r = height / 2;\n    const travel = Math.max(1, width - height);\n    const x = localX(event);\n    const thumbX = r + clamp(s.thumb.x, 0, 1) * travel;\n    if (phaseRef.current === \"error\") setPhase(\"idle\");\n    if (Math.abs(x - thumbX) <= r + 8) {\n      event.currentTarget.setPointerCapture(event.pointerId);\n      s.dragging = true;\n      s.armed = false;\n      s.grab = x - thumbX;\n      s.target = s.thumb.x;\n      s.rest = 0;\n    } else {\n      // A tap on the track makes the thumb hop toward it and spring back, teaching the gesture.\n      s.thumb.v += (x > thumbX ? 1 : -1) * Math.min(1.6, 260 / travel);\n    }\n    kickRef.current();\n  }\n\n  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {\n    const s = sim.current;\n    if (!s.dragging) return;\n    const r = height / 2;\n    const travel = Math.max(1, width - height);\n    const px = localX(event) - s.grab - r;\n    s.target = px > travel ? 1 + rubber(px - travel, 26) / travel : px < 0 ? rubber(px, 18) / travel : px / travel;\n  }\n\n  function onPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {\n    const s = sim.current;\n    if (!s.dragging) return;\n    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);\n    s.dragging = false;\n    if (event.type === \"pointerup\" && s.thumb.x >= threshold) confirmRef.current();\n    kickRef.current();\n  }\n\n  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {\n    if (!interactive) return;\n    const s = sim.current;\n    const move = (to: number) => {\n      event.preventDefault();\n      if (phaseRef.current === \"error\") setPhase(\"idle\");\n      s.rest = clamp(Math.round(to * 10) / 10);\n      if (s.rest >= 1) confirmRef.current();\n      kickRef.current();\n    };\n    if (event.key === \"ArrowRight\" || event.key === \"ArrowUp\") move(s.rest + .1);\n    else if (event.key === \"ArrowLeft\" || event.key === \"ArrowDown\") move(s.rest - .1);\n    else if (event.key === \"PageUp\") move(s.rest + .25);\n    else if (event.key === \"PageDown\") move(s.rest - .25);\n    else if (event.key === \"Home\") move(0);\n    else if (event.key === \"End\") move(1);\n    else if (event.key === \" \" || event.key === \"Enter\") {\n      event.preventDefault();\n      if (event.repeat || s.keyHold) return;\n      if (phaseRef.current === \"error\") setPhase(\"idle\");\n      s.keyHold = true;\n      s.target = s.thumb.x;\n      kickRef.current();\n    }\n  }\n\n  function onKeyUp(event: ReactKeyboardEvent<HTMLDivElement>) {\n    const s = sim.current;\n    if ((event.key === \" \" || event.key === \"Enter\") && s.keyHold) {\n      s.keyHold = false;\n      s.rest = 0;\n      kickRef.current();\n    }\n  }\n\n  const initial = geometry({ w: width, h: height, thumb: 0, trail: 0, bulge: 0, speed: 0, morph: 0, check: 0 });\n  const live = phase === \"pending\" ? pendingLabel : phase === \"done\" ? confirmedLabel : phase === \"error\" ? errorLabel : \"\";\n  const shownLabel = phase === \"error\" ? errorLabel : label;\n  const clipTrack = `${uid}-track`;\n  const clipFill = `${uid}-fill`;\n  const shadow = `${uid}-shadow`;\n\n  return (\n    <div\n      ref={rootRef}\n      role=\"slider\"\n      tabIndex={disabled ? -1 : 0}\n      aria-label={label}\n      aria-valuemin={0}\n      aria-valuemax={100}\n      aria-valuenow={0}\n      aria-valuetext=\"0 percent\"\n      aria-describedby={`${uid}-help`}\n      aria-disabled={!interactive || undefined}\n      data-phase={phase}\n      data-disabled={disabled || undefined}\n      className={[styles.root, className].filter(Boolean).join(\" \")}\n      style={{ ...style, ...(accent ? { \"--slide-fill\": accent } as CSSProperties : null) }}\n      onPointerDown={onPointerDown}\n      onPointerMove={onPointerMove}\n      onPointerUp={onPointerEnd}\n      onPointerCancel={onPointerEnd}\n      onLostPointerCapture={onPointerEnd}\n      onPointerEnter={() => { sim.current.hovering = true; }}\n      onPointerLeave={() => { sim.current.hovering = false; kickRef.current(); }}\n      onKeyDown={onKeyDown}\n      onKeyUp={onKeyUp}\n      onFocus={() => { sim.current.focused = true; }}\n      onBlur={() => { const s = sim.current; s.focused = false; s.keyHold = false; if (phaseRef.current === \"idle\") s.rest = 0; kickRef.current(); }}\n    >\n      <span className={styles.sizer} aria-hidden=\"true\" />\n      <svg ref={svgRef} className={styles.svg} width={width} height={height + MARGIN * 2} viewBox={`0 0 ${width} ${height + MARGIN * 2}`} aria-hidden=\"true\" focusable=\"false\">\n        <defs>\n          <clipPath id={clipTrack}><path data-part=\"clip-track\" d={initial.track} /></clipPath>\n          <clipPath id={clipFill}><path data-part=\"clip-fill\" d={initial.fill} /><path data-part=\"clip-neck\" d={initial.neck} /></clipPath>\n          <filter id={shadow} x=\"-50%\" y=\"-50%\" width=\"200%\" height=\"200%\" colorInterpolationFilters=\"sRGB\">\n            <feDropShadow className={styles.shadowNear} dx=\"0\" dy=\"1\" stdDeviation=\"1\" />\n            <feDropShadow className={styles.shadowFar} dx=\"0\" dy=\"3\" stdDeviation=\"3.5\" />\n          </filter>\n        </defs>\n        <path data-part=\"track\" className={styles.track} d={initial.track} />\n        <g clipPath={`url(#${clipTrack})`}><path data-part=\"inset\" className={styles.inset} d={initial.track} transform=\"translate(0 1.5)\" /></g>\n        <g data-part=\"label\" transform={`translate(${f(initial.labelX)} ${f(initial.cy)})`}>\n          <text className={styles.label} data-tone={phase === \"error\" ? \"danger\" : undefined} textAnchor=\"middle\" dominantBaseline=\"central\">{shownLabel}</text>\n        </g>\n        <path data-part=\"fill\" className={styles.fill} d={initial.fill} />\n        <path data-part=\"neck\" className={styles.fill} d={initial.neck} />\n        <g clipPath={`url(#${clipFill})`}>\n          <g data-part=\"label-copy\" transform={`translate(${f(initial.labelX)} ${f(initial.cy)})`}>\n            <text className={styles.labelOnFill} textAnchor=\"middle\" dominantBaseline=\"central\">{shownLabel}</text>\n          </g>\n        </g>\n        <path data-part=\"success\" className={styles.success} d={initial.track} opacity=\"0\" />\n        <text data-part=\"status\" className={styles.status} textAnchor=\"end\" dominantBaseline=\"central\" opacity=\"0\" transform={`translate(${f(initial.statusX)} ${f(initial.cy)})`}>\n          {phase === \"pending\" ? pendingLabel : confirmedLabel}\n        </text>\n        <g data-part=\"thumb\" transform={`translate(${f(initial.thumbX)} ${f(initial.cy)})`}>\n          <ellipse data-part=\"disc\" className={styles.disc} rx={f(initial.rx)} ry={f(initial.ry)} filter={`url(#${shadow})`} />\n          <circle data-part=\"spinner\" className={styles.spinner} r=\"9\" opacity=\"0\" pathLength={100} strokeDasharray=\"28 72\" />\n          <path data-part=\"ink\" className={styles.ink} d={initial.glyph} />\n          <path data-part=\"ink-done\" className={styles.inkDone} d={initial.glyph} opacity=\"0\" />\n        </g>\n      </svg>\n      <span id={`${uid}-help`} className={styles.srOnly}>Drag the handle to the end, or hold Space or Enter.</span>\n      <span className={styles.srOnly} role=\"status\" aria-live=\"polite\">{live}</span>\n    </div>\n  );\n}\n\nexport default SlideToConfirm;\n"
+    },
+    {
+      "path": "registry/components/slide-to-confirm/slide-to-confirm.module.css",
+      "content": "/* The SVG is drawn in real pixels of the measured width, so hairlines and text stay crisp at any size. It reaches 8px above and below the\n   track so the swell around a pressed thumb is never clipped. */\n.root {\n  --slide-fill: var(--control-fill);\n  --slide-track: var(--surface-muted);\n  --slide-edge: var(--border);\n  --slide-track-active: color-mix(in oklab, var(--surface-muted), var(--foreground) 5%);\n  --slide-inset: oklch(0% 0 0 / .05);\n  --slide-thumb: var(--control-thumb);\n  --slide-ink: var(--foreground);\n  --slide-shadow-near: oklch(0% 0 0 / .16);\n  --slide-shadow-far: oklch(0% 0 0 / .1);\n  position: relative;\n  display: block;\n  width: 100%;\n  min-width: 200px;\n  container-type: inline-size;\n  color: var(--foreground);\n  font-family: var(--font-body);\n  letter-spacing: var(--tracking-body);\n  cursor: grab;\n  touch-action: pan-y;\n  user-select: none;\n  -webkit-user-select: none;\n  -webkit-tap-highlight-color: transparent;\n}\n.root:active { cursor: grabbing; }\n/* Height comes from CSS, so the server render already has the final size and hydration never shifts the layout. It matches the JS rule:\n   56px below 359.5px of width, 64px from there up. */\n.sizer { display: block; height: clamp(56px, (100cqw - 359.499px) * 100000, 64px); pointer-events: none; }\n.root[data-phase=\"pending\"], .root[data-phase=\"done\"] { cursor: default; }\n.root[data-disabled] { cursor: not-allowed; opacity: .5; }\n:global(:root[data-theme=\"dark\"]) .root {\n  --slide-ink: var(--background);\n  --slide-inset: oklch(0% 0 0 / .22);\n  --slide-shadow-near: oklch(0% 0 0 / .45);\n  --slide-shadow-far: oklch(0% 0 0 / .3);\n}\n@media (prefers-color-scheme: dark) {\n  :global(:root:not([data-theme=\"light\"])) .root {\n    --slide-ink: var(--background);\n    --slide-inset: oklch(0% 0 0 / .22);\n    --slide-shadow-near: oklch(0% 0 0 / .45);\n    --slide-shadow-far: oklch(0% 0 0 / .3);\n  }\n}\n\n.svg { position: absolute; top: -8px; left: 0; display: block; overflow: visible; }\n\n.track { fill: var(--slide-track); stroke: var(--slide-edge); stroke-width: 1; transition: fill var(--duration-fast) var(--ease-standard); }\n.inset { fill: none; stroke: var(--slide-inset); stroke-width: 3; }\n.fill { fill: var(--slide-fill); }\n/* The confirmed disc keeps the fill color, so the action that was dragged is the one that completes. */\n.success { fill: var(--slide-fill); }\n\n.label, .labelOnFill, .status { font-size: var(--text-base); font-weight: 500; letter-spacing: var(--tracking-body); pointer-events: none; }\n.label { fill: var(--text-secondary); transition: fill var(--duration-fast) var(--ease-standard); }\n.label[data-tone=\"danger\"] { fill: var(--danger); }\n.labelOnFill { fill: var(--control-glyph); }\n.status { fill: var(--foreground); font-variant-numeric: tabular-nums; }\n\n.disc { fill: var(--slide-thumb); }\n.shadowNear { flood-color: var(--slide-shadow-near); }\n.shadowFar { flood-color: var(--slide-shadow-far); }\n.ink, .inkDone { fill: none; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }\n.ink { stroke: var(--slide-ink); }\n.inkDone { stroke: var(--control-glyph); }\n.spinner { fill: none; stroke: var(--slide-ink); stroke-opacity: .6; stroke-width: 2.25; stroke-linecap: round; }\n\n/* Keyboard position shows through the track tone instead of a ring. */\n.root:focus-visible .track { fill: var(--slide-track-active); }\n@media (hover: hover) and (pointer: fine) { .root:not([data-disabled]):hover .track { fill: var(--slide-track-active); } }\n\n@container (max-width: 359px) {\n  .label, .labelOnFill, .status { font-size: var(--text-sm); }\n}\n\n.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n\n@media (prefers-reduced-motion: reduce) {\n  .track, .label { transition: none; }\n}\n"
+    }
+  ],
+  "whenToUse": [
+    "A checkout, transfer, or unlock step on a phone first surface, where a deliberate horizontal gesture prevents accidental taps.",
+    "A kiosk or field app action that needs a confirming gesture without a dialog."
+  ],
+  "whenNotToUse": [
+    "Use hold-to-confirm for destructive actions on desktop surfaces where a press and hold is more natural.",
+    "Use a dialog when people need to read the consequences before confirming.",
+    "Use a regular button for routine, easily undone actions."
+  ],
+  "responsive": [
+    "The SVG is measured and drawn in real pixels, so the track, hairline, and text stay crisp at any width.",
+    "Below 360px the track is 56px tall and the text drops to the small size; above it the track is 64px.",
+    "Vertical page scroll still works over the control on touch; only horizontal drags move the thumb."
+  ],
+  "performance": [
+    "About a dozen SVG elements. Paths are rebuilt from a few dozen points per frame only while something moves.",
+    "Written attributes are cached, so settled frames touch nothing."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "SlideToConfirm",
+        "description": "A slide to confirm control for payments, transfers, and other deliberate actions. The thumb pulls a liquid fill behind it: the fill lags, necks down between the thumb and its tail, and catches up, while the track swells around the pressed thumb. Pulling past the end stretches the track like a rubber band. Letting go early snaps the thumb back against a spring. Letting go past the threshold confirms: the track draws into the thumb, a spinner shows while a returned promise is pending, and the arrow morphs into a success check with the confirmed label beside it.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Slide to pay\"",
+            "description": "The instruction and the action, drawn in the track and used as the slider name, for example \u201cSlide to send $240\u201d."
+          },
+          {
+            "name": "confirmedLabel",
+            "type": "string",
+            "default": "\"Paid\"",
+            "description": "Shown beside the check and announced once the action succeeds."
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "default": "\"Processing\"",
+            "description": "Shown beside the spinner and announced while a promise returned from onConfirm is pending."
+          },
+          {
+            "name": "errorLabel",
+            "type": "string",
+            "default": "\"Payment failed, slide to retry\"",
+            "description": "Replaces the label in the danger color after the promise rejects, until the next slide."
+          },
+          {
+            "name": "onConfirm",
+            "type": "() => void | Promise<unknown>",
+            "description": "Called once when the slide completes. Return a promise to show the pending, success, and error states; return nothing to go straight to success."
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "default": "0.9",
+            "description": "Fraction of the track the thumb must pass before letting go confirms. Below it the thumb springs back."
+          },
+          {
+            "name": "resetAfter",
+            "type": "number",
+            "description": "Milliseconds after success before the control expands back to its idle state. Leave it out to stay confirmed."
+          },
+          {
+            "name": "hint",
+            "type": "boolean",
+            "default": "true",
+            "description": "Nudges the thumb a little every few seconds while idle and untouched, so people see that it moves. Off with reduced motion."
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "default": "false",
+            "description": "Dims the control and ignores pointer and keyboard input."
+          },
+          {
+            "name": "accent",
+            "type": "string",
+            "description": "Color of the liquid fill. Defaults to the slider fill token, which follows the selected accent."
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "description": "Extra class on the root element."
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "description": "Inline styles on the root element."
+          }
+        ]
+      }
+    ],
+    "usage": "import { SlideToConfirm } from \"@/components/arc/slide-to-confirm/slide-to-confirm\";\n\nexport function SendMoney({ amount, send }: { amount: string; send: () => Promise<void> }) {\n  return <SlideToConfirm\n    label={`Slide to send ${amount}`}\n    pendingLabel=\"Sending\"\n    confirmedLabel=\"Sent\"\n    errorLabel=\"Not sent, slide to retry\"\n    onConfirm={send}\n  />;\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "The control is a real role=\"slider\" named by label, with aria-valuenow and aria-valuetext kept in step with the thumb, and a description that explains the gesture.",
+      "Arrow keys move the thumb in tenths, Page Up and Page Down in quarters, Home returns it, and End confirms. Holding Space or Enter glides the thumb to the end and confirms; letting go early springs it back.",
+      "A polite live region announces the pending, confirmed, and error labels. While pending or confirmed the slider is aria-disabled.",
+      "Success is never color alone: the arrow turns into a check and the confirmed label is written beside it. Errors replace the instruction with the error text.",
+      "Pointer focus draws no ring; keyboard focus shows Arc's shared focus ring. Keyboard focus tints the track instead."
+    ],
+    "motion": [
+      "One rAF loop integrates a handful of springs and writes SVG paths and transforms straight to the DOM, only when a value changed; React renders only on phase changes.",
+      "The thumb follows the finger on a stiff spring. The fill's tail follows the thumb on a softer spring, and a bridge between them thins as they pull apart, so fast drags stretch the liquid and it catches up when the thumb slows.",
+      "Pressing swells the thumb and pushes the track outward around it on an underdamped spring, so the edge wobbles slightly like a membrane. Speed stretches the thumb into an ellipse along the direction of travel.",
+      "Pulling past the end stretches the track on a rubber band curve. Letting go early returns the thumb on a spring with a small give, and the tail of the fill overtakes it and gets absorbed.",
+      "Confirming is one continuous movement: the track draws into the thumb from the left, the confirmed label slides in with the retreating edge, and the chevron's three points glide into a check as the circle turns to the success color.",
+      "An idle nudge every few seconds teaches the gesture. The loop sleeps once everything settles, and stops off screen and in hidden tabs. Reduced motion drops the liquid, the stretch, the nudge, and the morph, and shows each state immediately."
+    ],
+    "aiNotes": [
+      "Use it where a stray tap must not count but the action is routine: sending money, paying, unlocking, starting a shift.",
+      "Put the object and amount in the label (\u201cSlide to send $240\u201d) and keep it short enough to fit beside the thumb at 390px.",
+      "Return the real request promise from onConfirm so the pending and error states tell the truth."
+    ],
+    "related": [
+      "hold-to-confirm",
+      "confirm-morph",
+      "elastic-slider",
+      "swipe-actions"
+    ],
+    "whenToUse": [
+      "A checkout, transfer, or unlock step on a phone first surface, where a deliberate horizontal gesture prevents accidental taps.",
+      "A kiosk or field app action that needs a confirming gesture without a dialog."
+    ],
+    "whenNotToUse": [
+      "Use hold-to-confirm for destructive actions on desktop surfaces where a press and hold is more natural.",
+      "Use a dialog when people need to read the consequences before confirming.",
+      "Use a regular button for routine, easily undone actions."
+    ],
+    "responsive": [
+      "The SVG is measured and drawn in real pixels, so the track, hairline, and text stay crisp at any width.",
+      "Below 360px the track is 56px tall and the text drops to the small size; above it the track is 64px.",
+      "Vertical page scroll still works over the control on touch; only horizontal drags move the thumb."
+    ],
+    "performance": [
+      "About a dozen SVG elements. Paths are rebuilt from a few dozen points per frame only while something moves.",
+      "Written attributes are cached, so settled frames touch nothing."
+    ],
+    "keywords": [
+      "slide to confirm",
+      "slide to pay",
+      "slide to unlock",
+      "swipe to confirm",
+      "confirm",
+      "payment",
+      "transfer",
+      "liquid",
+      "gooey",
+      "gesture",
+      "slider"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "control-center",
+  "kind": "component",
+  "name": "Control center",
+  "description": "Workspace quick settings: tiles that morph into detail, a duration dial, and rubber-banded meters.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "settings",
+    "control center"
+  ],
+  "keywords": [
+    "react control center",
+    "quick settings panel",
+    "ios control center",
+    "settings toggles",
+    "focus mode ui",
+    "volume slider panel"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/control-center",
+  "markdown": "https://uiarc.dev/components/control-center/markdown",
+  "registry": "https://uiarc.dev/r/pro/control-center.json",
+  "install": "npx shadcn@latest add @uiarc-pro/control-center"
+}

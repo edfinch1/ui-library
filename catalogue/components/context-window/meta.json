@@ -1,0 +1,34 @@
+{
+  "id": "context-window",
+  "kind": "component",
+  "name": "Context window",
+  "description": "An AI context window as a grid of 200 cells: the system prompt, tools, files, summary and messages fill it in order, a threshold row marks where compaction starts, and sending a message, attaching a file or compacting shows exactly how much still fits.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "ai",
+    "tokens",
+    "chart",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "context window",
+    "token usage",
+    "llm context",
+    "compaction",
+    "summarize conversation",
+    "prompt tokens",
+    "mcp tools tokens",
+    "output reserve",
+    "ai session",
+    "token budget"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/context-window",
+  "markdown": "https://uiarc.dev/components/context-window/markdown",
+  "registry": "https://uiarc.dev/r/pro/context-window.json",
+  "install": "npx shadcn@latest add @uiarc-pro/context-window"
+}

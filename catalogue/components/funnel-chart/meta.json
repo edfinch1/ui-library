@@ -1,0 +1,29 @@
+{
+  "id": "funnel-chart",
+  "kind": "component",
+  "name": "Funnel chart",
+  "description": "A tapered conversion funnel with drop-off at every step, a device split that morphs the band, and dots that stream through it.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart",
+    "new"
+  ],
+  "keywords": [
+    "funnel chart",
+    "conversion funnel",
+    "react funnel chart",
+    "drop-off chart",
+    "checkout funnel",
+    "animated funnel",
+    "segment comparison funnel",
+    "growth funnel"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/funnel-chart",
+  "markdown": "https://uiarc.dev/components/funnel-chart/markdown",
+  "registry": "https://uiarc.dev/r/pro/funnel-chart.json",
+  "install": "npx shadcn@latest add @uiarc-pro/funnel-chart"
+}

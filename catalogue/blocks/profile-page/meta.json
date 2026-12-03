@@ -1,0 +1,35 @@
+{
+  "id": "profile-page",
+  "kind": "block",
+  "name": "Profile page",
+  "description": "A user profile with cover, bio, stats, activity and project tabs, and an edit sheet that writes back into the page.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "tabs",
+    "avatar",
+    "drawer",
+    "input",
+    "textarea",
+    "button"
+  ],
+  "keywords": [
+    "profile",
+    "user profile",
+    "account page",
+    "edit profile",
+    "cover photo",
+    "avatar",
+    "bio",
+    "activity tab",
+    "projects"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/profile-page",
+  "markdown": "https://uiarc.dev/components/blocks/profile-page/markdown",
+  "registry": "https://uiarc.dev/r/pro/profile-page.json",
+  "install": "npx shadcn@latest add @uiarc-pro/profile-page"
+}

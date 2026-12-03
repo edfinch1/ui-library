@@ -1,0 +1,31 @@
+{
+  "id": "ink-fluid",
+  "kind": "component",
+  "name": "Ink fluid",
+  "description": "A real time fluid simulation behind your hero: the cursor stirs soft ink that swirls, settles and fades; calm when left alone.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "background",
+    "webgl",
+    "new"
+  ],
+  "keywords": [
+    "fluid simulation",
+    "ink",
+    "smoke",
+    "hero background",
+    "webgl",
+    "stable fluids",
+    "interactive background",
+    "cursor effect",
+    "navier stokes"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/ink-fluid",
+  "markdown": "https://uiarc.dev/components/ink-fluid/markdown",
+  "registry": "https://uiarc.dev/r/pro/ink-fluid.json",
+  "install": "npx shadcn@latest add @uiarc-pro/ink-fluid"
+}

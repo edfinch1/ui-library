@@ -1,0 +1,26 @@
+{
+  "id": "text-shimmer",
+  "kind": "component",
+  "name": "Text shimmer",
+  "description": "Show ongoing work with a calm light across the words.",
+  "category": "Text",
+  "tags": [
+    "text",
+    "motion",
+    "loading"
+  ],
+  "keywords": [
+    "react text shimmer",
+    "shimmer text",
+    "ai thinking text",
+    "loading text animation",
+    "shiny text",
+    "gradient text sweep"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/text-shimmer",
+  "markdown": "https://uiarc.dev/components/text-shimmer/markdown",
+  "registry": "https://uiarc.dev/r/text-shimmer.json"
+}

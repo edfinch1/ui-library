@@ -1,0 +1,38 @@
+{
+  "id": "agent-gallery",
+  "kind": "block",
+  "name": "Agent gallery",
+  "description": "A marketplace card of AI agent templates where you filter by team, search by agent or app, preview a sample run and install an agent inline: choose a workspace, grant access app by app, and the card confirms with a check.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "button"
+  ],
+  "keywords": [
+    "agent marketplace",
+    "agent templates",
+    "ai agents",
+    "agent gallery",
+    "integrations",
+    "install flow",
+    "oauth scopes",
+    "grant access",
+    "app directory",
+    "filter chips",
+    "search",
+    "claude",
+    "gpt",
+    "gemini",
+    "slack",
+    "hubspot",
+    "github"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-gallery",
+  "markdown": "https://uiarc.dev/components/blocks/agent-gallery/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-gallery.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-gallery"
+}

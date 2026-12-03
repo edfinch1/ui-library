@@ -1,0 +1,32 @@
+{
+  "id": "infinite-moodboard",
+  "kind": "component",
+  "name": "Infinite moodboard",
+  "description": "An endless board of photos you can throw around with momentum, where a click grows any photo to fill the frame.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "gallery",
+    "gesture",
+    "new"
+  ],
+  "keywords": [
+    "infinite canvas",
+    "moodboard",
+    "pan",
+    "momentum",
+    "gallery",
+    "shared element transition",
+    "zoom",
+    "photos",
+    "parallax",
+    "drag"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/infinite-moodboard",
+  "markdown": "https://uiarc.dev/components/infinite-moodboard/markdown",
+  "registry": "https://uiarc.dev/r/pro/infinite-moodboard.json",
+  "install": "npx shadcn@latest add @uiarc-pro/infinite-moodboard"
+}

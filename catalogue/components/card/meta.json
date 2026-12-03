@@ -1,0 +1,26 @@
+{
+  "id": "card",
+  "kind": "component",
+  "name": "Card",
+  "description": "A contained group of related content and actions.",
+  "category": "Data",
+  "tags": [
+    "surface",
+    "layout"
+  ],
+  "keywords": [
+    "react card",
+    "card component",
+    "card with image",
+    "expand card to modal",
+    "quick look card",
+    "shared layout card",
+    "project card"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/card",
+  "markdown": "https://uiarc.dev/components/card/markdown",
+  "registry": "https://uiarc.dev/r/card.json"
+}

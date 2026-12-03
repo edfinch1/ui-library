@@ -1,0 +1,41 @@
+{
+  "id": "agent-approvals",
+  "kind": "block",
+  "name": "Agent approvals",
+  "description": "One approval card for agents: the waiting tool call reads like a permission prompt with the tool's mark, the agent's reason and its arguments, and you approve, deny or allow it from now on.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "composition",
+    "animated counter",
+    "button",
+    "dropdown menu",
+    "kbd",
+    "popover",
+    "text shimmer"
+  ],
+  "keywords": [
+    "agent approvals",
+    "human in the loop",
+    "tool call approval",
+    "permission prompt",
+    "approve deny",
+    "always allow",
+    "agent permissions",
+    "rules",
+    "audit log",
+    "keyboard shortcuts",
+    "ai agent",
+    "mcp",
+    "guardrails",
+    "risk level",
+    "editable arguments"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/agent-approvals",
+  "markdown": "https://uiarc.dev/components/blocks/agent-approvals/markdown",
+  "registry": "https://uiarc.dev/r/pro/agent-approvals.json",
+  "install": "npx shadcn@latest add @uiarc-pro/agent-approvals"
+}

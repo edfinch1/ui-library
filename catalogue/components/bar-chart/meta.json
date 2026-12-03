@@ -1,0 +1,26 @@
+{
+  "id": "bar-chart",
+  "kind": "component",
+  "name": "Bar chart",
+  "description": "Compare one measure across days and scrub any bar for its value.",
+  "category": "Data",
+  "tags": [
+    "chart",
+    "bar",
+    "data"
+  ],
+  "keywords": [
+    "react bar chart",
+    "column chart",
+    "animated bar chart",
+    "svg bar chart",
+    "scrubbable chart",
+    "daily activity chart"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/bar-chart",
+  "markdown": "https://uiarc.dev/components/bar-chart/markdown",
+  "registry": "https://uiarc.dev/r/bar-chart.json"
+}

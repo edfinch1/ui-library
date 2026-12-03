@@ -1,0 +1,188 @@
+{
+  "id": "command-palette",
+  "kind": "block",
+  "name": "Command palette",
+  "description": "A complete keyboard driven action surface with search, grouped results, and shortcuts.",
+  "category": "Blocks",
+  "tags": [
+    "block",
+    "pattern",
+    "search",
+    "keyboard navigation",
+    "action list"
+  ],
+  "keywords": [
+    "react command palette",
+    "cmd k menu",
+    "command menu",
+    "spotlight search",
+    "cmdk alternative",
+    "keyboard command palette",
+    "quick actions"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/blocks/command-palette",
+  "markdown": "https://uiarc.dev/components/blocks/command-palette/markdown",
+  "registry": "https://uiarc.dev/r/command-palette.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/command-palette.json",
+  "installNote": null,
+  "whenToUse": [
+    "App-wide command search opened with Cmd or Ctrl plus K.",
+    "Jumping to pages, creating items, and running actions from one input.",
+    "Inline search panels that group results with shortcuts."
+  ],
+  "whenNotToUse": [
+    "Use combobox to pick a value inside a form.",
+    "Use dropdown-menu for a short list of actions.",
+    "Use expanding-search or search-field to search page content."
+  ],
+  "responsive": [
+    "It fills its container width; below 480px shortcut hints are hidden and padding tightens.",
+    "Below 340px the footer drops its last hint.",
+    "Results scroll inside a 342px maximum height, and long labels ellipsize."
+  ],
+  "performance": [
+    "Filtering is a simple substring match over label, description, group, and keywords on every keystroke.",
+    "Rows are not virtualized and animate with layout; keep lists to a few hundred items or filter on the server."
+  ],
+  "examples": [
+    {
+      "title": "Inside a dialog",
+      "code": "<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent title=\"Command palette\">\n    <CommandPalette\n      items={items}\n      onSelect={item => { run(item.id); setOpen(false); }}\n      onClose={() => setOpen(false)}\n    />\n  </DialogContent>\n</Dialog>"
+    }
+  ],
+  "api": {
+    "parts": [
+      {
+        "name": "CommandPalette",
+        "description": "An inline search-and-run panel: a combobox input over grouped, filtered results with one highlight that follows the active row.",
+        "props": [
+          {
+            "name": "items",
+            "type": "CommandItem[]",
+            "required": true,
+            "description": "Commands to search. Every word of the query must match: anywhere in the label, at a word start in the description or keywords, or as letters in order across the label (\"shpr\" finds Share project). Label prefixes rank first, groups follow their best match, and the matched letters render in medium weight."
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "default": "\"Search commands\"",
+            "description": "Input placeholder."
+          },
+          {
+            "name": "onSelect",
+            "type": "(item: CommandItem) => void",
+            "description": "Called on click or Enter. The query then clears and focus returns to the input."
+          },
+          {
+            "name": "onClose",
+            "type": "() => void",
+            "description": "Called on Escape with an empty query. Also renders an Esc close button."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "\"Command palette\"",
+            "description": "Visually hidden label for the input."
+          },
+          {
+            "name": "autoFocus",
+            "type": "boolean",
+            "default": "false",
+            "description": "Focuses the search input on mount, for a palette that opens on demand."
+          }
+        ]
+      },
+      {
+        "name": "CommandItem",
+        "description": "Item type: { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string }. Items without a group land under Actions. A shortcut such as \"\u21e7 N\" or \"Shift+N\" renders one keycap per key.",
+        "props": []
+      }
+    ],
+    "usage": "import { CommandPalette, type CommandItem } from \"@/components/arc/command-palette/command-palette\";\n\nconst items: CommandItem[] = [\n  { id: \"new\", label: \"New project\", group: \"Create\", shortcut: \"N\" },\n  { id: \"invite\", label: \"Invite teammate\", group: \"Team\", keywords: [\"member\"] },\n  { id: \"theme\", label: \"Toggle theme\", description: \"Switch light and dark\" },\n];\n\nexport function Palette({ onClose }: { onClose: () => void }) {\n  return <CommandPalette items={items} onSelect={item => run(item.id)} onClose={onClose} />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Cmd/Ctrl + K",
+        "description": "Focuses the search input from anywhere on the page."
+      },
+      {
+        "keys": "ArrowDown / ArrowUp",
+        "description": "Moves the active result."
+      },
+      {
+        "keys": "Home / End",
+        "description": "Jumps to the first or last result."
+      },
+      {
+        "keys": "Enter",
+        "description": "Runs the active result. The first result is active as soon as results show."
+      },
+      {
+        "keys": "Escape",
+        "description": "Clears the query, or calls onClose when it is already empty."
+      }
+    ],
+    "accessibility": [
+      "The input is a combobox with aria-controls and aria-activedescendant pointing at the listbox option, so focus never leaves the input.",
+      "Results are role=option buttons with aria-selected, grouped in labelled role=group containers.",
+      "A polite live region announces the result count, or No results, as the query changes.",
+      "It renders inline, not in a modal. Put it in a dialog yourself if it should trap focus and close on outside click."
+    ],
+    "motion": [
+      "The panel rises in on a spring; the results frame springs to the list height as the query filters.",
+      "Remaining rows glide into place when the shift is small and snap when it is a long jump; the highlight follows the active row on the snappy spring for pointer and arrow keys.",
+      "Reduced motion removes the entrance, glides, and highlight travel."
+    ],
+    "aiNotes": [
+      "Use for app-wide command search. For picking a value inside a form use combobox; for a small list of actions use dropdown-menu.",
+      "Wrap it in dialog and pass onClose to close the dialog; map onSelect to your router or action handlers by item.id."
+    ],
+    "related": [
+      "dialog",
+      "combobox",
+      "dropdown-menu",
+      "expanding-search",
+      "search-field"
+    ],
+    "whenToUse": [
+      "App-wide command search opened with Cmd or Ctrl plus K.",
+      "Jumping to pages, creating items, and running actions from one input.",
+      "Inline search panels that group results with shortcuts."
+    ],
+    "whenNotToUse": [
+      "Use combobox to pick a value inside a form.",
+      "Use dropdown-menu for a short list of actions.",
+      "Use expanding-search or search-field to search page content."
+    ],
+    "responsive": [
+      "It fills its container width; below 480px shortcut hints are hidden and padding tightens.",
+      "Below 340px the footer drops its last hint.",
+      "Results scroll inside a 342px maximum height, and long labels ellipsize."
+    ],
+    "performance": [
+      "Filtering is a simple substring match over label, description, group, and keywords on every keystroke.",
+      "Rows are not virtualized and animate with layout; keep lists to a few hundred items or filter on the server."
+    ],
+    "keywords": [
+      "react command palette",
+      "cmd k menu",
+      "command menu",
+      "spotlight search",
+      "cmdk alternative",
+      "keyboard command palette",
+      "quick actions"
+    ],
+    "examples": [
+      {
+        "title": "Inside a dialog",
+        "code": "<Dialog open={open} onOpenChange={setOpen}>\n  <DialogContent title=\"Command palette\">\n    <CommandPalette\n      items={items}\n      onSelect={item => { run(item.id); setOpen(false); }}\n      onClose={() => setOpen(false)}\n    />\n  </DialogContent>\n</Dialog>"
+      }
+    ]
+  }
+}

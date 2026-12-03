@@ -1,0 +1,137 @@
+{
+  "id": "gauge",
+  "kind": "component",
+  "name": "Gauge",
+  "description": "Show a value against a known range.",
+  "category": "Data",
+  "tags": [
+    "data",
+    "chart"
+  ],
+  "keywords": [
+    "react gauge",
+    "gauge chart",
+    "radial meter",
+    "progress ring",
+    "threshold gauge",
+    "dashboard gauge"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/gauge",
+  "markdown": "https://uiarc.dev/components/gauge/markdown",
+  "registry": "https://uiarc.dev/r/gauge.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/gauge.json",
+  "installNote": null,
+  "whenToUse": [
+    "One value against a known range, such as disk quota or health score.",
+    "Values with labelled bands, like Healthy, Filling up, and Critical."
+  ],
+  "whenNotToUse": [
+    "Use progress for task completion.",
+    "Use usage-meter for plan limits and activity-rings for several goals at once."
+  ],
+  "responsive": [
+    "The ring is min(100%, 176px) wide and keeps its aspect ratio, so it shrinks in narrow columns."
+  ],
+  "performance": [
+    "It fills once when half in view, then springs to new values; it is one SVG arc with no running loop."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Gauge",
+        "description": "A 270 degree ring meter with a percent readout and optional labelled threshold bands.",
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "required": true,
+            "description": "Current value within min and max."
+          },
+          {
+            "name": "min",
+            "type": "number",
+            "default": "0",
+            "description": "Lower bound."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Upper bound."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "What is measured."
+          },
+          {
+            "name": "detail",
+            "type": "string",
+            "description": "Secondary caption line."
+          },
+          {
+            "name": "tone",
+            "type": "\"accent\" | \"success\" | \"warning\" | \"danger\"",
+            "default": "\"accent\"",
+            "description": "Ring color when no threshold applies."
+          },
+          {
+            "name": "thresholds",
+            "type": "{ from: number; tone: \"accent\" | \"success\" | \"warning\" | \"danger\"; label: string }[]",
+            "description": "Bands by starting value. The highest band reached sets the tone and shows its label."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Gauge } from \"@/components/arc/gauge/gauge\";\n\nexport function DiskUsage() {\n  return (\n    <Gauge\n      label=\"Disk usage\"\n      value={72}\n      detail=\"360 of 500 GB\"\n      thresholds={[\n        { from: 0, tone: \"success\", label: \"Healthy\" },\n        { from: 70, tone: \"warning\", label: \"Filling up\" },\n        { from: 90, tone: \"danger\", label: \"Critical\" },\n      ]}\n    />\n  );\n}",
+    "dependencies": [
+      "motion"
+    ],
+    "accessibility": [
+      "The ring is role=\"meter\" with aria-valuemin, aria-valuemax, aria-valuenow, and an aria-valuetext including the band label.",
+      "Threshold labels name the state in text, so it never rests on color alone.",
+      "The SVG and animated readout are aria-hidden."
+    ],
+    "motion": [
+      "The ring fills once when half in view without overshoot, then springs to new values while the percent counts.",
+      "The band color and label change exactly as the count crosses a threshold.",
+      "Reduced motion lands on the value at once."
+    ],
+    "aiNotes": [
+      "Use for one value against a known range, such as quota or health. Use progress for task completion and usage-meter for plan limits.",
+      "Always add thresholds with labels when tone carries meaning."
+    ],
+    "related": [
+      "progress",
+      "usage-meter",
+      "activity-rings"
+    ],
+    "whenToUse": [
+      "One value against a known range, such as disk quota or health score.",
+      "Values with labelled bands, like Healthy, Filling up, and Critical."
+    ],
+    "whenNotToUse": [
+      "Use progress for task completion.",
+      "Use usage-meter for plan limits and activity-rings for several goals at once."
+    ],
+    "responsive": [
+      "The ring is min(100%, 176px) wide and keeps its aspect ratio, so it shrinks in narrow columns."
+    ],
+    "performance": [
+      "It fills once when half in view, then springs to new values; it is one SVG arc with no running loop."
+    ],
+    "keywords": [
+      "react gauge",
+      "gauge chart",
+      "radial meter",
+      "progress ring",
+      "threshold gauge",
+      "dashboard gauge"
+    ]
+  }
+}

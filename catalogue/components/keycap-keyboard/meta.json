@@ -1,0 +1,29 @@
+{
+  "id": "keycap-keyboard",
+  "kind": "component",
+  "name": "Keycap keyboard",
+  "description": "Mechanical keycaps that sink and light up as you type, with the text above the board.",
+  "category": "Special",
+  "tags": [
+    "special",
+    "keyboard",
+    "motion",
+    "new"
+  ],
+  "keywords": [
+    "mechanical keyboard",
+    "keycap animation",
+    "3d keyboard react",
+    "keyboard component",
+    "typing animation",
+    "key press effect",
+    "virtual keyboard"
+  ],
+  "tier": "pro",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/keycap-keyboard",
+  "markdown": "https://uiarc.dev/components/keycap-keyboard/markdown",
+  "registry": "https://uiarc.dev/r/pro/keycap-keyboard.json",
+  "install": "npx shadcn@latest add @uiarc-pro/keycap-keyboard"
+}

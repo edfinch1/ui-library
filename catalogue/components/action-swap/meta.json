@@ -1,0 +1,26 @@
+{
+  "id": "action-swap",
+  "kind": "component",
+  "name": "Action swap",
+  "description": "Swap an action label while preserving its place and intent.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "motion"
+  ],
+  "keywords": [
+    "react toggle button",
+    "follow button",
+    "state cycling button",
+    "action swap",
+    "morphing button",
+    "send button animation",
+    "async toggle button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/action-swap",
+  "markdown": "https://uiarc.dev/components/action-swap/markdown",
+  "registry": "https://uiarc.dev/r/action-swap.json"
+}

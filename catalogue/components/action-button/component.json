@@ -1,0 +1,156 @@
+{
+  "id": "action-button",
+  "kind": "component",
+  "name": "Action button",
+  "description": "A compact button for frequent toolbar actions.",
+  "category": "Actions",
+  "tags": [
+    "action",
+    "toolbar"
+  ],
+  "keywords": [
+    "react action button",
+    "async button",
+    "submit button with success state",
+    "save button animation",
+    "loading to success button",
+    "cta button with arrow",
+    "publish button"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/action-button",
+  "markdown": "https://uiarc.dev/components/action-button/markdown",
+  "registry": "https://uiarc.dev/r/action-button.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/action-button.json",
+  "installNote": null,
+  "whenToUse": [
+    "A single async commit such as Save, Publish, or Submit where the result should appear on the button.",
+    "Call-to-action buttons where a trailing arrow invites the next step.",
+    "Flows where the button should reset to idle on its own after success, via resetAfterMs."
+  ],
+  "whenNotToUse": [
+    "Use button with loading for plain form submits that do not need a success state.",
+    "Use action-swap when the control toggles between lasting states.",
+    "Use hold-to-confirm when the action is destructive and needs a deliberate press."
+  ],
+  "responsive": [
+    "Width springs to fit pending and success labels, so keep them close in length inside tight toolbars.",
+    "Hover shadow applies only on hover-capable fine pointers; touch gets the press scale."
+  ],
+  "performance": [
+    "Every letter is a motion span with layout position animation plus a small blur; fine for a few buttons, not for dense tables.",
+    "A ResizeObserver drives the width spring."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "ActionButton",
+        "description": "A call-to-action button with a trailing arrow that runs an async action and morphs through pending and success.",
+        "props": [
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": "Idle label and accessible name."
+          },
+          {
+            "name": "onAction",
+            "type": "() => void | Promise<void>",
+            "required": true,
+            "description": "Runs on press. The pending state lasts until the promise settles."
+          },
+          {
+            "name": "pendingLabel",
+            "type": "string",
+            "default": "\"Saving\"",
+            "description": "Label while onAction runs."
+          },
+          {
+            "name": "successLabel",
+            "type": "string",
+            "default": "\"Saved\"",
+            "description": "Label after onAction resolves."
+          },
+          {
+            "name": "resetAfterMs",
+            "type": "number",
+            "default": "2400",
+            "description": "Delay before returning to idle after success. 0 keeps the success state."
+          },
+          {
+            "name": "onActionError",
+            "type": "(error: unknown) => void",
+            "description": "Called when onAction rejects; the button returns to idle."
+          },
+          {
+            "name": "...props",
+            "type": "ButtonHTMLAttributes<HTMLButtonElement>",
+            "description": "Forwarded to the button, except onClick."
+          }
+        ]
+      }
+    ],
+    "usage": "import { ActionButton } from \"@/components/arc/action-button/action-button\";\n\nexport function PublishButton() {\n  return (\n    <ActionButton\n      label=\"Publish\"\n      pendingLabel=\"Publishing\"\n      successLabel=\"Published\"\n      onAction={publish}\n      onActionError={error => toast.error(String(error))}\n    />\n  );\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "keyboard": [
+      {
+        "keys": "Enter / Space",
+        "description": "Runs the action."
+      }
+    ],
+    "accessibility": [
+      "Native button; the visible label is aria-hidden and a visually hidden copy of label names it.",
+      "Pending sets aria-busy and aria-disabled instead of disabled, so keyboard focus stays through the save.",
+      "A role=\"status\" region announces the pending and success labels."
+    ],
+    "motion": [
+      "Changed letters rise from a soft blur while the width springs to fit; the arrow leaves forward and a check draws itself in.",
+      "Presses scale to about 0.97 on a snappy spring.",
+      "Reduced motion drops the press scale, width spring, and stroke draw, and swaps with an instant fade."
+    ],
+    "aiNotes": [
+      "Use for a single async commit (save, publish, submit) where the result should show on the button itself.",
+      "Prefer button with loading for plain forms, and action-swap when the control toggles between lasting states.",
+      "Return the real promise from onAction; handle errors in onActionError since the button just resets."
+    ],
+    "related": [
+      "button",
+      "action-swap",
+      "hold-to-confirm",
+      "toast"
+    ],
+    "whenToUse": [
+      "A single async commit such as Save, Publish, or Submit where the result should appear on the button.",
+      "Call-to-action buttons where a trailing arrow invites the next step.",
+      "Flows where the button should reset to idle on its own after success, via resetAfterMs."
+    ],
+    "whenNotToUse": [
+      "Use button with loading for plain form submits that do not need a success state.",
+      "Use action-swap when the control toggles between lasting states.",
+      "Use hold-to-confirm when the action is destructive and needs a deliberate press."
+    ],
+    "responsive": [
+      "Width springs to fit pending and success labels, so keep them close in length inside tight toolbars.",
+      "Hover shadow applies only on hover-capable fine pointers; touch gets the press scale."
+    ],
+    "performance": [
+      "Every letter is a motion span with layout position animation plus a small blur; fine for a few buttons, not for dense tables.",
+      "A ResizeObserver drives the width spring."
+    ],
+    "keywords": [
+      "react action button",
+      "async button",
+      "submit button with success state",
+      "save button animation",
+      "loading to success button",
+      "cta button with arrow",
+      "publish button"
+    ]
+  }
+}

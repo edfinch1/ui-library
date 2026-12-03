@@ -1,0 +1,131 @@
+{
+  "id": "progress",
+  "kind": "component",
+  "name": "Progress",
+  "description": "Show how much of a known task is complete.",
+  "category": "Feedback",
+  "tags": [
+    "status",
+    "loading"
+  ],
+  "keywords": [
+    "react progress bar",
+    "animated progress bar",
+    "upload progress",
+    "loading bar",
+    "percentage bar",
+    "progress indicator"
+  ],
+  "tier": "free",
+  "accessible": true,
+  "installable": true,
+  "docs": "https://uiarc.dev/components/progress",
+  "markdown": "https://uiarc.dev/components/progress/markdown",
+  "registry": "https://uiarc.dev/r/progress.json",
+  "install": "npx shadcn@latest add https://uiarc.dev/r/progress.json",
+  "installNote": null,
+  "whenToUse": [
+    "Determinate progress for uploads, imports, or long tasks.",
+    "Progress with a visible percentage and a check at completion, via showValue."
+  ],
+  "whenNotToUse": [
+    "Use skeleton while content is loading with no progress to report.",
+    "Use usage-meter for quota against a limit, and gauge for dashboard metrics.",
+    "Use stepper to show position in a multi-step flow."
+  ],
+  "responsive": [
+    "The bar fills its container width, so it works in cards, rows, and full-width layouts."
+  ],
+  "performance": [
+    "One spring drives both the fill and the counted number; no observers or timers.",
+    "It is not a live region, so announce completion separately if it matters."
+  ],
+  "examples": [],
+  "api": {
+    "parts": [
+      {
+        "name": "Progress",
+        "description": "A linear progress bar with an optional label and a counted percentage that matches the fill.",
+        "props": [
+          {
+            "name": "value",
+            "type": "number",
+            "default": "0",
+            "description": "Current value, clamped between 0 and max."
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100",
+            "description": "Value that counts as complete."
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Visible label and aria-label. Falls back to \"Progress\" for assistive tech."
+          },
+          {
+            "name": "showValue",
+            "type": "boolean",
+            "default": "false",
+            "description": "Shows the counted percentage and a check at 100%."
+          },
+          {
+            "name": "...props",
+            "type": "Omit<HTMLAttributes<HTMLDivElement>, \"children\">",
+            "description": "Forwarded to the progressbar element, such as className."
+          }
+        ]
+      }
+    ],
+    "usage": "import { Progress } from \"@/components/arc/progress/progress\";\n\nexport function UploadProgress({ sent, size }: { sent: number; size: number }) {\n  return <Progress label=\"Uploading report.pdf\" value={sent} max={size} showValue />;\n}",
+    "dependencies": [
+      "motion",
+      "lucide-react"
+    ],
+    "accessibility": [
+      "Renders role=\"progressbar\" with aria-valuemin, aria-valuemax, aria-valuenow, and a percentage aria-valuetext.",
+      "Label changes crossfade; outgoing copies are aria-hidden while they fade.",
+      "It is not a live region; announce completion separately if it matters."
+    ],
+    "motion": [
+      "One smooth spring drives both the fill and the counted number, so they always agree. The fill slides in from the left to keep its rounded end.",
+      "At 100% the fill turns to the success colour and a check settles in beside the count.",
+      "Reduced motion jumps the fill and count to the new value."
+    ],
+    "aiNotes": [
+      "Use for determinate task progress. Use skeleton while content has no progress to report, gauge or activity-rings for dashboard metrics, and usage-meter for quota against a limit.",
+      "Pass raw value and max; the percentage is computed and clamped for you."
+    ],
+    "related": [
+      "usage-meter",
+      "skeleton",
+      "gauge",
+      "stepper"
+    ],
+    "whenToUse": [
+      "Determinate progress for uploads, imports, or long tasks.",
+      "Progress with a visible percentage and a check at completion, via showValue."
+    ],
+    "whenNotToUse": [
+      "Use skeleton while content is loading with no progress to report.",
+      "Use usage-meter for quota against a limit, and gauge for dashboard metrics.",
+      "Use stepper to show position in a multi-step flow."
+    ],
+    "responsive": [
+      "The bar fills its container width, so it works in cards, rows, and full-width layouts."
+    ],
+    "performance": [
+      "One spring drives both the fill and the counted number; no observers or timers.",
+      "It is not a live region, so announce completion separately if it matters."
+    ],
+    "keywords": [
+      "react progress bar",
+      "animated progress bar",
+      "upload progress",
+      "loading bar",
+      "percentage bar",
+      "progress indicator"
+    ]
+  }
+}
